@@ -1,7 +1,7 @@
 {
   "autoAnnounce": true,
-  "nextVersion": "0.9.48",
-  "lastSyncedAt": "2026-11-30T11:23:27.616Z",
+  "nextVersion": "0.9.52",
+  "lastSyncedAt": "2026-12-02T09:26:10.703Z",
   "syncedSpecs": {
     "APPLE_MESSAGES_SPEC.md": "2026-11-11T02:53:01.630Z",
     "ASR_SPEC.md": "2026-11-11T02:53:01.630Z",
@@ -67,7 +67,11 @@
     "POKE_SPEC.md": "2026-11-13T04:28:15.915Z",
     "GIFT_COIN_TRANSFER_SPEC.md": "2026-11-30T10:12:06.628Z",
     "BIRTHDAY_CAKE_SPEC.md": "2026-11-30T10:12:06.628Z",
-    "RECOVERY_CODE_SPEC.md": "2026-11-30T10:12:06.628Z"
+    "RECOVERY_CODE_SPEC.md": "2026-11-30T10:12:06.628Z",
+    "ADMIN_WORKBENCH_SPEC.md": "2026-12-02T09:26:10.703Z",
+    "CHAT_HEADER_THEME_SPEC.md": "2026-12-02T09:26:10.703Z",
+    "EMOJI_EFFECTS_SPEC.md": "2026-12-02T09:26:10.703Z",
+    "ADMIN_INTIMACY_SPEC.md": "2026-12-02T09:26:10.703Z"
   },
   "deferredSpecs": {
     "NATIVE_DESKTOP_SPEC.md": "视觉收口，不发用户公告",
@@ -860,6 +864,59 @@
       "status": "published",
       "version": "0.9.47",
       "publishedAt": 1796037807635
+    },
+    {
+      "slug": "admin_intimacy",
+      "audience": "internal",
+      "title": "内部：泡泡 · 审核员调整亲密度 已上线，待补文案",
+      "items": [
+        "检测到 ADMIN_INTIMACY_SPEC.md 的状态是「已实现」，但没抽到用户能看懂的更新条目；请在 features.json 里补一条用户公告"
+      ],
+      "spec": "ADMIN_INTIMACY_SPEC.md",
+      "status": "published",
+      "version": "0.9.51",
+      "publishedAt": 1796203570680
+    },
+    {
+      "slug": "admin_workbench",
+      "audience": "users",
+      "title": "泡泡 · 审核工作台（管理员主页面）",
+      "items": [
+        "然后优化一下它的主页面和UI。",
+        "」 > > 澄清（用户选择）：「主工作台停留在审核页面，剩下多少还是按顺序找」+「保留聊天入口，可随时切回聊天」。"
+      ],
+      "spec": "ADMIN_WORKBENCH_SPEC.md",
+      "status": "published",
+      "version": "0.9.48",
+      "publishedAt": 1796203570414
+    },
+    {
+      "slug": "chat_header_theme",
+      "audience": "users",
+      "title": "聊天顶栏主题化",
+      "items": [
+        "应该不同的主题就可以显示不同的显示栏，比如上框显示栏； > 不同的背景颜色也是。",
+        "」 > 说明：如果连描边 / 浮卡 / 签名线也不想要，切「默认」主题即可得到一条完全安静的通栏； > 不需要购买，也没有任何主题付费入口。",
+        "昵称是白字，但落在浅灰上；副标题几乎看不见。"
+      ],
+      "spec": "CHAT_HEADER_THEME_SPEC.md",
+      "status": "published",
+      "version": "0.9.49",
+      "publishedAt": 1796203570535
+    },
+    {
+      "slug": "emoji_effects",
+      "audience": "users",
+      "title": "隐藏互动特效（彩蛋）",
+      "items": [
+        "2026-12-01 增补「爱你 → 大大的爱心」。",
+        "不用跟用户说，让用户在用的过程中慢慢发现， > 但效果要明显。",
+        "」   保证「每发一次就放大爱心」；其它彩蛋仍保留节流，连发表情不会刷屏。"
+      ],
+      "spec": "EMOJI_EFFECTS_SPEC.md",
+      "status": "published",
+      "version": "0.9.50",
+      "publishedAt": 1796203570615
     }
   ]
 }

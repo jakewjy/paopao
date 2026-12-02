@@ -3673,7 +3673,8 @@ html:root #root .chat .message-row.other .message-stack > .message-bubble.media-
   max-width: 100%;
   padding: 8px 11px 8px 8px;
   border-radius: 17px;
-  background: #fff;
+  /* 与文件卡片一致：背景跟随主题，文字用 --ink */
+  background: var(--rn-bubble-in, var(--surface-2, #fff));
   border: 1px solid var(--line);
   color: var(--ink);
   box-shadow: 0 4px 12px rgba(31, 42, 68, 0.035);
@@ -3691,8 +3692,8 @@ html:root #root .chat .message-row.other .message-stack > .message-bubble.media-
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: rgba(194, 24, 91, 0.09);
-  color: var(--rose);
+  background: var(--accent-soft, rgba(0, 122, 255, 0.1));
+  color: var(--accent);
   flex: 0 0 auto;
 }
 
@@ -3713,12 +3714,12 @@ html:root #root .chat .message-row.other .message-stack > .message-bubble.media-
   flex: 1;
   min-width: 1px;
   border-radius: 99px;
-  background: rgba(31, 42, 68, 0.18);
+  background: var(--fill-3, rgba(31, 42, 68, 0.18));
   transition: background 0.15s;
 }
 
 .voice-wave i.active {
-  background: var(--rose);
+  background: var(--accent);
 }
 
 .message-row.own .voice-wave i {
@@ -3731,7 +3732,7 @@ html:root #root .chat .message-row.other .message-stack > .message-bubble.media-
 
 .voice-duration {
   font-size: 9px;
-  color: var(--muted);
+  color: color-mix(in srgb, var(--muted) 75%, var(--ink));
   flex: 0 0 auto;
 }
 
@@ -3756,7 +3757,7 @@ html:root #root .chat .message-row.other .message-stack > .message-bubble.media-
   padding: 4px 9px;
   border-radius: 99px;
   border: 1px solid var(--line);
-  background: rgba(255, 255, 255, 0.7);
+  background: var(--surface-2, rgba(255, 255, 255, 0.7));
   color: var(--muted);
   font-size: 9px;
   font-weight: 600;
@@ -3767,10 +3768,10 @@ html:root #root .chat .message-row.other .message-stack > .message-bubble.media-
 }
 
 .voice-transcribe:hover:not(:disabled) {
-  color: var(--rose);
-  background: #fff;
-  border-color: rgba(194, 24, 91, 0.26);
-  box-shadow: 0 3px 10px rgba(194, 24, 91, 0.07);
+  color: var(--accent);
+  background: var(--surface, #fff);
+  border-color: color-mix(in srgb, var(--accent) 26%, transparent);
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--accent) 8%, transparent);
 }
 
 .message-row.own .voice-transcribe {
@@ -3779,7 +3780,7 @@ html:root #root .chat .message-row.other .message-stack > .message-bubble.media-
 
 .voice-transcribe.pending {
   color: var(--muted);
-  background: rgba(255, 255, 255, 0.55);
+  background: color-mix(in srgb, var(--surface-2, #fff) 70%, transparent);
   border-color: var(--line);
   opacity: 0.92;
   cursor: default;
@@ -3789,8 +3790,8 @@ html:root #root .chat .message-row.other .message-stack > .message-bubble.media-
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  border: 1.5px solid rgba(31, 42, 68, 0.14);
-  border-top-color: var(--rose);
+  border: 1.5px solid var(--line-strong, rgba(31, 42, 68, 0.14));
+  border-top-color: var(--accent);
   animation: spin 0.8s linear infinite;
   flex: 0 0 auto;
 }
@@ -3954,7 +3955,8 @@ html:root #root .chat .message-row.other .message-stack > .message-bubble.media-
   max-width: 320px;
   padding: 10px 11px;
   border-radius: 17px 17px 17px 5px;
-  background: #fff;
+  /* 主题敏感：跟随浅色/深色/各套皮肤，避免深色下白卡片 + 浅色文字 */
+  background: var(--rn-bubble-in, var(--surface-2, #fff));
   border: 1px solid var(--line);
   box-shadow: 0 4px 12px rgba(31, 42, 68, 0.035);
   color: var(--ink);
@@ -4040,7 +4042,8 @@ html:root #root .chat .message-row.other .message-stack > .message-bubble.media-
 
 .file-size {
   font-size: 8.5px;
-  color: var(--muted-2);
+  /* 小字在浅色主题下需要比 --muted 更深才看得清 */
+  color: color-mix(in srgb, var(--muted) 75%, var(--ink));
 }
 
 .message-row.own .file-size {
@@ -4056,13 +4059,13 @@ html:root #root .chat .message-row.other .message-stack > .message-bubble.media-
   border-radius: 9px;
   font-size: 9px;
   font-weight: 600;
-  color: var(--rose);
-  background: rgba(194, 24, 91, 0.08);
+  color: var(--accent);
+  background: var(--accent-soft, rgba(0, 122, 255, 0.1));
   transition: background 0.15s, color 0.15s;
 }
 
 .file-download:hover:not(:disabled) {
-  background: rgba(194, 24, 91, 0.14);
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
 }
 
 .message-row.own .file-download {
@@ -4079,12 +4082,12 @@ html:root #root .chat .message-row.other .message-stack > .message-bubble.media-
 }
 
 .file-message.error {
-  border-color: #fecaca;
+  border-color: color-mix(in srgb, var(--danger) 45%, transparent);
 }
 
 .file-message.error .file-download {
-  color: #b91c1c;
-  background: #fef2f2;
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 12%, var(--surface-2, transparent));
 }
 
 .message-row.own .file-message.error .file-download {
