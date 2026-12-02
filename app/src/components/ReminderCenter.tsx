@@ -310,7 +310,7 @@ export function ReminderCenter({
               <div>
                 <b>新功能上线提醒</b>
                 <small>
-                  每次上线新功能，paoapo 都会在这里留一条记录。
+                  每次上线新功能，Paopao 都会在这里留一条记录。
                   {me.isAdmin ? "内部更新只有管理员能看到。" : ""}
                 </small>
               </div>
@@ -530,7 +530,7 @@ export function ReminderCenter({
                   >
                     {editingId ? "保存修改" : "创建提醒"}
                   </button>
-                  <small>提醒只在paoapo 运行时弹出；桌面版可显示在锁屏上。</small>
+                  <small>提醒只在Paopao 运行时弹出；桌面版可显示在锁屏上。</small>
                 </div>
               </section>
             )}

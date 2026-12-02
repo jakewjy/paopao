@@ -6,7 +6,7 @@ export function BootScreen() {
         <i />
         <i />
       </span>
-      <h1>paoapo</h1>
+      <h1>Paopao</h1>
       <p>正在连接你们的聊天…</p>
       <span className="boot-dots">
         <i />

@@ -175,7 +175,7 @@ export function MusicPicker({ open, onPick, onClose }: Props) {
 
         <p className="music-pick-note">
           <Icon name="lock" size={12} />
-          曲库只提供歌名、歌手等元数据；站内能播放的是「paoapo 演示」音源，
+          曲库只提供歌名、歌手等元数据；站内能播放的是「Paopao 演示」音源，
           正式歌曲会跳转到 QQ 音乐 / 网易云音乐的官方页面。
         </p>
       </div>

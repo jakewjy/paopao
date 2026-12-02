@@ -499,7 +499,7 @@ export function revealEditingField(
 /** 给「复制设备信息」用：客服 / 排查问题时能直接拿到 UA 和视口。 */
 export function deviceDiagnostics(snapshot: DeviceSnapshot): string {
   return [
-    "paoapo · 本机设备信息",
+    "Paopao · 本机设备信息",
     `设备：${snapshot.label}`,
     `系统：${snapshot.platformLabel}${snapshot.osVersion ? ` ${snapshot.osVersion}` : ""}`,
     `屏幕：${snapshot.width} × ${snapshot.height} @${formatDpr(snapshot.dpr)}x`,

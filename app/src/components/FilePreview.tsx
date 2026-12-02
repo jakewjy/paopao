@@ -489,7 +489,7 @@ export function FilePreview({
             badge={badge}
             category={category}
             title="当前浏览器不支持 PDF 预览"
-            description="下载后用系统应用打开，或在 Chrome / Edge / paoapo 桌面版里查看。"
+            description="下载后用系统应用打开，或在 Chrome / Edge / Paopao 桌面版里查看。"
             testId="file-preview-pdf-fallback"
             onDownload={download}
           />

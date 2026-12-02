@@ -48,7 +48,7 @@ export default function InstallGuideModal({
         </ol>
         <p className="install-guide-note">
           <Icon name="download" size={14} />
-          装在{guide.target}上的paoapo 仍是网页版：登录状态、聊天记录和浏览器里完全一样；
+          装在{guide.target}上的Paopao 仍是网页版：登录状态、聊天记录和浏览器里完全一样；
           不想要了把图标删掉即可，不影响网页继续使用。
         </p>
         <p className="install-guide-note">
@@ -57,7 +57,7 @@ export default function InstallGuideModal({
         </p>
         {guide.unsupported && (
           <p className="install-guide-note warn">
-            当前浏览器不支持安装，换 Chrome、Edge 或 Safari 打开 paoapo就能装。
+            当前浏览器不支持安装，换 Chrome、Edge 或 Safari 打开 Paopao就能装。
           </p>
         )}
       </div>

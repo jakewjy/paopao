@@ -616,7 +616,7 @@ export function RelationshipPanel({
                   </span>
                   <div>
                     <b>{AI_ASSISTANT_NAME}</b>
-                    <small>paoapo 里的 AI 用户 · 每天 0 点重置额度</small>
+                    <small>Paopao 里的 AI 用户 · 每天 0 点重置额度</small>
                   </div>
                 </div>
                 <p className="panel-note">

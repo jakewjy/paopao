@@ -5,7 +5,7 @@ import { getToken } from "./api.ts";
  *
  * 为什么需要它：WebSocket 只在页面开着时在线。用户关掉页面 / App 退到后台或
  * 锁屏后，服务端没法把来电和新消息送进来。Web Push 由浏览器/系统推送服务代收，
- * 即使泡泡页面已经关了也能弹系统通知，点通知打开 paoapo对应会话。
+ * 即使泡泡页面已经关了也能弹系统通知，点通知打开 Paopao对应会话。
  *
  * 流程（设置里打开开关时走一次）：
  * 1. 申请通知权限（必须在用户手势里，否则浏览器不弹授权框）；
@@ -16,7 +16,7 @@ import { getToken } from "./api.ts";
  * 桌面 Electron 壳有自己的 macOS 系统通知（见 notifications.ts），这里整体 no-op。
  *
  * iOS / iPadOS 的限制：只有 iOS 16.4+、且先用 Safari「添加到主屏幕」、再从主屏幕
- * 图标打开 paoapo（standalone 模式）时，浏览器才提供 Web Push；普通 Safari 标签页里
+ * 图标打开 Paopao（standalone 模式）时，浏览器才提供 Web Push；普通 Safari 标签页里
  * 没有推送能力。pushSupported() / pushUnsupportedReason() 会把这件事告诉设置
  * 面板，未安装时给安装引导，不假装已支持。
  */
@@ -83,7 +83,7 @@ export function pushUnsupportedReason(): string {
     return "离线提醒需要 https 或 localhost 打开：当前不是安全连接，浏览器不会注册推送";
   }
   if (pushNeedsHomeScreenInstall()) {
-    return "iPhone / iPad 需要先用 Safari「添加到主屏幕」，再从主屏幕图标打开 paoapo，才能开启离线提醒（需要 iOS 16.4+）";
+    return "iPhone / iPad 需要先用 Safari「添加到主屏幕」，再从主屏幕图标打开 Paopao，才能开启离线提醒（需要 iOS 16.4+）";
   }
   if (isIOSLike()) {
     return "当前 iPhone / iPad 还不能开启离线提醒：需要 iOS 16.4+，并先用 Safari「添加到主屏幕」后从主屏幕图标打开";
@@ -241,7 +241,7 @@ export async function enablePush(): Promise<EnablePushResult> {
         ok: false,
         error:
           permission === "denied"
-            ? "通知权限被拒绝：请在浏览器的网站设置里允许 paoapo发通知，再回来开启"
+            ? "通知权限被拒绝：请在浏览器的网站设置里允许 Paopao发通知，再回来开启"
             : "没有拿到通知权限，可以在浏览器设置里允许通知后再试",
       };
     }

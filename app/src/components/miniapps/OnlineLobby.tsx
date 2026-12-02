@@ -375,7 +375,7 @@ export function OnlineLobby({
     online.lobby?.queues?.[game.id as OnlineMiniGameId] ?? 0;
 
   if (room && room.status === "waiting") {
-    const inviteLine = `我在泡泡小程序等你下${game.name}，房间码 ${room.code}。打开 paoapo → 小程序 → ${game.name} → 联机 → 输入房间码。`;
+    const inviteLine = `我在泡泡小程序等你下${game.name}，房间码 ${room.code}。打开 Paopao → 小程序 → ${game.name} → 联机 → 输入房间码。`;
     return (
       <div className="online-waiting">
         <span className="online-waiting-icon">

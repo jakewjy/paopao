@@ -628,7 +628,7 @@ export function ModerationModal({
     if (
       !(await confirm({
         title: `确定解封「${user.name}」？`,
-        description: "解封后该用户可以重新登录并使用 paoapo。",
+        description: "解封后该用户可以重新登录并使用 Paopao。",
         confirmText: "解封",
         danger: false,
       }))

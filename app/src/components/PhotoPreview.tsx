@@ -218,7 +218,7 @@ export function PhotoPreview({
     ).padStart(2, "0")}`;
     const link = document.createElement("a");
     link.href = url;
-    link.download = `paoapo图片-${date}.${extension}`;
+    link.download = `Paopao图片-${date}.${extension}`;
     link.rel = "noopener";
     link.style.display = "none";
     document.body.appendChild(link);
