@@ -1,0 +1,578 @@
+/* ============================================================
+   多人派对：大厅、聊天、玩家条、顶栏
+   ============================================================ */
+
+.party-lobby,
+.party-game-shell {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.party-lobby-empty {
+  padding: 18px;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(circle at 100% 0%, var(--blue-soft), transparent 42%),
+    var(--surface);
+}
+
+.party-lobby-hero {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.party-lobby-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  flex: 0 0 auto;
+  border-radius: 16px;
+  color: #fff;
+  background: linear-gradient(135deg, #ff9f0a, #ff375f);
+  box-shadow: 0 8px 18px rgba(255, 89, 70, 0.25);
+}
+
+.party-lobby-hero h3 {
+  margin: 2px 0 5px;
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+
+.party-lobby-hero p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+.party-lobby-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+.party-join-form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 210px;
+  min-width: 0;
+}
+
+.party-join-form input {
+  width: 100%;
+  min-width: 0;
+  height: 38px;
+  padding: 0 11px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.party-join-form input:focus {
+  outline: 2px solid color-mix(in srgb, var(--blue) 25%, transparent);
+  border-color: var(--blue);
+}
+
+.party-lobby-note {
+  margin: 12px 0 0;
+  font-size: 10.5px;
+  color: var(--muted-2);
+}
+
+.party-lobby {
+  padding: 16px;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.party-lobby-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.party-lobby-head h3 {
+  margin: 2px 0 3px;
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+
+.party-lobby-head p {
+  margin: 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.party-code-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin: 13px 0;
+  padding: 10px 11px;
+  border-radius: 13px;
+  background: var(--fill-1);
+}
+
+.party-code-label {
+  font-size: 9.5px;
+  color: var(--muted-2);
+}
+
+.party-code {
+  font-family: var(--mono);
+  font-size: 23px;
+  letter-spacing: 0.15em;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.party-player-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.party-player-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 9px;
+  border-radius: 13px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.party-player-card.empty {
+  border-style: dashed;
+  background: var(--fill-1);
+}
+
+.party-player-card > span:not(.party-empty-avatar) {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  flex: 1;
+}
+
+.party-player-card b {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.party-player-card b em {
+  font-style: normal;
+  padding: 1px 4px;
+  border-radius: 5px;
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-size: 8px;
+  font-weight: 650;
+}
+
+.party-player-card small {
+  font-size: 9px;
+  color: var(--muted);
+}
+
+.party-player-card > svg {
+  color: #f5a623;
+}
+
+.party-empty-avatar {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--fill-2);
+  color: var(--muted-2);
+}
+
+.party-ready-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--fill-3);
+}
+
+.party-ready-dot.on {
+  background: var(--green);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 15%, transparent);
+}
+
+.party-lobby-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.party-wait-host {
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+/* ---------- 对局顶栏 / 玩家条 ---------- */
+
+.party-topbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 10px;
+  border-radius: 13px;
+  background: var(--fill-1);
+}
+
+.party-topbar-phase {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+
+.party-topbar-phase strong {
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.party-topbar-phase em {
+  font-style: normal;
+  padding: 1px 6px;
+  border-radius: var(--r-pill);
+  background: var(--ink);
+  color: var(--surface);
+  font-family: var(--mono);
+  font-size: 9px;
+}
+
+.party-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 14%, transparent);
+}
+
+.party-topbar-code {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--muted);
+}
+
+.party-players {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px;
+  scrollbar-width: none;
+}
+
+.party-players::-webkit-scrollbar {
+  display: none;
+}
+
+.party-player-pill {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  padding: 4px 7px 4px 4px;
+  border-radius: var(--r-pill);
+  background: var(--fill-1);
+}
+
+.party-player-pill.me {
+  background: var(--blue-soft);
+}
+
+.party-player-pill.dead {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+
+.party-player-pill > span {
+  display: grid;
+  gap: 0;
+  min-width: 0;
+}
+
+.party-player-pill b {
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  max-width: 66px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.party-player-pill small {
+  font-size: 8px;
+  color: var(--muted);
+  line-height: 1.2;
+}
+
+/* ---------- 房间聊天 ---------- */
+
+.party-chat {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-height: 0;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.party-chat > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 11px;
+  border-bottom: 1px solid var(--hairline);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.party-chat > header small {
+  font-size: 9px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.party-chat-list {
+  display: grid;
+  gap: 5px;
+  align-content: start;
+  min-height: 96px;
+  max-height: 210px;
+  padding: 8px 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.party-chat-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
+.party-chat-line b {
+  flex: 0 0 auto;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.party-chat-line p {
+  margin: 0;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.party-chat-line.me p {
+  color: var(--ink);
+}
+
+.party-chat-line > span {
+  flex: 0 0 auto;
+  color: var(--muted-2);
+  font-size: 9px;
+}
+
+.party-chat-system,
+.party-chat-correct {
+  padding: 4px 7px;
+  border-radius: 7px;
+  background: var(--fill-1);
+  color: var(--muted);
+  font-size: 9.5px;
+}
+
+.party-chat-correct {
+  background: color-mix(in srgb, var(--green) 12%, transparent);
+  color: color-mix(in srgb, var(--green) 75%, var(--ink));
+}
+
+.party-chat-correct p {
+  color: inherit;
+  font-weight: 600;
+}
+
+.party-chat-guess p {
+  color: var(--blue);
+}
+
+.party-chat-form {
+  display: flex;
+  gap: 6px;
+  padding: 7px;
+  border-top: 1px solid var(--hairline);
+}
+
+.party-chat-form input {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--fill-1);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+}
+
+.party-chat-form input:focus {
+  outline: 2px solid color-mix(in srgb, var(--blue) 22%, transparent);
+  border-color: var(--blue);
+  background: var(--surface);
+}
+
+@media (max-width: 640px) {
+  .party-lobby-empty {
+    padding: 14px;
+  }
+
+  .party-lobby {
+    padding: 13px;
+  }
+
+  .party-lobby-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .party-join-form {
+    flex: 0 0 auto;
+  }
+
+  .party-player-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .party-code {
+    font-size: 21px;
+  }
+
+  .party-topbar {
+    flex-wrap: nowrap;
+  }
+
+  .party-topbar-code {
+    display: none;
+  }
+
+  .party-chat-list {
+    max-height: 180px;
+  }
+}
+
+/* 派对大厅不需要铺满整个宽屏，居中的牌桌尺寸更像一个房间。 */
+.party-game-layout .party-lobby-empty,
+.party-game-layout .party-lobby {
+  width: min(100%, 820px);
+  margin-inline: auto;
+}
+
+.party-join-form button {
+  flex: 0 0 auto;
+  min-width: 64px;
+  white-space: nowrap;
+}
+
+.party-lobby-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.party-keep-note {
+  margin: -4px 2px 10px;
+  padding: 7px 9px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--blue) 7%, transparent);
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+.party-quick-btn {
+  min-height: 42px;
+}
+
+.party-queue {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 210px;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px dashed color-mix(in srgb, var(--blue) 34%, var(--line));
+  background: color-mix(in srgb, var(--blue) 7%, transparent);
+}
+
+.party-queue span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.party-queue small {
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 400;
+}
+
+.party-queue .ghost-btn {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 640px) {
+  .party-lobby-actions {
+    flex-wrap: wrap;
+  }
+
+  .party-queue {
+    order: 4;
+    flex: 1 1 100%;
+  }
+}

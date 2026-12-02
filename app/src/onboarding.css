@@ -1,0 +1,1173 @@
+/* ============================================================
+   onboarding.css · 注册后第一屏「邀请另一半」
+   ------------------------------------------------------------
+   只服务 OnboardingInvite（类名前缀 onboarding-）。
+   视觉基线：浅灰底 + 白色分组卡 + 系统字体 + 蓝色主操作，
+   情侣玫瑰只做情感强调；颜色全部走 theme.css 语义 token，
+   深浅色 / 8 套主题 / 毛玻璃皮肤自动跟随。
+   ============================================================ */
+
+/* ---------- 全屏容器 ---------- */
+
+.onboarding {
+  position: fixed;
+  inset: 0;
+  z-index: 97; /* 高于应用 UI / 头像预览（96），低于全局 Toast（100） */
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow: hidden;
+}
+
+.onboarding-panel {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 440px;
+  min-height: 0;
+  margin: 0 auto;
+  padding: 0 max(20px, env(safe-area-inset-left)) 0
+    max(20px, env(safe-area-inset-right));
+}
+
+.onboarding-panel:focus,
+.onboarding-panel:focus-visible {
+  outline: none;
+}
+
+/* ---------- 顶栏：品牌 lockup + 右上文字按钮 ---------- */
+
+.onboarding-topbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  padding-top: max(6px, env(safe-area-inset-top));
+}
+
+.onboarding-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.onboarding-brand-name {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+}
+
+.onboarding-top-link {
+  flex: 0 0 auto;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--blue);
+  white-space: nowrap;
+}
+
+.onboarding-top-link:hover:not(:disabled) {
+  opacity: 0.72;
+}
+
+.onboarding-top-link:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.onboarding-top-link.is-quiet {
+  color: var(--muted);
+}
+
+.onboarding-back {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-left: -8px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--blue);
+  transition: background var(--dur-fast) var(--ease);
+}
+
+.onboarding-back:hover:not(:disabled) {
+  background: var(--fill-1);
+}
+
+.onboarding-back:active:not(:disabled) {
+  background: var(--fill-2);
+}
+
+.onboarding-back:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ---------- 可滚动内容区 ---------- */
+
+.onboarding-body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 4px 0 max(16px, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--fill-3) transparent;
+}
+
+.onboarding-screen {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 100%;
+  animation: onboarding-screen-in 220ms var(--ease);
+}
+
+/* 卡片 / 头像 / 按钮不参与压缩：内容比视口高时整页滚动，而不是把卡片裁掉。
+   （卡片带 overflow:hidden，flex 自动最小尺寸会变成 0，必须显式关掉收缩。） */
+.onboarding-screen > *:not(.onboarding-spacer) {
+  flex: 0 0 auto;
+}
+
+@keyframes onboarding-screen-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.onboarding-spacer {
+  flex: 1 1 auto;
+  min-height: 16px;
+}
+
+/* ---------- 双头像 / 心形 ---------- */
+
+.onboarding-pair {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 196px;
+  height: 90px;
+  margin: 16px auto 0;
+  flex: 0 0 auto;
+}
+
+.onboarding-pair-small {
+  width: 150px;
+  height: 64px;
+  margin-top: 10px;
+}
+
+.onboarding-face {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px var(--paper);
+}
+
+.onboarding-face + .onboarding-face {
+  margin-left: -12px;
+}
+
+.onboarding-face-ghost {
+  width: 76px;
+  height: 76px;
+  border: 1.5px dashed var(--line-strong);
+  background: var(--fill-1);
+  color: var(--muted-2);
+}
+
+.onboarding-pair-small .onboarding-face-ghost {
+  width: 52px;
+  height: 52px;
+}
+
+.onboarding-pair-success .onboarding-face-ghost {
+  width: 80px;
+  height: 80px;
+}
+
+.onboarding-heart {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--couple);
+  box-shadow: var(--shadow-sm);
+  transform: translateX(-50%);
+}
+
+.onboarding-pair-small .onboarding-heart {
+  width: 22px;
+  height: 22px;
+}
+
+/* ---------- 文案 ---------- */
+
+.onboarding-eyebrow {
+  margin: 18px 0 0;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.18em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--muted-2);
+}
+
+.onboarding-title {
+  margin: 10px 0 0;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.24;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.onboarding-title.is-center {
+  text-align: center;
+}
+
+.onboarding-sub {
+  margin: 11px auto 0;
+  max-width: 320px;
+  font-size: 13px;
+  line-height: 1.65;
+  letter-spacing: -0.01em;
+  color: var(--muted);
+}
+
+.onboarding-sub.is-center {
+  text-align: center;
+}
+
+/* ---------- 白色分组卡（奖励 / 邀请码 / 步骤） ---------- */
+
+.onboarding-card {
+  margin-top: 22px;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.onboarding-card.is-success {
+  margin-top: 16px;
+}
+
+.onboarding-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 14px;
+}
+
+.onboarding-card-heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.onboarding-card-heading b {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.onboarding-card-side {
+  flex: 0 0 auto;
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--muted-2);
+}
+
+.onboarding-rows {
+  padding: 0 14px;
+  border-top: 1px solid var(--hairline);
+}
+
+.onboarding-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+}
+
+.onboarding-row + .onboarding-row {
+  border-top: 1px solid var(--hairline);
+}
+
+.onboarding-row-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.onboarding-row-text b {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.onboarding-row-text small {
+  display: block;
+  margin-top: 1px;
+  font-size: 10.5px;
+  color: var(--muted-2);
+}
+
+.onboarding-row-side {
+  flex: 0 0 auto;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--blue);
+}
+
+.onboarding-row-side.is-rose {
+  color: var(--couple);
+}
+
+.onboarding-row-side.is-muted {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted-2);
+}
+
+.onboarding-card-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  padding: 10px 14px;
+  border-top: 1px solid var(--hairline);
+  background: var(--surface-2);
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.onboarding-card-note svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--muted-2);
+}
+
+.onboarding-card-note b {
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+/* 34px 圆角方形图标底（头行） / 30px（列表行） */
+.onboarding-tile {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--r-sm);
+}
+
+.onboarding-row .onboarding-tile {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+}
+
+.onboarding-tile-blue {
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+.onboarding-tile-rose {
+  background: var(--couple-soft);
+  color: var(--couple);
+}
+
+.onboarding-tile-emoji {
+  font-size: 15px;
+  line-height: 1;
+}
+
+.onboarding-check {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--green) 16%, transparent);
+  color: var(--green);
+}
+
+/* ---------- 按钮 ---------- */
+
+.onboarding-actions {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  padding-top: 10px;
+}
+
+.onboarding-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 50px;
+  border: 0;
+  border-radius: var(--r-md);
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 590;
+  letter-spacing: -0.01em;
+  transition:
+    background var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    opacity var(--dur-fast) linear,
+    transform var(--dur-fast) var(--ease);
+}
+
+.onboarding-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.onboarding-btn-primary {
+  background: var(--blue);
+  color: #fff;
+}
+
+.onboarding-btn-primary:hover:not(:disabled) {
+  background: var(--blue-hover);
+}
+
+.onboarding-btn-primary:active:not(:disabled) {
+  background: var(--blue-press);
+  transform: scale(0.985);
+}
+
+.onboarding-btn-secondary {
+  min-height: 46px;
+  margin-top: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.onboarding-btn-secondary:hover:not(:disabled) {
+  background: var(--fill-1);
+}
+
+.onboarding-btn-secondary:active:not(:disabled) {
+  background: var(--fill-2);
+  transform: scale(0.985);
+}
+
+.onboarding-btn-quiet {
+  min-height: 36px;
+  height: 36px;
+  border-radius: var(--r-sm);
+  background: var(--fill-1);
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.onboarding-btn-quiet:hover:not(:disabled) {
+  background: var(--fill-2);
+}
+
+.onboarding-btn.is-compact {
+  min-height: 46px;
+  margin-top: 13px;
+  font-size: 14px;
+}
+
+.onboarding-btn-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 9px;
+}
+
+.onboarding-btn-row .onboarding-btn {
+  flex: 1;
+}
+
+.onboarding-link {
+  display: block;
+  margin: 12px auto 0;
+  padding: 4px 10px;
+  border: 0;
+  background: none;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--blue);
+}
+
+.onboarding-link:hover:not(:disabled) {
+  opacity: 0.72;
+}
+
+.onboarding-link:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.onboarding-error {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  background: color-mix(in srgb, var(--red) 9%, var(--surface));
+  color: var(--red);
+  font-size: 12.5px;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.onboarding-actions .onboarding-error {
+  margin: 0 0 10px;
+}
+
+.onboarding-skip-hint {
+  margin: 10px 0 0;
+  font-size: 10.5px;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--muted-2);
+}
+
+.onboarding-footnote {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin: 10px 0 0;
+  font-size: 10.5px;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--muted-2);
+}
+
+.onboarding-footnote svg {
+  flex: none;
+}
+
+/* ---------- 02 等待绑定 ---------- */
+
+.onboarding-status {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  gap: 6px;
+  height: 26px;
+  margin-top: 7px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: var(--fill-1);
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.onboarding-status i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--blue);
+}
+
+.onboarding-code-card {
+  margin-top: 16px;
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.onboarding-code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.onboarding-code-head small {
+  font-size: 10.5px;
+  font-weight: 400;
+  white-space: nowrap;
+  color: var(--muted-2);
+}
+
+/* 手机端把邀请码拆成 6 个格子：一眼能数清「还差几位」，整体也能被长按 / 点按复制。
+   格子之间不留 letter-spacing，字符各自居中，320px 小屏也不会挤成一串。 */
+.onboarding-code-value {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  margin: 10px 0 2px;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.onboarding-code-value span,
+.onboarding-code-value em {
+  display: grid;
+  place-items: center;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 54px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--fill-1);
+  font-style: normal;
+  user-select: all;
+  -webkit-user-select: all;
+}
+
+.onboarding-code-value em {
+  border-color: color-mix(in srgb, var(--couple) 24%, var(--line));
+  background: color-mix(in srgb, var(--couple) 9%, var(--surface));
+  color: var(--couple);
+}
+
+.onboarding-code-value:active span,
+.onboarding-code-value:active em {
+  background: var(--fill-2);
+}
+
+.onboarding-code-hint {
+  margin: 0;
+  font-size: 10.5px;
+  color: var(--muted-2);
+}
+
+.onboarding-steps-card {
+  margin-top: 14px;
+  padding: 13px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.onboarding-steps-title {
+  margin: 0 0 7px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--muted-2);
+}
+
+.onboarding-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.onboarding-step {
+  display: flex;
+  gap: 10px;
+  padding: 7px 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.onboarding-step:first-child {
+  padding-top: 2px;
+  border-top: 0;
+}
+
+.onboarding-step-index {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: var(--fill-1);
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.onboarding-step div {
+  min-width: 0;
+}
+
+.onboarding-step div b {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.onboarding-step div small {
+  display: block;
+  margin-top: 1px;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--muted-2);
+}
+
+.onboarding-step.is-reward .onboarding-step-index {
+  background: var(--couple-soft);
+  color: var(--couple);
+}
+
+.onboarding-step.is-reward div b {
+  color: var(--couple);
+}
+
+/* ---------- 03 输入邀请码 ---------- */
+
+.onboarding-enter-card {
+  margin-top: 18px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+/* 输入框与「绑定」的间距由输入框自带的提示行撑开，这里只补一点呼吸。 */
+.onboarding-enter-card .invite-code-field {
+  gap: 0;
+}
+
+.onboarding-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink-soft);
+}
+
+.onboarding-code-input {
+  width: 100%;
+  height: 60px;
+  padding: 0 0 0 0.22em; /* 抵消 letter-spacing 在末尾多出的空位，让 6 位码视觉居中 */
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--fill-1);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-align: center;
+  transition:
+    background var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
+}
+
+.onboarding-code-input::placeholder {
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--muted-2);
+}
+
+.onboarding-code-input:focus {
+  background: var(--surface);
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3.5px var(--blue-soft);
+}
+
+.onboarding-code-input:disabled {
+  opacity: 0.6;
+}
+
+.onboarding-enter-card .onboarding-btn {
+  margin-top: 14px;
+}
+
+/* ---------- 04 绑定成功 ---------- */
+
+.onboarding-names {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--muted);
+  flex-wrap: wrap;
+}
+
+.onboarding-names b {
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.onboarding-names span {
+  font-size: 11px;
+  color: var(--couple);
+}
+
+.onboarding-names i {
+  margin-left: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--couple-soft);
+  color: var(--couple);
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ---------- 组件内 Toast（没有全局 onNotice 时的兜底） ---------- */
+
+.onboarding-toast {
+  position: absolute;
+  left: 50%;
+  bottom: max(30px, env(safe-area-inset-bottom));
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100vw - 40px);
+  padding: 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--material-thick);
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: nowrap;
+  box-shadow: var(--shadow-md);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  transform: translateX(-50%);
+  animation: onboarding-toast-in 220ms var(--ease);
+}
+
+.onboarding-toast svg {
+  flex: none;
+  color: var(--green);
+}
+
+@keyframes onboarding-toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+/* ---------- 窄屏适配（375 / 390 手机） ---------- */
+
+@media (max-width: 380px) {
+  .onboarding-panel {
+    padding-right: max(16px, env(safe-area-inset-right));
+    padding-left: max(16px, env(safe-area-inset-left));
+  }
+
+  .onboarding-title {
+    font-size: 27px;
+  }
+
+  .onboarding-code-value {
+    gap: 5px;
+    font-size: 23px;
+  }
+
+  .onboarding-code-value span,
+  .onboarding-code-value em {
+    height: 48px;
+    border-radius: 10px;
+  }
+
+  .onboarding-pair {
+    margin-top: 12px;
+  }
+}
+
+/* 矮屏（iPhone SE 667 / 桌面矮窗口）：收紧纵向留白，主按钮尽量落在首屏内 */
+@media (max-height: 700px) {
+  .onboarding-topbar {
+    min-height: 44px;
+    padding-top: max(4px, env(safe-area-inset-top));
+  }
+
+  .onboarding-pair {
+    margin-top: 6px;
+    height: 80px;
+  }
+
+  .onboarding-eyebrow {
+    margin-top: 10px;
+  }
+
+  .onboarding-title {
+    margin-top: 6px;
+    font-size: 26px;
+  }
+
+  .onboarding-sub {
+    margin-top: 8px;
+    font-size: 12.5px;
+    line-height: 1.55;
+  }
+
+  .onboarding-card {
+    margin-top: 14px;
+  }
+
+  .onboarding-card-head {
+    padding: 10px 14px;
+  }
+
+  .onboarding-row {
+    padding: 8px 0;
+  }
+
+  .onboarding-card-note {
+    padding: 8px 14px;
+  }
+
+  .onboarding-code-card,
+  .onboarding-steps-card,
+  .onboarding-enter-card {
+    margin-top: 12px;
+    padding: 12px 14px;
+  }
+
+  .onboarding-code-input {
+    height: 54px;
+    font-size: 24px;
+  }
+
+  .onboarding-actions {
+    padding-top: 6px;
+  }
+
+  .onboarding-skip-hint,
+  .onboarding-footnote {
+    margin-top: 7px;
+  }
+}
+
+/* 桌面端：内容仍是单列 440px，但整块在窗口里纵向居中，
+   看起来像一面克制的「首屏面板」，而不是一条贴顶的手机流。 */
+@media (min-width: 920px) {
+  .onboarding-screen {
+    flex: 0 0 auto;
+    min-height: 0;
+    margin-block: auto;
+  }
+}
+
+@media (min-width: 920px) and (min-height: 760px) {
+  .onboarding-topbar {
+    padding-top: 18px;
+  }
+
+  .onboarding-pair {
+    margin-top: 28px;
+  }
+
+  .onboarding-card {
+    margin-top: 26px;
+  }
+
+  .onboarding-btn {
+    min-height: 52px;
+  }
+}
+
+/* ============================================================
+   手机排版收口（2026-11-26）
+   ------------------------------------------------------------
+   首屏三步在手机上重新排过：
+   · 输入邀请码：说明行 + 右上角「粘贴」、更大的输入框、跟随键盘的底部主操作；
+   · 等待绑定：6 个码格子（点一下复制）+ 复制邀请语 / 复制邀请码；
+   · 成功页：不变。
+   这里只做手机尺寸下的间距与字号，桌面（≥920px）保持原来的单列 440 面板。
+   ============================================================ */
+
+@media (max-width: 919px) {
+  .onboarding-panel {
+    padding-right: max(16px, env(safe-area-inset-right));
+    padding-left: max(16px, env(safe-area-inset-left));
+  }
+
+  .onboarding-eyebrow {
+    margin-top: 14px;
+  }
+
+  .onboarding-title {
+    margin-top: 8px;
+    font-size: 27px;
+    line-height: 1.22;
+  }
+
+  .onboarding-sub {
+    margin-top: 9px;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  /* 输入邀请码：卡片是这一屏唯一的主操作，留足上下呼吸，但不浪费纵向空间。 */
+  .onboarding-enter-card {
+    margin-top: 16px;
+    padding: 14px;
+  }
+
+  .onboarding-enter-card .onboarding-code-input {
+    height: 58px;
+    font-size: 25px;
+  }
+
+  .onboarding-enter-card .onboarding-btn {
+    min-height: 50px;
+    margin-top: 12px;
+    font-size: 15px;
+  }
+
+  .onboarding-enter-card .invite-code-field {
+    margin-top: 0;
+  }
+
+  /* 等待绑定：6 格码的可点区域再大一点，格子之间不会挤。 */
+  .onboarding-code-card {
+    margin-top: 14px;
+    padding: 13px;
+  }
+
+  .onboarding-code-head {
+    font-size: 11.5px;
+  }
+
+  .onboarding-code-value span,
+  .onboarding-code-value em {
+    height: 50px;
+    border-radius: 11px;
+    font-size: 26px;
+  }
+
+  .onboarding-code-hint {
+    margin-top: 8px;
+    font-size: 11px;
+  }
+
+  .onboarding-btn.is-compact {
+    min-height: 48px;
+    font-size: 14.5px;
+  }
+
+  .onboarding-btn-quiet {
+    min-height: 40px;
+    font-size: 13px;
+  }
+
+  /* 步骤说明在手机上不再需要一条条展开；行距收紧一档。 */
+  .onboarding-steps-card {
+    margin-top: 12px;
+    padding: 12px 13px;
+  }
+
+  .onboarding-step {
+    padding: 6px 0;
+  }
+}
+
+/* 输入邀请码页的「没有邀请码？」说明：手机上空出来的中部变成可读的指路，
+   桌面保持同一张卡（宽度在 440px 面板内，不影响原来的单列节奏）。 */
+.onboarding-enter-help {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px dashed var(--line-strong, var(--line));
+  border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+  text-align: left;
+}
+
+.onboarding-enter-help b {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.onboarding-enter-help span {
+  display: block;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+@media (max-width: 919px) {
+  .onboarding-enter-help {
+    margin-top: 12px;
+    padding: 12px 13px;
+  }
+
+  .onboarding-enter-help span {
+    font-size: 12px;
+  }
+}

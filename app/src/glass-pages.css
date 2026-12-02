@@ -1,0 +1,487 @@
+/**
+ * 毛玻璃主题 · 二级页面覆盖层（由 glass-pages 维护）。
+ *
+ * 规则约定见 dsh-scratchpad/glass-theme-contract.md：
+ * - 所有规则以 `:root[data-skin="glass"]` 开头（深色写「媒体查询 + data-appearance=dark」两套）；
+ * - 只覆盖页面级显式不透明/硬编码颜色，不重写 glass.css 已覆盖的外壳/聊天/弹窗等；
+ * - 加载顺序在 glass.css 之后、device.css 之前。
+ *
+ * 覆盖范围：朋友圈 / 附近的人 / 提醒中心 / 小程序（含游戏页）/ 表情面板与表情工坊 /
+ * 文件预览 / 通话浮层 / 举报与审核等二级弹窗内部。
+ *
+ * 实现方式：浅色玻璃的卡片渐变、边缘、阴影先定义成本文件自己的局部变量，
+ * 深色的两套选择器只覆盖这些变量，不把页面规则写两遍；其余颜色一律走
+ * glass.css 的 token（--surface / --line / --glass-edge / --material-*），
+ * 这样低端机由 glass.css 把 token 换成不透明底时，二级页面会一起降级。
+ */
+
+/* ============================================================
+   1. 二级页面局部 token（浅色玻璃）
+   ============================================================ */
+
+:root[data-skin="glass"] {
+  /* 正文卡片：顶部略亮、底部略透的磨砂面 */
+  --gp-card-a: rgba(255, 255, 255, 0.58);
+  --gp-card-b: rgba(255, 255, 255, 0.42);
+  --gp-card-edge: var(--glass-edge-soft);
+  --gp-card-shadow:
+    0 14px 34px rgba(17, 19, 24, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.62);
+  --gp-card-shadow-hover:
+    0 18px 44px rgba(17, 19, 24, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72);
+
+  /* 贴边工具条 / 分段控件 */
+  --gp-bar-shadow:
+    0 10px 28px rgba(17, 19, 24, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  --gp-chip-bg: rgba(255, 255, 255, 0.78);
+  --gp-chip-shadow:
+    0 1px 2px rgba(17, 19, 24, 0.06),
+    0 3px 10px rgba(17, 19, 24, 0.06);
+
+  /* 表单 / 输入 */
+  --gp-input-bg: rgba(255, 255, 255, 0.5);
+  --gp-input-edge: var(--glass-edge-soft);
+
+  /* 悬浮层（表情面板） */
+  --gp-float-a: rgba(255, 255, 255, 0.74);
+  --gp-float-b: rgba(255, 255, 255, 0.56);
+  --gp-float-shadow:
+    0 24px 64px rgba(17, 19, 24, 0.16),
+    0 4px 14px rgba(17, 19, 24, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+
+  /* 滚动条 */
+  --gp-scroll-thumb: rgba(96, 99, 106, 0.26);
+  --gp-scroll-thumb-hover: rgba(96, 99, 106, 0.44);
+
+  /* 暗色场景（文件预览 / 通话浮层，深浅两种外观下都是暗底） */
+  --gp-dark-veil: rgba(10, 11, 13, 0.82);
+  --gp-dark-veil-2: rgba(5, 6, 7, 0.92);
+  --gp-dark-panel: rgba(15, 16, 18, 0.6);
+  --gp-dark-input: rgba(20, 21, 24, 0.72);
+  --gp-dark-edge: rgba(255, 255, 255, 0.12);
+  --gp-dark-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+/* ============================================================
+   2. 深色玻璃：跟随系统
+   ============================================================ */
+
+@media (prefers-color-scheme: dark) {
+  :root[data-skin="glass"]:not([data-appearance="light"]) {
+    --gp-card-a: rgba(255, 255, 255, 0.09);
+    --gp-card-b: rgba(255, 255, 255, 0.045);
+    --gp-card-edge: var(--glass-edge-soft);
+    --gp-card-shadow:
+      0 14px 34px rgba(0, 0, 0, 0.32),
+      inset 0 1px 0 rgba(255, 255, 255, 0.09);
+    --gp-card-shadow-hover:
+      0 18px 44px rgba(0, 0, 0, 0.4),
+      inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    --gp-bar-shadow:
+      0 10px 28px rgba(0, 0, 0, 0.34),
+      inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    --gp-chip-bg: rgba(255, 255, 255, 0.16);
+    --gp-chip-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.3),
+      0 3px 10px rgba(0, 0, 0, 0.24);
+    --gp-input-bg: rgba(255, 255, 255, 0.07);
+    --gp-input-edge: var(--glass-edge-soft);
+    --gp-float-a: rgba(28, 28, 34, 0.82);
+    --gp-float-b: rgba(28, 28, 34, 0.68);
+    --gp-float-shadow:
+      0 24px 64px rgba(0, 0, 0, 0.5),
+      0 4px 14px rgba(0, 0, 0, 0.3),
+      inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    --gp-scroll-thumb: rgba(235, 235, 245, 0.24);
+    --gp-scroll-thumb-hover: rgba(235, 235, 245, 0.42);
+  }
+}
+
+/* ============================================================
+   2b. 深色玻璃：手动深色
+   ============================================================ */
+
+:root[data-skin="glass"][data-appearance="dark"] {
+  --gp-card-a: rgba(255, 255, 255, 0.09);
+  --gp-card-b: rgba(255, 255, 255, 0.045);
+  --gp-card-edge: var(--glass-edge-soft);
+  --gp-card-shadow:
+    0 14px 34px rgba(0, 0, 0, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  --gp-card-shadow-hover:
+    0 18px 44px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --gp-bar-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --gp-chip-bg: rgba(255, 255, 255, 0.16);
+  --gp-chip-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 3px 10px rgba(0, 0, 0, 0.24);
+  --gp-input-bg: rgba(255, 255, 255, 0.07);
+  --gp-input-edge: var(--glass-edge-soft);
+  --gp-float-a: rgba(28, 28, 34, 0.82);
+  --gp-float-b: rgba(28, 28, 34, 0.68);
+  --gp-float-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.5),
+    0 4px 14px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  --gp-scroll-thumb: rgba(235, 235, 245, 0.24);
+  --gp-scroll-thumb-hover: rgba(235, 235, 245, 0.42);
+}
+
+/* ============================================================
+   3. 页面骨架：二级页让出底色，直接透出全局极光玻璃墙
+   ============================================================ */
+
+:root[data-skin="glass"] .moments-view,
+:root[data-skin="glass"] .nearby-view,
+:root[data-skin="glass"] .miniapps-view {
+  background-color: transparent;
+}
+
+/* 手机端二级页和聊天区是同一层 fixed 浮层（device.css 里 .chat 也是 fixed），
+   页面底色透明后，下面原本被不透明页底挡住的活动聊天会被透视出来。
+   桌面端 moments.css 本来就会把它们隐藏，这里在玻璃主题下补齐所有二级页，
+   页面关闭（class 移除）后聊天区自动回来，不影响跳转和动画。 */
+:root[data-skin="glass"] .app-shell.moments-open .chat,
+:root[data-skin="glass"] .app-shell.nearby-open .chat,
+:root[data-skin="glass"] .app-shell.mini-open .chat {
+  display: none;
+}
+
+/* 小程序页原有的淡色环境光斑在玻璃主题下全部去掉，只留中性磨砂墙。 */
+:root[data-skin="glass"] .miniapps-view {
+  background-image: none;
+}
+
+/* ============================================================
+   4. 贴边工具条（朋友圈 / 附近的人 / 小程序）
+   保持原来的半透明 + backdrop-filter，只把描边和阴影换成玻璃语言。
+   ============================================================ */
+
+:root[data-skin="glass"] .moments-head,
+:root[data-skin="glass"] .nearby-head,
+:root[data-skin="glass"] .miniapps-head {
+  background: var(--material-bar);
+  border-bottom: 1px solid var(--glass-edge-soft);
+  box-shadow: var(--gp-bar-shadow);
+}
+
+/* ============================================================
+   5. 正文卡片：统一成「半透明磨砂面 + 1px 高光描边 + 柔和低对比阴影」
+   只改表面，不动布局 / 圆角 / 内部结构。
+   ============================================================ */
+
+:root[data-skin="glass"] .moments-hero,
+:root[data-skin="glass"] .moments-square-hero,
+:root[data-skin="glass"] .moment-card,
+:root[data-skin="glass"] .moments-empty,
+:root[data-skin="glass"] .moment-audience-panel,
+:root[data-skin="glass"] .nearby-location-card,
+:root[data-skin="glass"] .nearby-list,
+:root[data-skin="glass"] .nearby-error,
+:root[data-skin="glass"] .reminder-list,
+:root[data-skin="glass"] .reminder-publish,
+:root[data-skin="glass"] .reminder-form,
+:root[data-skin="glass"] .announcement-card,
+:root[data-skin="glass"] .anniversary-card,
+:root[data-skin="glass"] .priority-list,
+:root[data-skin="glass"] .moderation-card,
+:root[data-skin="glass"] .moderation-review-toggle,
+:root[data-skin="glass"] .moderation-empty,
+:root[data-skin="glass"] .mini-search,
+:root[data-skin="glass"] .mini-card,
+:root[data-skin="glass"] .mini-recent-card,
+:root[data-skin="glass"] .mini-game-main,
+:root[data-skin="glass"] .mini-leaderboard,
+:root[data-skin="glass"] .mini-about-card,
+:root[data-skin="glass"] .mini-friend,
+:root[data-skin="glass"] .mini-social-friends,
+:root[data-skin="glass"] .online-friends-panel,
+:root[data-skin="glass"] .online-action-card,
+:root[data-skin="glass"] .mini-challenge-game,
+:root[data-skin="glass"] .mini-empty,
+:root[data-skin="glass"] .miniapps-error,
+:root[data-skin="glass"] .sticker-pack-card,
+:root[data-skin="glass"] .sticker-settings-card {
+  background-color: transparent;
+  background-image: linear-gradient(180deg, var(--gp-card-a), var(--gp-card-b));
+  border-color: var(--gp-card-edge);
+  box-shadow: var(--gp-card-shadow);
+}
+
+/* 朋友圈未读审核卡 / 公告未读：保留蓝色提示描边，只换成玻璃上的柔和版本。 */
+:root[data-skin="glass"] .announcement-card.unread {
+  border-color: color-mix(in srgb, var(--blue) 26%, var(--gp-card-edge));
+}
+
+:root[data-skin="glass"] .announcement-card.unread:hover {
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--blue) 7%, var(--gp-card-a)),
+    color-mix(in srgb, var(--blue) 4%, var(--gp-card-b))
+  );
+  border-color: color-mix(in srgb, var(--blue) 38%, var(--gp-card-edge));
+}
+
+/* 附近的人：可见状态卡保留绿色语义，只把绿染进玻璃。 */
+:root[data-skin="glass"] .nearby-visibility {
+  background-image: linear-gradient(180deg, var(--gp-card-a), var(--gp-card-b));
+  border-color: var(--gp-card-edge);
+  box-shadow: var(--gp-card-shadow);
+}
+
+:root[data-skin="glass"] .nearby-visibility.visible {
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--green) 9%, var(--gp-card-a)),
+    color-mix(in srgb, var(--green) 5%, var(--gp-card-b))
+  );
+  border-color: color-mix(in srgb, var(--green) 30%, var(--gp-card-edge));
+}
+
+/* 小程序卡片 hover 时保留抬起阴影，但换成玻璃版本的柔和阴影。 */
+:root[data-skin="glass"] .mini-card:hover,
+:root[data-skin="glass"] .mini-recent-card:hover {
+  box-shadow: var(--gp-card-shadow-hover);
+}
+
+/* 小程序首页的大 Hero 是深色对比卡，玻璃下只把硬阴影换成柔光 + 一圈高光。 */
+:root[data-skin="glass"] .mini-hero {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 26px 70px rgba(11, 18, 32, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+/* Hero 里的白色主按钮改成轻微磨砂质感。 */
+:root[data-skin="glass"] .mini-hero-primary {
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+:root[data-skin="glass"] .mini-hero-primary:hover {
+  background: rgba(255, 255, 255, 0.98);
+}
+
+/* 游戏棋盘 / 棋子 / 2048 方块保留各自的不透明底色（可读性优先），
+   只把棋盘所在的主面板换成玻璃，棋盘本身和背景隔开。 */
+:root[data-skin="glass"] .mini-game-main .mini-game-toolbar {
+  position: relative;
+  z-index: 1;
+}
+
+/* ============================================================
+   6. 分段控件 / 小控件：选中项在玻璃上要有「抬起」的实感
+   ============================================================ */
+
+:root[data-skin="glass"] .moments-scope-switch button.active,
+:root[data-skin="glass"] .reminder-tab.active,
+:root[data-skin="glass"] .mini-category.active,
+:root[data-skin="glass"] .mini-rank-scope button.active,
+:root[data-skin="glass"] .moment-settings-tabs button.active,
+:root[data-skin="glass"] .sticker-tab.active,
+:root[data-skin="glass"] .sticker-studio-mode.active {
+  background: var(--gp-chip-bg);
+  box-shadow: var(--gp-chip-shadow);
+}
+
+/* 页面里的输入框（提醒发布 / 附近定位）：浅玻璃底 + 半透明描边。 */
+:root[data-skin="glass"] .reminder-publish input,
+:root[data-skin="glass"] .reminder-publish textarea,
+:root[data-skin="glass"] .reminder-form input[type="text"],
+:root[data-skin="glass"] .reminder-form input[type="datetime-local"],
+:root[data-skin="glass"] .reminder-form input:not([type]),
+:root[data-skin="glass"] .reminder-form textarea {
+  background: var(--gp-input-bg);
+  border-color: var(--gp-input-edge);
+}
+
+/* 附近的人：范围 chips 的选中态在玻璃上更实一点。 */
+:root[data-skin="glass"] .nearby-radius-chip.active {
+  background: var(--gp-chip-bg);
+  box-shadow: var(--gp-chip-shadow);
+}
+
+/* ============================================================
+   7. 表情面板（悬浮在聊天输入框上方）
+   面板本身原本就是 material-thick + blur，这里只换玻璃表面和高光边缘。
+   ============================================================ */
+
+:root[data-skin="glass"] .sticker-panel {
+  background: linear-gradient(180deg, var(--gp-float-a), var(--gp-float-b));
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--gp-float-shadow);
+}
+
+:root[data-skin="glass"] .sticker-canvas-frame {
+  border-color: var(--glass-edge-soft);
+  box-shadow: var(--gp-card-shadow);
+}
+
+/* 表情工坊里的画布预览 / 素材格：保持棋盘格，只加一层玻璃描边。 */
+:root[data-skin="glass"] .sticker-studio .sticker-pattern,
+:root[data-skin="glass"] .sticker-studio .sticker-emojis button {
+  border-color: var(--glass-edge-soft);
+}
+
+/* ============================================================
+   8. 文件预览（全屏暗色舞台）
+   维持暗色观感，但改成「透出背后极光墙的暗玻璃」；文档 / 表格内容本身
+   保持白底黑字，不参与玻璃化。
+   ============================================================ */
+
+:root[data-skin="glass"] .file-preview {
+  background: linear-gradient(180deg, var(--gp-dark-veil) 0%, var(--gp-dark-veil-2) 100%);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+:root[data-skin="glass"] .file-preview-stage.kind-pdf,
+:root[data-skin="glass"] .file-preview-stage.kind-docx {
+  background: var(--gp-dark-panel);
+  border: 1px solid var(--gp-dark-edge);
+}
+
+:root[data-skin="glass"] .file-preview-stage.kind-xlsx {
+  background: rgba(8, 12, 22, 0.42);
+  border: 1px solid var(--gp-dark-edge);
+}
+
+:root[data-skin="glass"] .xlsx-preview {
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.36),
+    0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+:root[data-skin="glass"] .file-preview-textbox {
+  background: var(--gp-dark-input);
+  border-color: var(--gp-dark-edge);
+  box-shadow: var(--gp-dark-shadow);
+}
+
+:root[data-skin="glass"] .file-preview-textbar {
+  background: rgba(255, 255, 255, 0.04);
+  border-bottom-color: var(--gp-dark-edge);
+}
+
+:root[data-skin="glass"] .file-preview-image,
+:root[data-skin="glass"] .file-preview-video {
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.36);
+}
+
+:root[data-skin="glass"] .file-preview-docx .docx-wrapper > section.docx {
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.36);
+}
+
+/* 预览顶栏：一层很淡的暗玻璃条，让文件名和操作按钮有承载面。 */
+:root[data-skin="glass"] .file-preview-head {
+  padding: 8px 10px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid var(--gp-dark-edge);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* ============================================================
+   9. 通话浮层
+   全屏通话保持暗色，但改成半透明暗玻璃；最小化浮窗是悬浮卡，
+   需要真正的 backdrop-filter 磨砂。
+   ============================================================ */
+
+:root[data-skin="glass"] .call-overlay {
+  background: rgba(10, 11, 13, 0.72);
+}
+
+:root[data-skin="glass"] .call-bg {
+  background:
+    radial-gradient(circle at 50% 22%, rgba(255, 255, 255, 0.08) 0, transparent 42%),
+    radial-gradient(circle at 18% 82%, rgba(255, 255, 255, 0.05) 0, transparent 40%),
+    linear-gradient(160deg, rgba(30, 31, 35, 0.8) 0%, rgba(17, 18, 22, 0.88) 100%);
+}
+
+:root[data-skin="glass"] .group-call-overlay {
+  background:
+    radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.06) 0, transparent 45%),
+    linear-gradient(160deg, rgba(26, 27, 31, 0.82) 0%, rgba(12, 13, 16, 0.9) 100%);
+}
+
+:root[data-skin="glass"] .call-overlay.minimized,
+:root[data-skin="glass"] .group-call-overlay.minimized {
+  background: rgba(12, 13, 16, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    0 24px 60px rgba(4, 5, 7, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+:root[data-skin="glass"] .call-local {
+  background: rgba(30, 31, 35, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+/* ============================================================
+   10. 举报 / 审核 / 二级弹窗内部（弹窗壳由 glass.css 负责）
+   ============================================================ */
+
+:root[data-skin="glass"] .reason-chip {
+  background: var(--gp-input-bg);
+  border-color: var(--glass-edge-soft);
+}
+
+:root[data-skin="glass"] .reason-chip.active {
+  border-color: color-mix(in srgb, var(--blue) 34%, transparent);
+  background: color-mix(in srgb, var(--blue) 14%, transparent);
+  color: var(--blue);
+}
+
+:root[data-skin="glass"] .form-error {
+  background: color-mix(in srgb, var(--red) 10%, transparent);
+  border-color: color-mix(in srgb, var(--red) 24%, transparent);
+  color: var(--danger);
+}
+
+:root[data-skin="glass"] .moderation-reason {
+  background: color-mix(in srgb, var(--orange) 12%, transparent);
+}
+
+/* 审核中心 / 举报弹窗里的文本域也走玻璃输入框。 */
+:root[data-skin="glass"] .modal-body .field textarea {
+  background: var(--gp-input-bg);
+  border-color: var(--gp-input-edge);
+}
+
+/* ============================================================
+   11. 滚动条 / 分隔线：在玻璃上仍然看得见
+   ============================================================ */
+
+:root[data-skin="glass"] ::-webkit-scrollbar-thumb {
+  background: var(--gp-scroll-thumb);
+}
+
+:root[data-skin="glass"] ::-webkit-scrollbar-thumb:hover {
+  background: var(--gp-scroll-thumb-hover);
+}
+
+:root[data-skin="glass"] ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* 页面内部分隔线统一换成玻璃边缘色，避免深色描边在磨砂面上显得脏。 */
+:root[data-skin="glass"] .nearby-person,
+:root[data-skin="glass"] .mini-leaderboard-head,
+:root[data-skin="glass"] .sticker-studio-section + .sticker-studio-section {
+  border-bottom-color: var(--gp-card-edge);
+  border-top-color: var(--gp-card-edge);
+}

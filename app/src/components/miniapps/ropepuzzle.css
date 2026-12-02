@@ -1,0 +1,1071 @@
+/* ============================================================
+   泡泡小游戏 · 割绳子 / 汉诺塔
+   所有类名以 rp- 开头；颜色、圆角、阴影优先使用 theme.css 的语义 token。
+   交互按钮统一 >= 44px；画布与 SVG 均按容器宽度自适应，不产生横向溢出。
+   ============================================================ */
+
+.rp-game {
+  --rp-accent: var(--blue);
+  --rp-panel: var(--surface-2);
+  --rp-line: var(--line);
+  --rp-radius: 16px;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: var(--ink);
+  font-family: var(--font);
+  overflow-x: clip;
+  padding-bottom: max(4px, env(safe-area-inset-bottom));
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+.rp-game *,
+.rp-game *::before,
+.rp-game *::after {
+  box-sizing: border-box;
+}
+
+.rp-game button {
+  font-family: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.rp-game button:focus-visible,
+.rp-hanoi-svg:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.rp-game button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.rp-mono {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+/* ---------- 顶部工具条 ---------- */
+
+.rp-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.rp-heading {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.rp-heading b {
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rp-eyebrow {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted-2);
+}
+
+.rp-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
+  min-width: 0;
+}
+
+.rp-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  max-width: 100%;
+  border-radius: 13px;
+  background: var(--fill-2);
+  min-width: 0;
+}
+
+.rp-tab {
+  appearance: none;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 550;
+  white-space: nowrap;
+  transition:
+    background var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
+}
+
+.rp-tab:hover {
+  color: var(--ink);
+}
+
+.rp-tab.rp-is-active {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 650;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.08),
+    0 3px 8px rgba(0, 0, 0, 0.06);
+}
+
+.rp-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 13px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
+}
+
+.rp-btn:hover {
+  background: var(--fill-1);
+  border-color: var(--line-strong);
+}
+
+.rp-btn:active {
+  transform: scale(0.97);
+}
+
+.rp-btn-primary {
+  background: var(--blue);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 6px 16px -8px rgba(0, 122, 255, 0.8);
+}
+
+.rp-btn-primary:hover {
+  background: var(--blue-hover);
+  border-color: transparent;
+}
+
+/* ---------- HUD / 记录 ---------- */
+
+.rp-hud {
+  display: grid;
+  gap: 1px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.rp-hud-four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.rp-hud-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 10px;
+  background: var(--surface-2);
+}
+
+.rp-hud-item small {
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--muted-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rp-hud-item b {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rp-hud-item b em {
+  font-style: normal;
+  font-size: 10.5px;
+  font-weight: 550;
+  color: var(--muted-2);
+}
+
+.rp-record {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 3px 14px;
+  margin-top: -2px;
+  padding: 0 2px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.rp-record b {
+  color: var(--ink-soft);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.rp-record-sep {
+  margin: 0 5px;
+  font-style: normal;
+  color: var(--muted-2);
+}
+
+/* ---------- 割绳子舞台 ---------- */
+
+.rp-cut-stage {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: 420px;
+  margin-inline: auto;
+  aspect-ratio: 2 / 3;
+  border-radius: 26px;
+  overflow: hidden;
+  background: #211a37;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    0 26px 60px -34px rgba(21, 12, 40, 0.8),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.045);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.rp-cut-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.rp-cut-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: -2px 0 0;
+  padding: 9px 11px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: var(--fill-1);
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+
+.rp-cut-hint > svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+.rp-cut-hint span {
+  min-width: 0;
+}
+
+.rp-cut-hint.rp-is-open {
+  border-color: rgba(255, 193, 92, 0.45);
+  background: rgba(255, 193, 92, 0.12);
+  color: var(--ink-soft);
+}
+
+.rp-cut-hint.rp-is-warn {
+  border-color: rgba(255, 59, 48, 0.35);
+  background: rgba(255, 59, 48, 0.1);
+  color: var(--ink-soft);
+}
+
+/* ---------- 关卡选择 ---------- */
+
+.rp-levelbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  min-width: 0;
+}
+
+.rp-levelbar-label {
+  flex: 0 0 auto;
+  font-size: 9.5px;
+  font-weight: 650;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted-2);
+}
+
+.rp-levels {
+  flex: 1 1 240px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(44px, 1fr));
+  gap: 5px;
+  min-width: 0;
+}
+
+.rp-level-btn {
+  position: relative;
+  appearance: none;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
+}
+
+.rp-level-btn:hover {
+  border-color: var(--line-strong);
+  background: var(--fill-1);
+}
+
+.rp-level-btn:active {
+  transform: scale(0.96);
+}
+
+.rp-level-btn.rp-is-done::after {
+  content: "";
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--rp-accent, var(--yellow));
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+.rp-level-btn.rp-is-active {
+  border-color: transparent;
+  background: var(--blue);
+  color: #fff;
+  box-shadow: 0 6px 14px -8px rgba(0, 122, 255, 0.9);
+}
+
+.rp-level-btn.rp-is-active.rp-is-done::after {
+  background: #fff;
+  box-shadow: 0 0 0 2px var(--blue);
+}
+
+/* ---------- 结果弹层 ---------- */
+
+.rp-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(18, 13, 30, 0.58);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  animation: rp-fade-in 180ms var(--ease);
+}
+
+.rp-overlay-page {
+  z-index: 30;
+  border-radius: 24px;
+}
+
+.rp-overlay-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: min(300px, 100%);
+  max-height: 100%;
+  padding: 18px 16px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-lg);
+  animation: rp-rise-in 240ms var(--ease);
+  scrollbar-width: none;
+}
+
+.rp-overlay-card::-webkit-scrollbar {
+  display: none;
+}
+
+.rp-win-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 26%, rgba(255, 255, 255, 0.75), transparent 42%),
+    linear-gradient(145deg, #ffd166, #ff9f43);
+  color: #7a3d00;
+  box-shadow:
+    0 10px 22px -10px rgba(255, 159, 67, 0.9),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+  animation: rp-pop 420ms var(--ease);
+}
+
+.rp-lost-icon {
+  background:
+    radial-gradient(circle at 34% 26%, rgba(255, 255, 255, 0.6), transparent 42%),
+    linear-gradient(145deg, #d6d6dd, #b3b3bd);
+  color: #3a3a3c;
+  box-shadow: 0 10px 22px -12px rgba(60, 60, 67, 0.5);
+}
+
+.rp-overlay-title {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.rp-overlay-sub {
+  margin: -3px 0 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--muted);
+  text-align: center;
+}
+
+.rp-overlay-hint {
+  width: 100%;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--fill-1);
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+.rp-win-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+  margin-top: 2px;
+}
+
+.rp-win-grid > span {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  padding: 7px 9px;
+  border-radius: 10px;
+  background: var(--fill-1);
+}
+
+.rp-win-grid small {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--muted-2);
+  white-space: nowrap;
+}
+
+.rp-win-grid b {
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rp-newbest {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: rgba(255, 193, 92, 0.16);
+  color: #9a5b00;
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+
+.rp-overlay-actions {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  margin-top: 4px;
+}
+
+.rp-overlay-actions .rp-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 8px;
+}
+
+/* ---------- 汉诺塔 ---------- */
+
+.rp-hanoi-game {
+  position: relative;
+  --rp-hanoi-sky: #fbf6ec;
+  --rp-hanoi-wood: #c2915f;
+  --rp-hanoi-wood-dark: #a9794c;
+  --rp-hanoi-wood-light: #dcb98e;
+  --rp-hanoi-label: #9c7854;
+}
+
+.rp-hanoi-stage {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: 620px;
+  margin-inline: auto;
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  overflow: hidden;
+  background: var(--rp-hanoi-sky);
+  box-shadow:
+    0 24px 56px -36px rgba(80, 52, 24, 0.55),
+    var(--shadow-xs);
+}
+
+.rp-hanoi-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  aspect-ratio: 600 / 432;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+
+.rp-hanoi-svg:active {
+  cursor: grabbing;
+}
+
+.rp-hanoi-svg:focus-visible {
+  outline-offset: -3px;
+}
+
+.rp-hanoi-sky {
+  fill: var(--rp-hanoi-sky);
+}
+
+.rp-hanoi-glow {
+  fill: rgba(255, 204, 108, 0.16);
+}
+
+.rp-hanoi-base {
+  fill: var(--rp-hanoi-wood);
+}
+
+.rp-hanoi-base-shadow {
+  fill: rgba(92, 57, 28, 0.22);
+}
+
+.rp-hanoi-base-shine {
+  fill: rgba(255, 248, 232, 0.28);
+}
+
+.rp-hanoi-pole {
+  fill: var(--rp-hanoi-wood);
+}
+
+.rp-hanoi-cap {
+  fill: var(--rp-hanoi-wood-light);
+  stroke: var(--rp-hanoi-wood-dark);
+  stroke-width: 1.6;
+}
+
+.rp-hanoi-foot {
+  fill: rgba(121, 80, 42, 0.16);
+}
+
+.rp-hanoi-band {
+  fill: transparent;
+  transition: fill 140ms var(--ease);
+}
+
+.rp-hanoi-peg.rp-is-active .rp-hanoi-band {
+  fill: rgba(255, 193, 92, 0.22);
+}
+
+.rp-hanoi-peg.rp-is-goal .rp-hanoi-band {
+  fill: rgba(94, 140, 255, 0.07);
+}
+
+.rp-hanoi-peg.rp-is-goal.rp-is-active .rp-hanoi-band {
+  fill: rgba(255, 193, 92, 0.26);
+}
+
+.rp-hanoi-label {
+  fill: var(--rp-hanoi-label);
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-anchor: middle;
+}
+
+.rp-hanoi-goal-dot {
+  fill: var(--blue);
+  opacity: 0.7;
+}
+
+.rp-hanoi-target {
+  fill: rgba(255, 193, 92, 0.2);
+  stroke: rgba(240, 163, 38, 0.55);
+  stroke-width: 2;
+  stroke-dasharray: 9 9;
+  animation: rp-dash 1.6s linear infinite;
+}
+
+.rp-hanoi-disk {
+  transition: transform 180ms var(--ease);
+  will-change: transform;
+}
+
+.rp-hanoi-float {
+  pointer-events: none;
+  filter: drop-shadow(0 16px 14px rgba(78, 48, 20, 0.3));
+}
+
+.rp-hanoi-disk-shadow {
+  fill: rgba(92, 57, 28, 0.2);
+}
+
+.rp-hanoi-disk-body {
+  stroke: rgba(80, 36, 22, 0.22);
+  stroke-width: 1.4;
+}
+
+.rp-hanoi-disk-edge {
+  fill: rgba(90, 38, 20, 0.14);
+}
+
+.rp-hanoi-disk-shine {
+  fill: rgba(255, 255, 255, 0.42);
+}
+
+.rp-hanoi-rivet {
+  fill: rgba(255, 255, 255, 0.62);
+}
+
+.rp-hanoi-disk.rp-is-selected {
+  filter: drop-shadow(0 8px 10px rgba(90, 52, 20, 0.35));
+}
+
+.rp-hanoi-disk.rp-is-selected .rp-hanoi-disk-body {
+  stroke: rgba(255, 255, 255, 0.85);
+  stroke-width: 2;
+}
+
+.rp-hanoi-peg.rp-is-shake {
+  animation: rp-shake 380ms var(--ease);
+}
+
+.rp-hanoi-rules {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 14px;
+  margin: -2px 0 0;
+  padding: 0 2px;
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.rp-hanoi-rule {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.rp-hanoi-chip {
+  flex: 0 0 auto;
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+}
+
+.rp-hanoi-chip-pink {
+  background: #ff8fab;
+}
+
+.rp-hanoi-chip-mint {
+  background: #6fd9b0;
+}
+
+.rp-hanoi-chip-blue {
+  background: #7fa8ff;
+}
+
+.rp-hanoi-stage.rp-is-won,
+.rp-hanoi-svg.rp-is-won {
+  cursor: default;
+}
+
+/* ---------- 底部说明 ---------- */
+
+.rp-foot {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 0;
+  padding: 0 2px;
+  font-size: 10.5px;
+  line-height: 1.62;
+  color: var(--muted);
+}
+
+.rp-foot > svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+.rp-foot span {
+  min-width: 0;
+}
+
+/* ---------- 响应式 ---------- */
+
+@media (max-width: 760px) {
+  .rp-game {
+    gap: 10px;
+  }
+
+  .rp-cut-stage {
+    border-radius: 22px;
+  }
+
+  .rp-hanoi-stage {
+    border-radius: 20px;
+  }
+
+  .rp-overlay {
+    padding: 12px;
+  }
+
+  .rp-overlay-card {
+    gap: 7px;
+    padding: 14px 12px;
+    border-radius: 18px;
+  }
+
+  .rp-win-icon {
+    width: 46px;
+    height: 46px;
+  }
+
+  .rp-overlay-title {
+    font-size: 17px;
+  }
+
+  .rp-win-grid > span {
+    padding: 6px 8px;
+  }
+}
+
+@media (max-width: 430px) {
+  .rp-heading b {
+    font-size: 13.5px;
+  }
+
+  .rp-eyebrow {
+    font-size: 8px;
+  }
+
+  .rp-btn {
+    padding: 0 10px;
+    font-size: 11.5px;
+  }
+
+  .rp-tab {
+    padding: 0 10px;
+    font-size: 12px;
+  }
+
+  .rp-hud-item {
+    padding: 7px 6px;
+  }
+
+  .rp-hud-item b {
+    font-size: 13.5px;
+  }
+
+  .rp-hud-item small {
+    font-size: 8.5px;
+    letter-spacing: 0.02em;
+  }
+
+  .rp-record {
+    font-size: 10px;
+  }
+
+  .rp-cut-hint {
+    padding: 8px 9px;
+    font-size: 10.5px;
+  }
+
+  .rp-hanoi-rules {
+    font-size: 10px;
+    gap: 5px 10px;
+  }
+
+  .rp-foot {
+    font-size: 10px;
+  }
+
+  .rp-level-btn {
+    font-size: 12px;
+  }
+
+  .rp-overlay-card {
+    width: min(280px, 100%);
+  }
+
+  .rp-win-grid b {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 360px) {
+  .rp-toolbar {
+    gap: 6px;
+  }
+
+  .rp-hud-item b {
+    font-size: 12.5px;
+  }
+
+  .rp-hud-item small {
+    font-size: 8px;
+  }
+
+  .rp-levels {
+    gap: 4px;
+  }
+
+  .rp-overlay {
+    padding: 8px;
+  }
+
+  .rp-overlay-card {
+    padding: 12px 10px;
+  }
+
+  .rp-overlay-actions {
+    gap: 6px;
+  }
+
+  .rp-overlay-actions .rp-btn {
+    font-size: 11px;
+  }
+}
+
+@media (max-height: 720px) {
+  .rp-game {
+    gap: 8px;
+  }
+
+  .rp-cut-stage {
+    max-width: min(100%, 360px);
+  }
+
+  .rp-overlay-card {
+    gap: 6px;
+    padding: 13px 11px;
+  }
+
+  .rp-win-icon {
+    width: 42px;
+    height: 42px;
+  }
+
+  .rp-overlay-title {
+    font-size: 16px;
+  }
+
+  .rp-cut-hint {
+    padding: 7px 9px;
+  }
+}
+
+/* ---------- 深色模式 ---------- */
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-appearance="light"]) .rp-hanoi-game {
+    --rp-hanoi-sky: #241d33;
+    --rp-hanoi-wood: #a97a4e;
+    --rp-hanoi-wood-dark: #7f5a36;
+    --rp-hanoi-wood-light: #c79b6c;
+    --rp-hanoi-label: #c2a077;
+  }
+
+  :root:not([data-appearance="light"]) .rp-hanoi-glow {
+    fill: rgba(255, 202, 104, 0.1);
+  }
+
+  :root:not([data-appearance="light"]) .rp-newbest {
+    background: rgba(255, 193, 92, 0.18);
+    color: #ffd98a;
+  }
+
+  :root:not([data-appearance="light"]) .rp-hanoi-peg.rp-is-goal .rp-hanoi-band {
+    fill: rgba(122, 162, 255, 0.08);
+  }
+}
+
+:root[data-appearance="dark"] .rp-hanoi-game {
+  --rp-hanoi-sky: #241d33;
+  --rp-hanoi-wood: #a97a4e;
+  --rp-hanoi-wood-dark: #7f5a36;
+  --rp-hanoi-wood-light: #c79b6c;
+  --rp-hanoi-label: #c2a077;
+}
+
+:root[data-appearance="dark"] .rp-hanoi-glow {
+  fill: rgba(255, 202, 104, 0.1);
+}
+
+:root[data-appearance="dark"] .rp-newbest {
+  background: rgba(255, 193, 92, 0.18);
+  color: #ffd98a;
+}
+
+:root[data-appearance="dark"] .rp-hanoi-peg.rp-is-goal .rp-hanoi-band {
+  fill: rgba(122, 162, 255, 0.08);
+}
+
+/* ---------- 动效 ---------- */
+
+@keyframes rp-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes rp-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes rp-pop {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.4;
+  }
+  70% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes rp-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+@keyframes rp-dash {
+  to {
+    stroke-dashoffset: -36;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rp-game *,
+  .rp-game *::before,
+  .rp-game *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}

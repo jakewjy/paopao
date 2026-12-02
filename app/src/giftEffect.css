@@ -1,0 +1,2985 @@
+/* ============================================================
+   giftEffect.css · 送礼特效（每件礼物一套专属舞台）
+   ------------------------------------------------------------
+   需求原话：「送礼物时加入特效，每一个礼物应该有不一样的特效；贵的礼物送出的
+   礼物应该更加华丽一点；每一个的设计应该都不一样。」
+   规格唯一来源：app/src/giftEffectSpec.ts（档位 / 时长 / 粒子 / 旁白）。
+   组件：app/src/components/GiftEffect.tsx（冻结的舞台 DOM 与 data-testid）。
+
+   动效语言 2.0（design-proposal/effects-v2/DESIGN.md §C，2026-11-30）：
+   - 缓动一律走 effects.css 的 --fx-* token（本文件不再私造 cubic-bezier）；
+   - 光柱（rays）改半透明渐变光束、软边、慢速旋转；backdrop 晕染浓度 −20%；
+   - 卡片弹簧入场 ≤480ms（--fx-spring / --fx-slow）、统一 300ms 淡出退场；
+   - 卡片 / 光环等「卡纸感」描边柔化；每件礼物配色 ≤2 色相 + 白 / 金。
+
+   本文件只负责「长什么样、怎么动」，分四层：
+   1. 浮层骨架：backdrop 压暗 + 主色晕染 → 光柱（tier ≥ 3）→ canvas 粒子
+      → stage（礼物专属舞台）→ card（礼物名 / 旁白 / 祝福语 / 亲密度）；
+   2. 十套舞台：daisy 花瓣绽开 / candy 糖纸弹开 / milktea 杯子落下冒热气 /
+      rose 花瓣层层打开 / cake 蛋糕升起点蜡烛 / firework 天际线上升空 /
+      heartbox 盒盖弹开喷爱心 / teddy 小熊蹦出来挥手 / castle 三塔城堡升起 /
+      promise 光柱光环钻戒旋转 —— 元素结构、动画路径、配色都各自独立，
+      没有一套通用动画被复用两次；
+   3. 卡片：毛玻璃暗底，深色浅色主题都成立（演出本身是「影院感」，刻意不跟主题走）；
+   4. 兜底：减少动效（.is-reduced / prefers-reduced-motion）→ 只留静态构图；
+      窄屏 / 矮屏 → 舞台等比缩小、卡片贴底，不遮挡跳过按钮。
+
+   元素约定：所有被动画的元素，**自然状态就是演出结束后的最终造型**，
+   关键帧只负责「从哪里来」。这样 reduced-motion 关掉动画后，画面仍是完整构图。
+   加载顺序：main.tsx 里跟在 gift.css 之后（它要能覆盖 .gift-* 的通用规则）。
+   ============================================================ */
+
+/* ---------- 0. 浮层骨架 ---------- */
+
+.gift-fx {
+  /* 2026-11-30：真送出的特效在「聊天页」里播（定位到聊天面板），
+     只有从送礼弹窗点「预览特效」时才全屏盖住弹窗（见下方 .is-preview）。 */
+  position: absolute;
+  inset: 0;
+  z-index: 26;
+  --fx-stage-scale: 1.26;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  isolation: isolate;
+  user-select: none;
+  cursor: default;
+  animation: gift-fx-in var(--fx-fast) var(--fx-ease) both;
+  --fx-stage-scale: 1;
+}
+
+.gift-fx.is-leaving {
+  /* 统一 300ms 淡出（缓动走共享 --fx-exit）；组件仍按 GIFT_EFFECT_EXIT_MS(460ms)
+     的挂载窗口卸载，多出的时间只是等淡出播完，不改任何 TS 常量。 */
+  animation: gift-fx-out 300ms var(--fx-exit) forwards;
+}
+
+@keyframes gift-fx-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes gift-fx-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* 压暗层：主色在中心晕开，四周收暗；贵的礼物 --fx-scrim 更大，舞台更突出。
+   设计契约 §C：晕染浓度比旧版下调约 20% —— 主色晕染 26%→21%、底色晕染
+   14%→11%、四周压暗 0.34→0.27，scrim 本体 ×0.8（规格表不动，只在这里折算）。 */
+.gift-fx-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(
+      circle at 50% 44%,
+      color-mix(in srgb, var(--fx-accent, #c9a227) 21%, transparent) 0%,
+      transparent 54%
+    ),
+    radial-gradient(
+      circle at 50% 120%,
+      color-mix(in srgb, var(--fx-tint, #fff8dc) 11%, transparent) 0%,
+      transparent 40%
+    ),
+    radial-gradient(circle at 50% 46%, transparent 26%, rgb(0 0 0 / 0.27) 100%),
+    rgb(4 5 9 / calc(var(--fx-scrim, 0.66) * 0.8));
+  backdrop-filter: blur(12px) saturate(112%);
+  -webkit-backdrop-filter: blur(12px) saturate(112%);
+  animation: gift-fx-backdrop 700ms var(--fx-ease) both;
+}
+
+@keyframes gift-fx-backdrop {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* 光柱层：只有 tier ≥ 3 的礼物渲染（组件按档位决定插不插这个节点）。
+   设计契约 §C：半透明渐变光束 —— 每道光两侧透明、中心 28% 主色，
+   软边 + 慢速旋转，替代旧版 4° 硬切角的实心扇形。 */
+.gift-fx-rays {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 46%;
+  width: 170vmax;
+  height: 170vmax;
+  margin: -85vmax 0 0 -85vmax;
+  pointer-events: none;
+  opacity: 0.5;
+  background: repeating-conic-gradient(
+    from 0deg,
+    transparent 0deg 8deg,
+    color-mix(in srgb, var(--fx-accent, #c9a227) 28%, transparent) 15deg,
+    transparent 22deg 30deg
+  );
+  mask: radial-gradient(
+    circle,
+    rgb(0 0 0 / 0.9) 0%,
+    rgb(0 0 0 / 0.45) 34%,
+    transparent 66%
+  );
+  -webkit-mask: radial-gradient(
+    circle,
+    rgb(0 0 0 / 0.9) 0%,
+    rgb(0 0 0 / 0.45) 34%,
+    transparent 66%
+  );
+  mix-blend-mode: screen;
+  animation: gift-fx-rays-in 900ms var(--fx-ease) both;
+}
+
+.gift-fx[data-tier="3"] .gift-fx-rays {
+  opacity: 0.5;
+}
+
+.gift-fx[data-tier="4"] .gift-fx-rays {
+  opacity: 0.72;
+}
+
+/* 光柱缓慢旋转：24s 一圈（比旧版 18s 更缓）；静态层 + 半透明旋转层叠加，
+   光束不会转得让人眼花。 */
+.gift-fx-rays::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: inherit;
+  opacity: 0.55;
+  animation: gift-fx-rays-spin 24s linear infinite;
+}
+
+@keyframes gift-fx-rays-in {
+  from {
+    opacity: 0;
+    transform: scale(0.72) rotate(-8deg);
+  }
+}
+
+@keyframes gift-fx-rays-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* 粒子画布：全屏铺满，不接收点击（点击穿透给浮层 = 跳过）。 */
+.gift-fx-canvas {
+  position: absolute;
+  z-index: 3; /* 粒子在舞台之上：烟花 / 城堡的夜空不透明，压住就什么都看不见 */
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* ---------- 1. 舞台容器 ---------- */
+
+.gift-fx-stage {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  transform: translateY(-4%) scale(var(--fx-stage-scale));
+  animation: gift-fx-stage-in 780ms var(--fx-ease) both;
+}
+
+/* ------------------------------------------------------------------
+   氛围层（2026-11-30 追加）：漂浮光斑 + 呼吸光晕 + 暗角。
+   档位越高光斑越多（1→9 颗 … 4→18 颗），颜色跟礼物主色 --fx-accent。
+   ------------------------------------------------------------------ */
+.gift-fx-ambient {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* 呼吸光晕：礼物主色在画面深处轻轻起伏，给舞台一点「有空气」的感觉。 */
+.gift-fx-ambient::before {
+  content: "";
+  position: absolute;
+  inset: -18%;
+  background: radial-gradient(
+    44% 40% at 50% 56%,
+    color-mix(in srgb, var(--fx-accent) 20%, transparent),
+    transparent 72%
+  );
+  animation: gift-fx-bloom 4.6s var(--fx-ease) infinite;
+}
+
+/* 暗角：把注意力收到中间，四周压下去一点，画面更「影厅」。 */
+.gift-fx-ambient::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    120% 92% at 50% 46%,
+    transparent 52%,
+    rgba(0, 0, 0, 0.3)
+  );
+}
+
+/* 漂浮光斑：每颗有自己的位置 / 大小 / 延迟 / 周期（inline 变量注入）。 */
+.gift-fx-ambient i {
+  position: absolute;
+  left: var(--bx, 50%);
+  top: var(--by, 50%);
+  width: var(--bs, 6px);
+  height: var(--bs, 6px);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.95) 0%,
+    color-mix(in srgb, var(--fx-accent) 70%, white) 40%,
+    transparent 72%
+  );
+  opacity: 0;
+  filter: blur(0.5px);
+  animation: gift-fx-bokeh var(--bt, 9s) var(--bd, 0s) ease-in-out infinite;
+}
+
+@keyframes gift-fx-bloom {
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.05);
+  }
+}
+
+@keyframes gift-fx-bokeh {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.7);
+  }
+  18% {
+    opacity: 0.55;
+  }
+  55% {
+    opacity: 0.7;
+  }
+  85% {
+    opacity: 0.25;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-42px) scale(1.15);
+  }
+}
+
+/* 减少动态效果：光斑静止但仍作为静态布景存在，光晕不再起伏。 */
+@media (prefers-reduced-motion: reduce) {
+  .gift-fx-ambient::before {
+    animation: none;
+    opacity: 0.6;
+  }
+
+  .gift-fx-ambient i {
+    animation: none;
+    opacity: 0.35;
+    transform: none;
+  }
+}
+
+html[data-perf="low"] .gift-fx-ambient::before,
+html[data-perf="low"] .gift-fx-ambient i {
+  animation: none;
+  opacity: 0.35;
+}
+
+/* 档位越高，舞台越大：贵的礼物「占满屏幕」。 */
+.gift-fx[data-tier="2"] {
+  --fx-stage-scale: 1.3;
+}
+
+.gift-fx[data-tier="3"] {
+  --fx-stage-scale: 1.32;
+}
+
+.gift-fx[data-tier="4"] {
+  --fx-stage-scale: 1.36;
+}
+
+/* 这两件是「铺满整屏」的布景（夜空 / 城市 / 城堡自带全屏构图）：
+   既不缩放也不做 translateY(-4%)——只要舞台整体上移，底部就会露出 4% 的
+   页面底色（夜空铺不满屏幕），所以直接把舞台钉在视口上。 */
+.gift-fx[data-gift-id="firework"] .gift-fx-stage,
+.gift-fx[data-gift-id="castle"] .gift-fx-stage {
+  --fx-stage-scale: 1;
+  transform: none;
+}
+
+@keyframes gift-fx-stage-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.fx {
+  position: relative;
+}
+
+/* ---------- 2. 卡片（礼物名 / 旁白 / 祝福语 / 亲密度） ---------- */
+
+.gift-fx-card {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  bottom: clamp(28px, 7vh, 84px);
+  width: min(360px, calc(100vw - 44px));
+  transform: translateX(-50%);
+  padding: 16px 20px 15px;
+  /* 边角柔化：圆角加大、hairline 描边减淡、去掉外圈 0 0 0 1px 的「卡纸」勾边。 */
+  border-radius: 26px;
+  border: 1px solid rgb(255 255 255 / 0.09);
+  background:
+    radial-gradient(
+      120% 120% at 50% -20%,
+      color-mix(in srgb, var(--fx-accent, #c9a227) 34%, transparent),
+      transparent 60%
+    ),
+    linear-gradient(160deg, rgb(26 24 34 / 0.86), rgb(11 10 16 / 0.92));
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.05) inset,
+    0 18px 48px -20px rgb(0 0 0 / 0.65);
+  backdrop-filter: blur(16px) saturate(120%);
+  -webkit-backdrop-filter: blur(16px) saturate(120%);
+  color: #fff;
+  text-align: center;
+  pointer-events: none;
+  /* 入场：弹簧落定 480ms（≤480ms，缓动走共享 --fx-spring）。 */
+  animation: gift-fx-card-in var(--fx-slow) 120ms var(--fx-spring) both;
+}
+
+@keyframes gift-fx-card-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 18px) scale(0.94);
+  }
+}
+
+.gift-fx-tier {
+  position: absolute;
+  left: 14px;
+  top: -11px;
+  padding: 3px 9px 4px;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--fx-accent, #c9a227) 82%, #fff),
+    var(--fx-accent, #c9a227)
+  );
+  color: #1a1206;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--fx-accent, #c9a227) 40%, transparent);
+}
+
+/* 档位角标：越高越亮（史诗档加一点呼吸光，和四档视觉层级一致）。 */
+.gift-fx-tier[data-tier="3"] {
+  box-shadow:
+    0 4px 14px color-mix(in srgb, var(--fx-accent, #c9a227) 55%, transparent),
+    0 0 0 1px rgb(255 255 255 / 0.24) inset;
+}
+
+.gift-fx-tier[data-tier="4"] {
+  animation: gift-fx-tier-shine 2.4s var(--fx-ease) infinite;
+}
+
+@keyframes gift-fx-tier-shine {
+  0%,
+  100% {
+    box-shadow:
+      0 4px 16px color-mix(in srgb, var(--fx-accent, #c9a227) 60%, transparent),
+      0 0 18px color-mix(in srgb, var(--fx-accent, #c9a227) 30%, transparent);
+  }
+  50% {
+    box-shadow:
+      0 4px 22px color-mix(in srgb, var(--fx-accent, #c9a227) 80%, transparent),
+      0 0 30px color-mix(in srgb, var(--fx-accent, #c9a227) 55%, transparent);
+  }
+}
+
+.gift-fx-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.gift-fx-emoji {
+  font-size: 28px;
+  line-height: 1;
+  filter: drop-shadow(0 3px 10px rgb(0 0 0 / 0.4));
+}
+
+.gift-fx-title {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+}
+
+.gift-fx-name {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1.15;
+}
+
+.gift-fx-effect {
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  color: color-mix(in srgb, var(--fx-accent, #c9a227) 78%, #fff);
+  font-weight: 600;
+}
+
+.gift-fx-line {
+  margin: 9px 0 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: rgb(255 255 255 / 0.7);
+}
+
+.gift-fx-note {
+  margin: 10px 0 0;
+  padding: 7px 12px;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.08);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+
+.gift-fx-meta {
+  margin: 10px 0 0;
+  font-size: 11.5px;
+  letter-spacing: 0.02em;
+  color: color-mix(in srgb, var(--fx-accent, #c9a227) 62%, #d8d3c6);
+}
+
+.gift-fx-skip {
+  pointer-events: auto;
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  min-width: 44px;
+  min-height: 26px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  background: rgb(255 255 255 / 0.08);
+  color: rgb(255 255 255 / 0.72);
+  font: inherit;
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background 0.16s var(--fx-ease),
+    color 0.16s var(--fx-ease),
+    border-color 0.16s var(--fx-ease);
+}
+
+.gift-fx-skip:hover,
+.gift-fx-skip:focus-visible {
+  background: rgb(255 255 255 / 0.16);
+  border-color: rgb(255 255 255 / 0.3);
+  color: #fff;
+  outline: none;
+}
+
+/* 预览态：多加一条顶部虚线，和「真的送出去了」区分开。 */
+.gift-fx.is-preview .gift-fx-card {
+  border-style: dashed;
+  border-color: rgb(255 255 255 / 0.2);
+}
+
+/* ============================================================
+   3. 十套舞台
+   ============================================================ */
+
+/* ---------- 3.1 小雏菊：花瓣依次绽开 → 花茎抽长 → 花粉飘散 ---------- */
+
+.fx-daisy {
+  width: 300px;
+  height: 300px;
+}
+
+.fx-daisy-glow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 300px;
+  height: 300px;
+  margin: -150px 0 0 -150px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgb(255 240 186 / 0.62) 0%,
+    rgb(255 240 186 / 0.18) 42%,
+    transparent 68%
+  );
+  opacity: 0.85;
+  transform: scale(1.04);
+  animation: fx-daisy-glow 1900ms var(--fx-ease) both;
+}
+
+@keyframes fx-daisy-glow {
+  from {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+}
+
+.fx-daisy-stem {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 7px;
+  height: 128px;
+  margin-left: -3.5px;
+  border-radius: 0 0 4px 4px;
+  background: linear-gradient(180deg, #9ac764 0%, #6d9a3f 62%, #4c7330 100%);
+  transform-origin: top center;
+  transform: scaleY(1);
+  animation: fx-daisy-stem 760ms 140ms var(--fx-ease) both;
+}
+
+@keyframes fx-daisy-stem {
+  from {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+}
+
+.fx-daisy-leaf {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 40px;
+  height: 16px;
+  border-radius: 50% 50% 50% 4px;
+  background: linear-gradient(120deg, #a8d46b, #5c8a35);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.18);
+  animation: fx-daisy-leaf 620ms var(--fx-ease) both;
+}
+
+.fx-daisy-leaf-l {
+  transform: translate(-46px, 54px) rotate(-18deg);
+  animation-delay: 380ms;
+}
+
+.fx-daisy-leaf-r {
+  transform: translate(4px, 84px) rotate(196deg);
+  animation-delay: 520ms;
+}
+
+@keyframes fx-daisy-leaf {
+  from {
+    opacity: 0;
+    transform: translate(0, 60px) rotate(0) scale(0.2);
+  }
+}
+
+.fx-daisy-bloom {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  animation:
+    fx-daisy-bloom-in 520ms 120ms var(--fx-ease) both,
+    fx-daisy-sway 1600ms 620ms var(--fx-ease) both;
+}
+
+@keyframes fx-daisy-bloom-in {
+  from {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+}
+
+@keyframes fx-daisy-sway {
+  0% {
+    transform: rotate(-4deg);
+  }
+  45% {
+    transform: rotate(3.4deg);
+  }
+  75% {
+    transform: rotate(-1.6deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+.fx-daisy-petal {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 26px;
+  height: 48px;
+  border-radius: 50% 50% 46% 46% / 62% 62% 38% 38%;
+  background: linear-gradient(180deg, #fffef8 0%, #fff6dc 58%, #f0dda6 100%);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.9) inset,
+    0 4px 10px rgb(120 90 20 / 0.16);
+  transform: translate(-50%, -50%) rotate(calc(var(--i) * 45deg)) translateY(-34px);
+  transform-origin: center center;
+  animation: fx-daisy-petal 640ms var(--fx-ease) both;
+  animation-delay: calc(220ms + var(--i) * 38ms);
+}
+
+@keyframes fx-daisy-petal {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(calc(var(--i) * 45deg - 22deg))
+      translateY(-6px) scale(0.15);
+  }
+}
+
+.fx-daisy-core {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 46px;
+  height: 46px;
+  margin: -23px 0 0 -23px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 30%, #ffe9a3, transparent 55%),
+    radial-gradient(circle, #ffd45a 0%, #e8a33d 74%, #c27f24 100%);
+  box-shadow:
+    0 1px 2px rgb(255 255 255 / 0.5) inset,
+    0 6px 16px rgb(160 110 20 / 0.4);
+  animation: fx-daisy-core 520ms 520ms var(--fx-ease) both;
+}
+
+@keyframes fx-daisy-core {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+}
+
+.fx-daisy-pollen {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fffdf0, #ffe6a2);
+  box-shadow: 0 0 8px rgb(255 226 150 / 0.9);
+  opacity: 0.9;
+  transform: translate(
+      calc((var(--i) - 1.5) * 46px),
+      calc(-58px - var(--i) * 12px)
+    )
+    scale(1);
+  animation: fx-daisy-pollen 1700ms var(--fx-ease) both;
+  animation-delay: calc(760ms + var(--i) * 130ms);
+}
+
+@keyframes fx-daisy-pollen {
+  from {
+    opacity: 0;
+    transform: translate(
+        calc((var(--i) - 1.5) * 30px),
+        calc(-10px - var(--i) * 4px)
+      )
+      scale(0.3);
+  }
+  55% {
+    opacity: 0.95;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* ---------- 3.2 星星糖：糖纸弹开，糖果蹦出来，彩色碎星四散 ---------- */
+
+.fx-candy {
+  width: 300px;
+  height: 260px;
+}
+
+.fx-candy-glow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 300px;
+  height: 240px;
+  margin: -120px 0 0 -150px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgb(255 196 224 / 0.55) 0%,
+    rgb(224 90 155 / 0.18) 46%,
+    transparent 70%
+  );
+  animation: fx-candy-glow 1500ms var(--fx-ease) both;
+}
+
+@keyframes fx-candy-glow {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+
+.fx-candy-drop {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  animation: fx-candy-bounce 780ms 120ms var(--fx-spring) both;
+}
+
+@keyframes fx-candy-bounce {
+  0% {
+    opacity: 0;
+    transform: translateY(-46px) scale(0.3) rotate(-26deg);
+  }
+  62% {
+    opacity: 1;
+    transform: translateY(6px) scale(1.04) rotate(4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(0deg);
+  }
+}
+
+.fx-candy-body {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 104px;
+  height: 88px;
+  margin: -44px 0 0 -52px;
+  border-radius: 24px;
+  background:
+    repeating-linear-gradient(
+      115deg,
+      rgb(255 255 255 / 0.34) 0 7px,
+      transparent 7px 20px
+    ),
+    linear-gradient(150deg, #ff9fc2 0%, #e0528f 48%, #b02a6e 100%);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.6) inset,
+    0 14px 30px rgb(120 20 90 / 0.45);
+}
+
+.fx-candy-shine {
+  position: absolute;
+  left: -30px;
+  top: -30px;
+  width: 34px;
+  height: 16px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.72);
+  filter: blur(1px);
+  transform: rotate(-32deg);
+}
+
+/* 糖纸两头的「拧花」用 clip-path 剪成燕尾形。 */
+.fx-candy-wrap {
+  position: absolute;
+  top: -26px;
+  width: 62px;
+  height: 52px;
+  background: linear-gradient(160deg, #ffd1e6, #e0528f 70%, #b02a6e);
+  box-shadow: 0 8px 18px rgb(120 20 90 / 0.3);
+  animation: fx-candy-wrap 520ms 300ms var(--fx-ease) both;
+}
+
+.fx-candy-wrap-l {
+  left: -108px;
+  clip-path: polygon(100% 50%, 6% 0%, 26% 50%, 6% 100%);
+  transform: rotate(-8deg);
+  transform-origin: right center;
+}
+
+.fx-candy-wrap-r {
+  right: -108px;
+  clip-path: polygon(0% 50%, 94% 0%, 74% 50%, 94% 100%);
+  transform: rotate(8deg);
+  transform-origin: left center;
+}
+
+@keyframes fx-candy-wrap {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+
+.fx-candy-fleck {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  /* 碎星只留粉 + 金两个色相（设计契约 §C：去掉彩虹混搭）。 */
+  background: conic-gradient(
+    from 0deg,
+    transparent 0 8%,
+    #ffcc00 8% 16%,
+    transparent 16% 33%,
+    #ff8fa8 33% 41%,
+    transparent 41% 58%,
+    #ffe9a3 58% 66%,
+    transparent 66% 83%,
+    #ff375f 83% 91%,
+    transparent 91%
+  );
+  clip-path: polygon(
+    50% 0%, 58% 38%, 100% 50%, 58% 62%, 50% 100%, 42% 62%, 0% 50%, 42% 38%
+  );
+  /* 每颗碎星先按序号转一个角度，再沿本地 X 轴弹出去 = 均匀的放射状散射，
+     不需要 CSS 三角函数（cos/sin 在旧 WebView 上不生效）。 */
+  transform: rotate(calc(var(--i) * 60deg)) translateX(0) scale(1);
+  opacity: 0.95;
+  animation: fx-candy-fleck 900ms var(--fx-ease) both;
+  animation-delay: calc(240ms + var(--i) * 42ms);
+}
+
+@keyframes fx-candy-fleck {
+  from {
+    opacity: 0;
+    transform: rotate(calc(var(--i) * 60deg)) translateX(0) scale(0.1);
+  }
+  55% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: rotate(calc(var(--i) * 60deg + 140deg)) translateX(150px)
+      scale(0.5);
+  }
+}
+
+/* ---------- 3.3 热奶茶：杯子落下 → 珍珠弹跳 → 热气袅袅上升 ---------- */
+
+.fx-milktea {
+  width: 300px;
+  height: 320px;
+}
+
+.fx-cup-glow {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: 280px;
+  height: 280px;
+  margin: -140px 0 0 -140px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgb(255 214 160 / 0.32) 0%,
+    rgb(201 141 84 / 0.12) 48%,
+    transparent 70%
+  );
+  animation: fx-cup-glow 1700ms var(--fx-ease) both;
+}
+
+@keyframes fx-cup-glow {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+.fx-cup {
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  width: 132px;
+  height: 176px;
+  margin: -88px 0 0 -66px;
+  animation: fx-cup-drop 820ms 90ms var(--fx-spring-soft) both;
+}
+
+@keyframes fx-cup-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-40px) scale(0.86);
+  }
+  62% {
+    opacity: 1;
+    transform: translateY(6px) scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* 杯身：上宽下窄的奶茶杯，杯壁用 clip-path 切梯形。 */
+.fx-cup-tea {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 30px;
+  bottom: 8px;
+  clip-path: polygon(3% 0%, 97% 0%, 86% 100%, 14% 100%);
+  /* 上奶白、下焦糖：杯底颜色深一点，才看得出是「奶茶」而不是白纸杯。 */
+  background:
+    radial-gradient(110% 52% at 50% 4%, rgb(255 253 248 / 0.85) 0%, rgb(255 253 248 / 0) 58%),
+    linear-gradient(
+      180deg,
+      #ffefd6 0%,
+      #f3d2a4 16%,
+      #e0ac6a 40%,
+      #c1853f 66%,
+      #8f5c26 88%,
+      #74481c 100%
+    );
+  border-radius: 6px 6px 16px 16px;
+  box-shadow:
+    0 18px 36px rgb(90 50 20 / 0.38),
+    0 1px 0 rgb(255 255 255 / 0.7) inset;
+}
+
+/* 杯底投影：杯子落在桌面上，而不是浮在空中。 */
+.fx-cup::after {
+  content: "";
+  position: absolute;
+  left: -6px;
+  right: -6px;
+  bottom: -16px;
+  height: 20px;
+  border-radius: 50%;
+  background: radial-gradient(50% 60% at 50% 40%, rgb(60 30 10 / 0.4), transparent 72%);
+  filter: blur(2px);
+  opacity: 0.9;
+}
+
+.fx-cup-lid {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  top: 18px;
+  height: 18px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #fffaf2, #e9d6bd);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.7) inset,
+    0 4px 8px rgb(90 50 20 / 0.2);
+}
+
+.fx-cup-shine {
+  position: absolute;
+  left: 24px;
+  top: 52px;
+  width: 18px;
+  height: 88px;
+  border-radius: 999px;
+  background: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 0.62),
+    rgb(255 255 255 / 0.06)
+  );
+  filter: blur(0.5px);
+  transform: rotate(-4deg);
+}
+
+.fx-cup-straw {
+  position: absolute;
+  right: 34px;
+  top: -30px;
+  width: 12px;
+  height: 70px;
+  border-radius: 6px;
+  background: repeating-linear-gradient(
+    150deg,
+    #ff8fae 0 9px,
+    #fff2f6 9px 18px
+  );
+  transform: rotate(14deg);
+  box-shadow: 0 4px 10px rgb(90 50 20 / 0.24);
+}
+
+/* 珍珠：杯底 5 颗，落杯后依次弹一下（不是一直抖）。 */
+.fx-cup-pearl {
+  position: absolute;
+  bottom: 22px;
+  left: calc(24px + var(--i) * 18px);
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #6b4a37, #33211a 72%);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.18) inset,
+    0 3px 6px rgb(30 15 8 / 0.5);
+  animation: fx-cup-pearl 620ms var(--fx-ease) both;
+  animation-delay: calc(680ms + var(--i) * 70ms);
+}
+
+@keyframes fx-cup-pearl {
+  from {
+    opacity: 0;
+    transform: translateY(-26px) scale(0.6);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(4px) scale(1.06);
+  }
+}
+
+.fx-cup-steam {
+  position: absolute;
+  left: calc(50% - 34px + var(--i) * 26px);
+  top: calc(50% - 156px);
+  width: 14px;
+  height: 74px;
+  border-radius: 50%;
+  background: linear-gradient(
+    180deg,
+    rgb(255 250 240 / 0),
+    rgb(255 250 240 / 0.66) 46%,
+    rgb(255 250 240 / 0)
+  );
+  filter: blur(5px);
+  opacity: 0.8;
+  transform: translateY(-14px) scaleY(1) rotate(0deg);
+  animation: fx-cup-steam 1800ms var(--fx-ease) both;
+  animation-delay: calc(560ms + var(--i) * 180ms);
+}
+
+@keyframes fx-cup-steam {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scaleY(0.35) rotate(0deg);
+  }
+  45% {
+    opacity: 0.85;
+  }
+  70% {
+    transform: translate(6px, -34px) scaleY(1.1) rotate(6deg);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-2px, -56px) scaleY(1.35) rotate(-4deg);
+  }
+}
+
+/* ---------- 3.4 玫瑰：花茎抽长 → 花瓣一层层打开 → 花心亮起 ---------- */
+
+.fx-rose {
+  width: 320px;
+  height: 340px;
+}
+
+.fx-rose-glow {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: 320px;
+  height: 320px;
+  margin: -160px 0 0 -160px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgb(214 78 104 / 0.42) 0%,
+    rgb(214 78 104 / 0.12) 46%,
+    transparent 70%
+  );
+  animation: fx-rose-glow 2200ms var(--fx-ease) both;
+}
+
+@keyframes fx-rose-glow {
+  from {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+}
+
+.fx-rose-stem {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: 9px;
+  height: 190px;
+  margin-left: -4.5px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #4f7d35 0%, #2f5620 100%);
+  transform-origin: top center;
+  animation: fx-rose-stem 820ms 160ms var(--fx-ease) both;
+}
+
+@keyframes fx-rose-stem {
+  from {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+}
+
+.fx-rose-leaf {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  width: 54px;
+  height: 20px;
+  margin-left: 6px;
+  border-radius: 0 60% 0 60%;
+  background: linear-gradient(120deg, #5d9440, #2f5620);
+  transform: rotate(-24deg);
+  animation: fx-rose-leaf 640ms 560ms var(--fx-ease) both;
+}
+
+@keyframes fx-rose-leaf {
+  from {
+    opacity: 0;
+    transform: rotate(-24deg) scaleX(0.15);
+  }
+}
+
+/* 花头：7 片花瓣按 51.4° 均匀展开，scale 由内到外三层叠出「包心」。 */
+.fx-rose-bloom {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: 0;
+  height: 0;
+  animation: fx-rose-bloom 700ms 200ms var(--fx-ease) both;
+}
+
+@keyframes fx-rose-bloom {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+.fx-rose-petal {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 62px;
+  height: 46px;
+  border-radius: 54% 54% 50% 50% / 62% 62% 40% 40%;
+  background:
+    radial-gradient(
+      80% 90% at 50% 18%,
+      rgb(255 255 255 / 0.28),
+      transparent 52%
+    ),
+    linear-gradient(170deg, #ff8ca6 0%, #e0405f 52%, #a01f3d 100%);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.34) inset,
+    0 8px 18px rgb(110 20 40 / 0.46);
+  transform: translate(-50%, -50%) rotate(calc(var(--i) * 51.4deg))
+    translateY(-30px) scale(calc(0.92 - var(--i) * 0.02));
+  transform-origin: center center;
+  animation: fx-rose-petal 760ms var(--fx-ease) both;
+  animation-delay: calc(360ms + var(--i) * 62ms);
+}
+
+/* 偶数瓣压在里面一层：更小、更亮、更靠近花心，形成玫瑰的层叠包心。 */
+.fx-rose-petal:nth-child(2n) {
+  transform: translate(-50%, -50%) rotate(calc(var(--i) * 51.4deg))
+    translateY(-19px) scale(1.02);
+  filter: brightness(1.14) saturate(1.04);
+}
+
+@keyframes fx-rose-petal {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(calc(var(--i) * 51.4deg - 30deg))
+      translateY(-8px) scale(0.1);
+  }
+}
+
+/* 花心：一枚小小的金色光点，最后亮起，作为「打开完成」的收尾。 */
+.fx-rose-heart {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffe6b8 0%, #ffb86b 46%, transparent 72%);
+  box-shadow: 0 0 22px rgb(255 196 120 / 0.9);
+  animation: fx-rose-heart 520ms 940ms var(--fx-ease) both;
+}
+
+@keyframes fx-rose-heart {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+}
+
+/* ---------- 3.5 生日蛋糕：蛋糕升起 → 奶油落定 → 三根蜡烛依次点亮 ---------- */
+
+.fx-cake {
+  width: 340px;
+  height: 340px;
+}
+
+.fx-cake-glow {
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  width: 320px;
+  height: 300px;
+  margin: -150px 0 0 -160px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgb(255 214 150 / 0.44) 0%,
+    rgb(255 170 90 / 0.12) 48%,
+    transparent 72%
+  );
+  animation: fx-cake-glow 2000ms var(--fx-ease) both;
+}
+
+@keyframes fx-cake-glow {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+.fx-cake-stack {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: 0;
+  height: 0;
+  animation: fx-cake-rise 900ms 80ms var(--fx-spring-soft) both;
+}
+
+@keyframes fx-cake-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(56px) scale(0.82);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(-6px) scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.fx-cake-plate {
+  position: absolute;
+  left: -108px;
+  bottom: -12px;
+  width: 216px;
+  height: 22px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #e8eefb, #aebbd2);
+  box-shadow: 0 8px 18px rgb(20 30 60 / 0.32);
+}
+
+.fx-cake-body {
+  position: absolute;
+  left: -92px;
+  bottom: 2px;
+  width: 184px;
+  height: 96px;
+  border-radius: 8px 8px 12px 12px;
+  background:
+    /* 糖针只留粉 + 金（对应蜡烛粉与奶油金，去掉蓝/紫混搭）。 */
+    radial-gradient(circle at 22% 34%, #ff9db4 0 3px, transparent 3.5px),
+    radial-gradient(circle at 68% 52%, #ffd873 0 3px, transparent 3.5px),
+    radial-gradient(circle at 46% 74%, #ffe9a3 0 3px, transparent 3.5px),
+    radial-gradient(circle at 84% 22%, #ff9db4 0 2.5px, transparent 3px),
+    linear-gradient(180deg, #ffe0b4 0%, #f0c48f 46%, #d09a5f 100%);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.6) inset,
+    0 18px 30px rgb(120 70 30 / 0.35);
+}
+
+/* 奶油：一排半圆下垂的奶油裱花。 */
+.fx-cake-cream {
+  position: absolute;
+  left: -96px;
+  bottom: 78px;
+  width: 192px;
+  height: 34px;
+  border-radius: 16px 16px 6px 6px;
+  background:
+    radial-gradient(circle at 10% 100%, #fffaf2 0 46%, transparent 48%) 0 0 /
+      24px 34px repeat-x,
+    linear-gradient(180deg, #fffdf8, #ffe4c6);
+  box-shadow:
+    0 4px 12px rgb(160 100 40 / 0.28),
+    0 1px 0 rgb(255 255 255 / 0.9) inset;
+}
+
+.fx-cake-candles {
+  position: absolute;
+  left: 0;
+  bottom: 104px;
+  display: flex;
+  gap: 26px;
+  transform: translateX(-50%);
+}
+
+.fx-candle {
+  position: relative;
+  width: 12px;
+  height: 46px;
+  border-radius: 4px;
+  background: repeating-linear-gradient(
+    180deg,
+    #ff8fa8 0 8px,
+    #fff4f6 8px 16px
+  );
+  box-shadow: 0 2px 5px rgb(120 60 40 / 0.28);
+  transform-origin: bottom center;
+  animation: fx-candle-in 420ms var(--fx-ease) both;
+  animation-delay: calc(560ms + var(--i) * 190ms);
+}
+
+@keyframes fx-candle-in {
+  from {
+    opacity: 0;
+    transform: scaleY(0.1);
+  }
+}
+
+/* 火苗：水滴形 + 轻微左右摇晃，点亮瞬间有一次放大。 */
+.fx-flame {
+  position: absolute;
+  left: 50%;
+  top: -20px;
+  width: 13px;
+  height: 20px;
+  margin-left: -6.5px;
+  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+  background: radial-gradient(
+    circle at 50% 72%,
+    #fff6c9 0 20%,
+    #ffc94d 46%,
+    #ff7a35 78%,
+    transparent 100%
+  );
+  filter: drop-shadow(0 0 8px rgb(255 170 70 / 0.9));
+  transform-origin: bottom center;
+  animation:
+    fx-flame-lit 460ms var(--fx-ease) both,
+    fx-flame-flicker 900ms 340ms var(--fx-ease) infinite;
+  animation-delay: calc(900ms + var(--i) * 190ms),
+    calc(1240ms + var(--i) * 190ms);
+}
+
+@keyframes fx-flame-lit {
+  from {
+    opacity: 0;
+    transform: scale(0.1);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.35);
+  }
+}
+
+@keyframes fx-flame-flicker {
+  0%,
+  100% {
+    transform: scale(1) rotate(-3deg);
+  }
+  50% {
+    transform: scale(1.12) rotate(3deg);
+  }
+}
+
+/* 地面光圈：蛋糕落定后向外扩一圈暖光（柔化：描边减淡 + 柔光晕）。 */
+.fx-cake-ring {
+  position: absolute;
+  left: 50%;
+  top: 66%;
+  width: 240px;
+  height: 60px;
+  margin: -30px 0 0 -120px;
+  border-radius: 50%;
+  border: 1.5px solid rgb(255 214 150 / 0.42);
+  box-shadow: 0 0 24px rgb(255 200 120 / 0.22);
+  opacity: 0.8;
+  animation: fx-cake-ring 1100ms 560ms var(--fx-ease) both;
+}
+
+@keyframes fx-cake-ring {
+  from {
+    opacity: 0;
+    transform: scale(0.35);
+  }
+  70% {
+    opacity: 0.85;
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+
+/* ---------- 3.6 烟花：城市天际线压屏 → 三发礼花依次升空炸开 ---------- */
+
+.fx-firework {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.fx-fw-sky {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      52% 46% at 50% 34%,
+      color-mix(in srgb, var(--fx-accent, #7463d6) 34%, #0a0d1e),
+      transparent 72%
+    ),
+    linear-gradient(180deg, #0a0e20 0%, #10142c 62%, #05070f 100%);
+  animation: fx-fw-sky 900ms var(--fx-ease) both;
+}
+
+@keyframes fx-fw-sky {
+  from {
+    opacity: 0;
+  }
+}
+
+/* 城市天际线：9 栋高低不同的楼，窗灯用重复渐变点出来。 */
+.fx-fw-city {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 30vh;
+  animation: fx-fw-city 1100ms 240ms var(--fx-ease) both;
+}
+
+@keyframes fx-fw-city {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+}
+
+.fx-fw-tower {
+  position: absolute;
+  bottom: 0;
+  left: calc(3% + var(--i) * 10.6%);
+  width: 8.4%;
+  height: calc(38px + var(--i) * 9px);
+  border-radius: 3px 3px 0 0;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      transparent 0 7px,
+      rgb(255 226 160 / 0.14) 7px 9px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 8px,
+      rgb(150 120 255 / 0.1) 8px 10px
+    ),
+    linear-gradient(180deg, #121a33 0%, #070a15 100%);
+  box-shadow: 0 -1px 0 rgb(150 110 255 / 0.24) inset;
+}
+
+.fx-fw-tower::after {
+  content: "";
+  position: absolute;
+  inset: 6px 18% auto;
+  height: 2px;
+  border-radius: 2px;
+  background: rgb(165 125 255 / 0.3);
+}
+
+/* 升空火箭：从屏幕底部升到各自高度，速度 / 延迟都不同。 */
+.fx-fw-rocket {
+  position: absolute;
+  left: calc(24% + var(--i) * 26%);
+  bottom: 12vh;
+  width: 4px;
+  height: 26px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fff6d0, rgb(255 180 90 / 0.2));
+  box-shadow: 0 0 12px rgb(255 214 140 / 0.9);
+  opacity: 0;
+  animation: fx-fw-rocket 1500ms var(--fx-ease) both;
+  animation-delay: calc(360ms + var(--i) * 260ms);
+}
+
+@keyframes fx-fw-rocket {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scaleY(0.4);
+  }
+  12% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 0.95;
+    transform: translateY(calc(-26vh - var(--i) * 6vh)) scaleY(1);
+  }
+  62% {
+    opacity: 0;
+    transform: translateY(calc(-30vh - var(--i) * 6vh)) scaleY(1.1);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* 炸开的光环：和 canvas 粒子同位置同步爆开，给「爆点」一个硬边。 */
+.fx-fw-burst {
+  position: absolute;
+  left: calc(24% + var(--i) * 26%);
+  top: calc(34% - var(--i) * 6%);
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  border: 2px solid rgb(255 226 150 / 0.6);
+  opacity: 0;
+  animation: fx-fw-burst 1400ms var(--fx-ease) both;
+  animation-delay: calc(1180ms + var(--i) * 260ms);
+}
+
+@keyframes fx-fw-burst {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+    box-shadow: none;
+  }
+  18% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(6.2);
+    box-shadow:
+      0 0 40px 12px rgb(255 200 120 / 0.18),
+      0 0 90px 34px rgb(120 90 255 / 0.12);
+  }
+}
+
+/* ---------- 3.7 心意礼盒：盒盖翻起 → 爱心从盒里喷出来 ---------- */
+
+.fx-heartbox {
+  width: 320px;
+  height: 320px;
+}
+
+.fx-box-glow {
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  width: 300px;
+  height: 280px;
+  margin: -140px 0 0 -150px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgb(255 150 200 / 0.46) 0%,
+    rgb(209 72 140 / 0.16) 48%,
+    transparent 72%
+  );
+  animation: fx-box-glow 1900ms var(--fx-ease) both;
+}
+
+@keyframes fx-box-glow {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+.fx-box {
+  position: absolute;
+  left: 50%;
+  top: 60%;
+  width: 0;
+  height: 0;
+  animation: fx-box-in 700ms 80ms var(--fx-spring) both;
+}
+
+@keyframes fx-box-in {
+  0% {
+    opacity: 0;
+    transform: translateY(30px) scale(0.7);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.fx-box-body {
+  position: absolute;
+  left: -78px;
+  top: -74px;
+  width: 156px;
+  height: 112px;
+  border-radius: 8px 8px 14px 14px;
+  background: linear-gradient(165deg, #ff7fb5 0%, #e0488f 52%, #a62a68 100%);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.4) inset,
+    0 18px 34px rgb(120 20 70 / 0.45);
+}
+
+.fx-box-ribbon-v {
+  position: absolute;
+  left: -10px;
+  top: -74px;
+  width: 20px;
+  height: 112px;
+  background: linear-gradient(180deg, #ffe9a3, #e8b53c);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.18) inset;
+}
+
+.fx-box-ribbon-h {
+  position: absolute;
+  left: -78px;
+  top: -24px;
+  width: 156px;
+  height: 18px;
+  background: linear-gradient(180deg, #ffe9a3, #e8b53c);
+}
+
+/* 盒盖：以盒子上沿为轴翻起来（rotateX），不是整块往上飘。 */
+.fx-box-lid::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -12px;
+  width: 54px;
+  height: 24px;
+  margin-left: -27px;
+  background: linear-gradient(160deg, #ffe9a3, #e8b53c 72%, #c9902a);
+  clip-path: polygon(
+    50% 50%, 0% 0%, 14% 50%, 0% 100%, 50% 50%, 100% 0%, 86% 50%, 100% 100%
+  );
+  filter: drop-shadow(0 2px 4px rgb(120 80 10 / 0.35));
+}
+
+.fx-box-lid {
+  position: absolute;
+  left: -88px;
+  top: -90px;
+  width: 176px;
+  height: 34px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #ff9cc4, #d1488c 70%, #a62a68);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.5) inset,
+    0 8px 16px rgb(120 20 70 / 0.32);
+  transform-origin: left bottom;
+  transform: translateY(-40px) rotate(-10deg) scale(0.94);
+  animation: fx-box-lid 720ms 300ms var(--fx-ease) both;
+}
+
+@keyframes fx-box-lid {
+  from {
+    opacity: 0;
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+  45% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-40px) rotate(-10deg) scale(0.94);
+  }
+}
+
+/* 盒口暗部：盒盖翻走后露出内部，不然只是一个粉方块。 */
+.fx-box-body::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 0;
+  height: 16px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #6d0f3f, rgb(109 15 63 / 0));
+  box-shadow: 0 0 22px rgb(255 150 190 / 0.35) inset;
+}
+
+/* 盒里的爱心：从盒口涌出，越往上越小越透明。 */
+.fx-box-heart {
+  position: absolute;
+  left: 50%;
+  top: -78px;
+  font-size: 22px;
+  line-height: 1;
+  color: #ff7fb5;
+  text-shadow: 0 0 12px rgb(255 120 170 / 0.8);
+  opacity: 0;
+  animation: fx-box-heart 1500ms var(--fx-ease) both;
+  animation-delay: calc(520ms + var(--i) * 110ms);
+}
+
+@keyframes fx-box-heart {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 0) scale(0.4);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(
+        calc(-50% + (var(--i) - 2) * 22px),
+        calc(-150px - var(--i) * 16px)
+      )
+      scale(1.15);
+  }
+}
+
+/* 飘到画面两侧的散心：比盒子里的更大、更慢、带旋转。 */
+.fx-loose-heart {
+  position: absolute;
+  left: calc(18% + var(--i) * 22%);
+  top: 52%;
+  font-size: 26px;
+  line-height: 1;
+  color: rgb(255 150 190 / 0.9);
+  text-shadow: 0 0 16px rgb(255 110 160 / 0.7);
+  opacity: 0.85;
+  transform: translateY(-30px) rotate(calc((var(--i) - 1.5) * 12deg));
+  animation: fx-loose-heart 2200ms var(--fx-ease) both;
+  animation-delay: calc(700ms + var(--i) * 160ms);
+}
+
+@keyframes fx-loose-heart {
+  from {
+    opacity: 0;
+    transform: translateY(20px) rotate(0deg) scale(0.3);
+  }
+  30% {
+    opacity: 0.9;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-170px) rotate(calc((var(--i) - 1.5) * 26deg))
+      scale(1.05);
+  }
+}
+
+/* ---------- 3.8 抱抱熊：小熊蹦上来，歪头、挥手、脚下冒柔光气泡 ---------- */
+
+.fx-teddy {
+  width: 340px;
+  height: 360px;
+}
+
+.fx-teddy-glow {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 320px;
+  height: 320px;
+  margin: -160px 0 0 -160px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgb(255 226 190 / 0.42) 0%,
+    rgb(169 124 80 / 0.14) 46%,
+    transparent 72%
+  );
+  animation: fx-teddy-glow 2000ms var(--fx-ease) both;
+}
+
+@keyframes fx-teddy-glow {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+.fx-teddy-bear {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  animation:
+    fx-teddy-hop 980ms 60ms var(--fx-spring) both,
+    fx-teddy-breathe 1800ms 1040ms var(--fx-ease) infinite;
+}
+
+@keyframes fx-teddy-hop {
+  0% {
+    opacity: 0;
+    transform: translateY(90px) scale(0.6);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(-18px) scale(1.06);
+  }
+  78% {
+    transform: translateY(4px) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes fx-teddy-breathe {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-6px) scale(1.015);
+  }
+}
+
+/* 小熊各部位：头部 / 耳朵 / 眼睛 / 口鼻 / 身体 / 手脚 / 领结，全部用圆形拼。 */
+.fx-teddy-head {
+  position: absolute;
+  left: -62px;
+  top: -128px;
+  width: 124px;
+  height: 112px;
+  border-radius: 50% 50% 46% 46% / 52% 52% 48% 48%;
+  background: radial-gradient(
+    72% 76% at 38% 26%,
+    #d8ac7e 0%,
+    #b98a5c 52%,
+    #8f6540 100%
+  );
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.28) inset,
+    0 12px 26px rgb(80 50 20 / 0.32);
+  transform-origin: center bottom;
+  animation: fx-teddy-head 900ms 940ms var(--fx-ease) both;
+}
+
+@keyframes fx-teddy-head {
+  0% {
+    transform: rotate(0deg);
+  }
+  45% {
+    transform: rotate(-7deg);
+  }
+  100% {
+    transform: rotate(2deg);
+  }
+}
+
+.fx-teddy-ear {
+  position: absolute;
+  top: -150px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #cfa274, #8f6540 78%);
+  box-shadow: 0 6px 14px rgb(80 50 20 / 0.28);
+}
+
+.fx-teddy-ear.fx-l {
+  left: -72px;
+}
+
+.fx-teddy-ear.fx-r {
+  right: -72px;
+}
+
+.fx-teddy-eye {
+  position: absolute;
+  top: 42px;
+  width: 13px;
+  height: 15px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 30%, #6b4a33, #241509 76%);
+}
+
+.fx-teddy-eye.fx-l {
+  left: 28px;
+}
+
+.fx-teddy-eye.fx-r {
+  right: 28px;
+}
+
+.fx-teddy-muzzle {
+  position: absolute;
+  left: 35px;
+  top: 58px;
+  width: 54px;
+  height: 40px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 42% 34%, #f6e2cb, #d9bb98 78%);
+}
+
+.fx-teddy-nose {
+  position: absolute;
+  left: 53px;
+  top: 63px;
+  width: 18px;
+  height: 12px;
+  border-radius: 50% 50% 46% 46%;
+  background: #3b2415;
+}
+
+.fx-teddy-body {
+  position: absolute;
+  left: -58px;
+  top: -32px;
+  width: 116px;
+  height: 104px;
+  border-radius: 46% 46% 42% 42% / 40% 40% 52% 52%;
+  background: radial-gradient(
+    70% 70% at 40% 24%,
+    #d8ac7e 0%,
+    #b1855a 58%,
+    #8a6038 100%
+  );
+  box-shadow: 0 16px 30px rgb(80 50 20 / 0.3);
+}
+
+/* 手：右臂一直在挥（rotate 绕肩），左臂只是张开。 */
+.fx-teddy-arm {
+  position: absolute;
+  top: -26px;
+  width: 34px;
+  height: 66px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 40% 24%, #cfa274, #92683f 80%);
+  transform-origin: top center;
+}
+
+.fx-teddy-arm.fx-l {
+  left: -76px;
+  transform: rotate(24deg);
+}
+
+.fx-teddy-arm.fx-r {
+  right: -76px;
+  transform: rotate(-24deg);
+  animation: fx-teddy-wave 760ms 1200ms var(--fx-ease) infinite;
+}
+
+@keyframes fx-teddy-wave {
+  0%,
+  100% {
+    transform: rotate(-24deg);
+  }
+  50% {
+    transform: rotate(-58deg);
+  }
+}
+
+.fx-teddy-foot {
+  position: absolute;
+  top: 70px;
+  width: 48px;
+  height: 34px;
+  border-radius: 50% 50% 46% 46%;
+  background: radial-gradient(circle at 42% 30%, #cfa274, #8a6038 82%);
+}
+
+.fx-teddy-foot.fx-l {
+  left: -46px;
+}
+
+.fx-teddy-foot.fx-r {
+  right: -46px;
+}
+
+.fx-teddy-bow {
+  position: absolute;
+  left: -20px;
+  top: -46px;
+  width: 40px;
+  height: 20px;
+  background: linear-gradient(160deg, #ff87ad, #d1488c);
+  clip-path: polygon(
+    50% 50%, 0% 6%, 8% 50%, 0% 94%, 50% 50%, 100% 6%, 92% 50%, 100% 94%
+  );
+}
+
+/* 大气泡：小熊身边缓缓升起半透明泡泡。 */
+.fx-teddy-bubble {
+  position: absolute;
+  left: calc(26% + var(--i) * 16%);
+  top: calc(58% - var(--i) * 7%);
+  width: calc(16px + var(--i) * 7px);
+  height: calc(16px + var(--i) * 7px);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 28%, rgb(255 255 255 / 0.85), transparent 42%),
+    radial-gradient(
+      circle,
+      rgb(255 236 214 / 0.24),
+      rgb(255 214 178 / 0.06) 70%
+    );
+  border: 1px solid rgb(255 245 230 / 0.42);
+  opacity: 0.85;
+  transform: translateY(-20px) scale(1);
+  animation: fx-teddy-bubble 2400ms var(--fx-ease) both;
+  animation-delay: calc(600ms + var(--i) * 220ms);
+}
+
+@keyframes fx-teddy-bubble {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.4);
+  }
+  25% {
+    opacity: 0.9;
+  }
+  to {
+    opacity: 0;
+    transform: translate(
+        calc((var(--i) - 1.5) * 26px),
+        calc(-140px - var(--i) * 18px)
+      )
+      scale(1.2);
+  }
+}
+
+/* ---------- 3.9 泡泡城堡：三座塔从地平线升起 → 旗帜摆动 → 窗户逐扇亮起 ---------- */
+
+.fx-castle {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.fx-castle-sky {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      48% 44% at 50% 30%,
+      color-mix(in srgb, var(--fx-accent, #5b8def) 42%, #0b1030),
+      transparent 74%
+    ),
+    linear-gradient(180deg, #0a1030 0%, #16204a 58%, #070b1c 100%);
+  animation: fx-castle-sky 1100ms var(--fx-ease) both;
+}
+
+@keyframes fx-castle-sky {
+  from {
+    opacity: 0;
+  }
+}
+
+.fx-castle-stars {
+  position: absolute;
+  inset: 0;
+}
+
+.fx-castle-star {
+  position: absolute;
+  left: calc(8% + var(--i) * 13%);
+  top: calc(9% + var(--i) * 9%);
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 10px 2px rgb(180 210 255 / 0.8);
+  opacity: 0.9;
+  animation: fx-castle-star 1400ms var(--fx-ease) infinite alternate;
+  animation-delay: calc(var(--i) * 180ms);
+}
+
+@keyframes fx-castle-star {
+  from {
+    opacity: 0.25;
+    transform: scale(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+/* 地平线：一道弧形山坡，城堡从它后面升起来。 */
+.fx-castle-hill {
+  position: absolute;
+  left: 50%;
+  bottom: -6vh;
+  width: min(880px, 132vw);
+  height: 34vh;
+  transform: translateX(-50%);
+  border-radius: 50% 50% 0 0 / 68% 68% 0 0;
+  background:
+    radial-gradient(
+      70% 60% at 50% 0%,
+      color-mix(in srgb, var(--fx-accent, #5b8def) 26%, #0c1430),
+      #070c1c 78%
+    );
+  box-shadow: 0 -24px 60px -20px rgb(120 170 255 / 0.24);
+  animation: fx-castle-hill 1200ms 120ms var(--fx-ease) both;
+}
+
+@keyframes fx-castle-hill {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 60px);
+  }
+}
+
+.fx-castle-glow {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: 620px;
+  height: 380px;
+  margin: -190px 0 0 -310px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgb(120 170 255 / 0.3) 0%,
+    rgb(91 141 239 / 0.12) 46%,
+    transparent 72%
+  );
+  animation: fx-castle-glow 2200ms 300ms var(--fx-ease) both;
+}
+
+@keyframes fx-castle-glow {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+.fx-castle-build {
+  position: absolute;
+  left: 50%;
+  bottom: calc(30vh - 34px);
+  width: 0;
+  height: 0;
+  --castle-scale: 1.42;
+  transform: scale(var(--castle-scale, 1.42));
+  animation: fx-castle-rise 1500ms 260ms var(--fx-ease) both;
+}
+
+@keyframes fx-castle-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(56px) scale(calc(var(--castle-scale, 1.42) * 0.82));
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(var(--castle-scale, 1.42));
+  }
+}
+
+/* 城墙：320 宽，城垛用 repeating-linear-gradient 切出齿状缺口。 */
+.fx-castle-wall {
+  position: absolute;
+  left: -160px;
+  bottom: 0;
+  width: 320px;
+  height: 76px;
+  border-radius: 4px 4px 6px 6px;
+  background:
+    linear-gradient(180deg, #7b9fe8 0%, #4a6fc0 46%, #2d4a92 100%);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.35) inset,
+    0 22px 44px rgb(5 10 30 / 0.5);
+}
+
+.fx-castle-wall::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -14px;
+  height: 14px;
+  background: repeating-linear-gradient(
+    90deg,
+    #6c90dc 0 20px,
+    transparent 20px 40px
+  );
+}
+
+.fx-castle-gate {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 62px;
+  height: 54px;
+  margin-left: -31px;
+  border-radius: 31px 31px 4px 4px;
+  background: linear-gradient(180deg, #1b2750, #0a1024);
+  box-shadow:
+    0 0 0 3px rgb(255 232 160 / 0.18) inset,
+    0 0 22px rgb(255 214 130 / 0.28);
+}
+
+/* 窗户：5 扇小拱窗依次亮起（暖光）。 */
+.fx-castle-window {
+  position: absolute;
+  bottom: 44px;
+  left: calc(18px + var(--i) * 62px);
+  width: 14px;
+  height: 20px;
+  border-radius: 7px 7px 2px 2px;
+  background: linear-gradient(180deg, #ffe6a8, #ffb648);
+  box-shadow: 0 0 14px rgb(255 196 100 / 0.85);
+  opacity: 0.95;
+  animation: fx-castle-window 900ms var(--fx-ease) both;
+  animation-delay: calc(1500ms + var(--i) * 170ms);
+}
+
+@keyframes fx-castle-window {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+/* 三座塔：高度 / 位置 / 升起延迟都不同，中间那座最高。 */
+.fx-castle-tower {
+  position: absolute;
+  bottom: 56px;
+  width: 0;
+  height: 0;
+}
+
+.fx-castle-tower.fx-t1 {
+  left: -132px;
+}
+
+.fx-castle-tower.fx-t2 {
+  left: -34px;
+}
+
+.fx-castle-tower.fx-t3 {
+  left: 54px;
+}
+
+.fx-tower-body {
+  position: absolute;
+  left: -34px;
+  bottom: 0;
+  width: 68px;
+  height: 148px;
+  border-radius: 4px;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgb(255 255 255 / 0.08) 0 2px,
+      transparent 2px 16px
+    ),
+    linear-gradient(180deg, #8db0f2 0%, #5578cc 48%, #33508f 100%);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.4) inset,
+    0 16px 34px rgb(5 12 32 / 0.46);
+}
+
+.fx-castle-tower.fx-t1 .fx-tower-body {
+  height: 116px;
+  left: -27px;
+  width: 54px;
+}
+
+.fx-castle-tower.fx-t3 .fx-tower-body {
+  height: 132px;
+  left: -29px;
+  width: 58px;
+}
+
+/* 尖顶：三角屋顶 + 一点点高光。 */
+.fx-tower-roof {
+  position: absolute;
+  left: -44px;
+  bottom: 148px;
+  width: 88px;
+  height: 62px;
+  background: linear-gradient(160deg, #9ec2ff, #3f61ad 72%, #2a4480);
+  clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+  filter: drop-shadow(0 -6px 14px rgb(120 170 255 / 0.4));
+}
+
+.fx-castle-tower.fx-t1 .fx-tower-roof {
+  left: -35px;
+  bottom: 116px;
+  width: 70px;
+  height: 50px;
+}
+
+.fx-castle-tower.fx-t3 .fx-tower-roof {
+  left: -37px;
+  bottom: 132px;
+  width: 74px;
+  height: 54px;
+}
+
+/* 旗子：插在尖顶上，慢慢左右摆（不是机械摇摆）。 */
+.fx-tower-flag {
+  position: absolute;
+  left: 0;
+  bottom: 208px;
+  width: 30px;
+  height: 18px;
+  background: linear-gradient(90deg, #ffe08a, #f2a33c);
+  clip-path: polygon(0 0, 100% 0, 74% 50%, 100% 100%, 0 100%);
+  transform-origin: left center;
+  animation: fx-tower-flag 1300ms var(--fx-ease) infinite alternate;
+}
+
+.fx-castle-tower.fx-t1 .fx-tower-flag {
+  bottom: 164px;
+  width: 24px;
+  height: 15px;
+}
+
+.fx-castle-tower.fx-t3 .fx-tower-flag {
+  bottom: 184px;
+  width: 27px;
+  height: 16px;
+}
+
+@keyframes fx-tower-flag {
+  from {
+    transform: skewY(-4deg) scaleX(0.92);
+  }
+  to {
+    transform: skewY(5deg) scaleX(1);
+  }
+}
+
+/* ---------- 3.10 永恒之约：八道光柱 → 双光环 → 钻戒旋转 → 1314 刻字 ---------- */
+
+.fx-promise {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+
+.fx-promise-rays {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 0;
+  height: 0;
+}
+
+/* 八道渐变光束从中心射出去：两侧透明、中心 32% 金色、纵向渐隐，
+   替代旧版 6px 硬线；整组随脉冲缓动。 */
+.fx-beam {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 46px;
+  height: 46vmin;
+  margin-left: -23px;
+  border-radius: 999px;
+  transform-origin: center top;
+  transform: rotate(calc(var(--i) * 45deg)) scaleY(1);
+  background: linear-gradient(
+    180deg,
+    rgb(255 232 140 / 0.34) 0%,
+    rgb(255 214 120 / 0.14) 46%,
+    transparent 100%
+  );
+  mask: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(0 0 0 / 0.9) 38%,
+    rgb(0 0 0 / 0.9) 62%,
+    transparent 100%
+  );
+  -webkit-mask: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(0 0 0 / 0.9) 38%,
+    rgb(0 0 0 / 0.9) 62%,
+    transparent 100%
+  );
+  filter: blur(3px);
+  animation:
+    fx-beam-in 1200ms var(--fx-ease) both,
+    fx-beam-pulse 2600ms 1200ms var(--fx-ease) infinite;
+  animation-delay: calc(var(--i) * 70ms), calc(900ms + var(--i) * 90ms);
+}
+
+@keyframes fx-beam-in {
+  from {
+    opacity: 0;
+    transform: rotate(calc(var(--i) * 45deg)) scaleY(0.05);
+  }
+}
+
+@keyframes fx-beam-pulse {
+  0%,
+  100% {
+    opacity: 0.62;
+    transform: rotate(calc(var(--i) * 45deg)) scaleY(1);
+  }
+  50% {
+    opacity: 1;
+    transform: rotate(calc(var(--i) * 45deg)) scaleY(1.08);
+  }
+}
+
+/* 两层金色光环：外环慢、内环快，像戒指套住整块画面。 */
+.fx-promise-halo {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: 300px;
+  height: 300px;
+  margin: -150px 0 0 -150px;
+  border-radius: 50%;
+  /* 柔化：描边减淡、去掉内圈 1px 勾边，只留柔光。 */
+  border: 1.5px solid rgb(255 230 160 / 0.45);
+  box-shadow: 0 0 34px rgb(255 214 120 / 0.2);
+  animation: fx-halo 3200ms var(--fx-ease) both;
+}
+
+.fx-promise-halo.fx-halo-2 {
+  width: 440px;
+  height: 440px;
+  margin: -220px 0 0 -220px;
+  border-color: rgb(255 230 160 / 0.34);
+  animation-delay: 200ms;
+  animation-duration: 3600ms;
+}
+
+@keyframes fx-halo {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  30% {
+    opacity: 0.85;
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.24);
+  }
+}
+
+.fx-ring-scene {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  display: grid;
+  place-items: center;
+  animation: fx-ring-in 1100ms 160ms var(--fx-ease) both;
+}
+
+@keyframes fx-ring-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4) rotate(-40deg);
+  }
+}
+
+/* 戒圈：conic 渐变 + mask 挖空中心，做出金属高光转动的感觉。 */
+.fx-ring {
+  position: absolute;
+  width: 168px;
+  height: 168px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 210deg,
+    #fff3c4 0deg,
+    #e6c168 42deg,
+    #a97b1c 96deg,
+    #ffe9a3 150deg,
+    #f5d98a 208deg,
+    #b8862b 264deg,
+    #fff6d8 318deg,
+    #e6c168 360deg
+  );
+  mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - 15px),
+    #000 calc(100% - 14px)
+  );
+  -webkit-mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - 15px),
+    #000 calc(100% - 14px)
+  );
+  filter: drop-shadow(0 0 18px rgb(255 214 120 / 0.55));
+  animation: fx-ring-spin 5200ms linear infinite;
+}
+
+@keyframes fx-ring-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* 内圈：细一圈的戒臂，反向慢转，形成「双环」质感。 */
+.fx-ring-inner {
+  position: absolute;
+  width: 122px;
+  height: 122px;
+  border-radius: 50%;
+  border: 2px solid rgb(255 240 190 / 0.72);
+  box-shadow:
+    0 0 16px rgb(255 226 150 / 0.4),
+    0 0 0 1px rgb(255 255 255 / 0.14) inset;
+  animation: fx-ring-inner 4200ms linear infinite;
+}
+
+@keyframes fx-ring-inner {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+/* 钻石：方形旋转 45°，四角有亮面切工；闪光十字由伪元素画。 */
+.fx-diamond {
+  position: absolute;
+  left: 50%;
+  top: 26px;
+  width: 52px;
+  height: 46px;
+  margin-left: -26px;
+  background:
+    linear-gradient(135deg, rgb(255 255 255 / 0.95), rgb(190 230 255 / 0.5) 48%, rgb(255 255 255 / 0.9)),
+    linear-gradient(45deg, #f4fbff, #cfe6ff);
+  clip-path: polygon(50% 0%, 96% 30%, 74% 100%, 26% 100%, 4% 30%);
+  transform: scale(1) translateY(0);
+  box-shadow:
+    0 0 26px rgb(190 230 255 / 0.8),
+    0 0 0 1px rgb(255 255 255 / 0.6) inset;
+  animation: fx-diamond-in 900ms 620ms var(--fx-ease) both;
+}
+
+@keyframes fx-diamond-in {
+  from {
+    opacity: 0;
+    transform: scale(0.2) translateY(10px);
+  }
+}
+
+.fx-diamond-spark {
+  position: absolute;
+  left: 50%;
+  top: 28px;
+  width: 74px;
+  height: 74px;
+  margin: -4px 0 0 -37px;
+  opacity: 0.72;
+  background:
+    linear-gradient(90deg, transparent 48%, rgb(255 255 255 / 0.95) 50%, transparent 52%),
+    linear-gradient(180deg, transparent 48%, rgb(255 255 255 / 0.95) 50%, transparent 52%);
+  filter: blur(0.6px);
+  opacity: 0.9;
+  animation:
+    fx-spark-in 700ms 900ms var(--fx-ease) both,
+    fx-spark-pulse 1800ms 1500ms var(--fx-ease) infinite;
+}
+
+@keyframes fx-spark-in {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+}
+
+@keyframes fx-spark-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+/* 刻字 1314：最后出现，金色描边 + 字距拉开。 */
+.fx-promise-seal {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin-top: 120px;
+  transform: translateX(-50%);
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: 0.32em;
+  color: transparent;
+  background: linear-gradient(180deg, #fff6cf, #e7c168 48%, #a97b1c);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 2px 14px rgb(255 206 110 / 0.6));
+  animation: fx-seal-in 1000ms 1400ms var(--fx-ease) both;
+}
+
+@keyframes fx-seal-in {
+  from {
+    opacity: 0;
+    letter-spacing: 0.9em;
+    transform: translateX(-50%) translateY(10px);
+  }
+}
+
+/* ---------- 3.11 兜底：没登记的新礼物（按价格推档位，纸屑 + 大 emoji） ---------- */
+
+.fx-generic {
+  width: 280px;
+  height: 280px;
+  display: grid;
+  place-items: center;
+}
+
+.fx-generic-burst {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--fx-accent, #c9a227) 46%, transparent) 0%,
+    transparent 66%
+  );
+  animation: fx-generic-burst 1400ms var(--fx-ease) both;
+}
+
+@keyframes fx-generic-burst {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+
+.fx-generic-emoji {
+  font-size: 92px;
+  line-height: 1;
+  filter: drop-shadow(0 12px 26px rgb(0 0 0 / 0.5));
+  animation: fx-generic-emoji 900ms var(--fx-ease) both;
+}
+
+@keyframes fx-generic-emoji {
+  from {
+    opacity: 0;
+    transform: scale(0.2) rotate(-18deg);
+  }
+  65% {
+    /* 过冲收敛到 ≤8%。 */
+    transform: scale(1.06) rotate(4deg);
+  }
+}
+
+/* ============================================================
+   4. 响应式 / 减少动效
+   ============================================================ */
+
+/* 手机：舞台整体缩小，卡片贴底但留住安全区，跳过按钮放大到 36px 触控高度。 */
+@media (max-width: 720px) {
+  .gift-fx {
+    --fx-stage-scale: 0.78;
+  }
+
+  .gift-fx[data-tier="3"] {
+    --fx-stage-scale: 0.84;
+  }
+
+  .gift-fx[data-tier="4"] {
+    --fx-stage-scale: 0.9;
+  }
+
+  .gift-fx-stage {
+    transform: translateY(-8%) scale(var(--fx-stage-scale));
+  }
+
+  .gift-fx-card {
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    width: calc(100vw - 28px);
+    padding: 14px 16px 13px;
+    border-radius: 18px;
+  }
+
+  .gift-fx-skip {
+    min-height: 32px;
+    padding: 6px 11px;
+    font-size: 12px;
+  }
+
+  .fx-fw-tower {
+    height: calc(28px + var(--i) * 7px);
+  }
+
+  .fx-promise-seal {
+    margin-top: 84px;
+    font-size: 32px;
+  }
+
+  .fx-castle-tower.fx-t1 .fx-tower-body {
+    height: 96px;
+  }
+
+  .fx-castle-build {
+    --castle-scale: 1.14;
+  }
+}
+
+/* 很矮的窗口（横屏手机 / 小窗）：卡片和舞台都再收一点，别把舞台挤没。 */
+@media (max-height: 640px) {
+  .gift-fx-stage {
+    transform: translateY(-10%) scale(0.7);
+  }
+
+  .gift-fx[data-tier="4"] .gift-fx-stage {
+    transform: translateY(-10%) scale(0.76);
+  }
+
+  .gift-fx-card {
+    bottom: 10px;
+    padding: 11px 14px 11px;
+  }
+
+  .gift-fx-line {
+    display: none;
+  }
+}
+
+/* 减少动效：系统偏好 / 组件 is-reduced 两条路都只留静态构图（自然状态）。 */
+@media (prefers-reduced-motion: reduce) {
+  .gift-fx,
+  .gift-fx *,
+  .gift-fx *::before,
+  .gift-fx *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.gift-fx.is-reduced,
+.gift-fx.is-reduced *,
+.gift-fx.is-reduced *::before,
+.gift-fx.is-reduced *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* 低性能设备：循环动效（旋转 / 呼吸 / 闪烁）静止，入场仍走一遍；
+   静态构图与减少动效分支一样完整（自然状态 = 演出结束造型）。 */
+html[data-perf="low"] .gift-fx-rays::after,
+html[data-perf="low"] .gift-fx-tier[data-tier="4"],
+html[data-perf="low"] .fx-flame,
+html[data-perf="low"] .fx-teddy-bear,
+html[data-perf="low"] .fx-teddy-arm.fx-r,
+html[data-perf="low"] .fx-castle-star,
+html[data-perf="low"] .fx-tower-flag,
+html[data-perf="low"] .fx-beam,
+html[data-perf="low"] .fx-diamond-spark,
+html[data-perf="low"] .fx-ring,
+html[data-perf="low"] .fx-ring-inner {
+  animation: none;
+}
+
+/* ============================================================
+   5. 送礼物弹窗里的特效入口
+   ------------------------------------------------------------
+   特效在弹窗里要「可发现、可比较」：每件礼物卡片右上角一颗档位角标
+   （小惊喜 / 用心 / 盛大 / 史诗），选中后在祝福语上方解释这一档的华丽度，
+   底部「✦ 预览特效」可以先看再送 —— 不消耗金币、不写记录。
+   这里只新增样式，不覆盖 gift.css 的卡片布局（除了给 .gift-item 留出角标空间）。
+   ============================================================ */
+
+.gift-box .gift-item {
+  position: relative;
+  padding-top: 23px;
+}
+
+.gift-item-tier {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  padding: 1px 4px 2px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--fill-2);
+  color: var(--muted-2);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.3;
+  pointer-events: none; /* 角标不抢卡片的点击（点哪都选中礼物） */
+}
+
+/* 档位越高，角标越有存在感：2 档起用礼物自己的 accent 上色。 */
+.gift-item-tier[data-tier="2"] {
+  border-color: color-mix(in srgb, var(--gift-accent, var(--blue)) 38%, var(--line));
+  background: color-mix(in srgb, var(--gift-accent, var(--blue)) 12%, var(--surface));
+  color: color-mix(in srgb, var(--gift-accent, var(--blue)) 74%, var(--ink));
+}
+
+.gift-item-tier[data-tier="3"] {
+  border-color: color-mix(in srgb, var(--gift-accent, var(--blue)) 52%, var(--line));
+  background: color-mix(in srgb, var(--gift-accent, var(--blue)) 18%, var(--surface));
+  color: color-mix(in srgb, var(--gift-accent, var(--blue)) 62%, var(--ink));
+  box-shadow: 0 1px 6px
+    color-mix(in srgb, var(--gift-accent, var(--blue)) 22%, transparent);
+}
+
+/* 史诗档：金色描边 + 微光，和它 5s 的满屏特效对应。 */
+.gift-item-tier[data-tier="4"] {
+  border-color: color-mix(in srgb, #c9a227 64%, var(--line));
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, #ffe9a3 34%, var(--surface)),
+    color-mix(in srgb, #c9a227 20%, var(--surface))
+  );
+  color: color-mix(in srgb, #8a6a12 72%, var(--ink));
+  box-shadow:
+    0 1px 8px rgb(201 162 39 / 0.26),
+    0 0 0 1px rgb(255 255 255 / 0.14) inset;
+}
+
+.gift-item[data-selected="true"] .gift-item-tier {
+  border-color: color-mix(in srgb, var(--gift-accent, var(--blue)) 60%, var(--line));
+}
+
+/* 选中礼物后的特效说明条：档位 + 特效名 + 一句「华丽在哪」。 */
+.gift-effect-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 7px 10px;
+  border: 1px dashed
+    color-mix(in srgb, var(--gift-accent, var(--blue)) 36%, var(--line));
+  border-radius: 10px;
+  background: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--gift-accent, var(--blue)) 9%, transparent),
+    transparent 72%
+  );
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.gift-effect-hint-tier {
+  flex: 0 0 auto;
+  padding: 1px 7px 2px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--gift-accent, var(--blue)) 16%, var(--surface));
+  color: color-mix(in srgb, var(--gift-accent, var(--blue)) 66%, var(--ink));
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+}
+
+.gift-effect-hint-tier[data-tier="4"] {
+  background: linear-gradient(180deg, #ffe9a3, #e0bb52);
+  color: #4a3708;
+}
+
+.gift-effect-hint-title {
+  flex: 0 0 auto;
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.gift-effect-hint-desc {
+  flex: 1 1 120px;
+  min-width: 0;
+  color: var(--muted-2);
+  font-size: 10.5px;
+}
+
+/* 「✦ 预览特效」：和送出按钮并排的次级操作，颜色跟着礼物走。 */
+.gift-foot .gift-effect-preview {
+  flex: 0 0 auto;
+  color: color-mix(in srgb, var(--gift-accent, var(--blue)) 72%, var(--ink));
+  border-color: color-mix(in srgb, var(--gift-accent, var(--blue)) 40%, var(--line));
+  background: color-mix(in srgb, var(--gift-accent, var(--blue)) 10%, var(--surface));
+}
+
+.gift-foot .gift-effect-preview:hover {
+  border-color: color-mix(in srgb, var(--gift-accent, var(--blue)) 62%, var(--line));
+  background: color-mix(in srgb, var(--gift-accent, var(--blue)) 18%, var(--surface));
+}
+
+@media (max-width: 720px) {
+  .gift-effect-hint {
+    padding: 6px 8px;
+    gap: 5px;
+  }
+
+  .gift-effect-hint-desc {
+    flex: 1 1 100%;
+  }
+
+  .gift-foot .gift-effect-preview {
+    min-height: 34px;
+    padding-inline: 12px;
+    font-size: 12px;
+  }
+}
+
+/* 减少动效：角标不加任何过渡（弹窗里也不必动）。 */
+@media (prefers-reduced-motion: reduce) {
+  .gift-item-tier,
+  .gift-effect-hint,
+  .gift-effect-preview {
+    transition: none;
+  }
+}
+
+
+/* 预览模式：从送礼弹窗里点「预览特效」时，特效需要盖住弹窗看，保持全屏。 */
+.gift-fx.is-preview {
+  position: fixed;
+  inset: 0;
+  z-index: 99; /* 压过弹窗（90–96），低于全局 toast（100） */
+}

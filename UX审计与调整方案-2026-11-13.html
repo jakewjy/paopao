@@ -1,0 +1,2236 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>泡泡 · 三端使用习惯审计与调整方案（2026-11-13 预览）</title>
+<style>:root {
+  --bg: #f5f5f7;
+  --bg-soft: #ebebef;
+  --card: #ffffff;
+  --card-2: #fafafc;
+  --text: #1d1d1f;
+  --text-2: #4b4b52;
+  --muted: #86868b;
+  --line: rgba(0, 0, 0, 0.08);
+  --line-strong: rgba(0, 0, 0, 0.14);
+  --blue: #0071e3;
+  --red: #e0242b;
+  --orange: #e87500;
+  --green: #1a8f4c;
+  --purple: #8a4fd0;
+  --yellow: #b8860b;
+  --radius: 20px;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 10px 30px rgba(0, 0, 0, 0.05);
+  --shadow-hover: 0 2px 6px rgba(0, 0, 0, 0.06), 0 18px 46px rgba(0, 0, 0, 0.1);
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d0d10;
+    --bg-soft: #16161a;
+    --card: #1b1b20;
+    --card-2: #212127;
+    --text: #f5f5f7;
+    --text-2: #c7c7ce;
+    --muted: #8e8e96;
+    --line: rgba(255, 255, 255, 0.09);
+    --line-strong: rgba(255, 255, 255, 0.16);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 34px rgba(0, 0, 0, 0.3);
+    --shadow-hover: 0 2px 8px rgba(0, 0, 0, 0.45), 0 20px 50px rgba(0, 0, 0, 0.45);
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.72 -apple-system, BlinkMacSystemFont, "SF Pro SC", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code {
+  font-family: var(--mono);
+  font-size: 0.86em;
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 1px 5px;
+  word-break: break-all;
+}
+h1, h2, h3, h4 { line-height: 1.25; letter-spacing: -0.015em; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+
+.progress {
+  position: fixed; top: 0; left: 0; height: 3px; width: 0;
+  background: linear-gradient(90deg, #0a84ff, #30b158, #9b59d0);
+  z-index: 100; transition: width 0.1s linear;
+}
+
+/* ---------- hero ---------- */
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: 78px 0 54px;
+  background:
+    radial-gradient(1100px 520px at 12% -10%, rgba(10, 132, 255, 0.14), transparent 60%),
+    radial-gradient(900px 480px at 88% 0%, rgba(155, 89, 208, 0.13), transparent 55%),
+    radial-gradient(700px 420px at 55% 120%, rgba(48, 177, 88, 0.1), transparent 60%),
+    var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.hero::after {
+  content: "";
+  position: absolute; inset: 0;
+  background-image: radial-gradient(rgba(127, 127, 127, 0.16) 1px, transparent 1px);
+  background-size: 26px 26px;
+  mask-image: linear-gradient(180deg, rgba(0,0,0,0.5), transparent 75%);
+  pointer-events: none;
+}
+.hero .wrap { position: relative; z-index: 1; }
+.eyebrow {
+  margin: 0 0 14px;
+  font-size: 13px; font-weight: 700; letter-spacing: 0.18em;
+  text-transform: uppercase; color: var(--muted);
+}
+.hero h1 {
+  margin: 0;
+  font-size: clamp(38px, 6vw, 66px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+}
+.hero h1 span { color: var(--muted); }
+.hero .sub { margin: 18px 0 0; color: var(--text-2); font-size: 15px; }
+.hero .lead {
+  max-width: 900px; margin: 20px 0 0;
+  font-size: clamp(17px, 2.2vw, 21px);
+  line-height: 1.65; color: var(--text);
+}
+.stats {
+  display: flex; flex-wrap: wrap; gap: 12px;
+  margin: 30px 0 0;
+}
+.stat {
+  min-width: 118px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px 18px;
+  box-shadow: var(--shadow);
+}
+.stat b { display: block; font-size: 30px; letter-spacing: -0.03em; }
+.stat span { display: block; margin-top: 2px; color: var(--muted); font-size: 12.5px; }
+.stat.p1 b { color: var(--red); }
+.hero-note {
+  margin-top: 22px; padding: 14px 18px;
+  background: var(--card);
+  border: 1px dashed var(--line-strong);
+  border-radius: 14px;
+  color: var(--text-2); font-size: 14.5px; max-width: 980px;
+}
+
+/* ---------- toc ---------- */
+.toc {
+  position: sticky; top: 0; z-index: 50;
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--line);
+}
+.toc .wrap {
+  display: flex; gap: 6px; overflow-x: auto;
+  padding-top: 10px; padding-bottom: 10px;
+  scrollbar-width: none;
+}
+.toc .wrap::-webkit-scrollbar { display: none; }
+.toc a {
+  flex: 0 0 auto;
+  padding: 6px 12px;
+  border-radius: 999px;
+  color: var(--text-2);
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+.toc a:hover { background: var(--bg-soft); text-decoration: none; }
+
+/* ---------- sections ---------- */
+main.wrap { padding-bottom: 42px; }
+section { padding: 54px 0 8px; scroll-margin-top: 64px; }
+section > h2 { font-size: clamp(26px, 3.4vw, 36px); margin: 0 0 8px; letter-spacing: -0.025em; }
+.section-sub { margin: 0 0 26px; color: var(--muted); font-size: 15px; max-width: 900px; }
+
+/* ---------- verdict ---------- */
+.verdict {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 30px 32px 26px;
+  margin-top: 40px;
+  box-shadow: var(--shadow);
+}
+.verdict h2 { margin-top: 0; }
+.verdict h3 { margin: 26px 0 8px; font-size: 19px; }
+.verdict p, .verdict li { color: var(--text-2); }
+.verdict ul, .verdict ol { padding-left: 22px; }
+.verdict li { margin: 6px 0; }
+.verdict-figure { margin: 4px 0 22px; background: var(--card-2); border: 1px solid var(--line); border-radius: 16px; padding: 12px; }
+.verdict-figure img { display: block; width: 100%; max-height: 460px; object-fit: contain; border-radius: 10px; background: #fff; }
+.verdict-figure p { margin: 10px 6px 2px; color: var(--text-2); font-size: 14px; }
+.verdict .cards3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 18px 0 8px; }
+.verdict-meta { color: var(--muted); font-size: 13px; margin: 16px 0 0; }
+.same-root { color: var(--purple); font-weight: 600; }
+.verdict .vcard {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px;
+  background: var(--card-2);
+  border-top: 3px solid var(--dev, var(--blue));
+}
+.verdict .vcard h4 { margin: 0 0 8px; font-size: 16px; }
+.verdict .vcard p { margin: 0; font-size: 14px; line-height: 1.65; }
+.verdict .vcard .count { display: block; margin-top: 10px; color: var(--muted); font-size: 12.5px; }
+.callout {
+  border-left: 4px solid var(--orange);
+  background: color-mix(in srgb, var(--orange) 8%, var(--card));
+  border-radius: 12px;
+  padding: 14px 18px;
+  margin: 20px 0 4px;
+}
+.callout b { color: var(--text); }
+@media (max-width: 900px) {
+  .verdict .cards3 { grid-template-columns: 1fr; }
+  .verdict { padding: 24px 20px; }
+}
+
+/* ---------- tables ---------- */
+.table-scroll, .matrix-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 11px 12px; border-bottom: 1px solid var(--line); }
+th { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap; }
+tbody tr:hover { background: color-mix(in srgb, var(--bg-soft) 55%, transparent); }
+td.num { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.top-table td:nth-child(4) { min-width: 260px; }
+.top-table td.action { color: var(--text-2); min-width: 260px; }
+.top-table td:nth-child(5) { min-width: 260px; color: var(--text-2); }
+.matrix { min-width: 880px; }
+.matrix td { font-size: 13.5px; line-height: 1.6; }
+.matrix .c-desktop { color: var(--blue); }
+.matrix .c-mobile { color: var(--green); }
+.matrix .c-ipad { color: var(--purple); }
+.matrix td.actual { min-width: 300px; color: var(--text-2); }
+.flag-bad, .flag-partial, .flag-ok {
+  display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px;
+  font-size: 11px; font-weight: 700; white-space: nowrap;
+}
+.flag-bad { background: rgba(224, 36, 43, 0.12); color: var(--red); }
+.flag-partial { background: rgba(232, 117, 0, 0.14); color: var(--orange); }
+.flag-ok { background: rgba(26, 143, 76, 0.12); color: var(--green); }
+.fid-link { font-family: var(--mono); font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+
+/* ---------- device section ---------- */
+.section-head { margin: 34px 0 22px; padding: 26px 28px; border-radius: var(--radius); background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow); border-left: 5px solid var(--dev); }
+.section-head h2 { margin: 0 0 6px; font-size: clamp(24px, 3vw, 32px); }
+.section-head p { margin: 0; color: var(--text-2); font-size: 14.5px; max-width: 980px; }
+.sev-pills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px; }
+.sev-pills .count { margin-left: auto; color: var(--muted); font-size: 13px; }
+.sev {
+  display: inline-block;
+  padding: 2px 9px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 800; letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+.sev.p0 { background: #3c0d0f; color: #ffb3b5; }
+.sev.p1 { background: rgba(224, 36, 43, 0.13); color: var(--red); }
+.sev.p2 { background: rgba(232, 117, 0, 0.14); color: var(--orange); }
+.sev.p3 { background: rgba(134, 134, 139, 0.16); color: var(--muted); }
+@media (prefers-color-scheme: dark) {
+  .sev.p0 { background: #ff5f5f; color: #2a0506; }
+}
+
+/* ---------- finding card ---------- */
+.finding {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 24px 26px 20px;
+  margin: 0 0 18px;
+  box-shadow: var(--shadow);
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+  scroll-margin-top: 70px;
+}
+.finding:hover { box-shadow: var(--shadow-hover); }
+.finding:target { outline: 3px solid color-mix(in srgb, var(--blue) 45%, transparent); outline-offset: 3px; }
+.finding-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 6px; }
+.finding-head h3 { flex: 1 1 420px; margin: 0; font-size: clamp(17px, 2vw, 21px); letter-spacing: -0.01em; }
+.fid {
+  font-family: var(--mono); font-size: 12.5px; font-weight: 800;
+  color: var(--dev); background: color-mix(in srgb, var(--dev) 11%, transparent);
+  padding: 2px 8px; border-radius: 7px; letter-spacing: 0.02em;
+}
+.devtag {
+  font-size: 11.5px; font-weight: 700; color: var(--dev);
+  border: 1px solid color-mix(in srgb, var(--dev) 35%, transparent);
+  padding: 1px 8px; border-radius: 999px; white-space: nowrap;
+}
+.meta { display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--muted); font-size: 13px; margin: 4px 0 14px; }
+.meta b { color: var(--text-2); font-weight: 600; }
+.finding-body .line { margin: 10px 0; color: var(--text-2); font-size: 14.6px; }
+.finding-body .line b { color: var(--text); }
+.finding-body .line.expected {
+  background: color-mix(in srgb, var(--blue) 6%, transparent);
+  border-left: 3px solid color-mix(in srgb, var(--blue) 55%, transparent);
+  padding: 10px 14px; border-radius: 0 10px 10px 0;
+}
+.finding-body .line.small { font-size: 13px; color: var(--muted); }
+.finding-body .line.note { border-top: 1px dashed var(--line); padding-top: 10px; margin-top: 14px; }
+.shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin: 16px 0; }
+.shots.three { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.shots.one { grid-template-columns: minmax(260px, 640px); justify-content: center; }
+.shots.two { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.shot { margin: 0; background: var(--card-2); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.shot a { display: block; background: #fff; }
+.shot img { display: block; width: 100%; max-height: 460px; object-fit: contain; object-position: top; }
+.shot figcaption { padding: 8px 12px; font-size: 12.5px; color: var(--muted); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.badge-before, .badge-after {
+  font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 999px; white-space: nowrap;
+}
+.badge-before { background: rgba(134, 134, 139, 0.18); color: var(--muted); }
+.badge-after { background: rgba(26, 143, 76, 0.16); color: var(--green); }
+.proposal {
+  margin: 16px 0 10px;
+  background: color-mix(in srgb, var(--green) 7%, transparent);
+  border: 1px solid color-mix(in srgb, var(--green) 26%, transparent);
+  border-radius: 14px;
+  padding: 14px 16px;
+}
+.proposal > b { color: var(--green); font-size: 13px; letter-spacing: 0.03em; }
+.proposal p { margin: 6px 0 0; color: var(--text); font-size: 14.6px; }
+
+/* ---------- batches ---------- */
+.batch {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 24px 26px 16px; margin-bottom: 18px; box-shadow: var(--shadow);
+}
+.batch-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.batch-head h3 { margin: 0; font-size: 21px; }
+.batch-tag {
+  font-weight: 900; color: #fff; background: var(--c, var(--blue));
+  width: 34px; height: 34px; border-radius: 10px;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 15px;
+}
+.batch-meta { margin-left: auto; color: var(--muted); font-size: 13px; }
+.batch-why { color: var(--text-2); font-size: 14.5px; margin: 10px 0 12px; }
+.batch-table th:nth-child(2) { min-width: 380px; }
+.batch-table th:nth-child(3) { min-width: 280px; }
+.batch-table td { font-size: 13.8px; }
+.batch-table td.accept { color: var(--text-2); }
+
+/* ---------- prior ---------- */
+.prior td:first-child { min-width: 300px; }
+.prior td.status { font-weight: 800; white-space: nowrap; }
+.prior td.still { color: var(--red); }
+.prior td.fixed { color: var(--green); }
+.prior td.unknown { color: var(--muted); }
+
+/* ---------- good ---------- */
+.good-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.good-col { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 20px 22px; box-shadow: var(--shadow); }
+.good-col h4 { margin: 0 0 10px; padding-left: 10px; border-left: 3px solid var(--dev); font-size: 16px; }
+.good-col ul { margin: 0; padding-left: 20px; }
+.good-col li { margin: 7px 0; color: var(--text-2); font-size: 14px; }
+
+/* ---------- appendix ---------- */
+#appendix h3 { margin: 26px 0 8px; font-size: 19px; }
+#appendix p, #appendix li { color: var(--text-2); font-size: 14.6px; }
+#appendix ul, #appendix ol { padding-left: 22px; }
+#appendix li { margin: 6px 0; }
+#appendix .kv { display: grid; grid-template-columns: 190px 1fr; gap: 6px 18px; font-size: 14px; }
+#appendix .kv b { color: var(--text-2); font-weight: 600; }
+
+/* ---------- footer ---------- */
+.foot { border-top: 1px solid var(--line); padding: 28px 0 46px; color: var(--muted); font-size: 13px; }
+.foot p { margin: 6px 0; }
+
+/* ---------- 小屏 ---------- */
+@media (max-width: 760px) {
+  .wrap { padding: 0 16px; }
+  .hero { padding: 52px 0 38px; }
+  .stats { gap: 8px; }
+  .stat { min-width: calc(50% - 8px); flex: 1 1 calc(50% - 8px); }
+  .stat b { font-size: 25px; }
+  section { padding-top: 40px; }
+  .finding { padding: 18px 16px 14px; border-radius: 16px; }
+  .shots { grid-template-columns: 1fr; }
+  .section-head { padding: 20px 18px; }
+  .batch { padding: 18px 16px 10px; }
+  .batch-meta { margin-left: 0; flex-basis: 100%; }
+  .top-table { min-width: 720px; }
+  table { font-size: 13px; }
+  #appendix .kv { grid-template-columns: 1fr; }
+}
+
+@media print {
+  .toc, .progress, .hero::after { display: none; }
+  body { background: #fff; }
+  .finding, .batch, .verdict, .good-col, .stat { break-inside: avoid; box-shadow: none; }
+  .hero { padding: 24px 0; }
+  a { color: inherit; }
+}
+</style>
+</head>
+<body>
+<div style="position:sticky;top:0;z-index:200;background:linear-gradient(90deg,#0a7d3a,#1a8f4c);color:#fff;font:14px/1.6 -apple-system,'PingFang SC',sans-serif;padding:10px 20px;text-align:center">
+  ✅ 2026-11-13 更新：本报告「先改的 10 条」已全部实施并通过 QA（135/135 断言）。实施结果与改前/改后对比见
+  <a href="UX十条优化-实施结果-2026-11-13.html" style="color:#fff;text-decoration:underline;font-weight:700">《UX 十条优化 · 实施结果》</a>
+</div>
+<div class="progress" id="progress"></div>
+<header class="hero" id="top">
+  <div class="wrap">
+    <p class="eyebrow">泡泡 · PAOPAO · 三端 UX 审计</p>
+    <h1>使用习惯审计<br/><span>与调整方案</span></h1>
+    <p class="sub">电脑端 · 手机端 · iPad 端 &nbsp;|&nbsp; 2026-11-13 预览版 &nbsp;|&nbsp; 只读审计，未改任何代码</p>
+    <p class="lead">结论先说：电脑端和手机端的骨架已经是成熟 IM 的样子，真正的问题集中在「桌面 IM 该有而网页版没做透」；<b>iPad 是最大缺口——竖屏 768/810/820 被当成大号手机（单栏 + 手机底部标签栏），要 920px 才变双栏</b>。本轮共确认 <b>50 条</b>习惯问题（15 条 P1），每条都给出调整方案、验收标准和可预览的「调整后样子」；没有改任何代码。</p>
+    <div class="stats">
+      <div class="stat"><b>50</b><span>条发现</span></div>
+      <div class="stat p1"><b>15</b><span>P1 优先</span></div>
+      <div class="stat"><b>26</b><span>P2 摩擦</span></div>
+      <div class="stat"><b>9</b><span>P3 打磨</span></div>
+      <div class="stat"><b>227</b><span>张证据截图</span></div>
+    </div>
+    <div class="hero-note">这是<b>只读审计</b>：源码未改、未部署，所有验证跑在 23:55 冻结的构建（<code>mwdqb78f-6snrj0</code>）和 4 个隔离数据库上。文中的「调整后（模拟预览）」是往真实页面注入建议 CSS 后截的图，或设计稿示意，用于提前看效果，不是已上线版本。</div>
+  </div>
+</header>
+
+<nav class="toc" id="toc">
+  <div class="wrap">
+    <a href="#verdict">一页速览</a>
+    <a href="#top10">先改这 10 条</a>
+    <a href="#matrix">三端对比</a>
+    <a href="#device-lead">跨端问题</a>
+    <a href="#device-desktop">电脑端</a>
+    <a href="#device-mobile">手机端</a>
+    <a href="#device-ipad">iPad 端</a>
+    <a href="#device-metrics">跨端度量</a>
+    <a href="#batches">实施批次</a>
+    <a href="#good">做得对的</a>
+    <a href="#prior">遗留复验</a>
+    <a href="#appendix">方法/限制</a>
+  </div>
+</nav>
+
+<main class="wrap">
+  <section class="verdict" id="verdict"><h2>一页速览</h2>
+    <p class="section-sub">先看这 60 秒：三端各一句结论、一个必须知道的对比图、以及如果只改 5 件事该改什么。</p>
+    <div class="verdict-figure">
+      <img loading="lazy" src="ux-audit-2026-11-13/evidence/ipad/I-01-compare-768-810-920-1080.png" alt="iPad 768/810/920/1080 布局对比" />
+      <p>一句话看懂 iPad 的问题：768/810 竖屏是单栏 + 手机底部标签栏，920 竖屏突然变双栏——同一台设备、同一个页面，只差 110px 就换了一套产品形态。</p>
+    </div>
+    <div class="cards3"><div class="vcard" style="--dev:#0a84ff">
+        <h4>电脑端：骨架成熟，缺「桌面 IM 基本功」</h4>
+        <p>双栏、快捷键、焦点陷阱、宽屏可读性、拖拽上传都正常；真正要补的是断网反馈、发图、右键菜单和收藏出口（设置结构见跨端 L-03）。</p>
+        <span class="count">12 条 · P1 3 条 → <a href="#device-desktop">看详情</a></span>
+      </div><div class="vcard" style="--dev:#30b158">
+        <h4>手机端：适配层做得最好，触控习惯要补课</h4>
+        <p>安全区/键盘/横屏/iOS 输入放大都验证过；问题集中在系统返回没接入、28×28 热区、桌面式菜单与搜索（设置长页见跨端 L-03）。</p>
+        <span class="count">13 条 · P1 2 条 → <a href="#device-mobile">看详情</a></span>
+      </div><div class="vcard" style="--dev:#9b59d0">
+        <h4>iPad：这一轮最大的缺口</h4>
+        <p>768/810/820 竖屏被当成大号手机（单栏 + 底部标签栏），920 才双栏；旋转一次就换一套导航。建议把 iPad 当成独立端重定断点。</p>
+        <span class="count">11 条 · P1 3 条 → <a href="#device-ipad">看详情</a></span>
+      </div></div>
+    <div class="callout">如果这一轮只能改 5 件事：<b>① 断网消息状态（D-01）② iPad 竖屏双栏（I-01/I-02）③ 触控目标 44px（M-02/I-06）④ 设置分组+搜索（L-03）⑤ 桌面发图入口（L-02）</b>。这 5 件覆盖了「信任、设备形态、每天高频、可发现性」四类最痛的问题。</div>
+    <p class="verdict-meta">共 50 条发现（P0 0 / P1 15 / P2 26 / P3 9）；已合并 7 条同源条目（明细见文末「去重与合并说明」），原始 findings 全部保留</p></section>
+
+  <section class="top10" id="top10">
+    <h2>建议先改的 10 条</h2>
+    <p class="section-sub">排序按「影响 × 出现频率 ÷ 改动成本」；每一项都可以独立上线，不必等整批。点编号跳到详情。</p>
+    <div class="table-scroll"><table class="top-table">
+    <thead><tr><th>#</th><th>编号</th><th>端</th><th>问题</th><th>建议动作</th><th>量</th></tr></thead>
+    <tbody><tr>
+        <td class="num">1</td>
+        <td><a class="fid-link" href="#D-01">D-01</a></td>
+        <td><span class="devtag" style="--dev:#0a84ff">电脑</span></td>
+        <td>断网发消息「假成功」/ 永久「发送中」：无失败态、无重试、无网络提示</td>
+        <td class="action">消息状态机（sending→failed→retry）+ 断网横幅 + 恢复后自动补发</td>
+        <td class="num">M</td>
+      </tr><tr>
+        <td class="num">2</td>
+        <td><a class="fid-link" href="#I-01">I-01</a></td>
+        <td><span class="devtag" style="--dev:#9b59d0">iPad</span></td>
+        <td>iPad 竖屏 768/810/820 被当成大号手机：单栏 + 手机底部标签栏，920 才双栏</td>
+        <td class="action">tablet 档 ≥700px 提前双栏（侧栏 300），竖屏也保持列表 + 详情</td>
+        <td class="num">M</td>
+      </tr><tr>
+        <td class="num">3</td>
+        <td><a class="fid-link" href="#M-02">M-02</a></td>
+        <td><span class="devtag" style="--dev:#30b158">手机</span></td>
+        <td>聊天输入条 5 个图标只有 28×28、间距 1px（iOS 44pt 的 64%）</td>
+        <td class="action">热区 ≥44（视觉图标可保持 24）+ 图片/语音收进「＋」面板，输入框还回 240px</td>
+        <td class="num">S–M</td>
+      </tr><tr>
+        <td class="num">4</td>
+        <td><a class="fid-link" href="#L-03">L-03</a></td>
+        <td><span class="devtag" style="--dev:#5b6bff">跨端</span></td>
+        <td>设置是三端共用的 5.6 屏长单页：无分组标题 / 搜索 / 二级目录</td>
+        <td class="action">分组标题 + 搜索 + 回顶；第二阶段拆二级页（手机）/ 左侧导航（桌面）/ 分栏（iPad）</td>
+        <td class="num">M</td>
+      </tr><tr>
+        <td class="num">5</td>
+        <td><a class="fid-link" href="#L-02">L-02</a></td>
+        <td><span class="devtag" style="--dev:#0a84ff">电脑</span></td>
+        <td>电脑端没有发图入口，附件选图变成「文件卡」</td>
+        <td class="action">恢复「发送图片」按钮；附件/拖拽/粘贴按 MIME 自动分流</td>
+        <td class="num">S–M</td>
+      </tr><tr>
+        <td class="num">6</td>
+        <td><a class="fid-link" href="#D-02">D-02</a></td>
+        <td><span class="devtag" style="--dev:#0a84ff">电脑</span></td>
+        <td>上翻聊天记录时新消息把视口强制拉到底，且没有「N 条新消息」提示</td>
+        <td class="action">atBottom 判定 + 保持位置 + 底部「N 条新消息 ↓」浮标</td>
+        <td class="num">S–M</td>
+      </tr><tr>
+        <td class="num">7</td>
+        <td><a class="fid-link" href="#L-01">L-01</a></td>
+        <td><span class="devtag" style="--dev:#30b158">手机</span></td>
+        <td>浏览器 / 系统返回直接离开应用，而不是回到会话列表</td>
+        <td class="action">接入 history：打开二级页 pushState，popstate 逐层返回；与 App 内返回/滑返共用</td>
+        <td class="num">M</td>
+      </tr><tr>
+        <td class="num">8</td>
+        <td><a class="fid-link" href="#D-03">D-03</a></td>
+        <td><span class="devtag" style="--dev:#0a84ff">电脑</span></td>
+        <td>17 处危险操作仍是浏览器原生 window.confirm，无撤销</td>
+        <td class="action">统一 ConfirmDialog（标题 + 后果 + 红色动词按钮）+ 删除类「撤销」toast</td>
+        <td class="num">M</td>
+      </tr><tr>
+        <td class="num">9</td>
+        <td><a class="fid-link" href="#D-08">D-08</a></td>
+        <td><span class="devtag" style="--dev:#0a84ff">电脑</span></td>
+        <td>收藏是死路：能收藏，全站没有任何收藏夹入口</td>
+        <td class="action">新建收藏页（我页 + ⌘K 入口 + 跳到原消息）；或先移除收藏项</td>
+        <td class="num">M</td>
+      </tr><tr>
+        <td class="num">10</td>
+        <td><a class="fid-link" href="#M-05">M-05</a></td>
+        <td><span class="devtag" style="--dev:#30b158">手机</span></td>
+        <td>手机「⋯」菜单是桌面式右上角浮层：12 项、无遮罩、危险项混排</td>
+        <td class="action">改底部 Action Sheet / 聊天信息页，危险项单独分组 + 二次确认</td>
+        <td class="num">M</td>
+      </tr></tbody>
+  </table></div>
+  </section>
+
+  <section id="matrix">
+    <h2>三端行为对比：同一件事，用户预期 vs 实际</h2>
+    <p class="section-sub">同一件事在三端应该有一致的「用户预期」，实际实现有的端做对了、有的端没做。标「不符合」的行就是这轮要修的习惯错配。</p>
+    <div class="matrix-wrap"><table class="matrix">
+    <thead><tr><th>同一个行为</th><th class="c-desktop">电脑端预期</th><th class="c-mobile">手机端预期</th><th class="c-ipad">iPad 预期</th><th>实际（三端）</th></tr></thead>
+    <tbody><tr>
+      <td><b>打开聊天后按「返回」</b></td>
+      <td>双栏常驻，不需要返回；Esc 可逐层退出</td>
+      <td>返回键 / iOS 侧滑 / Android 返回应回到会话列表</td>
+      <td>双栏无返回；单栏（分屏窄窗）返回应为可点按钮</td>
+      <td class="actual">三端浏览器返回都没接入 App 状态：聊天页 history 不入栈，按返回直接退出应用（about:blank）。App 自绘的左缘滑返可用，但系统返回键无效。（L-01 / M-01） <span class="flag-bad">不符合</span></td>
+    </tr><tr>
+      <td><b>会话列表与聊天同屏</b></td>
+      <td>左列表 + 右聊天，列表常驻</td>
+      <td>单栏切换，列表↔聊天全屏切换</td>
+      <td>竖屏也应列表 + 详情双栏（Messages/Mail 习惯）</td>
+      <td class="actual">桌面 1024–1920 双栏正常；手机单栏正常；iPad 竖屏 768/810/820 单栏 + 全屏聊天，920 才双栏；而 iPad Pro 1024 竖屏反而双栏——同类设备内部不一致。（I-01 / X-07） <span class="flag-bad">不符合</span></td>
+    </tr><tr>
+      <td><b>一级导航（消息/发现/我）</b></td>
+      <td>侧栏顶部 + 底部 dock（朋友圈/附近/小程序/心情/我）</td>
+      <td>底部 3 个标签：消息/发现/我</td>
+      <td>侧栏导航（iPadOS 更偏侧栏/顶部），横竖屏一致</td>
+      <td class="actual">iPad 竖屏用手机底部标签栏（3×263×46），横屏变成侧栏 dock（7 个 84×46 小方块）；旋转一次就换一套导航，横屏一级导航里没有「发现」。（I-02 / I-03） <span class="flag-bad">不符合</span></td>
+    </tr><tr>
+      <td><b>危险操作确认</b></td>
+      <td>应用内红色确认框，动词化按钮，可撤销</td>
+      <td>底部 Sheet / 应用内确认，按钮写「清空」「删除」</td>
+      <td>应用内确认（form sheet）</td>
+      <td class="actual">17 处仍是浏览器原生 window.confirm：按钮只有确定/取消、无破坏性样式、PWA 里显示域名；同 App 注销/解绑却用了应用内红色确认框，两套风格并存。（D-03） <span class="flag-bad">不符合</span></td>
+    </tr><tr>
+      <td><b>设置页的形态</b></td>
+      <td>左侧分类 + 右侧内容（或可搜索单页）</td>
+      <td>分组列表 → 二级页，可搜索</td>
+      <td>左右分栏（iPadOS 设置习惯）</td>
+      <td class="actual">三端共用同一个超长单页弹窗：手机 3864px / 桌面 3456px / iPad 3288px（手机 5.6 屏）；18 组无分组标题、无搜索、无二级导航；iPad 竖屏弹窗占宽 96.5% 像全屏，横屏又缩成 500px 手机卡；同页里开关即时生效但资料区又有「保存资料」按钮。（L-03） <span class="flag-bad">不符合</span></td>
+    </tr><tr>
+      <td><b>发图片</b></td>
+      <td>输入条有图片按钮；附件选图/粘贴/拖拽按图片发送</td>
+      <td>输入条有图片按钮</td>
+      <td>输入条有图片按钮</td>
+      <td class="actual">手机/iPad 有「发送图片」；桌面端按钮被 920px 媒体查询隐藏（display:none），从附件选 PNG 会发成粉色「文件卡」而不是图片气泡。（L-02） <span class="flag-partial">部分</span></td>
+    </tr><tr>
+      <td><b>可点击区域大小</b></td>
+      <td>鼠标 24–32px 可接受，但 hover 要有反馈</td>
+      <td>≥44×44（iOS HIG / Material 48dp）</td>
+      <td>≥44×44（iPad 空间更充足，更没理由小）</td>
+      <td class="actual">手机聊天输入条 28×28、相邻 1px；iPad 返回 38×38、发送 30×30、输入条图标 30×30、搜索行 36 高；三端当前视口 54–62% 的可交互元素 &lt;44×44，聊天页高达 93%。（M-02 / M-12 / I-06 / X-02 / X-03） <span class="flag-bad">不符合</span></td>
+    </tr><tr>
+      <td><b>上翻历史时收到新消息</b></td>
+      <td>保持阅读位置，浮出「N 条新消息」</td>
+      <td>保持位置 + 「回到底部」按钮</td>
+      <td>保持位置；旋转/改宽后也保持</td>
+      <td class="actual">桌面：正在看历史（scrollTop=1）时新消息把视口强制拉到底（1661），也没有「回到最新」浮标；iPad：旋转/拖宽直接把阅读位置重置到底部；手机：不打断阅读，但完全没有新消息提示。（D-02 / M-06 / I-04） <span class="flag-bad">不符合</span></td>
+    </tr><tr>
+      <td><b>断网时发消息</b></td>
+      <td>气泡显示发送中/失败 + 重试，顶部断网提示</td>
+      <td>失败气泡 + 重试 + 网络提示</td>
+      <td>同左；恢复后自动补发</td>
+      <td class="actual">桌面断网发出的消息与成功消息外观完全一致，无 pending/failed/重试、无断网横幅；手机/ iPad 停在「发送中」6 秒无失败分支。用户会以为已送达，实际从未发出。（D-01 / M-07） <span class="flag-bad">不符合</span></td>
+    </tr><tr>
+      <td><b>外接键盘快捷键</b></td>
+      <td>⌘K 搜索 / ⌘B 折叠 / ⌘, 设置</td>
+      <td>无键盘快捷键（可不显示）</td>
+      <td>妙控键盘用 ⌘（iPadOS 约定），不是 Ctrl</td>
+      <td class="actual">桌面正常；iPad 上 ⌘K/⌘B/⌘, 全部失效，Ctrl+K 才打开搜索（isMacPlatform 不认识 Chromium 的 iOS platform）；手机设置里还展示 Ctrl+K 快捷键组。（I-07 / L-04） <span class="flag-partial">部分</span></td>
+    </tr><tr>
+      <td><b>桌面窗口拖窄</b></td>
+      <td>侧栏折叠/收窄，保持列表 + 详情</td>
+      <td>单栏 + 底部标签栏</td>
+      <td>分屏窄窗（&lt;700）单栏</td>
+      <td class="actual">桌面浏览器窗口 &lt;920px 会直接变成手机版（单栏 + 底部标签栏）；1440 屏左右对半分屏（720）是 Mac 高频用法，此时用户面对的是手机网页。（D-11） <span class="flag-bad">不符合</span></td>
+    </tr><tr>
+      <td><b>弹窗形态</b></td>
+      <td>居中卡片，Esc/遮罩关闭，焦点陷阱</td>
+      <td>底部 Sheet，被键盘顶起时可用</td>
+      <td>form sheet / popover</td>
+      <td class="actual">三端共用居中卡片：桌面 545×810、手机 390×776、iPad 竖屏 782×994（96.5% 宽）/横屏 500×729；手机聊天 ⋯ 菜单是桌面式右上角浮层（184×432）；手机搜索是 370×692 的桌面命令面板。（I-10 / M-05 / M-10） <span class="flag-partial">部分</span></td>
+    </tr></tbody>
+  </table></div>
+  </section>
+
+  <section class="device-section" id="device-lead">
+      <div class="section-head" style="--dev:#5b6bff">
+        <h2>跨端 / 平台</h2>
+        <p>Lead 亲自复验：跨端点、Web/浏览器/系统约定，以及上一轮遗留问题在这一版是否还成立。不重复各端审计员已经写透的细节。</p>
+        <div class="sev-pills">
+          <span class="sev p1">P1 3</span><span class="sev p2">P2 2</span>
+          <span class="count">共 5 条</span>
+        </div>
+      </div>
+      <article class="finding" id="L-01">
+  <header class="finding-head">
+    <span class="fid" style="--dev:#5b6bff">L-01</span>
+    <span class="sev p1">P1</span>
+    <h3>手机浏览器/系统返回键直接离开应用，而不是回到会话列表</h3>
+    <span class="devtag" style="--dev:#5b6bff">跨端</span>
+  </header>
+  <div class="meta"><span><b>页面</b> 手机 390×844 · 会话列表 → 聊天页</span><span><b>类别</b> 导航 / 平台约定</span><span><b>可CSS预览</b> 否（需要交互/逻辑改动）</span></div>
+  <div class="finding-body">
+    <p class="line"><b>复现</b> 1) 登录 2) 点开「苏晚」聊天 3) 点浏览器返回（或 Android 系统返回键 / PWA 返回手势）</p>
+    <p class="line"><b>现状</b> 打开聊天前后 <code>history.length</code> 都是 2（聊天页没有入历史栈）；按返回直接落到 <code>about:blank</code>，整个应用退出。安卓 Chrome 里就是「返回键把 App 关了」；添加到主屏幕的 PWA 里同样直接退出。App 内虽然做了 iOS 风格左缘右滑返回（EdgeSwipe），但和系统返回键是两套逻辑。</p>
+    <p class="line expected"><b>为什么不符合习惯</b> 微信/Telegram/几乎所有移动 App 的返回键语义是「回上一级」：聊天 → 列表，发现子页 → 发现，设置弹窗 → 关闭弹窗；再按一次才退出。网页版单页应用如果只做视觉上的 App，不接管返回，用户会频繁误退出。</p>
+    <div class="shots one"><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/lead/platform-title-unread.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/lead/platform-title-unread.png" alt="L-01 证据 1" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> </figcaption>
+    </figure></div>
+    <div class="proposal"><b>调整方案</b><p>加一个轻量 <code>useBackStack</code>：打开二级界面时 <code>history.pushState</code>，监听 <code>popstate</code> 关闭当前层（聊天 → 列表 / 发现子页 → 发现 / 弹层 → 关闭）；与现有 <code>EdgeSwipe</code> 共用同一套「返回目标」判定；PWA <code>standalone</code> 下同样生效。注意刷新后深链接恢复、弹层叠层的关闭顺序。</p></div>
+    <p class="line small"><b>涉及文件</b> <code>app/src/App.tsx</code>、<code>app/src/components/EdgeSwipe.tsx</code>、新增 <code>app/src/hooks/useBackStack.ts</code> &nbsp;·&nbsp; <b>工作量/风险</b> M · 中</p>
+    <p class="line small note"><b>备注</b> 和「iPad 竖屏单栏」一起考虑——单栏设备都必须有可预期的返回路径。</p>
+  </div>
+</article><article class="finding" id="L-02">
+  <header class="finding-head">
+    <span class="fid" style="--dev:#5b6bff">L-02</span>
+    <span class="sev p1">P1</span>
+    <h3>电脑端没有发图片入口，从附件选图会发成「文件卡」</h3>
+    <span class="devtag" style="--dev:#5b6bff">跨端</span>
+  </header>
+  <div class="meta"><span><b>页面</b> 桌面 1440×900 · 聊天输入条</span><span><b>类别</b> 控件 / 输入</span><span><b>可CSS预览</b> 部分（按钮显示已用 CSS 模拟预览：<code>evidence/lead/preview-desktop-image-button.png</code>；发图行为需逻辑）</span></div>
+  <div class="finding-body">
+    <p class="line"><b>复现</b> 1) 桌面登录，打开聊天 2) 看输入条：可见按钮只有 AI 帮写 / 表情 / 发送文件 / 发送语音 / 发送 3) 点「发送文件」选一张 PNG</p>
+    <p class="line"><b>现状</b> <code>发送图片</code> 按钮在 DOM 里存在但 <code>display:none</code>（rect 0×0）；「表情包」「语音输入」同样被隐藏。通过附件选一张图片，发出去是一条粉色文件卡（<code>file-message</code>，166KB，带「下载」），不是图片气泡；会话列表预览显示「[文件] base-desktop-1440-li…」。手机端反而有「发送图片」按钮。</p>
+    <p class="line expected"><b>为什么不符合习惯</b> 微信桌面版、Slack、Discord、iMessage 的输入条都有图片入口；从电脑选图发朋友是高频操作，用户不会预设「电脑端不能发图」。附件选到图片就应该按图片发送并显示缩略图，这是大多数 IM 的默认行为。</p>
+    <div class="shots three"><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/lead/preview-L02-before.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/lead/preview-L02-before.png" alt="L-02 证据 1" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> 现状：输入条没有图片入口</figcaption>
+    </figure><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/lead/desktop-file-as-image.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/lead/desktop-file-as-image.png" alt="L-02 证据 2" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> 现状：从附件选 PNG → 发成「文件卡」</figcaption>
+    </figure><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/lead/preview-L02-after.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/lead/preview-L02-after.png" alt="L-02 证据 3" />
+      </a>
+      <figcaption><span class="badge-after">调整后（模拟）</span> 调整后：恢复图片按钮（仅截输入条）</figcaption>
+    </figure></div>
+    <div class="proposal"><b>调整方案</b><p>① 恢复桌面输入条「发送图片」按钮（把现有按钮的 <code>mobile-only</code> / 条件渲染按设备区分）；② 附件选择与拖拽/粘贴时按 MIME 判断：图片走图片上传（缩略图气泡），其它走文件卡；③ 拖拽悬停时提示「松开以发送图片 / 文件」。</p></div>
+    <p class="line small"><b>涉及文件</b> <code>app/src/components/ChatView.tsx</code>、<code>app/src/components/FileTransferAssistant.tsx</code>、<code>app/src/styles.css</code> &nbsp;·&nbsp; <b>工作量/风险</b> S–M · 中（会动附件链路）</p>
+    <p class="line small note"><b>备注</b> 上一轮 UI3-10 就记录过，属于等待拍板项；从习惯角度建议恢复。</p>
+  </div>
+</article><article class="finding" id="L-03">
+  <header class="finding-head">
+    <span class="fid" style="--dev:#5b6bff">L-03</span>
+    <span class="sev p1">P1</span>
+    <h3>设置是一页 3900px 的长单页：没有分组标题、搜索和分段导航</h3>
+    <span class="devtag" style="--dev:#5b6bff">跨端</span>
+  </header>
+  <div class="meta"><span><b>页面</b> 手机 390×844、桌面 1440×900、iPad 810×1080 · 账号与设置</span><span><b>类别</b> 设置</span><span><b>可CSS预览</b> 部分（分组间距/标题样式可 CSS 预览；搜索与导航需组件）</span></div>
+  <div class="finding-body">
+    <p class="line"><b>复现</b> 1) 打开「我 → 账号与设置」2) 从上滚到下</p>
+    <p class="line"><b>现状</b> 18 个设置组平铺，内容高度实测 <b>手机 3864px / 桌面 3456px / iPad 3288px</b>（手机可视 689px = 5.6 屏）；没有分组小标题、没有搜索框、没有分段导航；关闭按钮只在顶部，滚到底想关要滚回顶部；「切换账号 / 退出登录」这类账号操作在最底部，而「安装到程序坞 / 本机设备」这类低频诊断在中间偏下。同一页里开关是即时生效的，但资料区又有「保存资料」按钮，用户无法判断哪些改动已生效。iPad 上这个弹层竖屏 782×994（占宽 96.5%，像全屏）、横屏缩成 500×729（手机卡），没有 iPadOS 的左右分栏形态。</p>
+    <p class="line expected"><b>为什么不符合习惯</b> iOS 设置 / 微信「我-设置」/ Telegram 的设置都是「分组列表 → 二级页」；用户找某个开关时先看分组，找不到就搜索。一页 4000px、无标题无搜索，等于让用户凭记忆滚动，手机上平均要滚 5–6 屏。</p>
+    <div class="shots"><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/lead/settings-mobile-top.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/lead/settings-mobile-top.png" alt="L-03 证据 1" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> 调整后（设计稿）：分组 + 搜索 + 二级页；右侧为桌面左导航形态</figcaption>
+    </figure><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/lead/mock-settings-proposal.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/lead/mock-settings-proposal.png" alt="L-03 证据 2" />
+      </a>
+      <figcaption><span class="badge-after">调整后（模拟）</span> </figcaption>
+    </figure></div>
+    <div class="proposal"><b>调整方案</b><p>① 加 5 个分组标题：账号与安全 / 外观与聊天 / 通知与提醒 / 隐私与安全 / 通用与关于；② 顶部 sticky 搜索框（按设置项名称/关键词过滤，数据可以从各 group 的 label 生成）；③ 桌面双栏：左侧二级导航（分组）+ 右侧内容；手机/平板：分组标题 + 「回到顶部」浮动按钮；④ 高频项前置（外观、消息提醒、切换账号），低频项进「通用与关于」的二级页（设备信息、安装、版本）；⑤ 危险操作（注销）单独成区，红字 + 与普通设置分隔。</p></div>
+    <p class="line small"><b>涉及文件</b> <code>app/src/components/SettingsModal.tsx</code>、<code>app/src/apple.css</code>、<code>app/src/controls-responsive.css</code> &nbsp;·&nbsp; <b>工作量/风险</b> M–L · 中（大组件重构，建议单独一轮）</p>
+    <p class="line small note"><b>备注</b> 不需要一次拆完，第一版先做「分组标题 + 搜索 + 回顶」，就能明显改善。三个端的独立复验分别见 D-06（桌面 3456px）、M-04（手机 5.6 屏 / 30 行）、I-09（iPad 3288px / 弹层 782×994），本条为合并后的主条目。</p>
+  </div>
+</article><article class="finding" id="L-04">
+  <header class="finding-head">
+    <span class="fid" style="--dev:#5b6bff">L-04</span>
+    <span class="sev p2">P2</span>
+    <h3>手机设置里出现「键盘快捷键 Ctrl+K」「桌面宠物」这类桌面概念</h3>
+    <span class="devtag" style="--dev:#5b6bff">跨端</span>
+  </header>
+  <div class="meta"><span><b>页面</b> 手机 390×844 · 设置 → 键盘快捷键 / 桌面宠物</span><span><b>类别</b> 设置 / 文案</span><span><b>可CSS预览</b> 是（<code>.keyboard-settings { display:none }</code> 在 phone 断点；但建议条件渲染）</span></div>
+  <div class="finding-body">
+    <p class="line"><b>复现</b> 1) 手机登录 2) 打开设置并滚动到中段</p>
+    <p class="line"><b>现状</b> 手机设置里有「键盘快捷键 Ctrl + K 搜索 · Ctrl + B 折叠侧栏 · Ctrl + / 查看全部」一整组；「桌面宠物」在手机上也是这个叫法（内容其实是所有端都存在的悬浮小泡泡）。iPad 上快捷键文案同样是 Ctrl，而 iPad 外接键盘的约定是 ⌘。</p>
+    <p class="line expected"><b>为什么不符合习惯</b> 手机设置里出现无法使用的键盘快捷键，会让人怀疑「是不是漏了什么入口」；iPad 用户看到 Ctrl 而不是 ⌘ 会觉得不是为 iPad 做的；「桌面宠物」在手机上语义不对。</p>
+    <div class="shots"><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/lead/mobile-settings-2.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/lead/mobile-settings-2.png" alt="L-04 证据 1" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> </figcaption>
+    </figure><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/lead/mobile-settings-3.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/lead/mobile-settings-3.png" alt="L-04 证据 2" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> </figcaption>
+    </figure></div>
+    <div class="proposal"><b>调整方案</b><p>① <code>data-device=phone</code> 时隐藏「键盘快捷键」组；<code>tablet</code> 且外接键盘（可检测 <code>data-input=pointer</code> 或首次按键）时显示，并把 Ctrl 文案换成 ⌘；② 「桌面宠物」按端改名：桌面「桌面宠物」、手机/iPad「小泡泡」；③ 设备信息行（<code>本机设备 / 屏幕与布局</code>）收进「通用与关于 → 诊断信息」，避免普通用户误以为要自己填。</p></div>
+    <p class="line small"><b>涉及文件</b> <code>app/src/components/SettingsModal.tsx</code> &nbsp;·&nbsp; <b>工作量/风险</b> S · 低</p>
+    
+  </div>
+</article><article class="finding" id="L-10">
+  <header class="finding-head">
+    <span class="fid" style="--dev:#5b6bff">L-10</span>
+    <span class="sev p2">P2</span>
+    <h3>桌面登录页 1440×900 就出现纵向滚动，表单/演示账号卡超出首屏</h3>
+    <span class="devtag" style="--dev:#5b6bff">跨端</span>
+  </header>
+  <div class="meta"><span><b>页面</b> 桌面 1440×900 / 1280×800 / 1024×720 · 登录页</span><span><b>类别</b> 布局</span><span><b>可CSS预览</b> 是（已用 CSS 模拟「演示账号 2×2 + 收起安装卡」：<code>evidence/lead/preview-desktop-login-compact.png</code>，scrollHeight 1228→900）</span></div>
+  <div class="finding-body">
+    <p class="line"><b>复现</b> 1) 桌面打开登录页 2) 看页面是否一屏、是否出现滚动条</p>
+    <p class="line"><b>现状</b> 实测 <code>scrollHeight</code> 1440×900 为 <b>1228px</b>、1280×800 为 <b>1211px</b>、1024×720 为 <b>1178px</b>，都超过视口；演示账号卡（4 张）和安装卡把右栏撑高。手机端已经修成一屏，桌面端还没有。</p>
+    <p class="line expected"><b>为什么不符合习惯</b> 登录页是第一个页面，桌面宽屏应该一屏看到表单 + 登录按钮 + 次要入口；需要滚动才能看到「演示账号/安装」会显得不精致。</p>
+    <div class="shots"><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/lead/login-desktop-1440.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/lead/login-desktop-1440.png" alt="L-10 证据 1" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> 现状：1440×900 需滚动 1228px</figcaption>
+    </figure><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/lead/preview-desktop-login-compact.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/lead/preview-desktop-login-compact.png" alt="L-10 证据 2" />
+      </a>
+      <figcaption><span class="badge-after">调整后（模拟）</span> 调整后（模拟）：演示账号 2×2 + 收起安装卡，一屏 900px</figcaption>
+    </figure></div>
+    <div class="proposal"><b>调整方案</b><p>① 桌面演示账号卡默认折叠成一行「演示账号（4）· 展开」，或做 2×2 网格；② 压缩右栏纵向间距（logo 区/表单/次要入口），1024×720 保证登录按钮首屏可见；③ 安装卡移出登录页或折叠。手机端的布局不要回退。</p></div>
+    <p class="line small"><b>涉及文件</b> <code>app/src/components/AuthScreen.tsx</code>、<code>app/src/apple.css</code> &nbsp;·&nbsp; <b>工作量/风险</b> S · 低</p>
+    
+  </div>
+</article>
+    </section><section class="device-section" id="device-desktop">
+      <div class="section-head" style="--dev:#0a84ff">
+        <h2>电脑端</h2>
+        <p>电脑端整体骨架成熟：双栏、⌘K/⌘B、焦点陷阱、Esc、宽屏可读性、拖拽上传都实测正常。缺口集中在「桌面 IM 该有、网页版没做」的几件事：断网反馈、发图入口、右键菜单、收藏出口、设置分类、窄窗降级。</p>
+        <div class="sev-pills">
+          <span class="sev p1">P1 3</span><span class="sev p2">P2 7</span><span class="sev p3">P3 2</span>
+          <span class="count">共 12 条</span>
+        </div>
+      </div>
+      <article class="finding" id="D-01">
+  <header class="finding-head">
+    <span class="fid" style="--dev:#0a84ff">D-01</span>
+    <span class="sev p1">P1</span>
+    <h3>断网发消息「假成功」，无失败状态也无重试</h3>
+    <span class="devtag" style="--dev:#0a84ff">电脑</span>
+  </header>
+  <div class="meta"><span><b>页面</b> 1440×900 · 聊天页（苏晚）</span><span><b>类别</b> 反馈</span><span><b>可CSS预览</b> 否（需要交互/逻辑改动；状态点/重试按钮样式可先出静态样式图）</span></div>
+  <div class="finding-body">
+    <p class="line"><b>复现</b> 1) 登录林一，打开「苏晚」会话；2) <code>context.setOffline(true)</code> 断网；3) 输入「断网发送测试 …」按 Enter。</p>
+    <p class="line"><b>现状</b> 断网后顶部仍显示「已连接」；消息立刻以正常气泡出现在列表里，与已发送消息<b>完全一致</b>：无「发送中/失败/重试」任何标记（实测最后一条 <code>.message-unit</code> 内 <code>failed/pending</code> 元素 0 个、可点按钮 0 个），无 toast、无错误文案。恢复网络也不会补发/标红。</p>
+    <p class="line expected"><b>为什么不符合习惯</b> 微信/Telegram/Slack 断网时输入条会变「未连接」，消息气泡带转圈或红色感叹号并可重试。现在用户以为已经发出、关掉页面，实际这条消息从未送达——是「可能丢数据」级别的反馈缺失。</p>
+    <div class="shots one"><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/desktop/D-01-offline-send-no-state.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/desktop/D-01-offline-send-no-state.png" alt="D-01 证据 1" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> </figcaption>
+    </figure></div>
+    <div class="proposal"><b>调整方案</b><p>连接状态由 socket 状态驱动（断网/重连中在 chat-head 或 composer 下方给灰条：「网络已断开，消息将在恢复后发送」）；本地消息增加 <code>pending → failed</code> 状态：气泡右侧转圈→重试按钮，点击重试；断网时发送按钮禁用并把文案改为「发送失败，点击重试」；恢复网络自动重试 1 次。边界：文本/图片/文件三种消息都要有状态；离开页面再回来保持 failed 状态。</p></div>
+    <p class="line small"><b>涉及文件</b> <code>app/src/components/ChatView.tsx</code>（消息状态渲染）、<code>app/src/App.tsx</code>（socket 状态 / sendMessage 失败分支）、<code>app/src/components/Composer</code> 相关 &nbsp;·&nbsp; <b>工作量/风险</b> M · 低（不涉及协议改动，只补前端状态）</p>
+    <p class="line small note"><b>备注</b> 与 11-11 已知问题「断网发消息无状态」一致，本端已复验仍存在；建议 Lead 复验。</p>
+  </div>
+</article><article class="finding" id="D-02">
+  <header class="finding-head">
+    <span class="fid" style="--dev:#0a84ff">D-02</span>
+    <span class="sev p1">P1</span>
+    <h3>往上翻聊天记录时，新消息把视口强制拉回底部</h3>
+    <span class="devtag" style="--dev:#0a84ff">电脑</span>
+  </header>
+  <div class="meta"><span><b>页面</b> 1440×900 · 聊天页（苏晚，141+ 条历史）</span><span><b>类别</b> 手势（滚动行为）</span><span><b>可CSS预览</b> 否（需要滚动逻辑；浮标按钮可先出静态样式）</span></div>
+  <div class="finding-body">
+    <p class="line"><b>复现</b> 1) 双标签页同一账号，都停在「苏晚」；2) 标签 A 把消息区滚到顶部（scrollTop=0）；3) 标签 B 发一条消息；4) 回标签 A 观察。</p>
+    <p class="line"><b>现状</b> 标签 A 的 <code>scrollTop</code> 从 0 直接跳到 1312（= 底部，<code>scrollHeight 2045 - clientHeight 733</code>），视口被强行拽到最新消息；<b>没有任何「回到最新/N 条新消息」浮标或按钮</b>（实测全页 0 个匹配 <code>回到底部/新消息/到底部</code> 的可见按钮）。用户正在读半小时前的聊天记录，一条新消息就把位置冲掉。</p>
+    <p class="line expected"><b>为什么不符合习惯</b> 微信/Slack/Telegram 在你上翻历史时保持位置不动，只在底部浮出「↓ N 条新消息」；只有你本来就在底部才自动跟随。现在的行为等于「你翻历史 = 白翻」。</p>
+    <div class="shots"><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/desktop/D-02a-scrolled-history.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/desktop/D-02a-scrolled-history.png" alt="D-02 证据 1" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> </figcaption>
+    </figure><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/desktop/D-02b-forced-bottom.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/desktop/D-02b-forced-bottom.png" alt="D-02 证据 2" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> </figcaption>
+    </figure></div>
+    <div class="proposal"><b>调整方案</b><p>滚动位置判定 <code>atBottom = scrollTop+clientHeight &gt;= scrollHeight-80</code>：atBottom 时才自动滚底；否则保持位置并在消息区右下角浮出「↓ N 条新消息」（点击滚到底）。自己发送的消息永远滚到底（发送者视角合理）。边界：窗口 resize/切会话仍应回到该会话保留的滚动位置；<code>content-visibility</code>/虚拟列表不要影响距离计算。</p></div>
+    <p class="line small"><b>涉及文件</b> <code>app/src/components/ChatView.tsx</code>（autoScroll / scrollIntoView effect）、<code>app/src/styles.css</code> 或 <code>chatStyle.css</code>（浮标样式） &nbsp;·&nbsp; <b>工作量/风险</b> S/M · 低（纯前端滚动判定 + 一个浮标按钮）</p>
+    <p class="line small note"><b>备注</b> 11-11 已知问题未列，属新发现；建议 Lead 复验（双标签可复现）。</p>
+  </div>
+</article><article class="finding" id="D-03">
+  <header class="finding-head">
+    <span class="fid" style="--dev:#0a84ff">D-03</span>
+    <span class="sev p1">P1</span>
+    <h3>危险操作仍是原生 window.confirm（清空聊天记录 / 加黑名单 / 注销等）</h3>
+    <span class="devtag" style="--dev:#0a84ff">电脑</span>
+  </header>
+  <div class="meta"><span><b>页面</b> 1440×900 · 聊天页 → 右上「更多」菜单 → 清空聊天记录</span><span><b>类别</b> 平台约定</span><span><b>可CSS预览</b> 否（需要交互/逻辑改动）</span></div>
+  <div class="finding-body">
+    <p class="line"><b>复现</b> 1) 打开与苏晚的会话；2) 点右上「⋯（更多）」；3) 点「清空聊天记录」。</p>
+    <p class="line"><b>现状</b> 弹出的是<b>浏览器原生 confirm</b>（Playwright <code>page.on(&quot;dialog&quot;)</code> 抓到 <code>type=confirm</code>，文案：「清空与「苏晚」的聊天记录？\n\n清空后只影响你的账号，聊天记录无法恢复；对方和其他成员仍然保留。」）。它使用浏览器系统按钮（英文环境是 OK/Cancel）、不可定制、会阻塞页面、无「撤销」；与 App 内其它弹窗（545×810 的 modal-card、自定义按钮）完全两套视觉/交互。同类原生 confirm 在「加入黑名单」「退出登录」等路径存在（本轮全仓检索共 <b>17 处</b> <code>window.confirm</code>，分布在 App.tsx 4 / ChatView.tsx 3 / ModerationModal.tsx 6 / StickerManager.tsx 2 / MomentSettingsModal.tsx 1 / AccountSwitchModal.tsx 1）。</p>
+    <p class="line expected"><b>为什么不符合习惯</b> 桌面应用（微信/Telegram/Figma）的危险确认使用应用内模态：标题 + 解释 + 红色主按钮「清空」+ 次按钮「取消」，并常提供撤销/保留期。原生 alert 既没有品牌感，又容易在 macOS 上被用户误认成「网页卡了」，且按钮顺序/语言随系统变化。</p>
+    <div class="shots one"><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/desktop/D-03-confirm-menu-item.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/desktop/D-03-confirm-menu-item.png" alt="D-03 证据 1" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> </figcaption>
+    </figure></div>
+    <div class="proposal"><b>调整方案</b><p>统一封装 <code>confirmDialog({ title, description, danger, confirmText, cancelText })</code> 复用现有 Modal 组件；危险项默认焦点在「取消」、Esc=取消、回车不直接触发；清空类操作提供 3 秒内「撤销」toast 或「仅本端清空」说明。分批替换 15+ 处 <code>window.confirm</code>；边界：离开页面/切标签后 confirm 不应悬挂。</p></div>
+    <p class="line small"><b>涉及文件</b> <code>app/src/components/Modal.tsx</code>（复用）、<code>app/src/components/ChatView.tsx</code>、<code>app/src/components/RelationshipPanel.tsx</code>、<code>app/src/App.tsx</code> &nbsp;·&nbsp; <b>工作量/风险</b> M · 中（15+ 处替换，需要回归危险操作）</p>
+    <p class="line small note"><b>备注</b> 11-11 已知问题，本端复验仍在；建议产品拍板「是否统一替换」并列入下一版。</p>
+  </div>
+</article><article class="finding" id="D-04">
+  <header class="finding-head">
+    <span class="fid" style="--dev:#0a84ff">D-04</span>
+    <span class="sev p2">P2</span>
+    <h3>登录后默认停在「文件传输助手」，不恢复上次会话</h3>
+    <span class="devtag" style="--dev:#0a84ff">电脑</span>
+  </header>
+  <div class="meta"><span><b>页面</b> 1440×900 · 全新 context 登录后首屏</span><span><b>类别</b> 导航</span><span><b>可CSS预览</b> 否（需要逻辑改动；空态页可用 CSS 预览）</span></div>
+  <div class="finding-body">
+    <p class="line"><b>复现</b> 1) 新建浏览器 context（localStorage 全空）登录林一；2) 观察首屏。</p>
+    <p class="line"><b>现状</b> 首屏直接打开聊天页，聊天对象是<b>文件传输助手</b>（<code>.conversation.active</code> = 文件传输助手，chat-name = 文件传输助手）。原因：<code>App.tsx</code> 的 bootstrap 在桌面双栏会自动 <code>openConversation(data.conversations[0])</code>（约 1110–1121 行），而首屏 bootstrap 时 AI 助手会话还没懒创建，数组第一项就是文件传输助手；localStorage 里也没有任何「上次会话」键（实测 keys：sidebar-width/panel-width/sidebar-collapsed/info-panel-collapsed/… 无 last-conversation）。</p>
+    <p class="line expected"><b>为什么不符合习惯</b> 微信电脑版重新打开会回到上次的会话（或消息列表并显示「选择一个会话」）。用户每天打开电脑版最想看的是「谁找我了」，现在先看到的是一个给自己发文件的工具号；想回到上次聊天要额外点一次。</p>
+    <div class="shots one"><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/desktop/D-04-default-assistant.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/desktop/D-04-default-assistant.png" alt="D-04 证据 1" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> </figcaption>
+    </figure></div>
+    <div class="proposal"><b>调整方案</b><p>记住 <code>lastActiveConversationId</code>（localStorage 或服务端 read_state），登录后恢复；若不存在或会话已删，则停在消息列表并让聊天区显示空态「选择一个会话开始」（不要替用户选第一条）。排序另修：AI 助手会话应在 bootstrap 前预置或首屏不参与 auto-select。</p></div>
+    <p class="line small"><b>涉及文件</b> <code>app/src/App.tsx</code>（applyBootstrap 自动选中）、<code>app/src/api.ts</code>（bootstrap/read_state） &nbsp;·&nbsp; <b>工作量/风险</b> S/M · 低</p>
+    <p class="line small note"><b>备注</b> 需产品拍板「恢复上次会话」还是「停在列表空态」。</p>
+  </div>
+</article><article class="finding" id="D-05">
+  <header class="finding-head">
+    <span class="fid" style="--dev:#0a84ff">D-05</span>
+    <span class="sev p2">P2</span>
+    <h3>把窗口拖窄再拖宽，左栏宽度被永久改小（304→264，并写进 localStorage）</h3>
+    <span class="devtag" style="--dev:#0a84ff">电脑</span>
+  </header>
+  <div class="meta"><span><b>页面</b> 1440×900 → 拖窄到 900/700/560 → 拖回 1440</span><span><b>类别</b> 控件</span><span><b>可CSS预览</b> 否（需要逻辑改动；效果可用前后截图对比）</span></div>
+  <div class="finding-body">
+    <p class="line"><b>复现</b> 1) 1440 宽登录，左栏默认 304px（<code>paopao:sidebar-width=304</code>）；2) 把窗口依次拖到 900、700、560 宽；3) 再拖回 1440。</p>
+    <p class="line"><b>现状</b> 拖回 1440 后左栏变成 <b>264px</b>（<code>.sidebar</code> 304→264，<code>.sidebar-full</code> 275→235），<code>localStorage[&quot;paopao:sidebar-width&quot;]</code> 也从 <code>&quot;304&quot;</code> 被写成 <code>&quot;264&quot;</code>——用户的布局偏好在一次临时缩窗后被永久改动，且没有任何提示。根因：<code>usePanelResize</code> 的 resize 监听会把 clamp 后的宽度 setState 并落盘；窄窗时 <code>sidebarMax()</code> 算出小于 304，被 clamp 到 min 264 后持久化（右侧 <code>panel-width</code> 有 <code>&lt;1180px 不动</code>的豁免，左栏没有这个豁免）。</p>
+    <p class="line expected"><b>为什么不符合习惯</b> 系统/Mac 分屏、临时拖窗口是每天都会发生的动作；窗口恢复后布局应恢复原样。现在等于「每次缩窗就默默改一次我的偏好」，除非用户懂双击分隔条恢复默认。</p>
+    <div class="shots one"><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/desktop/D-05-sidebar-width-after-narrow.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/desktop/D-05-sidebar-width-after-narrow.png" alt="D-05 证据 1" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> </figcaption>
+    </figure></div>
+    <div class="proposal"><b>调整方案</b><p>给左栏加和右栏一致的豁免逻辑：窗口窄到无法容纳时只做<b>临时显示宽度</b>（CSS clamp / 渲染时 min()），不写回 state/localStorage；只有窗口恢复到 ≥1180 后才允许落盘。或在 resize 回调里只更新「当前显示宽度」而把用户偏好单独存。边界：真正用拖拽/键盘改了宽度仍要持久化；双击恢复默认保持。</p></div>
+    <p class="line small"><b>涉及文件</b> <code>app/src/hooks/usePanelResize.ts</code>（第 ~100-130 行 resize effect） &nbsp;·&nbsp; <b>工作量/风险</b> S · 低</p>
+    <p class="line small note"><b>备注</b> 新发现，建议 Lead 复验（可 30 秒复现）。</p>
+  </div>
+</article><article class="finding" id="D-07">
+  <header class="finding-head">
+    <span class="fid" style="--dev:#0a84ff">D-07</span>
+    <span class="sev p2">P2</span>
+    <h3>会话列表右键菜单只有 2 项、hover 行无任何按钮，删除/免打扰无处可点</h3>
+    <span class="devtag" style="--dev:#0a84ff">电脑</span>
+  </header>
+  <div class="meta"><span><b>页面</b> 1440×900 · 会话列表</span><span><b>类别</b> 控件</span><span><b>可CSS预览</b> 否（需要菜单项逻辑）</span></div>
+  <div class="finding-body">
+    <p class="line"><b>复现</b> 1) 在「苏晚」会话行上右键；2) 悬停任意会话行观察出现的操作。</p>
+    <p class="line"><b>现状</b> 右键菜单 <code>.conversation-menu</code> 实测 168×111，只有 2 项：<b>「送礼物」「置顶聊天」</b>；hover 会话行不出现任何操作按钮（实测行内 button 只有行本身，无删除/更多图标）；聊天页右上「更多」里有「消息免打扰/清空聊天记录/加入黑名单」，但<b>没有「不显示该聊天/删除会话」</b>，会话列表也没有别的删除入口。</p>
+    <p class="line expected"><b>为什么不符合习惯</b> 微信电脑版在会话行右键是「置顶/消息免打扰/不显示该聊天/删除聊天」这组高频操作；用户找不到「免打扰/不显示」就只能在聊天内菜单里绕，删除会话则根本做不到。右键菜单项数量也低于桌面用户对「右键=操作大全」的预期。</p>
+    <div class="shots"><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/desktop/D-07-conv-ctxmenu.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/desktop/D-07-conv-ctxmenu.png" alt="D-07 证据 1" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> </figcaption>
+    </figure><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/desktop/D-07b-conv-hover-no-actions.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/desktop/D-07b-conv-hover-no-actions.png" alt="D-07 证据 2" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> </figcaption>
+    </figure></div>
+    <div class="proposal"><b>调整方案</b><p>右键菜单补齐：置顶 / 消息免打扰 / 标为未读 / 不显示该聊天 / 删除聊天（危险项红色 + 二次确认，「删除」可选「仅在本机删除」）；hover 行右侧给一个「⋯」入口（同菜单），保证不右键也能操作。边界：分组会话的删除文案区分「退出群聊」；置顶上限提示。</p></div>
+    <p class="line small"><b>涉及文件</b> <code>app/src/components/Sidebar.tsx</code>、<code>app/src/components/ConversationMenu.tsx</code> &nbsp;·&nbsp; <b>工作量/风险</b> S/M · 低/中</p>
+    <p class="line small note"><b>备注</b> 11-11 已知问题「会话右键菜单只有置顶」仍成立（实际还有送礼物）；建议 Lead 复验。</p>
+  </div>
+</article><article class="finding" id="D-08">
+  <header class="finding-head">
+    <span class="fid" style="--dev:#0a84ff">D-08</span>
+    <span class="sev p2">P2</span>
+    <h3>「收藏」是死路：右键能收藏，全应用没有收藏列表入口</h3>
+    <span class="devtag" style="--dev:#0a84ff">电脑</span>
+  </header>
+  <div class="meta"><span><b>页面</b> 1440×900 · 任意聊天 → 右键自己的消息 → 收藏</span><span><b>类别</b> 导航</span><span><b>可CSS预览</b> 否（需要新页面/逻辑）</span></div>
+  <div class="finding-body">
+    <p class="line"><b>复现</b> 1) 右键自己的一条消息；2) 菜单出现「收藏」；3) 点击得到 toast「已收藏」；4) 在侧栏/设置/搜索面板里找「收藏」入口。</p>
+    <p class="line"><b>现状</b> 消息菜单有「收藏/取消收藏」（<code>.message-menu</code> 实测项：👍 ❤️ 😂 😮 😢 / 引用 / 多选 / <b>收藏</b> / 仅自己删除），点了只弹 toast；但全应用没有任何收藏列表：<code>api.getFavorites()</code> 在 <code>app/src/api.ts</code> 已定义（<code>/api/favorites</code>）却<b>没有任何组件调用</b>（grep 全仓 0 处调用），侧栏/设置/搜索面板均无「收藏」入口。收藏=把消息塞进黑洞。</p>
+    <p class="line expected"><b>为什么不符合习惯</b> 微信有「收藏」入口（我 → 收藏），Telegram 有 Saved Messages；用户收藏就是为了以后能找到。收藏了却找不到，是「导航承诺未兑现」。</p>
+    <div class="shots one"><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/desktop/D-08-message-menu-favorite.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/desktop/D-08-message-menu-favorite.png" alt="D-08 证据 1" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> </figcaption>
+    </figure></div>
+    <div class="proposal"><b>调整方案</b><p>两种任选：1) 「我」页/侧栏 dock 加「收藏」入口，列表按会话分组、支持搜索与「跳到原消息」；2) 先做「取消收藏」的一致性，在搜索面板（⌘K）加「收藏消息」分组，让收藏可被搜到。边界：多选批量收藏也要能在列表里看到；删除原消息后收藏保留但标注「原消息已删除」。</p></div>
+    <p class="line small"><b>涉及文件</b> <code>app/src/api.ts</code>（已有 getFavorites）、<code>app/src/components/Sidebar.tsx</code>（入口）、新增 <code>FavoritesView.tsx</code> &nbsp;·&nbsp; <b>工作量/风险</b> M · 中</p>
+    <p class="line small note"><b>备注</b> 11-11 已知问题，本端复验仍在；建议 Lead 拍板做「入口」还是「先藏掉收藏按钮」。</p>
+  </div>
+</article><article class="finding" id="D-09">
+  <header class="finding-head">
+    <span class="fid" style="--dev:#0a84ff">D-09</span>
+    <span class="sev p2">P2</span>
+    <h3>标签页/窗口标题不提示未读，多标签下看不出哪个有消息</h3>
+    <span class="devtag" style="--dev:#0a84ff">电脑</span>
+  </header>
+  <div class="meta"><span><b>页面</b> 1440×900 · 两个标签页 + 苏晚账号给林一发消息</span><span><b>类别</b> 平台约定</span><span><b>可CSS预览</b> 否（需要逻辑改动）</span></div>
+  <div class="finding-body">
+    <p class="line"><b>复现</b> 1) 林一开两个标签页；2) 用苏晚账号给林一发消息（或另一标签在别的会话发）；3) 看浏览器标签标题、窗口标题。</p>
+    <p class="line"><b>现状</b> 有未读/提醒时（侧栏 rail 徽标实测 4、提醒中心有数），<code>document.title</code> 始终是「泡泡 · 两个人的秘密基地」，不包含未读数、不闪烁、favicon 也不变（<code>icons/favicon-32.png</code> 固定）；两个标签页标题完全相同。桌面用户的多标签/多窗口场景下，无法从系统窗口列表或 Dock 判断哪个需要处理。</p>
+    <p class="line expected"><b>为什么不符合习惯</b> Gmail/Slack/Telegram Web 都在标题前加 <code>(3)</code> 或 <code>•</code>；微信电脑版在任务栏图标/窗口标题给红点或未读闪烁。桌面端「未读可见性」主要靠标题/任务栏，现在这条通道是空的。</p>
+    <div class="shots one"><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/desktop/D-09-unread-title.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/desktop/D-09-unread-title.png" alt="D-09 证据 1" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> </figcaption>
+    </figure></div>
+    <div class="proposal"><b>调整方案</b><p>未读总数 &gt;0 时 <code>document.title = &quot;(&quot; + n + &quot;) 泡泡&quot;</code>，有新消息且窗口失焦时在「泡泡」与「（n）泡泡」间闪烁；加上 favicon 数字角标（canvas 动态生成或独立 svg）；窗口重新聚焦即回普通标题。边界：免打扰会话不计入闪烁；数量上限用 99+；隐藏到托盘/最小化时保持。</p></div>
+    <p class="line small"><b>涉及文件</b> <code>app/src/App.tsx</code>（unreadBadge effect）、<code>app/src/notifications.ts</code> &nbsp;·&nbsp; <b>工作量/风险</b> S · 低</p>
+    <p class="line small note"><b>备注</b> 11-11 已知问题，本端复验仍在；建议 Lead 复验「未读徽标有数但标题无提示」的矛盾。</p>
+  </div>
+</article><article class="finding" id="D-10">
+  <header class="finding-head">
+    <span class="fid" style="--dev:#0a84ff">D-10</span>
+    <span class="sev p2">P2</span>
+    <h3>⌘K 搜索面板按 Esc 关闭后焦点掉到 BODY，键盘用户要重新 Tab 一圈</h3>
+    <span class="devtag" style="--dev:#0a84ff">电脑</span>
+  </header>
+  <div class="meta"><span><b>页面</b> 1440×900 · 任意页面按 ⌘K → 输入 → Esc</span><span><b>类别</b> 可访问性</span><span><b>可CSS预览</b> 否（需要逻辑改动）</span></div>
+  <div class="finding-body">
+    <p class="line"><b>复现</b> 1) 按 ⌘K 打开搜索面板（输入框自动聚焦，实测 focused=true）；2) 按 Esc 关闭；3) 读 <code>document.activeElement</code>。</p>
+    <p class="line"><b>现状</b> 面板打开时焦点正确落在搜索输入框（456×28，placeholder「搜索会话、好友、聊天记录或功能」，<code>body overflow:hidden</code> 锁滚动）；Esc 关闭后 <code>document.activeElement === BODY</code>——焦点丢失，下一次 Tab 从页面最顶部重新开始。对比：设置弹窗关闭后焦点正确回到触发按钮「我」（实测 BUTTON.me-button）。</p>
+    <p class="line expected"><b>为什么不符合习惯</b> WAI-ARIA 对话框模式要求关闭后把焦点还给触发元素（这里是搜索框/先前焦点）；键盘用户按完 Esc 想继续操作，结果焦点消失，需要重新摸索。同类问题在小面板上也常见但属于明确的 a11y 缺陷。</p>
+    <div class="shots one"><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/desktop/D-10-palette.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/desktop/D-10-palette.png" alt="D-10 证据 1" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> </figcaption>
+    </figure></div>
+    <div class="proposal"><b>调整方案</b><p>打开面板时记录 <code>document.activeElement</code>，关闭时 <code>focus()</code> 回去（面板是 ⌘K 触发的就回到搜索框按钮或原焦点元素）；若原元素已不存在则回到 <code>.app-shell</code> 主区。边界：从消息「引用/回复」等不同路径打开的浮层也统一处理；Esc 分层返回时只回退一层。</p></div>
+    <p class="line small"><b>涉及文件</b> <code>app/src/components/SearchPalette.tsx</code>、<code>app/src/App.tsx</code>（paletteOpen 关闭处） &nbsp;·&nbsp; <b>工作量/风险</b> S · 低</p>
+    <p class="line small note"><b>备注</b> 新发现（焦点环本身是好的：2px solid 可见）；建议 Lead 复验。</p>
+  </div>
+</article><article class="finding" id="D-11">
+  <header class="finding-head">
+    <span class="fid" style="--dev:#0a84ff">D-11</span>
+    <span class="sev p2">P2</span>
+    <h3>窗口拖到 ≤920px 直接变成「手机版」：底部 消息/发现/我 标签栏，双栏消失（需拍板）</h3>
+    <span class="devtag" style="--dev:#0a84ff">电脑</span>
+  </header>
+  <div class="meta"><span><b>页面</b> 1440×900 → 900×700 / 700×700（<code>page.setViewportSize</code> 模拟拖拽）</span><span><b>类别</b> 平台约定</span><span><b>可CSS预览</b> 否（断点逻辑在 JS；可用 emulateMedia/窄窗截图对比）</span><span class="same-root">同类：L-11（已在 Lead 去重）</span></div>
+  <div class="finding-body">
+    <p class="line"><b>复现</b> 1) 1440 宽打开苏晚会话；2) 把窗口拖到 900 宽；3) 看会话列表页与聊天页布局。</p>
+    <p class="line"><b>现状</b> 实测 1100/1280/1024 仍是双栏（<code>data-two-pane=true</code>，左栏 304 + 聊天区）；到 <b>≤920px</b> 后 <code>data-two-pane=false</code>：左栏整个消失（<code>.sidebar</code> display:none），聊天页变成单栏 + 左上 34×34 返回箭头；返回列表后是手机版布局——底部出现「消息/发现/我」三个大标签（实测 900 宽截图底部 tabbar），双栏/hover/右键的桌面习惯全部降级。而 1440 屏「左右各半」= 720px 是 Mac 分屏最高频用法之一，此时用户面对的是手机网页。</p>
+    <p class="line expected"><b>为什么不符合习惯</b> 桌面应用（微信电脑版最小窗宽约 1000、Telegram/Slack）在 700–900 仍给「桌面紧凑形态」（rail + 列表 + 聊天），不会突然换成底部 tab 栏的手机界面；底部标签栏是触摸习惯，用鼠标点三下才切到「我」。</p>
+    <div class="shots"><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/desktop/D-11-900-mobile-layout.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/desktop/D-11-900-mobile-layout.png" alt="D-11 证据 1" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> </figcaption>
+    </figure><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/desktop/D-11b-900-chat.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/desktop/D-11b-900-chat.png" alt="D-11 证据 2" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> </figcaption>
+    </figure></div>
+    <div class="proposal"><b>调整方案</b><p>把双栏断点从 920 下调到 ~760，并在 760–920 之间用「窄双栏」：左栏 264 + 聊天区（&gt;=400）或「rail + 列表」；保留 hover/右键/头部操作，不引入底部 tab 栏；760 以下才降级为单栏。边界：单栏降级后底部 tab 栏保留（移动版已有），但桌面 ≤920 时至少保留桌面 dock 的图标入口。</p></div>
+    <p class="line small"><b>涉及文件</b> <code>app/src/device.ts</code>（twoPane 断点）、<code>app/src/components/Sidebar.tsx</code>（mobile tabbar 渲染条件）、<code>app/src/styles.css</code> &nbsp;·&nbsp; <b>工作量/风险</b> M · 中（断点回归要覆盖 768/1024/iPad）</p>
+    <p class="line small note"><b>备注</b> <b>需产品拍板</b>「桌面窄窗是否降级为手机版」；若产品坚持，则至少把断点从 920 降到 760，避免 1440 对半分屏落入手机版。</p>
+  </div>
+</article><article class="finding" id="D-12">
+  <header class="finding-head">
+    <span class="fid" style="--dev:#0a84ff">D-12</span>
+    <span class="sev p3">P3</span>
+    <h3>左栏拖拽分隔条只有 16px 宽、握把 7×25px，且「双击恢复默认」无任何提示</h3>
+    <span class="devtag" style="--dev:#0a84ff">电脑</span>
+  </header>
+  <div class="meta"><span><b>页面</b> 1440×900 · 会话列表与聊天之间</span><span><b>类别</b> 控件</span><span><b>可CSS预览</b> 是（<code>.panel-resizer{width:20px}</code>、<code>.panel-resizer:hover .panel-resizer-grip{width:12px;height:32px;background:var(--accent)}</code>；tooltip 需逻辑，可先用 title 属性预览）</span></div>
+  <div class="finding-body">
+    <p class="line"><b>复现</b> 1) 把鼠标移到会话列表右边缘；2) 尝试拖动；3) 观察是否有 tooltip/提示告诉你可以双击恢复默认宽度。</p>
+    <p class="line"><b>现状</b> 实测 <code>.panel-resizer</code> 宽 16px、<code>.panel-resizer-grip</code> 仅 7×25px（三个 3×3 圆点），无 hover 放大、无 tooltip；键盘用户有 <code>role=&quot;separator&quot;</code> + ←→/Home/End 支持（好），但鼠标用户只看到一条细线。「双击/Enter 恢复默认 304px」只写在使用手册式的代码注释里，UI 无提示（与 D-05 叠加：用户被悄悄改成 264 后也不知道怎么改回 304）。</p>
+    <p class="line expected"><b>为什么不符合习惯</b> 桌面应用的分栏拖拽条通常有 8–12px 可点区 + hover 高亮 + 光标变化 + 双击复位提示（VS Code/Slack 都有明确的 col-resize 光标）。桌面用户不一定发现 16px 细条能拖。</p>
+    <div class="shots one"><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/desktop/D-05-sidebar-width-after-narrow.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/desktop/D-05-sidebar-width-after-narrow.png" alt="D-12 证据 1" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> </figcaption>
+    </figure></div>
+    <div class="proposal"><b>调整方案</b><p>hover 时把可拖区扩大到 20px、握把放大到 12×32 并高亮（<code>cursor: col-resize</code> 已有则保持）；鼠标停留 600ms 显示 tooltip「拖动调整宽度 · 双击恢复默认」；拖到最左/最右给 264/420 的吸附反馈。边界：不要影响聊天区点击；触屏/键盘路径保持现状。</p></div>
+    <p class="line small"><b>涉及文件</b> <code>app/src/components/PanelResizeHandle.tsx</code>、<code>app/src/styles.css</code>（<code>.panel-resizer</code>） &nbsp;·&nbsp; <b>工作量/风险</b> S · 低</p>
+    <p class="line small note"><b>备注</b> 打磨项；与 D-05 一起改体验最完整。</p>
+  </div>
+</article><article class="finding" id="D-13">
+  <header class="finding-head">
+    <span class="fid" style="--dev:#0a84ff">D-13</span>
+    <span class="sev p3">P3</span>
+    <h3>桌面宠物会悬停在消息区中间，遮挡聊天文字</h3>
+    <span class="devtag" style="--dev:#0a84ff">电脑</span>
+  </header>
+  <div class="meta"><span><b>页面</b> 1440×900 · 任一聊天页（实测苏晚）</span><span><b>类别</b> 控件</span><span><b>可CSS预览</b> 是（<code>.ai-pet-hit{opacity:.35}</code> 或 <code>bottom:16px;right:16px</code> 的静态位置预览；完整的避让需要逻辑）</span></div>
+  <div class="finding-body">
+    <p class="line"><b>复现</b> 1) 登录后打开苏晚会话；2) 观察右下角/聊天区里的 AI 桌宠位置。</p>
+    <p class="line"><b>现状</b> <code>.ai-pet-hit</code> 实测 80×96，落在聊天区中间偏右（x=595,y=259，在 <code>.message-scroll</code> 矩形内部，<code>overlapsMessages=true</code>），截图里它正好压在一段文字气泡上（D-03/D-13 截图可见）。桌宠可拖动、设置里也可隐藏，但<b>默认不贴边、会挡字</b>；窗口从 1920 缩到 900 时它按原 px 位置重新换算，仍落在消息区（900 下 x=594,y=259，占视口 66%/37%）。</p>
+    <p class="line expected"><b>为什么不符合习惯</b> 桌面宠物的惯例是默认停在屏幕角落/聊天区外（QQ 宠物、桌面挂件），用户移动后才自由；压住消息文字会让「正在读的内容」被挡，且很多用户不知道设置里能关。</p>
+    <div class="shots"><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/desktop/D-13-pet-overlap.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/desktop/D-13-pet-overlap.png" alt="D-13 证据 1" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> 现状：桌宠压在消息文字上</figcaption>
+    </figure><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/lead/preview-D13-after.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/lead/preview-D13-after.png" alt="D-13 证据 2" />
+      </a>
+      <figcaption><span class="badge-after">调整后（模拟）</span> 调整后（模拟）：默认停右下角，避开消息</figcaption>
+    </figure></div>
+    <div class="proposal"><b>调整方案</b><p>默认锚定聊天区右下角（距边 16px，避开 composer 与本条消息），只在空闲/不聚焦输入时轻微浮动；检测到与当前可视消息重叠时自动半透明（0.35）或移到聊天区外的空白；缩放窗口时按边距而不是绝对 px 复算。边界：用户手动拖走后尊重用户位置并持久化；设置里「隐藏桌宠」保持。</p></div>
+    <p class="line small"><b>涉及文件</b> <code>app/src/components/AiPet.tsx</code>、<code>app/src/hooks/useFloatingWindow.ts</code>、<code>app/src/aiPet.css</code> &nbsp;·&nbsp; <b>工作量/风险</b> S · 低</p>
+    <p class="line small note"><b>备注</b> 打磨项；产品定位相关（若桌宠是核心卖点则更要避免挡字）。</p>
+  </div>
+</article>
+    </section><section class="device-section" id="device-mobile">
+      <div class="section-head" style="--dev:#30b158">
+        <h2>手机端</h2>
+        <p>手机端视觉与适配层完成度最高（安全区、软键盘、横屏、iOS 输入不放大都验证过），问题集中在「触控习惯」：系统返回键没接入、28×28 热区、聊天 ⋯ 菜单与搜索是桌面形态、设置 5.6 屏长页。</p>
+        <div class="sev-pills">
+          <span class="sev p1">P1 2</span><span class="sev p2">P2 9</span><span class="sev p3">P3 2</span>
+          <span class="count">共 13 条</span>
+        </div>
+      </div>
+      <article class="finding" id="M-01">
+  <header class="finding-head">
+    <span class="fid" style="--dev:#30b158">M-01</span>
+    <span class="sev p1">P1</span>
+    <h3>浏览器/系统返回没接入应用，按返回直接离开泡泡</h3>
+    <span class="devtag" style="--dev:#30b158">手机</span>
+  </header>
+  <div class="meta"><span><b>页面</b> 390×844 · 登录后消息列表 → 聊天页 / 设置弹层 / 朋友圈 / 附近的人</span><span><b>类别</b> 导航</span><span><b>可CSS预览</b> 否（需要交互/逻辑改动）</span></div>
+  <div class="finding-body">
+    <p class="line"><b>复现</b> 1) 390 登录林一；2) 底部「消息」列表点开「苏晚」进聊天；3) 按浏览器返回（Android 实体/手势返回、桌面浏览器后退、PWA 系统返回行为相同）4) 观察页面。</p>
+    <p class="line"><b>现状</b> <code>history.length</code> 在登录页=2、进入聊天后=2、打开「账号与设置」弹层后=2、进入朋友圈/附近的人后仍=2 —— 应用从不 <code>pushState</code>。实测 <code>page.goBack()</code> 后 URL 变为 <code>about:blank</code>，泡泡整个被退出（不是「回到会话列表」）。只有应用自绘的左上角返回（38×38）和左缘滑动返回能回列表。</p>
+    <p class="line expected"><b>为什么不符合习惯</b> 手机上「返回」是最常用手势：进聊天后按系统返回，绝大多数人预期回会话列表；Android 上连续按返回才是退出。现在从聊天页/设置弹层按返回会直接丢掉当前 App 语境（PWA 里表现为闪退到桌面/上一网页），每次都要重新打开。同类（微信/Telegram/WhatsApp Web）都维护导航历史：返回先关弹层，再回列表，最后才退出。</p>
+    <div class="shots one"><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/mobile/M-01-a-history-chat.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/mobile/M-01-a-history-chat.png" alt="M-01 证据 1" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> </figcaption>
+    </figure></div>
+    <div class="proposal"><b>调整方案</b><p>给主要页面态注册历史记录：<code>pushState({view:&quot;chat&quot;,id})</code> on 打开会话；设置/菜单等弹层打开时 <code>pushState({modal:...})</code>，<code>popstate</code> 时先关最上层弹层、再退聊天、最后回列表/退出；不要在 <code>popstate</code> 里再 <code>history.back()</code>（会双跳）。边缘滑动、App 内返回按钮与 <code>popstate</code> 共用同一个 <code>goBack()</code>。PWA 独立窗口（无浏览器按钮）同样受益：Android 系统返回键会先关弹层/回列表而不是直接关闭应用。边界：从外部深链接进入时第一个返回应回列表而不是退出。</p></div>
+    <p class="line small"><b>涉及文件</b> <code>app/src/App.tsx</code>（视图状态）、<code>app/src/components/EdgeSwipe.tsx</code>、<code>app/src/components/Modal.tsx</code> &nbsp;·&nbsp; <b>工作量/风险</b> M · 中（要覆盖弹层栈顺序、深链接、聊天内图片预览等已自带返回逻辑的面板）</p>
+    <p class="line small note"><b>备注</b> 产品需拍板「返回优先级」；与既有 EdgeSwipe 手势不冲突，是补浏览器原生返回。</p>
+  </div>
+</article><article class="finding" id="M-02">
+  <header class="finding-head">
+    <span class="fid" style="--dev:#30b158">M-02</span>
+    <span class="sev p1">P1</span>
+    <h3>聊天输入条 5 个图标按钮只有 28×28、相邻间距 1px</h3>
+    <span class="devtag" style="--dev:#30b158">手机</span>
+  </header>
+  <div class="meta"><span><b>页面</b> 390×844（主测）· 320×568 · 聊天页输入条</span><span><b>类别</b> 控件</span><span><b>可CSS预览</b> 是 —— <code>.composer .icon-btn{width:40px;height:40px;margin:0 2px}</code>、<code>.composer .send-btn{width:44px;height:44px}</code>、<code>.composer{gap:4px}</code>；若只预览 390 可先放大到 36–40px，320 需配合把第 3–5 个图标 <code>display:none</code> 收进＋（逻辑）</span></div>
+  <div class="finding-body">
+    <p class="line"><b>复现</b> 1) 登录 → 打开「苏晚」会话；2) 观察输入条左侧一排图标（AI 帮写、表情、发送图片、发送语音、语音输入）与右侧发送按钮；3) 实测每个按钮 <code>getBoundingClientRect()</code>。</p>
+    <p class="line"><b>现状</b> 390 下 6 个按钮实测为 <code>28×28 / 28×28 / 28×28 / 28×28 / 30×30 / 28×28</code>，从左到右 pitch 只有 29px ⇒ <b>相邻间距 1px</b>（AI 帮写/表情/图片/语音/语音输入 五连贴）。320 下为 4 个 <code>34×34</code>、间距 3px。iOS HIG 要求 44×44、Material 要求 48×48；微信输入条图标热区约 40×44 且图标之间有明确空隙。</p>
+    <p class="line expected"><b>为什么不符合习惯</b> 拇指点击精度约 9–10mm（约 40–44 CSS px），28px 热区 + 1px 缝隙意味着一张脸大小的目标要精准点，每天打字前必点表情/图片，误触率很高；且这 5 个图标里「发送语音」「语音输入」「发送图片」行为差异大，误触后要么弹权限、要么切到录音态。RTL/大字模式更糟。</p>
+    <div class="shots"><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/lead/preview-M02-before.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/lead/preview-M02-before.png" alt="M-02 证据 1" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> 现状：5 个 28×28 图标贴在一起</figcaption>
+    </figure><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/lead/preview-M02-after.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/lead/preview-M02-after.png" alt="M-02 证据 2" />
+      </a>
+      <figcaption><span class="badge-after">调整后（模拟）</span> 调整后（模拟）：40–44 热区，3–5 个收进「＋」</figcaption>
+    </figure></div>
+    <div class="proposal"><b>调整方案</b><p>给每个图标 ≥40–44px 热区并留 ≥6px 间隔：<code>.composer .icon-btn{width:40px;height:40px;border-radius:12px}</code>、<code>.composer .send-btn{width:44px;height:44px}</code>；390 宽度不够时把「发送图片/发送语音/语音输入」收进一个「＋」面板（点＋弹出 3 项），输入条只留 表情 / ＋ / 发送 三个 44px 目标；320 同样按此收敛。保留 <code>aria-label</code>（现有）。</p></div>
+    <p class="line small"><b>涉及文件</b> <code>app/src/components/ChatView.tsx</code>、<code>app/src/apple.css</code> / <code>app/src/critical-login.css</code> 中 <code>.composer .icon-btn</code>、<code>.send-btn</code> &nbsp;·&nbsp; <b>工作量/风险</b> S（纯尺寸/间距）或 M（合并成＋面板，改交互与测试）</p>
+    <p class="line small note"><b>备注</b> 与 11-12「输入条首击/高度」修复不冲突（那两条已修好）；本条的误触在输入后每条消息都可能发生。</p>
+  </div>
+</article><article class="finding" id="M-03">
+  <header class="finding-head">
+    <span class="fid" style="--dev:#30b158">M-03</span>
+    <span class="sev p2">P2</span>
+    <h3>聊天输入框只剩 176px（320 上 110px），都被左侧图标挤掉</h3>
+    <span class="devtag" style="--dev:#30b158">手机</span>
+  </header>
+  <div class="meta"><span><b>页面</b> 390×844 / 320×568 · 聊天页</span><span><b>类别</b> 表单</span><span><b>可CSS预览</b> 是 —— <code>.composer textarea{flex:1 1 auto;min-width:180px}</code>（只改 CSS 能拿回一部分宽度；最大化需 M-02 的＋面板）</span><span class="same-root">同类：M-02（输入条）</span></div>
+  <div class="finding-body">
+    <p class="line"><b>复现</b> 1) 打开任一会话；2) 实测 <code>.composer textarea</code> 的 x/width 与 <code>.composer</code> 宽度。</p>
+    <p class="line"><b>现状</b> 390 下 textarea <code>x=166, w=176</code>（占屏 45%），<code>.composer</code> 宽 366；320 下 textarea <code>x=142, w=110</code>（占屏 34%）。剩余空间被左侧 5 个图标（166px）与右侧 28px 发送按钮占掉；右侧还留了约 178px 空白。</p>
+    <p class="line expected"><b>为什么不符合习惯</b> 聊天是打字场景，正常一句话 15–25 字；176px（约 11 个汉字宽）会让输入框两行三行地长高，遮住消息区，还看不见自己写的前半句。微信/Telegram 的输入框约占屏宽 55–65%，功能收进「＋」。</p>
+    <div class="shots one"><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/mobile/M-03-a-composer-width.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/mobile/M-03-a-composer-width.png" alt="M-03 证据 1" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> </figcaption>
+    </figure></div>
+    <div class="proposal"><b>调整方案</b><p>把输入区设为弹性最小宽度：<code>.composer textarea{flex:1 1 auto;min-width:0}</code>、<code>.composer{gap:4px}</code>，同时按 M-02 把图片/语音/语音输入收进＋；右侧多余空白还给输入框。目标：390 ≥ 240px、320 ≥ 180px。</p></div>
+    <p class="line small"><b>涉及文件</b> <code>app/src/critical-login.css</code>（390 紧凑输入条）、<code>app/src/components/ChatView.tsx</code> &nbsp;·&nbsp; <b>工作量/风险</b> S · 低（与 M-02 一起做最省）</p>
+    <p class="line small note"><b>备注</b> 无。</p>
+  </div>
+</article><article class="finding" id="M-05">
+  <header class="finding-head">
+    <span class="fid" style="--dev:#30b158">M-05</span>
+    <span class="sev p2">P2</span>
+    <h3>聊天「⋯」菜单是桌面式右上角下拉浮层（12 项、无遮罩、危险项混排）</h3>
+    <span class="devtag" style="--dev:#30b158">手机</span>
+  </header>
+  <div class="meta"><span><b>页面</b> 390×844 · 聊天页顶栏「⋯」</span><span><b>类别</b> 弹层</span><span><b>可CSS预览</b> 否（需交互/结构改动）</span><span class="same-root">同类：M-10（桌面形态搬到手机）</span></div>
+  <div class="finding-body">
+    <p class="line"><b>复现</b> 1) 打开「苏晚」会话；2) 点右上角「⋯」；3) 量 popover 的位置/尺寸/行高与项数。</p>
+    <p class="line"><b>现状</b> 弹出 <code>.popover</code> 实测 <code>x=196,y=51,w=184,h=432</code>，锚定在右上角按钮下方，11 个菜单项（AI 自动回复 / AI 接管回骂 / 多选消息 / 置顶聊天 / 消息免打扰 / 聊天背景 / 设置备注 / 我们的空间 / 举报 / 清空聊天记录 / 加入黑名单），行高 36–55px；无标题、无遮罩（<code>overlay=false</code>），背后消息仍可看到。1200+ 长图确认危险操作「清空聊天记录 / 加入黑名单」与普通项同列（红色文字，但无分隔、无二次确认入口说明）。</p>
+    <p class="line expected"><b>为什么不符合习惯</b> 手机单手握持时右上一角是最难够到的位置（尤其 6.7&quot;），微信/Telegram 的聊天设置是<b>底部 Action Sheet</b>：从下方弹出、带「取消」、危险项分隔。这里是桌面右键菜单的形态直接搬到手机上，还叠加 12 项，找不到、够不着、容易误点。</p>
+    <div class="shots one"><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/mobile/M-05-a-chat-more-menu.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/mobile/M-05-a-chat-more-menu.png" alt="M-05 证据 1" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> </figcaption>
+    </figure></div>
+    <div class="proposal"><b>调整方案</b><p>改为底部 Sheet：底部弹出、可下拉关闭、顶部「聊天设置」标题；普通项分组（置顶/免打扰/备注/背景…）；「举报」单独一组；「清空聊天记录 / 加入黑名单」放最底红字组并二次确认。或做成全屏「聊天信息」页。保留现有 11 个功能与 aria-label。</p></div>
+    <p class="line small"><b>涉及文件</b> <code>app/src/components/ConversationMenu.tsx</code>、<code>app/src/components/ChatView.tsx</code>、<code>app/src/apple.css</code> 中 <code>.popover</code> &nbsp;·&nbsp; <b>工作量/风险</b> M · 中（涉及菜单定位逻辑；<code>ConversationMenu</code> 同时被桌面使用，需按 <code>twoPane/单栏</code> 分支）</p>
+    <p class="line small note"><b>备注</b> 与 M-04 同属「桌面形态搬到手机」问题；建议一起做成统一的手机 Sheet 组件。</p>
+  </div>
+</article><article class="finding" id="M-06">
+  <header class="finding-head">
+    <span class="fid" style="--dev:#30b158">M-06</span>
+    <span class="sev p2">P2</span>
+    <h3>上翻历史时新消息到达：没有任何提示，也没有「回到底部」</h3>
+    <span class="devtag" style="--dev:#30b158">手机</span>
+  </header>
+  <div class="meta"><span><b>页面</b> 390×844 · 聊天页（上翻到历史后收到新消息）</span><span><b>类别</b> 反馈</span><span><b>可CSS预览</b> 部分（浮标样式可预览：<code>.chat-new-message-pill{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);...}</code>），但出现时机与滚动行为需逻辑 → 记为「否」</span><span class="same-root">同类：D-02（滚动位置）</span></div>
+  <div class="finding-body">
+    <p class="line"><b>复现</b> 1) 林一打开与苏晚的会话；2) 上翻到顶部（实测 <code>scrollTop=0</code>，离底部 1261px）；3) 苏晚给林一发「上翻历史时的新消息」；4) 观察聊天页。</p>
+    <p class="line"><b>现状</b> 新消息到达后 <code>scrollTop</code> 仍为 0（不打断阅读，这点符合预期），但页面上<b>没有任何新消息提示</b>：无「N 条新消息 ↓」浮标、无「回到底部」按钮、无未读分隔线更新（候选按钮数=0）。用户只能自己记得往下滑，或者切出去再进来。</p>
+    <p class="line expected"><b>为什么不符合习惯</b> 微信/Telegram/WhatsApp 都有「N 条新消息」浮标，点击回到底部；用户上翻看记录时若有人连发，会长时间不知道有新消息（提示音可能已关/静音），错过即时消息。</p>
+    <div class="shots one"><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/mobile/M-06-a-scrolled-up-new-message.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/mobile/M-06-a-scrolled-up-new-message.png" alt="M-06 证据 1" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> </figcaption>
+    </figure></div>
+    <div class="proposal"><b>调整方案</b><p>当 <code>!atBottom &amp;&amp; 有新消息(未读)</code> 时在输入条上方显示浮标「1 条新消息 ↓」（点击平滑滚到底并清未读）；上翻时在底部显示「回到底部」圆形按钮（滚动超过 1 屏才出现）。列表内保留现有「未读」分隔线逻辑。</p></div>
+    <p class="line small"><b>涉及文件</b> <code>app/src/components/ChatView.tsx</code>、<code>app/src/apple.css</code> &nbsp;·&nbsp; <b>工作量/风险</b> S–M · 低</p>
+    <p class="line small note"><b>备注</b> 与 M-07 一样属于「网络/消息状态感知」类，建议一起排期。</p>
+  </div>
+</article><article class="finding" id="M-07">
+  <header class="finding-head">
+    <span class="fid" style="--dev:#30b158">M-07</span>
+    <span class="sev p2">P2</span>
+    <h3>断网发送只停在「发送中」，6 秒无失败/重试反馈</h3>
+    <span class="devtag" style="--dev:#30b158">手机</span>
+  </header>
+  <div class="meta"><span><b>页面</b> 390×844 · 聊天页（<code>context.setOffline(true)</code>）</span><span><b>类别</b> 反馈</span><span><b>可CSS预览</b> 否（需要逻辑）</span><span class="same-root">同类：D-01（断网发送）</span></div>
+  <div class="finding-body">
+    <p class="line"><b>复现</b> 1) 打开会话；2) 断网；3) 输入「断网发送状态」点发送；4) 等 6 秒观察气泡；5) 恢复网络再观察。</p>
+    <p class="line"><b>现状</b> 断网 6 秒后气泡仍显示「发送中」（无 <code>.failed</code> 类、无重试按钮、无「网络已断开」提示）；恢复网络后自动补发成功（这点是好的）。但等待期间用户无法判断：已发出？卡住了？要不要重发？</p>
+    <p class="line expected"><b>为什么不符合习惯</b> 手机网络（地铁/电梯）随时断：微信会显示红色感叹号 + 点按重发（或自动重发并在气泡上标注）。「永远发送中」会让人反复点发送造成重复消息或焦虑。</p>
+    <div class="shots one"><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/mobile/M-07-a-offline-sending.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/mobile/M-07-a-offline-sending.png" alt="M-07 证据 1" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> </figcaption>
+    </figure></div>
+    <div class="proposal"><b>调整方案</b><p>断网/超时（如 8–10s）后气泡变「发送失败 · 重试」：红色感叹号 + 点击重发；同时顶部出现「网络已断开，消息将在恢复后自动发送」的细条提示；恢复网络自动补发成功则清除失败态。可考虑把离线队列显式化（气泡角标&quot;等待网络&quot;）。</p></div>
+    <p class="line small"><b>涉及文件</b> <code>app/src/components/ChatView.tsx</code>、<code>app/src/ws.ts</code> / <code>app/src/api.ts</code>（发送重试） &nbsp;·&nbsp; <b>工作量/风险</b> M · 中（要与现有重连补发逻辑衔接，避免重复发送）</p>
+    <p class="line small note"><b>备注</b> 11-11 记录「断网发消息无状态」部分改善（现在有「发送中」），但缺失败/重试分支。</p>
+  </div>
+</article><article class="finding" id="M-08">
+  <header class="finding-head">
+    <span class="fid" style="--dev:#30b158">M-08</span>
+    <span class="sev p2">P2</span>
+    <h3>通知权限被拒后，「消息提醒」开关仍显示开启，无降级标注</h3>
+    <span class="devtag" style="--dev:#30b158">手机</span>
+  </header>
+  <div class="meta"><span><b>页面</b> 390×844 · 设置 → 通知提醒（<code>Browser.setPermission: notifications=denied</code>）</span><span><b>类别</b> 设置</span><span><b>可CSS预览</b> 部分（未授权样式可预览：<code>.settings-row .switch.permission-denied span{background:var(--muted-2)}</code> + 小徽标），状态切换需逻辑 → 记「否」</span></div>
+  <div class="finding-body">
+    <p class="line"><b>复现</b> 1) 用 denied 权限启动上下文并登录；2) 我 → 账号与设置 → 滚到「通知提醒」；3) 观察「消息提醒」开关与说明。</p>
+    <p class="line"><b>现状</b> <code>Notification.permission=&quot;denied&quot;</code> 时，<code>消息提醒</code> 开关 <code>checked=true, disabled=false</code>（绿色开启态），说明文字仍是「浏览器通知：只在本页面不在前台时提醒」；没有「未授权/被拒绝」标注。底部另有一行小字「浏览器通知需要授权…」+「允许浏览器通知」按钮，点了只会弹 toast「浏览器通知权限未开启，请在浏览器的网站设置里允许通知」（已实测）——手机上「浏览器的网站设置」入口难找，等于死路。</p>
+    <p class="line expected"><b>为什么不符合习惯</b> 开关是「状态」，权限被系统拒绝后应显示为「未授权（点按去开启）」而不是「已开启」；否则用户以为能收到提醒，实际永远收不到（聊天 App 里这是严重误导）。iOS/Android 原生权限设置页都显示「通知：关闭」并可跳系统设置。</p>
+    <div class="shots one"><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/mobile/M-08-a-notify-denied.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/mobile/M-08-a-notify-denied.png" alt="M-08 证据 1" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> </figcaption>
+    </figure></div>
+    <div class="proposal"><b>调整方案</b><p>权限 denied 时开关置为「未开启/待授权」态并加徽标「未授权」；点按时直接给一句人能照做的指引（iOS：「Safari → 泡泡 → 通知 → 允许」/ Android：「Chrome → 站点设置 → 通知」），或提供「重新申请」按钮（先清不了 denied，只能引导系统设置）；同时在「通知自检」失败文案里带上同样指引。</p></div>
+    <p class="line small"><b>涉及文件</b> <code>app/src/components/SettingsModal.tsx</code>、<code>app/src/notifications.ts</code>、<code>app/src/push.ts</code> &nbsp;·&nbsp; <b>工作量/风险</b> S–M · 低</p>
+    <p class="line small note"><b>备注</b> 11-11 的「通知权限被拒无降级」部分改善（新增了底部小字与「允许浏览器通知」），但对用户仍误导。</p>
+  </div>
+</article><article class="finding" id="M-09">
+  <header class="finding-head">
+    <span class="fid" style="--dev:#30b158">M-09</span>
+    <span class="sev p2">P2</span>
+    <h3>聊天顶栏 5 个图标 0 间距；320 宽标题被压到 12px 只剩「苏」</h3>
+    <span class="devtag" style="--dev:#30b158">手机</span>
+  </header>
+  <div class="meta"><span><b>页面</b> 390×844、320×568 · 聊天页顶栏</span><span><b>类别</b> 控件 / 导航</span><span><b>可CSS预览</b> 是 —— <code>.chat-head .chat-actions{gap:6px}</code>、<code>.chat-head .icon-btn{width:40px;height:40px}</code>、宽 ≤340px 时对 <code>[aria-label=&quot;聊天样式&quot;]</code>/<code>[aria-label=&quot;送礼物&quot;]</code> 设 <code>display:none</code>、<code>.chat-name{min-width:64px;overflow:visible;white-space:nowrap}</code></span></div>
+  <div class="finding-body">
+    <p class="line"><b>复现</b> 1) 打开「苏晚」会话；2) 量顶栏 <code>.icon-btn</code> 的位置与间距；3) 换 320×568 再看标题区 <code>.chat-name</code> 宽度。</p>
+    <p class="line"><b>现状</b> 390 顶栏 6 个按钮（返回 38×38 + 聊天样式/送礼物/语音通话/视频通话/更多 各 38×38），<b>相邻间距 <code>[142, 0, 0, 0, 0]</code></b>：后 5 个完全贴边（0px），语音通话与视频通话相邻 0px；可点的亲密度徽章仅 18×22。320 下 <code>.chat-name</code> 实测宽 <b>12px</b>（overflow:hidden），标题「苏晚」只剩一个字，副标题「第 543 天 · 已读回执已开启」被裁成「第…」。</p>
+    <p class="line expected"><b>为什么不符合习惯</b> 聊天页顶栏应该先显示「谁在和我聊」（名字完整），功能次要。38px 目标 + 0 间距在语音/视频通话这种「一拨就响对方手机」的动作上误触成本高；320 小屏（iPhone SE 1 代 / 大字号模式）完全看不到对方名字属于信息缺失。</p>
+    <div class="shots"><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/lead/preview-M09-before.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/lead/preview-M09-before.png" alt="M-09 证据 1" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> 现状：顶栏按钮 0 间距</figcaption>
+    </figure><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/lead/preview-M09-after.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/lead/preview-M09-after.png" alt="M-09 证据 2" />
+      </a>
+      <figcaption><span class="badge-after">调整后（模拟）</span> 调整后（模拟）：40px + 6px 间距</figcaption>
+    </figure></div>
+    <div class="proposal"><b>调整方案</b><p>① 顶栏功能按「常用性」收敛：保留 语音通话/视频通话/更多，把聊天样式/送礼物/亲密度收进「⋯」或点头像进资料页；② 按钮间加 4–6px 间距（<code>.chat-head .chat-actions{gap:6px}</code>、<code>.chat-head .icon-btn{width:40px;height:40px}</code>）；③ ≤340px 宽时只显示 通话/更多 两个（<code>@media (max-width:340px){.chat-actions .icon-btn[aria-label=&quot;聊天样式&quot;],.chat-actions .icon-btn[aria-label=&quot;送礼物&quot;]{display:none}}</code>）；④ 标题设 <code>min-width:64px</code> 保证 2 个字完整。</p></div>
+    <p class="line small"><b>涉及文件</b> <code>app/src/components/ChatView.tsx</code>（chat-head）、<code>app/src/critical-login.css</code> 中 <code>.chat-head</code> / <code>.chat-actions</code> &nbsp;·&nbsp; <b>工作量/风险</b> S（CSS 间距/尺寸）· 低；收功能进 ⋯ 需产品确认</p>
+    <p class="line small note"><b>备注</b> 320 是否纳入支持矩阵需产品拍板（HARNESS 已列入抽查档位）。</p>
+  </div>
+</article><article class="finding" id="M-10">
+  <header class="finding-head">
+    <span class="fid" style="--dev:#30b158">M-10</span>
+    <span class="sev p2">P2</span>
+    <h3>手机端搜索 = 桌面命令面板：无「取消」按钮，靠 10px 窄边关闭</h3>
+    <span class="devtag" style="--dev:#30b158">手机</span>
+  </header>
+  <div class="meta"><span><b>页面</b> 390×844 · 消息列表 → 搜索框</span><span><b>类别</b> 弹层</span><span><b>可CSS预览</b> 否（需交互/形态改动）</span></div>
+  <div class="finding-body">
+    <p class="line"><b>复现</b> 1) 点会话列表搜索框；2) 观察搜索面板的形态与关闭方式；3) 量 <code>.palette-card</code> 尺寸。</p>
+    <p class="line"><b>现状</b> 搜索面板为居中浮层 <code>.palette-card</code>，实测 <code>x=10,y=84,w=370,h=692</code>（左右各 10px、上方 84px），无任何「取消/关闭」按钮（候选 0 个），也无全屏搜索页的返回；手机上只能点那 10px 边或 84px 顶部的遮罩关闭。结果列表「功能」类行右侧保留桌面「↩（Enter）」提示；空态/键盘弹出时浮层不保证贴键盘（真机需复验）。</p>
+    <p class="line expected"><b>为什么不符合习惯</b> 手机搜索 = 全屏页 + 左上返回/右上「取消」+ 自动弹键盘 + 历史/热门；关闭办法必须显性。留 10px 可点边在真机上经常点不到（还有误触到背景消息列表），滑动关闭也不存在。</p>
+    <div class="shots one"><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/mobile/M-10-a-search-palette.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/mobile/M-10-a-search-palette.png" alt="M-10 证据 1" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> </figcaption>
+    </figure></div>
+    <div class="proposal"><b>调整方案</b><p>手机改为全屏搜索页：顶栏「取消」文字按钮（≥44px 高）+ 自动聚焦输入框 + 最近搜索；桌面保留 Ctrl+K 命令面板（两套形态按 <code>twoPane</code>/单栏分支）。结果以「会话/联系人/消息/功能」分组，去掉 Enter「↩」桌面提示（手机无此键）。</p></div>
+    <p class="line small"><b>涉及文件</b> <code>app/src/components/SearchPalette.tsx</code>、<code>app/src/apple.css</code> 中 <code>.palette-card</code> &nbsp;·&nbsp; <b>工作量/风险</b> M · 中（桌面/手机两套形态；现有搜索逻辑可复用）</p>
+    <p class="line small note"><b>备注</b> 与 M-05/M-04 同属「桌面弹层直接搬到手机」。</p>
+  </div>
+</article><article class="finding" id="M-11">
+  <header class="finding-head">
+    <span class="fid" style="--dev:#30b158">M-11</span>
+    <span class="sev p2">P2</span>
+    <h3>会话长按菜单只有「送礼物 / 置顶聊天」，免打扰要多绕一层</h3>
+    <span class="devtag" style="--dev:#30b158">手机</span>
+  </header>
+  <div class="meta"><span><b>页面</b> 390×844 · 会话列表 → 长按「苏晚」行 450ms</span><span><b>类别</b> 手势 / 菜单</span><span><b>可CSS预览</b> 否（需交互/逻辑改动）</span><span class="same-root">同类：D-07（会话菜单）</span></div>
+  <div class="finding-body">
+    <p class="line"><b>复现</b> 1) 在消息列表长按「苏晚」会话行；2) 观察弹出菜单项；3) 对比聊天页「⋯」菜单。</p>
+    <p class="line"><b>现状</b> 长按菜单实测 168×111，只有 2 项：<b>送礼物 / 置顶聊天</b>。常用操作里「消息免打扰」在聊天页「⋯」菜单（第 5 项）、「删除/清空会话」「标为未读」没有入口；长按与桌面右键确实共用同一菜单（一致性 OK），但菜单能力比微信少（微信长按会话：标为未读/置顶/免打扰/删除）。</p>
+    <p class="line expected"><b>为什么不符合习惯</b> 不想被某个群/某个人打扰时，用户第一反应是在列表里长按该会话点免打扰；现在必须进聊天 → 点右上「⋯」→ 再找「消息免打扰」，三步且容易找不到（本会话菜单也没有提示）。多绕一步属于典型的列表管理缺失。</p>
+    <div class="shots one"><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/mobile/M-11-a-conversation-long-press.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/mobile/M-11-a-conversation-long-press.png" alt="M-11 证据 1" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> </figcaption>
+    </figure></div>
+    <div class="proposal"><b>调整方案</b><p>长按菜单补齐：标为未读（有未读时显示「标为已读」）/ 置顶 / 消息免打扰 / 删除会话（红色，二次确认）/ 取消；「送礼物」保留在首项或收进「更多」。菜单改为底部 Action Sheet（与 M-05 统一组件）。</p></div>
+    <p class="line small"><b>涉及文件</b> <code>app/src/components/Sidebar.tsx</code>（<code>handleConversationContextMenu</code>）、<code>app/src/components/ConversationMenu.tsx</code> &nbsp;·&nbsp; <b>工作量/风险</b> S–M · 低（免打扰/删除的 API 已有，主要是 UI 项与确认）</p>
+    <p class="line small note"><b>备注</b> 11-11「会话右键菜单只有置顶」部分改善（新增送礼物），核心管理项仍缺。</p>
+  </div>
+</article><article class="finding" id="M-12">
+  <header class="finding-head">
+    <span class="fid" style="--dev:#30b158">M-12</span>
+    <span class="sev p2">P2</span>
+    <h3>触控目标普遍小于 44×44：列表头 30–38、子页返回 34、登录页次要操作 20–32</h3>
+    <span class="devtag" style="--dev:#30b158">手机</span>
+  </header>
+  <div class="meta"><span><b>页面</b> 390×844 · 消息列表头部 / 朋友圈·附近的人·玩一玩返回 / 登录页</span><span><b>类别</b> 控件</span><span><b>可CSS预览</b> 是 —— <code>.sidebar-mobile-title .icon-btn{width:44px;height:44px}</code>、<code>.ghost-btn.compact{min-height:44px}</code>、<code>.search-box{height:44px}</code>、<code>.moments-back,.nearby-back,.miniapps-back{width:44px;height:44px}</code>、<code>.auth-card button:not(.primary-btn){min-height:44px}</code></span><span class="same-root">同类：M-02（触控目标）</span></div>
+  <div class="finding-body">
+    <p class="line"><b>复现</b> 1) 量会话列表顶部一排控件；2) 进「发现 → 朋友圈」量子页返回按钮；3) 登录页量「忘记密码？」等。</p>
+    <p class="line"><b>现状</b> 会话列表头部：「联系人」按钮 <b>83×30</b>（高 30）、提醒中心/发起群聊/添加好友 <b>38×38</b>、搜索框 <b>362×36</b>（高 36）；子页返回按钮（朋友圈/附近的人/玩一玩）均 <b>34×34</b>，且 <code>aria-label</code> 是「返回聊天」（从「发现」进入时读屏语义错误）；登录页「忘记密码？」<b>72×20</b>、「用验证码登录」<b>87×21</b>、登录/注册切换 <b>179×32</b>、「显示密码」<b>36×36</b>、主题切换 <b>34×34</b>；登录输入框本身高 <b>26px</b>。全部低于 iOS HIG 44×44。</p>
+    <p class="line expected"><b>为什么不符合习惯</b> 这些都是每屏固定出现、拇指必须点的目标；「忘记密码」「用验证码登录」还是找回账号的兜底路径，20–21px 高在真机上经常点空、点到旁边输入框/提交按钮。子页返回 34px 在单手时也偏小（且没有文字）。</p>
+    <div class="shots"><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/lead/preview-M12-before.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/lead/preview-M12-before.png" alt="M-12 证据 1" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> 现状：列表头 30–38 高</figcaption>
+    </figure><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/lead/preview-M12-after.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/lead/preview-M12-after.png" alt="M-12 证据 2" />
+      </a>
+      <figcaption><span class="badge-after">调整后（模拟）</span> 调整后（模拟）：44×44 热区</figcaption>
+    </figure></div>
+    <div class="proposal"><b>调整方案</b><p>统一最小热区：<code>.sidebar-mobile-title .icon-btn{width:44px;height:44px}</code>、<code>.ghost-btn.compact{min-height:44px;padding-block:10px}</code>、<code>.search-box{height:44px}</code>、<code>.moments-back,.nearby-back,.miniapps-back{width:44px;height:44px}</code>；登录页把「忘记密码」「用验证码登录」做成 ≥44px 高的行内链接（上下 padding 12px）；子页返回按钮补文字标签或至少修正 <code>aria-label</code> 为「返回发现」。</p></div>
+    <p class="line small"><b>涉及文件</b> <code>app/src/device.css</code>、<code>app/src/critical-login.css</code>、<code>app/src/apple.css</code>、<code>app/src/components/Sidebar.tsx</code>、<code>MomentsView.tsx</code> / <code>NearbyView.tsx</code> / <code>miniapps/*</code> &nbsp;·&nbsp; <b>工作量/风险</b> S · 低（纯尺寸，注意布局换行）</p>
+    <p class="line small note"><b>备注</b> 44 与 48 二选一建议按 iOS 44 统一（本项目 iOS 用户为主）。</p>
+  </div>
+</article><article class="finding" id="M-13">
+  <header class="finding-head">
+    <span class="fid" style="--dev:#30b158">M-13</span>
+    <span class="sev p3">P3</span>
+    <h3>聊天输入框没设 enterkeyhint：键盘回车键面写着「换行」，实际直接发送</h3>
+    <span class="devtag" style="--dev:#30b158">手机</span>
+  </header>
+  <div class="meta"><span><b>页面</b> 390×844 · 聊天页输入框</span><span><b>类别</b> 平台约定 / 表单</span><span><b>可CSS预览</b> 否（属性改动）</span></div>
+  <div class="finding-body">
+    <p class="line"><b>复现</b> 1) 打开会话；2) 焦点进输入框（真机弹键盘）；3) 观察 iOS 键盘回车键标签；4) 输入文字按回车。<code>textarea</code> 的 <code>getAttribute(&quot;enterkeyhint&quot;)=null</code>、<code>inputmode=null</code>（实测）。</p>
+    <p class="line"><b>现状</b> <code>textarea</code> 无 <code>enterkeyhint</code>，iOS Safari 键盘回车键显示「换行」；但 <code>onKeyDown</code> 里 Enter（无 Shift）= <code>send()</code>，手机会直接发送。手机软键盘没有 Shift，因此<b>无法换行</b>（<code>Enter 发送 · Shift+Enter 换行</code> 提示在手机上被 CSS 隐藏）。</p>
+    <p class="line expected"><b>为什么不符合习惯</b> 键面文字是系统对用户的承诺：写「换行」就应换行，写「发送」才是发送。现在二者矛盾——用户想换行会误发半句话；反过来也不知道回车就是发送。</p>
+    <div class="shots one"><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/mobile/M-13-a-enterkeyhint.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/mobile/M-13-a-enterkeyhint.png" alt="M-13 证据 1" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> </figcaption>
+    </figure></div>
+    <div class="proposal"><b>调整方案</b><p>二选一并统一：① <code>enterkeyhint=&quot;send&quot;</code>（iOS 键盘显示「发送」，与行为一致，推荐，IM 惯例）；② 若要支持换行（多行消息），回车=换行、发送只点按钮（部分 IM 用）。另外 <code>inputmode</code> 默认文本即可；可给 <code>autocapitalize=&quot;sentences&quot;</code>。</p></div>
+    <p class="line small"><b>涉及文件</b> <code>app/src/components/ChatView.tsx</code>（textarea 属性） &nbsp;·&nbsp; <b>工作量/风险</b> S · 低</p>
+    <p class="line small note"><b>备注</b> 与中文输入法组合场景无关（<code>isComposingEvent</code> 已正确处理，这点做得对）。</p>
+  </div>
+</article><article class="finding" id="M-14">
+  <header class="finding-head">
+    <span class="fid" style="--dev:#30b158">M-14</span>
+    <span class="sev p3">P3</span>
+    <h3>气泡内消息时间 9.5px、已读状态 8.5px，且时间透明度 0.5</h3>
+    <span class="devtag" style="--dev:#30b158">手机</span>
+  </header>
+  <div class="meta"><span><b>页面</b> 390×844 · 聊天页消息气泡</span><span><b>类别</b> 可访问性</span><span><b>可CSS预览</b> 是 —— <code>.message-bubble time{font-size:11px;opacity:.62}</code>、<code>.message-status{font-size:11px}</code></span></div>
+  <div class="finding-body">
+    <p class="line"><b>复现</b> 1) 打开会话；2) 量气泡内 <code>time</code> 的计算字号与 <code>.message-status</code>。</p>
+    <p class="line"><b>现状</b> 气泡内时间实测计算字号 <b>9.5px</b>（<code>styles.css</code> 源 <code>.message-bubble time{font-size:8px;opacity:.5}</code>，字号缩放后 9.5），已读/未读状态 <code>.message-status</code> <b>8.5px</b>；同屏正文 13.5px、次要文字 11–12px。微信等同类应用消息时间约 11px。</p>
+    <p class="line expected"><b>为什么不符合习惯</b> 小屏/强光下 8–9.5px + 0.5 透明度基本不可读；时间与已读是聊天里的关键信息（判断对方是否在线/是否看到），老年人、视力下降用户尤其吃亏。HIG 最小可用字号 footnote（13pt ≈ 13px）。</p>
+    <div class="shots"><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/lead/preview-M14-before.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/lead/preview-M14-before.png" alt="M-14 证据 1" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> 现状：时间 9.5px / 透明度 0.5</figcaption>
+    </figure><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/lead/preview-M14-after.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/lead/preview-M14-after.png" alt="M-14 证据 2" />
+      </a>
+      <figcaption><span class="badge-after">调整后（模拟）</span> 调整后（模拟）：11px / 0.62，已读 11px</figcaption>
+    </figure></div>
+    <div class="proposal"><b>调整方案</b><p><code>.message-bubble time{font-size:11px;opacity:.62}</code>、<code>.message-status{font-size:11px}</code>；若担心气泡变高，可把时间移到气泡外的行尾（微信做法）或只在最后一条显示。</p></div>
+    <p class="line small"><b>涉及文件</b> <code>app/src/styles.css</code>（<code>.message-bubble time</code> / <code>.message-status</code>） &nbsp;·&nbsp; <b>工作量/风险</b> S · 低</p>
+    <p class="line small note"><b>备注</b> 无。</p>
+  </div>
+</article>
+    </section><section class="device-section" id="device-ipad">
+      <div class="section-head" style="--dev:#9b59d0">
+        <h2>iPad 端</h2>
+        <p>iPad 是这一轮最值得投入的端：768/810/820 竖屏全部走手机单栏 + 手机底部标签栏，920px 才双栏；同一设备旋转一次就换一套导航。iPad 段包含完整证据与断点建议。</p>
+        <div class="sev-pills">
+          <span class="sev p1">P1 3</span><span class="sev p2">P2 5</span><span class="sev p3">P3 3</span>
+          <span class="count">共 11 条</span>
+        </div>
+      </div>
+      <article class="finding" id="I-01">
+  <header class="finding-head">
+    <span class="fid" style="--dev:#9b59d0">I-01</span>
+    <span class="sev p1">P1</span>
+    <h3>iPad 竖屏 768/810/820 是「大号手机」：单栏 + 底部标签栏，920 才双栏</h3>
+    <span class="devtag" style="--dev:#9b59d0">iPad</span>
+  </header>
+  <div class="meta"><span><b>页面</b> 768×1024 / 810×1080 / 820×1180 竖屏 · 会话列表 ↔ 聊天页（<code>http://127.0.0.1:8833/</code>）</span><span><b>类别</b> 导航 | 平台约定</span><span><b>可CSS预览</b> <b>是（仅双栏外形）</b> —— 在 810 竖屏注入：
+<code>html[data-two-pane=&quot;false&quot;] aside.sidebar{display:flex!important;width:304px!important;flex:0 0 304px!important} html[data-two-pane=&quot;false&quot;] main.chat{display:flex!important;position:relative!important;flex:1 1 auto!important;inset:auto!important;z-index:auto!important} html[data-two-pane=&quot;false&quot;] .sidebar-tabs{display:none!important}</code>
+实测注入后 = sidebar 304 + chat 506（见 <code>evidence/ipad/I-12-preview-a-before.png</code> 前 / <code>evidence/ipad/I-12-preview-b-css-two-pane.png</code> 后），但「消息」大标题仍是单栏排版（会被压叠），正式修复必须改 JS 断点。</span></div>
+  <div class="finding-body">
+    <p class="line"><b>复现</b> 1) iPad UA 打开 127.0.0.1:8833，点演示卡「林一」登录；2) 观察会话列表：整屏一个列表，底部出现「消息/发现/我」标签栏；3) 点任一会话 → 聊天页以 fixed 层全屏覆盖列表；4) 把视口改成 920×1080 → 同一页面立刻变成左 304px 列表 + 右 616px 聊天双栏。</p>
+    
+    <p class="line expected"><b>为什么不符合习惯</b> iPad 用户从 Messages / Mail / Notes / 微信 iPad 版迁移过来的预期是「竖屏也左边列表、右边聊天，列表常驻」；现在每看一条消息都要「点进—返回—再点」，且横屏一切换就变双栏，等于同一个 App 在两种姿态下是两种产品。</p>
+    <div class="shots"><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/ipad/I-01-width-810portrait-list.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/ipad/I-01-width-810portrait-list.png" alt="I-01 证据 1" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> 现状：810 竖屏单栏 + 底部标签栏</figcaption>
+    </figure><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/ipad/I-12-preview-b-css-two-pane.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/ipad/I-12-preview-b-css-two-pane.png" alt="I-01 证据 2" />
+      </a>
+      <figcaption><span class="badge-after">调整后（模拟）</span> 调整后（CSS 模拟）：竖屏双栏（正式修复需改 JS 断点）</figcaption>
+    </figure></div>
+    <div class="proposal"><b>调整方案</b><p><br/>1. 断点：<code>twoPane</code> 增加 tablet 通道 —— <code>twoPane = width &gt;= 920 || (kind === &quot;tablet&quot; &amp;&amp; width &gt;= 700)</code>（768 是 iPad mini 竖屏，768−300−16=452 聊天区仍可读）；phone 档保持 920 不变。顺带建议把 <code>DEVICE_BREAKPOINTS</code> 拆成 <code>twoPaneDesktop=920 / twoPaneTablet=700</code>。<br/>2. 侧栏宽度：iPad 双栏默认 <b>300px</b>（<code>SIDEBAR_WIDTH.default</code> 在 tablet 档用 300，范围 264–360 可拖）；iPad mini 768 时聊天区 452，可接受。<br/>3. 列表形态：双栏时列表行不再铺满整屏（现状 672px 宽一行一个会话，首屏只放 5 个会话），侧栏 300px 下首屏约 7–8 行，符合 Mail/Messages 的列表密度。<br/>4. 边界：分屏 375/678 宽（&lt;700）仍走单栏 + 底部标签栏（符合 iPadOS compact width 惯例）；旋转时保持当前会话打开（已有 effect 处理）。</p></div>
+    <p class="line small"><b>涉及文件</b> <code>shared/device.ts</code>（<code>DEVICE_BREAKPOINTS.twoPane</code> / <code>classifyDevice</code>）、<code>app/src/App.tsx</code>（<code>device.twoPane</code> 分支）、<code>app/src/hooks/usePanelResize.ts</code>（默认宽度）、<code>app/src/native.css</code> / <code>apple.css</code> / <code>device.css</code> 里所有 <code>@media (min-width: 920px)</code> 需同步成 tablet 条件。 &nbsp;·&nbsp; <b>工作量/风险</b> M · 中（涉及 JS 断点 + 一批 920px 媒体查询；但方向明确、可灰度）</p>
+    <p class="line small note"><b>备注</b> 需要产品拍板「iPad 竖屏是否一律双栏」；若产品坚持大字号单栏，至少 iPad Pro 1024 与 iPad 7/9 810 应一致。与 <code>DEVICE_ADAPTATION_SPEC.md</code> 的 920 断点可能冲突，需同步更新 SPEC。</p>
+  </div>
+</article><article class="finding" id="I-02">
+  <header class="finding-head">
+    <span class="fid" style="--dev:#9b59d0">I-02</span>
+    <span class="sev p1">P1</span>
+    <h3>iPad 竖屏不该保留手机底部标签栏：它和横屏侧栏是两套导航</h3>
+    <span class="devtag" style="--dev:#9b59d0">iPad</span>
+  </header>
+  <div class="meta"><span><b>页面</b> 810×1080 竖屏 vs 1080×810 横屏 · 全局导航</span><span><b>类别</b> 导航 | 平台约定</span><span><b>可CSS预览</b> 否（需要导航渲染逻辑改动；只隐藏 <code>.sidebar-tabs</code> 会造成「发现/我」无入口）</span></div>
+  <div class="finding-body">
+    <p class="line"><b>复现</b> 1) 810 竖屏登录后：底部「消息/发现/我」三个 tab（各 263×46），顶部是「消息」大标题 + 联系人/铃铛/群聊/加好友；2) 旋转到 1080 横屏：底部标签栏消失，导航变成左上「泡泡 + 铃铛/联系人/加好友/收起侧栏」，一级入口只剩「消息/联系人」两个 tab，另外 7 个入口（朋友圈/附近的人/恋爱空间/小程序/心情/好友心情/账号与设置）藏在侧栏底部 dock 的 84×46 小方块里；3) 再转回竖屏，恢复底部标签栏。</p>
+    
+    <p class="line expected"><b>为什么不符合习惯</b> iPadOS 的一级导航在横竖屏应保持一致（iPadOS 18 甚至把 TabView 在 iPad 上移到顶部）；「我/设置」这类一级入口不应随旋转从底部 tab 变成角落小图标。底部标签栏是 iPhone 的形态，iPad 上用户预期侧栏。</p>
+    <div class="shots three"><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/ipad/I-01-compare-768-810-920-1080.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/ipad/I-01-compare-768-810-920-1080.png" alt="I-02 证据 1" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> </figcaption>
+    </figure><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/ipad/I-02-dock-1080.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/ipad/I-02-dock-1080.png" alt="I-02 证据 2" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> </figcaption>
+    </figure><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/ipad/I-01-width-1080landscape-list.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/ipad/I-01-width-1080landscape-list.png" alt="I-02 证据 3" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> </figcaption>
+    </figure></div>
+    <div class="proposal"><b>调整方案</b><p>tablet 档（触屏、宽≥700）统一用侧栏导航，底部标签栏只在 &lt;700 的紧凑宽度（分屏/台前调度窄窗、iPhone）出现；侧栏一级入口补上「发现」（可放侧栏顶部 tab 或 dock 第一格），「我/账号与设置」放到侧栏头部头像菜单。判断：<b>iPad 竖屏不要保留底部标签栏</b>；横屏已有侧栏不动。</p></div>
+    <p class="line small"><b>涉及文件</b> <code>app/src/components/Sidebar.tsx</code>（<code>singlePane = !device.twoPane</code> 决定 tab 渲染）、<code>app/src/dock.css</code>、<code>app/src/apple.css</code>（920px 媒体查询） &nbsp;·&nbsp; <b>工作量/风险</b> M · 中（导航结构变化，需回归「我/发现」入口）</p>
+    <p class="line small note"><b>备注</b> 与 I-01 同一根因，建议一起改。</p>
+  </div>
+</article><article class="finding" id="I-06">
+  <header class="finding-head">
+    <span class="fid" style="--dev:#9b59d0">I-06</span>
+    <span class="sev p1">P1</span>
+    <h3>触控目标普遍小于 44pt：返回 38、发送 30、图标 30–38、搜索行 36 高</h3>
+    <span class="devtag" style="--dev:#9b59d0">iPad</span>
+  </header>
+  <div class="meta"><span><b>页面</b> 810×1080 竖屏 · 会话列表页 + 聊天页</span><span><b>类别</b> 控件 | 可访问性</span><span><b>可CSS预览</b> <b>是</b> —— <code>@media (min-width:700px) and (max-width:919px){:root[data-input=&quot;touch&quot;] .send-btn{width:44px;height:44px} .composer .icon-btn,.chat-actions .icon-btn{width:44px;height:44px} .icon-btn.soft,.icon-btn{min-width:44px;min-height:44px} .search-box{min-height:44px} .ghost-btn.compact{min-height:44px}}</code></span><span class="same-root">同类：M-02（触控目标，iPad 视角）</span></div>
+  <div class="finding-body">
+    <p class="line"><b>复现</b> 1) 810 竖屏登录；2) 量列表页：联系人按钮 83×<b>30</b>、铃铛 38×38、群聊 38×38、加好友 38×38、搜索行 664×<b>36</b>；3) 进聊天：返回 38×38、顶部「聊天样式/礼物/电话/视频/⋯」30–38、输入条内 表情/表情包/文件/图片/语音/语音输入 各 <b>30×30</b>、发送 30×30；4) 旋转到横屏：顶部图标变 34×34、发送仍 32 左右。</p>
+    
+    <p class="line expected"><b>为什么不符合习惯</b> iOS/iPadOS HIG 44×44；iPad 用户手指点击/触控板点按 30px 图标会频繁误触（尤其发送和返回这种高频操作）。</p>
+    <div class="shots"><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/lead/preview-I06-before.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/lead/preview-I06-before.png" alt="I-06 证据 1" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> 现状：返回 38×38、输入条 30×30</figcaption>
+    </figure><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/lead/preview-I06-after.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/lead/preview-I06-after.png" alt="I-06 证据 2" />
+      </a>
+      <figcaption><span class="badge-after">调整后（模拟）</span> 调整后（模拟）：热区 44×44，输入条高度仅 +4px</figcaption>
+    </figure></div>
+    <div class="proposal"><b>调整方案</b><p>加一条 iPad/tablet 断点规则（≥700px 且触屏）：<code>.send-btn{width:44px;height:44px}</code>、<code>.composer .icon-btn{width:44px;height:44px}</code>、<code>.chat-actions .icon-btn{width:44px;height:44px}</code>、<code>.icon-btn{min-width:44px;min-height:44px}</code>、<code>.search-box{height:44px}</code>、<code>.ghost-btn.compact{min-height:44px}</code>；列表行 64px 高可保留。不要动 iPhone 档（mobile 审计另有结论）。</p></div>
+    <p class="line small"><b>涉及文件</b> <code>app/src/apple.css</code>（<code>@media (max-width: 919px)</code> 段的 30/34/38 值）、<code>app/src/styles.css</code>（<code>.icon-btn</code>、<code>.send-btn</code>） &nbsp;·&nbsp; <b>工作量/风险</b> S · 低（纯 CSS，但改动 920px 断点区需和 I-01 一起规划）</p>
+    <p class="line small note"><b>备注</b> 需要确认「44px 会不会把输入条撑太高」——810 竖屏输入条现 71px，加到 44 图标约 80px，可接受。</p>
+  </div>
+</article><article class="finding" id="I-03">
+  <header class="finding-head">
+    <span class="fid" style="--dev:#9b59d0">I-03</span>
+    <span class="sev p2">P2</span>
+    <h3>旋转后「发现（朋友圈）」被顶掉，横屏一级导航里没有「发现」</h3>
+    <span class="devtag" style="--dev:#9b59d0">iPad</span>
+  </header>
+  <div class="meta"><span><b>页面</b> 810×1080 竖屏「发现」tab → 旋转 1080×810</span><span><b>类别</b> 导航 | 手势/旋转</span><span><b>可CSS预览</b> 否（需要交互/逻辑改动）</span></div>
+  <div class="finding-body">
+    <p class="line"><b>复现</b> 1) 810 竖屏点底部「发现」→ 朋友圈列表；2) 不返回，直接旋转成 1080×810；3) 观察右栏：朋友圈内容消失，变成聊天空状态「选一个人，开始聊天」，左侧列表自动回到「消息」。</p>
+    
+    <p class="line expected"><b>为什么不符合习惯</b> iPadOS 上旋转屏幕应保持当前页面和选中项（Mail 在竖屏看某封邮件，旋转后仍在那封）；一级导航项（发现）不该在另一种姿态里消失。</p>
+    <div class="shots"><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/ipad/I-03-discover-810.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/ipad/I-03-discover-810.png" alt="I-03 证据 1" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> </figcaption>
+    </figure><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/ipad/I-03-discover-rotated.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/ipad/I-03-discover-rotated.png" alt="I-03 证据 2" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> </figcaption>
+    </figure></div>
+    <div class="proposal"><b>调整方案</b><p>双栏侧栏保留完整一级导航（消息/发现/我）；旋转/改宽时保持 <code>view</code> 状态（现状 <code>setMobileChat</code> 只处理了聊天，没处理 view）；「发现」在双栏下应渲染在右栏并可返回消息，而不是整页替换。</p></div>
+    <p class="line small"><b>涉及文件</b> <code>app/src/App.tsx</code>（两栏渲染分支 / <code>setView</code>）、<code>app/src/components/Sidebar.tsx</code> &nbsp;·&nbsp; <b>工作量/风险</b> M · 中</p>
+    
+  </div>
+</article><article class="finding" id="I-04">
+  <header class="finding-head">
+    <span class="fid" style="--dev:#9b59d0">I-04</span>
+    <span class="sev p2">P2</span>
+    <h3>旋转/拖动窗口后聊天阅读位置丢失（跳到底部）</h3>
+    <span class="devtag" style="--dev:#9b59d0">iPad</span>
+  </header>
+  <div class="meta"><span><b>页面</b> 1080×810 横屏聊天 → 810×1080 竖屏 → 1080×810</span><span><b>类别</b> 滚动 | 平台约定</span><span><b>可CSS预览</b> 否（需要交互/逻辑改动）</span></div>
+  <div class="finding-body">
+    <p class="line"><b>复现</b> 1) 横屏打开「苏晚」会话（内容较长）；2) 往上滚到消息历史的约 45%（scrollTop=523，maxScroll=1158）；3) 旋转成竖屏 810：阅读位置跳到<b>最底部</b>（scrollTop=433 = maxScroll=433）；4) 转回横屏：位置又变（1158）；5) 台前调度里把窗口从 1080 拖到 900 再拖回 1080：scrollTop 1158 → 703 → 稳在 703，不再回到底部。</p>
+    
+    <p class="line expected"><b>为什么不符合习惯</b> iPadOS 上旋转/分屏改宽后应保留阅读位置（Mail / Messages 都保持）；聊天 App 往上翻读旧消息时被拉回底部是明确的习惯冲突。</p>
+    <div class="shots three"><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/ipad/I-04-scroll-a-before.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/ipad/I-04-scroll-a-before.png" alt="I-04 证据 1" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> </figcaption>
+    </figure><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/ipad/I-04-scroll-b-portrait.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/ipad/I-04-scroll-b-portrait.png" alt="I-04 证据 2" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> </figcaption>
+    </figure><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/ipad/I-04-scroll-c-back.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/ipad/I-04-scroll-c-back.png" alt="I-04 证据 3" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> </figcaption>
+    </figure></div>
+    <div class="proposal"><b>调整方案</b><p>在 <code>device.twoPane</code> 变化 / resize 时记录并恢复 <code>.message-scroll</code> 的 <code>scrollTop</code>（或按「距底部距离」锚定）；只有在原本贴底时才自动滚到底。</p></div>
+    <p class="line small"><b>涉及文件</b> <code>app/src/App.tsx</code>（twoPane effect）、<code>app/src/components/ChatView.tsx</code>（message-scroll 滚底逻辑） &nbsp;·&nbsp; <b>工作量/风险</b> S–M · 低（逻辑单点）</p>
+    
+  </div>
+</article><article class="finding" id="I-05">
+  <header class="finding-head">
+    <span class="fid" style="--dev:#9b59d0">I-05</span>
+    <span class="sev p2">P2</span>
+    <h3>台前调度拖窄再拉宽后，侧栏宽度被永久改成 264px</h3>
+    <span class="devtag" style="--dev:#9b59d0">iPad</span>
+  </header>
+  <div class="meta"><span><b>页面</b> 1080×810 双栏，台前调度把窗口宽度依次拖到 950/900/810/700/678/375 再拖回 1080</span><span><b>类别</b> 设置 | 平台约定</span><span><b>可CSS预览</b> 否（需要交互/逻辑改动）</span><span class="same-root">同类：D-05（侧栏宽度）</span></div>
+  <div class="finding-body">
+    <p class="line"><b>复现</b> 1) 1080 横屏双栏（侧栏默认 304）；2) 把窗口拖窄到 700、678、375（跨过 920 断点，进入单栏）；3) 再拖回 1080；4) 观察侧栏宽度变成 <b>264px</b>；5) 刷新页面仍然是 264px（写进了 localStorage）。</p>
+    
+    <p class="line expected"><b>为什么不符合习惯</b> 窗口拖窄时临时收窄可以，但拖回原宽度应恢复用户原来的栏宽（iPadOS 应用、Safari 标签都是「临时 compact」）；现在等于拖一次窗口就永久改了布局设置，而且用户不知道去哪改回来（只能拖分隔条或双击）。</p>
+    <div class="shots three"><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/ipad/I-05-scroll-d-drift.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/ipad/I-05-scroll-d-drift.png" alt="I-05 证据 1" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> </figcaption>
+    </figure><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/ipad/I-05-scroll-e-reload.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/ipad/I-05-scroll-e-reload.png" alt="I-05 证据 2" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> </figcaption>
+    </figure><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/ipad/I-05-stage-1080x810.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/ipad/I-05-stage-1080x810.png" alt="I-05 证据 3" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> </figcaption>
+    </figure></div>
+    <div class="proposal"><b>调整方案</b><p>clamp 只作用于渲染值（<code>--sidebar-w</code>），不写回持久化设置；窗口重新变宽时恢复用户设定值（<code>sidebarMax</code> 变化时重新 clamp 但保留 <code>preferredSidebarWidth</code>）。</p></div>
+    <p class="line small"><b>涉及文件</b> <code>app/src/hooks/usePanelResize.ts</code> &nbsp;·&nbsp; <b>工作量/风险</b> S · 低</p>
+    <p class="line small note"><b>备注</b> 与 <code>PANEL_RESIZE_SPEC.md</code> 的「窗口缩小后自动把过大的宽度收回来」接近，但 SPEC 没写「要永久记忆」——需产品确认恢复策略。</p>
+  </div>
+</article><article class="finding" id="I-07">
+  <header class="finding-head">
+    <span class="fid" style="--dev:#9b59d0">I-07</span>
+    <span class="sev p2">P2</span>
+    <h3>外接键盘：iPad 上 ⌘K / ⌘, / ⌘B / ⌘/ 全部失效（mod 被映射成 Ctrl）</h3>
+    <span class="devtag" style="--dev:#9b59d0">iPad</span>
+  </header>
+  <div class="meta"><span><b>页面</b> 810×1080 竖屏 + 1080×810 横屏（外接键盘 / 妙控键盘）</span><span><b>类别</b> 控件 | 平台约定 | 可访问性</span><span><b>可CSS预览</b> 否（需要逻辑改动）</span></div>
+  <div class="finding-body">
+    <p class="line"><b>复现</b> 1) 登录后按 <b>⌘K</b>：无任何反应；2) 按 <b>Ctrl+K</b>：搜索面板打开；3) 按 ⌘, 无反应、按 Ctrl+, 打开设置；4) 同一环境下把 <code>navigator.userAgentData</code> 去掉（等价 Safari 的 UA 面）后 ⌘K 恢复正常。</p>
+    
+    <p class="line expected"><b>为什么不符合习惯</b> iPad 接妙控键盘（Magic Keyboard / Smart Keyboard）时，⌘K / ⌘, 是 iPadOS 通用约定（系统 App 也用 ⌘，而不是 Ctrl）；用户按 ⌘K 打不开搜索会觉得「快捷键坏了」。</p>
+    <div class="shots"><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/ipad/I-07-cmd-k-noop-810.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/ipad/I-07-cmd-k-noop-810.png" alt="I-07 证据 1" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> </figcaption>
+    </figure><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/ipad/I-07-ctrl-k-works-810.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/ipad/I-07-ctrl-k-works-810.png" alt="I-07 证据 2" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> </figcaption>
+    </figure></div>
+    <div class="proposal"><b>调整方案</b><p><code>isMacPlatform()</code> 兼容 iPadOS —— 当 <code>userAgentData.platform</code> 为 <code>&quot;iOS&quot;</code>/<code>&quot;iPadOS&quot;</code> 或 platform 匹配 iPad 时也返回 true（iPadOS 硬件键盘用 ⌘）；或在 <code>matchesCombo</code> 里对 iPad 同时接受 Meta 和 Ctrl。修完顺手把 <code>⌘/</code> 与 <code>⌘B</code>（单栏下无意义，应给出「iPad 竖屏双栏后可折叠」或干脆隐藏该行）复核一次。</p></div>
+    <p class="line small"><b>涉及文件</b> <code>app/src/shortcuts.ts</code>（<code>isMacPlatform</code>）、<code>app/src/App.tsx</code>（onKeyDown 分支） &nbsp;·&nbsp; <b>工作量/风险</b> S · 低</p>
+    <p class="line small note"><b>备注</b> 需在真机 iPad + 妙控键盘复验一次（Safari 无 userAgentData 时 ⌘ 正常，Chrome/Edge/PWA 内嵌 WebView 会命中该 bug）。</p>
+  </div>
+</article><article class="finding" id="I-08">
+  <header class="finding-head">
+    <span class="fid" style="--dev:#9b59d0">I-08</span>
+    <span class="sev p2">P2</span>
+    <h3>竖屏聊天是 iPhone 式全屏 + 返回箭头；双栏又完全没有返回 —— 返回键该不该出现</h3>
+    <span class="devtag" style="--dev:#9b59d0">iPad</span>
+  </header>
+  <div class="meta"><span><b>页面</b> 810×1080 竖屏聊天 / 1080×810 横屏聊天</span><span><b>类别</b> 导航 | 平台约定</span><span><b>可CSS预览</b> <b>是（尺寸可预览）</b> —— <code>.chat-back{width:44px;height:44px}</code>（竖屏单栏下）；「双栏不出现返回」需逻辑改动。</span></div>
+  <div class="finding-body">
+    <p class="line"><b>复现</b> 1) 810 竖屏进「苏晚」聊天：整屏覆盖，左上角一个 38×38 的 <code>&lt;</code> 返回箭头；2) 旋转到 1080 横屏：聊天变成右栏，返回箭头消失（<code>back</code> = 0×0，display none）；3) 转回竖屏：返回箭头又出现；4) 在该竖屏聊天页按 Esc：能返回列表（键盘 OK），但页面上的返回目标只有 38×38 的箭头。</p>
+    
+    <p class="line expected"><b>为什么不符合习惯</b> iPadOS 里「返回」不应该是 iPhone 的左箭头（iPad 双栏无返回，单栏时用「返回列表」按钮也应该是 ≥44 的可点区域、且位置/样式与 iPad 上其他返回一致）；当前竖屏返回 38×38 + 无文字，属于手机式导航残留。</p>
+    <div class="shots"><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/ipad/I-06-targets-chat-810.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/ipad/I-06-targets-chat-810.png" alt="I-08 证据 1" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> </figcaption>
+    </figure><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/ipad/I-01-width-1080landscape-chat.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/ipad/I-01-width-1080landscape-chat.png" alt="I-08 证据 2" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> </figcaption>
+    </figure></div>
+    <div class="proposal"><b>调整方案</b><p>iPad 竖屏进双栏后（I-01 落地）返回箭头自然消失，<b>双栏下不要恢复返回</b>；若产品要保留单栏（如分屏窄窗），返回按钮应为 44×44 且带「消息」文字/<code>aria-label</code>，与列表页标题左侧对齐。</p></div>
+    <p class="line small"><b>涉及文件</b> <code>app/src/components/ChatView.tsx</code>（back 按钮）、<code>app/src/styles.css</code>、<code>app/src/apple.css</code> &nbsp;·&nbsp; <b>工作量/风险</b> S · 低</p>
+    <p class="line small note"><b>备注</b> 这一条与 I-01 联动，I-01 采纳后本条的「双栏无返回」部分是正向的。</p>
+  </div>
+</article><article class="finding" id="I-10">
+  <header class="finding-head">
+    <span class="fid" style="--dev:#9b59d0">I-10</span>
+    <span class="sev p3">P3</span>
+    <h3>弹窗形态在 iPad 上还是手机卡：竖屏 96.5% 宽近全屏、横屏手机卡，无 form sheet/popover 档位</h3>
+    <span class="devtag" style="--dev:#9b59d0">iPad</span>
+  </header>
+  <div class="meta"><span><b>页面</b> 810×1080 竖屏 + 1080×810 横屏 · 设置弹窗（代表所有 <code>.modal-card</code>）</span><span><b>类别</b> 弹层 | 平台约定</span><span><b>可CSS预览</b> <b>是</b> —— <code>@media (min-width:700px){.modal-card{width:min(640px,calc(100vw - 48px));border-radius:20px}}</code></span><span class="same-root">同类：X-03（弹层尺寸）</span></div>
+  <div class="finding-body">
+    <p class="line"><b>复现</b> 1) 竖屏打开设置：卡 782×994，四周只剩 14px 边；2) 横屏打开设置：卡 500×729 居中，四周空白很大；3) 量关闭按钮 38×38；4) 观察没有 iPad sheet 的「下拉把手」与拖动关闭，也没有 iPad 的 popover 箭头形态。</p>
+    
+    <p class="line expected"><b>为什么不符合习惯</b> iPadOS 上带内容的弹层默认是 form sheet（约 540–720pt 宽，居中，圆角 + 下拉关闭）或 popover（锚定触发点）；全屏 sheet 只用于沉浸内容。当前形态在竖屏像全屏、横屏像手机卡，两种都不像 iPad App。</p>
+    <div class="shots"><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/lead/preview-I10-before.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/lead/preview-I10-before.png" alt="I-10 证据 1" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> 现状：横屏 500×729 手机卡</figcaption>
+    </figure><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/lead/preview-I10-after.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/lead/preview-I10-after.png" alt="I-10 证据 2" />
+      </a>
+      <figcaption><span class="badge-after">调整后（模拟）</span> 调整后（模拟）：min(640, 92vw) form sheet</figcaption>
+    </figure></div>
+    <div class="proposal"><b>调整方案</b><p>≥700px 用 form sheet：<code>width:min(640px,calc(100vw - 48px)); max-height:min(840px,calc(100vh - 96px));</code> 加 20px 圆角与顶部把手（下拉关闭）；关闭按钮 44×44。会话列表的右键/长按菜单（实测 168×111、出现在点击点）已经是 popover 形态，可保留。</p></div>
+    <p class="line small"><b>涉及文件</b> <code>app/src/styles.css</code>（<code>.modal-card</code>）、<code>app/src/apple.css</code>、<code>app/src/components/SettingsModal.tsx</code> &nbsp;·&nbsp; <b>工作量/风险</b> S–M · 中</p>
+    <p class="line small note"><b>备注</b> 需设计确认 iPad sheet 宽度；与「手机弹窗形态」条目不冲突（手机不该改）。</p>
+  </div>
+</article><article class="finding" id="I-11">
+  <header class="finding-head">
+    <span class="fid" style="--dev:#9b59d0">I-11</span>
+    <span class="sev p3">P3</span>
+    <h3>横屏气泡比竖屏还窄：776px 聊天区里气泡封顶 456px、19 字/行，竖屏反而 582px/24 字</h3>
+    <span class="devtag" style="--dev:#9b59d0">iPad</span>
+  </header>
+  <div class="meta"><span><b>页面</b> 810×1080 竖屏 / 1080×810 横屏 / 1194×834 横屏 · 同一会话（苏晚）</span><span><b>类别</b> 控件 | 平台约定</span><span><b>可CSS预览</b> <b>是</b> —— <code>@media (min-width:920px){.message-stack{max-width:min(560px,72%)}}</code></span></div>
+  <div class="finding-body">
+    <p class="line"><b>复现</b> 1) 在三个视口分别打开同一会话；2) 用 95 字中文长消息测气泡宽度与行数；3) 竖屏 810：气泡 582px、4 行、约 23.8 字/行；4) 横屏 1080：气泡 <b>456px</b>、5 行、19 字/行；5) 横屏 1194：气泡 491px、5 行、19 字/行。</p>
+    
+    <p class="line expected"><b>为什么不符合习惯</b> 屏幕更宽时文本行长可略增（iPad 上 Mail 正文横屏更宽），至少不应比竖屏更窄；19 字/行对中文长消息偏短（每行 19 字、5 行，读起来跳行频繁）。</p>
+    <div class="shots"><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/lead/preview-I11-before.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/lead/preview-I11-before.png" alt="I-11 证据 1" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> 现状：横屏气泡 456px</figcaption>
+    </figure><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/lead/preview-I11-after.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/lead/preview-I11-after.png" alt="I-11 证据 2" />
+      </a>
+      <figcaption><span class="badge-after">调整后（模拟）</span> 调整后（模拟）：气泡上限 560px</figcaption>
+    </figure></div>
+    <div class="proposal"><b>调整方案</b><p>给 <code>.message-stack</code>/<code>.bubble</code> 一个 iPad 宽度规则（≥920 双栏时 <code>max-width:min(560px,72%)</code>），让横屏气泡宽度 ≥ 竖屏；注意别超 620px（中文行长）。</p></div>
+    <p class="line small"><b>涉及文件</b> <code>app/src/styles.css</code>（<code>.message-stack</code>、<code>.bubble</code> max-width）、<code>app/src/apple.css</code> &nbsp;·&nbsp; <b>工作量/风险</b> S · 低</p>
+    <p class="line small note"><b>备注</b> 这是打磨项，不影响可用性。</p>
+  </div>
+</article><article class="finding" id="I-12">
+  <header class="finding-head">
+    <span class="fid" style="--dev:#9b59d0">I-12</span>
+    <span class="sev p3">P3</span>
+    <h3>iPad 竖屏启用了 iPhone 式左缘滑返，会和 iPadOS 系统边缘手势/台前调度改宽抢</h3>
+    <span class="devtag" style="--dev:#9b59d0">iPad</span>
+  </header>
+  <div class="meta"><span><b>页面</b> 810×1080 竖屏聊天页</span><span><b>类别</b> 手势 | 平台约定</span><span><b>可CSS预览</b> 否（需要逻辑改动）</span></div>
+  <div class="finding-body">
+    <p class="line"><b>复现</b> 1) 810 竖屏进入聊天；2) 从屏幕左缘向右滑（应用注册了边缘滑返 + 显示 34×56 提示块 <code>.edge-swipe-hint</code>，位置 left=8、top=512）；3) 在台前调度/分屏里，同样的「从窗口左缘拖」是系统改窗口宽度的手势。</p>
+    
+    <p class="line expected"><b>为什么不符合习惯</b> iPad 上边缘手势是系统保留（分屏改宽、Safari 返回）；App 内返回应靠按钮/双栏，不靠贴边滑动。这条在真机上还可能与 iPadOS 的「单指从左缘滑」冲突。</p>
+    <div class="shots one"><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/ipad/I-12-edge-swipe-810.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/ipad/I-12-edge-swipe-810.png" alt="I-12 证据 1" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> </figcaption>
+    </figure></div>
+    <div class="proposal"><b>调整方案</b><p>tablet 档禁用 edge-swipe（<code>edgeSwipeEnabled = device.touch &amp;&amp; !device.twoPane &amp;&amp; device.kind === &quot;phone&quot;</code>），提示块也不渲染；分屏窄窗（&lt;700）可保留（接近 iPhone 习惯）。</p></div>
+    <p class="line small"><b>涉及文件</b> <code>app/src/App.tsx</code>（<code>edgeSwipeEnabled</code>）、<code>app/src/components/EdgeSwipe.tsx</code> &nbsp;·&nbsp; <b>工作量/风险</b> S · 低</p>
+    <p class="line small note"><b>备注</b> 需真机确认是否真的抢系统手势；P3 打磨项。</p>
+  </div>
+</article>
+    </section><section class="device-section" id="device-metrics">
+      <div class="section-head" style="--dev:#e08a00">
+        <h2>跨端度量</h2>
+        <p>用脚本把「说不清的感觉」量化：958 个可交互元素里 557 条 &lt;44×44；横向溢出 0 页；可见输入框字号全部 ≥16px；仅图标按钮 aria 覆盖率 100%。这些数据支撑触控目标与设置行高的判断。</p>
+        <div class="sev-pills">
+          <span class="sev p1">P1 4</span><span class="sev p2">P2 3</span><span class="sev p3">P3 2</span>
+          <span class="count">共 9 条</span>
+        </div>
+      </div>
+      <article class="finding" id="X-02">
+  <header class="finding-head">
+    <span class="fid" style="--dev:#e08a00">X-02</span>
+    <span class="sev p1">P1</span>
+    <h3>朋友圈「回复/举报评论/删除评论」只有 20×20，动态操作 30 高</h3>
+    <span class="devtag" style="--dev:#e08a00">度量</span>
+  </header>
+  <div class="meta"><span><b>页面</b> 390×844 · 发现 → 朋友圈；ipad-810 同数据</span><span><b>类别</b> 控件</span><span><b>可CSS预览</b> 是（尺寸）/ 否（聚合菜单需要改交互）</span></div>
+  <div class="finding-body">
+    <p class="line"><b>复现</b> 1) 发现 tab 2) 点「朋友圈」 3) 量 <code>.moment-action/.moment-comment-reply/.moment-comment-report/.moment-comment-delete/.moment-delete</code></p>
+    <p class="line"><b>现状</b> 评论「回复」34×20、「举报评论」<b>20×20</b>、「删除评论」<b>20×20</b>；动态级「赞/评论/举报」52–65×<b>30</b>；「删除这条动态」28×28。三端同一套尺寸（iPad 也还是 20×20）。</p>
+    <p class="line expected"><b>为什么不符合习惯</b> 一条动态下「回复/举报/删除」三个 20px 目标<b>紧挨着</b>，误触「删除评论」几乎不可撤销；iOS HIG 44pt。这是内容高风险操作区（删除、举报），微信朋友圈的操作入口是整行点击 + 44pt 热区。</p>
+    <div class="shots one"><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/metrics/X-01-mobile-moments-actions.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/metrics/X-01-mobile-moments-actions.png" alt="X-02 证据 1" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> </figcaption>
+    </figure></div>
+    <div class="proposal"><b>调整方案</b><p>给这三个按钮 <code>min-width:44px;min-height:44px</code>（用负 margin 保持视觉紧凑），或改为「⋯」聚合菜单；「举报/删除评论」建议收进评论长按菜单，别做成并排小图标。</p></div>
+    <p class="line small"><b>涉及文件</b> <code>app/src/components/MomentsView.tsx</code>、<code>app/src/moments.css</code> &nbsp;·&nbsp; <b>工作量/风险</b> S · 低</p>
+    
+  </div>
+</article><article class="finding" id="X-03">
+  <header class="finding-head">
+    <span class="fid" style="--dev:#e08a00">X-03</span>
+    <span class="sev p1">P1</span>
+    <h3>三端弹层关闭按钮 30×34 / 37×37，都不到 44</h3>
+    <span class="devtag" style="--dev:#e08a00">度量</span>
+  </header>
+  <div class="meta"><span><b>页面</b> 手机/iPad 设置、切换账号、改密码、朋友圈设置、举报弹窗；桌面设置等</span><span><b>类别</b> 控件</span><span><b>可CSS预览</b> 是</span></div>
+  <div class="finding-body">
+    <p class="line"><b>复现</b> 1) 手机「我」→ 账号与设置 2) 量 <code>.modal-head button[aria-label=&quot;关闭&quot;]</code></p>
+    <p class="line"><b>现状</b> 手机 <b>30×34</b>（x=341,y=103，右上角位置正确）、iPad <b>30×34</b>、桌面 <b>37×37</b>；这些弹层在手机上占满宽 390（wRatio=1）。关闭是「每天退出设置」的唯一可见入口（Esc 在手机上不存在）。</p>
+    <p class="line expected"><b>为什么不符合习惯</b> 移动端关闭键应 ≥44×44（iOS HIG），且应在右上角离边缘 16pt；30px 宽的关闭键在 390 宽弹层上只占 7.7%，拇指盲按容易点空；微信/系统设置 sheet 的 ✕ 都是 44 热区。位置对、尺寸不对。</p>
+    <div class="shots one"><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/metrics/X-04-mobile-settings-close.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/metrics/X-04-mobile-settings-close.png" alt="X-03 证据 1" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> </figcaption>
+    </figure></div>
+    <div class="proposal"><b>调整方案</b><p><code>.modal-head .icon-btn{min-width:44px;min-height:44px}</code>，图标保持 18px；iPad/桌面同步放宽到 40。</p></div>
+    <p class="line small"><b>涉及文件</b> <code>app/src/components/Modal.tsx</code>、<code>app/src/styles.css</code>（<code>.modal-head</code>） &nbsp;·&nbsp; <b>工作量/风险</b> S · 低</p>
+    
+  </div>
+</article><article class="finding" id="X-04">
+  <header class="finding-head">
+    <span class="fid" style="--dev:#e08a00">X-04</span>
+    <span class="sev p1">P1</span>
+    <h3>桌面消息菜单没有焦点陷阱：Tab 会跑回背后的会话列表</h3>
+    <span class="devtag" style="--dev:#e08a00">度量</span>
+  </header>
+  <div class="meta"><span><b>页面</b> 1440×900 · 聊天页 → 消息右键菜单 <code>.message-menu</code>（role=menu）</span><span><b>类别</b> 可访问性</span><span><b>可CSS预览</b> 否（需要焦点逻辑）</span></div>
+  <div class="finding-body">
+    <p class="line"><b>复现</b> 1) 桌面打开与苏晚的聊天 2) 右键任意消息 3) 连按 8 次 Tab，记录 <code>document.activeElement</code> 是否仍在菜单内（脚本 <code>overlays</code> → <code>escapedFocus</code>）</p>
+    <p class="line"><b>现状</b> <code>message-menu</code> <b>escapedFocus=true</b>（Tab 第 2 次焦点已跑到菜单外）；而同页 4 个 <code>role=dialog</code> 弹层全部 <code>escapedFocus=false</code>（焦点困在弹层内 8/8 次）。菜单本身 <code>role=menu</code> 但无 <code>aria-modal</code>、无 Tab 循环；Esc 关闭正常、点遮罩关闭正常。</p>
+    <p class="line expected"><b>为什么不符合习惯</b> 键盘用户按 Tab「在菜单项之间移动」是 Windows/桌面习惯；现在 Tab 直接把焦点丢到背后列表，用户会以为菜单已关或按 Enter 触发到列表项（可能是删除/切换会话）。WAI-ARIA menu 模式要求 menu 内焦点管理/可循环。</p>
+    <div class="shots one"><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/metrics/X-04-focus-escape.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/metrics/X-04-focus-escape.png" alt="X-04 证据 1" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> </figcaption>
+    </figure></div>
+    <div class="proposal"><b>调整方案</b><p><code>message-menu</code> 打开时把焦点移入菜单、监听 Tab/箭头在 <code>role=menuitem</code> 间循环、Esc 关闭并把焦点还给气泡。</p></div>
+    <p class="line small"><b>涉及文件</b> <code>app/src/components/ChatView.tsx</code>（<code>.message-menu</code> 渲染处） &nbsp;·&nbsp; <b>工作量/风险</b> S · 低</p>
+    
+  </div>
+</article><article class="finding" id="X-07">
+  <header class="finding-head">
+    <span class="fid" style="--dev:#e08a00">X-07</span>
+    <span class="sev p1">P1</span>
+    <h3>iPad 810 竖屏是「大号手机」：模态 96.5% 宽 92% 高，还带手机底部标签栏</h3>
+    <span class="devtag" style="--dev:#e08a00">度量</span>
+  </header>
+  <div class="meta"><span><b>页面</b> 810×1080 · 设置 / 朋友圈 / 全局布局；对照 1080×810、ipad-pro-1024</span><span><b>类别</b> 平台约定</span><span><b>可CSS预览</b> 部分（<code>.modal-card</code> 在 <code>[data-device=tablet]</code> 下 <code>max-width:560px;margin:auto;border-radius:20px</code>）</span><span class="same-root">同类：I-01 / I-02（iPad 大号手机）</span></div>
+  <div class="finding-body">
+    <p class="line"><b>复现</b> 1) iPad 810 登录 2) 量 <code>.modal-card</code> 与 <code>innerWidth/Height</code> 3) 看 <code>data-two-pane</code>、底部 nav 尺寸 4) 对比桌面 1440 同弹层</p>
+    <p class="line"><b>现状</b> 设置弹层 <b>782×994 = 96.5% 宽 / 92% 高</b>（桌面同弹层 545×810 = 37.8% 宽，<code>role=dialog</code> 同一组件）；朋友圈设置/举报弹层是<b>底部 Sheet</b>（hRatio 0.31/0.58，bottomAnchored=true，桌面为居中）；底部仍是手机式标签栏 <b>810×57</b>（消息/发现/我）；<code>data-two-pane=false</code>（要到 920px 才双栏）、<code>data-viewport=tablet</code>。iPad 分屏 678 宽 vs 桌面窗口 1024 宽行为完全不同套。</p>
+    <p class="line expected"><b>为什么不符合习惯</b> iPad HIG 的模态是 form sheet（约 540pt 宽、居中、圆角）或 popover，不是「贴满屏幕的手机 sheet」；iPad 底部 tab bar 是 iOS 18 之前的手机形态，iPad 应用应是侧边栏/双栏（系统设置、信息、微信 iPad 版都是左列表右内容）。810 竖屏有 810pt 宽却只显示一栏 390 风格的列表，等于浪费一半横向空间。HARNESS 特别要求判断「820 竖屏是不是被当成大号手机」——<b>是</b>。</p>
+    <div class="shots one"><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/metrics/X-04-ipad-settings-modal.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/metrics/X-04-ipad-settings-modal.png" alt="X-07 证据 1" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> </figcaption>
+    </figure></div>
+    <div class="proposal"><b>调整方案</b><p>① ≥700pt 竖屏 iPad 用 form sheet（560pt 居中、四角圆角、遮罩变暗）而非全宽；② 底部 tab 换成 iPad 侧边栏或顶部 segment；③ 768–919 也进入双栏（列表 340 + 内容区），把 920 阈值下调到 768。</p></div>
+    <p class="line small"><b>涉及文件</b> <code>app/src/components/Modal.tsx</code>、<code>app/src/device.css</code>、<code>shared/device.ts</code>（双栏阈值） &nbsp;·&nbsp; <b>工作量/风险</b> M/L · 中（影响全端布局，需 Lead 拍板）</p>
+    
+  </div>
+</article><article class="finding" id="X-08">
+  <header class="finding-head">
+    <span class="fid" style="--dev:#e08a00">X-08</span>
+    <span class="sev p2">P2</span>
+    <h3>深色模式次要文字对比度 3.75:1，低于 WCAG AA</h3>
+    <span class="devtag" style="--dev:#e08a00">度量</span>
+  </header>
+  <div class="meta"><span><b>页面</b> 390×844 · 消息列表（深色）；ipad/desktop 同套 token</span><span><b>类别</b> 可访问性</span><span><b>可CSS预览</b> 是（<code>[data-theme=dark] .conversation-time{color:rgba(242,242,245,.62)}</code>）</span></div>
+  <div class="finding-body">
+    <p class="line"><b>复现</b> 1) <code>openSession(..., {theme:&quot;dark&quot;})</code> 登录 2) 读 <code>.conversation-time</code> / <code>.conversation-preview</code> / <code>.conversation-name</code> 的 color 与 body 背景 3) alpha 合成后按 WCAG 公式算对比度（脚本 <code>metrics-shots2.mjs</code> 输出 <code>dark-contrast.json</code>）</p>
+    <p class="line"><b>现状</b> 背景 <code>rgb(11,11,13)</code>；时间戳 <code>rgba(242,242,245,0.42)</code>、11.5px → 合成 <code>rgb(108,108,110)</code>，对比度 <b>3.75:1</b>；会话预览 12.5px → 5.42:1（合格）；会话名 17.59:1（合格）。同一 token 在 iPad/桌面深色下也是低对比（<code>.conversation-time</code> 166/166/166 → 8.08:1 是桌面版本，桌面反而更好）。</p>
+    <p class="line expected"><b>为什么不符合习惯</b> WCAG 1.4.3 要求正文 ≥4.5:1；11.5px 加 42% 透明度在 OLED 深色屏＋夜间模式下几乎看不清时间；「11-12 已修极夜主题对比度」但<b>该 token 仍未达标</b>（只修了部分）。</p>
+    <div class="shots"><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/metrics/X-08-dark-secondary-text.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/metrics/X-08-dark-secondary-text.png" alt="X-08 证据 1" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> 现状：深色时间 3.75:1</figcaption>
+    </figure><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/lead/preview-M14-after.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/lead/preview-M14-after.png" alt="X-08 证据 2" />
+      </a>
+      <figcaption><span class="badge-after">调整后（模拟）</span> 调整后（模拟）：≥4.5:1（与 M-14 同一组改动）</figcaption>
+    </figure></div>
+    <div class="proposal"><b>调整方案</b><p>深色下时间戳提到 <code>rgba(242,242,245,0.62)</code>（约 5.9:1）或改用专用 token <code>--text-tertiary</code> 并全局替换；11.5px 建议正文最小 12.5px。</p></div>
+    <p class="line small"><b>涉及文件</b> <code>app/src/dark.css</code> / <code>app/src/theme.css</code>（<code>--muted</code> token） &nbsp;·&nbsp; <b>工作量/风险</b> S · 低</p>
+    
+  </div>
+</article><article class="finding" id="X-09">
+  <header class="finding-head">
+    <span class="fid" style="--dev:#e08a00">X-09</span>
+    <span class="sev p2">P2</span>
+    <h3>320 宽下聊天头信息被裁成 12px：标题只剩一个「苏」字宽</h3>
+    <span class="devtag" style="--dev:#e08a00">度量</span>
+  </header>
+  <div class="meta"><span><b>页面</b> 320×568 · 聊天页（iPhone SE 1 代 / 小屏安卓）</span><span><b>类别</b> 适配/可访问性</span><span><b>可CSS预览</b> 是（<code>@media (max-width:340px){.chat-sub{display:none}}</code>）</span><span class="same-root">同类：M-09（320 顶栏）</span></div>
+  <div class="finding-body">
+    <p class="line"><b>复现</b> 1) profile <code>mobile-320</code> 打开苏晚聊天 2) 量 <code>.chat-name</code>、<code>.chat-sub</code> 的 clientWidth vs scrollWidth</p>
+    <p class="line"><b>现状</b> <code>.chat-name</code> clientW <b>12px</b> / scrollW 51px（「苏晚情侣🌱 Lv.1 初识」只显示约 1 个字符宽）；<code>.chat-sub</code> clientW <b>12px</b> / scrollW 136px（「第 543 天 · 已读回执已开启」）；360 宽下副标题仍被裁 84px。页面级无横向溢出（<code>docScrollWidth=320</code>），纯粹是头部 flex 挤压。</p>
+    <p class="line expected"><b>为什么不符合习惯</b> 小屏上「和谁聊、认识多久、已读是否开启」全部读不到；320 仍是 SE/旧安卓真实在用宽度，微信在 320 下会隐藏副标题而不是把它裁成一条线。截断成 1 个字符比直接隐藏更糟（看起来像乱码）。</p>
+    <div class="shots one"><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/metrics/X-09-mobile320-chat-head.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/metrics/X-09-mobile320-chat-head.png" alt="X-09 证据 1" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> </figcaption>
+    </figure></div>
+    <div class="proposal"><b>调整方案</b><p>≤340px 时 <code>.chat-sub{display:none}</code>、<code>.chat-name{min-width:0;overflow:hidden;text-overflow:ellipsis}</code> 并隐藏「送礼物」等次要头按钮；或聊天头改两行（名字 + 状态副行）。</p></div>
+    <p class="line small"><b>涉及文件</b> <code>app/src/components/ChatView.tsx</code> + <code>app/src/controls-responsive.css</code> &nbsp;·&nbsp; <b>工作量/风险</b> S · 低</p>
+    
+  </div>
+</article><article class="finding" id="X-11">
+  <header class="finding-head">
+    <span class="fid" style="--dev:#e08a00">X-11</span>
+    <span class="sev p2">P2</span>
+    <h3>200% 文字缩放无效：2135 个 `font-size` 声明全部是 px，0 个 rem/em</h3>
+    <span class="devtag" style="--dev:#e08a00">度量</span>
+  </header>
+  <div class="meta"><span><b>页面</b> 三端 · 全站</span><span><b>类别</b> 可访问性</span><span><b>可CSS预览</b> 否</span></div>
+  <div class="finding-body">
+    <p class="line"><b>复现</b> 1) 静态统计 <code>grep -rho &quot;font-size:[^;}]*&quot; app/src/*.css</code> 2) 数 rem/em 与 px 比例 3) 在浏览器改根字号观察是否生效</p>
+    <p class="line"><b>现状</b> <code>app/src/*.css</code> 共 <b>2135</b> 个 <code>font-size</code> 声明，其中 rem/em <b>0 个</b>，px 100%；根 <code>html { font-size }</code> 改大后页面文字纹丝不动。设置里「大字号（关怀模式）」是唯一放大途径（且它本身也是 px 档位）。</p>
+    <p class="line expected"><b>为什么不符合习惯</b> WCAG 1.4.4 要求文字可放大到 200% 不丢内容；浏览器/系统「仅放大文字」是低视力用户最常用的设置，px 字号让它完全失效；iOS「更大字体」在 Safari 里同样对 px 无效。用户只能开「关怀模式」，而不是按系统偏好放大。</p>
+    <div class="shots one"><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/metrics/X-07-mobile-settings-segments.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/metrics/X-07-mobile-settings-segments.png" alt="X-11 证据 1" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> </figcaption>
+    </figure></div>
+    <div class="proposal"><b>调整方案</b><p>把正文/标题字号改成 <code>rem</code>（<code>--font-body: 0.9375rem</code> 等），或至少让 <code>html[data-font-scale]</code> 参与字号计算；这是长期改造，可先改正文与列表。</p></div>
+    <p class="line small"><b>涉及文件</b> <code>app/src/styles.css</code> 等 40+ CSS（建议先统一出 <code>--fs-*</code> token） &nbsp;·&nbsp; <b>工作量/风险</b> L · 高（全站回归）</p>
+    
+  </div>
+</article><article class="finding" id="X-12">
+  <header class="finding-head">
+    <span class="fid" style="--dev:#e08a00">X-12</span>
+    <span class="sev p3">P3</span>
+    <h3>小程序封面/名称被裁：iPad 上封面内容 432px 放进 386px 框</h3>
+    <span class="devtag" style="--dev:#e08a00">度量</span>
+  </header>
+  <div class="meta"><span><b>页面</b> 810×1080 · 小程序页（miniapps-view）</span><span><b>类别</b> 控件/打磨</span><span><b>可CSS预览</b> 是</span></div>
+  <div class="finding-body">
+    <p class="line"><b>复现</b> 1) 打开小程序 2) 扫 <code>scrollWidth&gt;clientWidth</code> 的可见元素</p>
+    <p class="line"><b>现状</b> iPad 上 <code>.mini-cover</code> 系列 <b>clientW 386 / scrollW 432（裁 46px）</b>；手机 390 上小程序名「LUCKY SLOTS」70→77、「SLIDE PUZZLE」70→80、「EMPIRE STRIKES」85→94 被 ellipsis 截断（共 20 处）。这些是 61 款小游戏的卡片封面与英文名，被裁部分含关键信息。</p>
+    <p class="line expected"><b>为什么不符合习惯</b> 不是致命问题，但「英文名被截一半 + 封面溢出被切」在三端都出现，属于一眼看出来「没对齐」的细节；iPad 宽屏上尤其浪费。</p>
+    <div class="shots one"><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/metrics/X-02-miniapps-truncation.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/metrics/X-02-miniapps-truncation.png" alt="X-12 证据 1" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> </figcaption>
+    </figure></div>
+    <div class="proposal"><b>调整方案</b><p><code>.mini-cover{overflow:hidden}</code> + 封面用 <code>object-fit:cover</code> / <code>background-size:cover</code>；名称 <code>title</code> 属性 + 两行显示（<code>-webkit-line-clamp:2</code>）。</p></div>
+    <p class="line small"><b>涉及文件</b> <code>app/src/components/miniapps/*</code> 或对应 CSS &nbsp;·&nbsp; <b>工作量/风险</b> S · 低</p>
+    
+  </div>
+</article><article class="finding" id="X-13">
+  <header class="finding-head">
+    <span class="fid" style="--dev:#e08a00">X-13</span>
+    <span class="sev p3">P3</span>
+    <h3>全屏预览浮层（头像/图片）关闭键 36×36 且点遮罩关不掉</h3>
+    <span class="devtag" style="--dev:#e08a00">度量</span>
+  </header>
+  <div class="meta"><span><b>页面</b> 390×844 · 朋友圈头像预览</span><span><b>类别</b> 弹层</span><span><b>可CSS预览</b> 否（手势逻辑）</span></div>
+  <div class="finding-body">
+    <p class="line"><b>复现</b> 1) 发现 → 朋友圈 2) 点头像 3) 量 <code>[aria-label=&quot;关闭头像预览&quot;]</code>，并尝试点空白处</p>
+    <p class="line"><b>现状</b> 预览层 <code>avatar-preview</code> = 390×844 <b>全屏</b>；唯一关闭入口是 36×36 的「关闭头像预览」按钮（低于 44）；<code>backdropCloses=null</code>——浮层铺满视口，没有可点的遮罩区域，只能点那个 36px 的 ✕ 或按 Esc（触屏没有 Esc）。相册/图片预览类的 <code>PhotoPreview</code> 同理未测到遮罩关闭。</p>
+    <p class="line expected"><b>为什么不符合习惯</b> iOS 照片查看器的习惯是「轻点任意处关闭」或下拉关闭；全屏浮层只给一个 36px 的 ✕，拇指容易点空，用户会反复戳屏幕。微信图片预览：单击关闭、长按菜单、下拉消失。</p>
+    <div class="shots one"><figure class="shot">
+      <a href="ux-audit-2026-11-13/evidence/metrics/X-04-mobile-settings-close.png" target="_blank" rel="noreferrer">
+        <img loading="lazy" src="ux-audit-2026-11-13/evidence/metrics/X-04-mobile-settings-close.png" alt="X-13 证据 1" />
+      </a>
+      <figcaption><span class="badge-before">现状</span> </figcaption>
+    </figure></div>
+    <div class="proposal"><b>调整方案</b><p>全屏预览支持「单击空白/图片外区域关闭 + 下滑关闭」，关闭按钮补到 44×44 并置于安全区内。</p></div>
+    <p class="line small"><b>涉及文件</b> <code>app/src/components/AvatarPreview.tsx</code>、<code>app/src/components/PhotoPreview.tsx</code> &nbsp;·&nbsp; <b>工作量/风险</b> S · 低</p>
+    
+  </div>
+</article>
+    </section>
+
+  <section id="batches">
+    <h2>调整方案：按批次推进</h2>
+    <p class="section-sub">批次按「能不能独立上线」切：A 批都是单点、低风险改动，一天内能合；B 批要动消息状态/导航/弹层组件；C 批是设备断点与结构改造，建议单独排期；D 批需要你拍板或进 backlog 后再做。</p>
+    <section class="batch">
+      <div class="batch-head">
+        <span class="batch-tag" style="--c:#1a8f4c">A</span>
+        <h3>单点快修（半天–1 天，可立刻排）</h3>
+        <span class="batch-meta">15 项 · 预计 1 人日 · 风险低</span>
+      </div>
+      <p class="batch-why">都是「改一个值/一段文案/一个默认行为」就能解决、且回归面很小的项；建议先合这一批，把每天都会硌到用户的点消掉。</p>
+      <div class="table-scroll"><table class="batch-table">
+        <thead><tr><th>编号</th><th>改什么</th><th>验收标准</th></tr></thead>
+        <tbody><tr>
+          <td><a class="fid-link" href="#D-09">D-09</a></td>
+          <td>未读时 document.title 加 (N) + setAppBadge</td>
+          <td class="accept">后台收到消息后标签/任务栏出现未读；清零后恢复</td>
+        </tr><tr>
+          <td><a class="fid-link" href="#D-05">D-05</a></td>
+          <td>侧栏宽度：窄窗只临时 clamp，不写回 localStorage</td>
+          <td class="accept">1440→900→560→1440 后侧栏仍 304、localStorage 不变</td>
+        </tr><tr>
+          <td><a class="fid-link" href="#D-10">D-10</a></td>
+          <td>⌘K 面板关闭后把焦点还给触发元素</td>
+          <td class="accept">Esc 后 activeElement 不是 BODY</td>
+        </tr><tr>
+          <td><a class="fid-link" href="#D-12">D-12</a></td>
+          <td>分隔条 hover 可拖区 20px、握把放大 + tooltip</td>
+          <td class="accept">hover 有 8px 以上抓取区与提示；双击仍恢复默认</td>
+        </tr><tr>
+          <td><a class="fid-link" href="#D-13">D-13</a></td>
+          <td>桌宠默认贴右下角 + 避免遮挡消息文字</td>
+          <td class="accept">默认位置不与任何气泡重叠；拖动后记住位置</td>
+        </tr><tr>
+          <td><a class="fid-link" href="#D-04">D-04</a></td>
+          <td>登录后恢复上次会话；无记录时停在空态，不自动选文件传输助手</td>
+          <td class="accept">刷新/重登回到上次会话；新账号显示「选一个会话」</td>
+        </tr><tr>
+          <td><a class="fid-link" href="#L-10">L-10</a></td>
+          <td>桌面登录页：演示账号 2×2 + 收起安装卡</td>
+          <td class="accept">1440×900 / 1280×800 / 1024×720 都一屏、无纵向滚动</td>
+        </tr><tr>
+          <td><a class="fid-link" href="#L-04">L-04</a></td>
+          <td>phone 隐藏「键盘快捷键」组；iPad 文案用 ⌘；「桌面宠物」按端改名</td>
+          <td class="accept">390 设置无快捷键组；iPad 显示 ⌘；触屏端叫「小泡泡」</td>
+        </tr><tr>
+          <td><a class="fid-link" href="#I-07">I-07</a></td>
+          <td>isMacPlatform 识别 iPadOS（⌘ 快捷键）</td>
+          <td class="accept">iPad UA 下 ⌘K/⌘B/⌘, 生效；Ctrl 仍可用</td>
+        </tr><tr>
+          <td><a class="fid-link" href="#I-11">I-11</a></td>
+          <td>横屏气泡上限 min(560px,72%)</td>
+          <td class="accept">1080 横屏气泡 ≥ 竖屏宽度，且 ≤620px</td>
+        </tr><tr>
+          <td><a class="fid-link" href="#M-13">M-13</a></td>
+          <td>聊天 textarea 加 enterkeyhint=&quot;send&quot;</td>
+          <td class="accept">iOS 键盘回车键显示「发送」，按下即发送</td>
+        </tr><tr>
+          <td><a class="fid-link" href="#M-14">M-14</a></td>
+          <td>气泡时间 11px/0.62、已读 11px</td>
+          <td class="accept">计算字号 ≥11，深色下对比度 ≥4.5</td>
+        </tr><tr>
+          <td><a class="fid-link" href="#X-08">X-08</a></td>
+          <td>深色次要文字 token 提亮</td>
+          <td class="accept">conversation-time 对比度 ≥4.5:1</td>
+        </tr><tr>
+          <td><a class="fid-link" href="#X-12">X-12</a></td>
+          <td>小程序封面 object-fit + 名称两行</td>
+          <td class="accept">封面不溢出、名称不被无意义截断</td>
+        </tr><tr>
+          <td><a class="fid-link" href="#M-09">M-09</a></td>
+          <td>聊天顶栏 gap 6px + 320 下标题 min-width 64</td>
+          <td class="accept">390 按钮不贴边；320 能看全「苏晚」</td>
+        </tr></tbody>
+      </table></div>
+    </section><section class="batch">
+      <div class="batch-head">
+        <span class="batch-tag" style="--c:#0a84ff">B</span>
+        <h3>交互组件改造（1–2 天/项，建议合并排 1 周）</h3>
+        <span class="batch-meta">12 项 · 预计 4–5 人日 · 风险中</span>
+      </div>
+      <p class="batch-why">这一批动的是消息状态、导航、弹层形态与设置结构，需要一起定交互规范（尤其手机 Sheet / 返回栈 / 确认框），否则容易各修各的。</p>
+      <div class="table-scroll"><table class="batch-table">
+        <thead><tr><th>编号</th><th>改什么</th><th>验收标准</th></tr></thead>
+        <tbody><tr>
+          <td><a class="fid-link" href="#D-01">D-01</a></td>
+          <td>消息状态机 + 断网横幅 + 失败重试 + 恢复补发</td>
+          <td class="accept">断网气泡 10s 内变「失败·重试」；恢复后自动/手动重发不重复；离开页面再回保持失败态</td>
+        </tr><tr>
+          <td><a class="fid-link" href="#D-03">D-03</a></td>
+          <td>新增 ConfirmDialog，替换 17 处 window.confirm</td>
+          <td class="accept">危险操作全部应用内红色动词按钮；Esc/遮罩关闭；删除类有撤销</td>
+        </tr><tr>
+          <td><a class="fid-link" href="#L-01">L-01</a></td>
+          <td>返回栈：pushState/popstate，先关弹层→再回列表→再退出</td>
+          <td class="accept">聊天/设置/朋友圈按系统返回逐层回退；PWA 不直接退出</td>
+        </tr><tr>
+          <td><a class="fid-link" href="#D-02">D-02</a></td>
+          <td>滚动位置保持 + 「N 条新消息 ↓」浮标</td>
+          <td class="accept">上翻时新消息不拉底；浮标点击到底；自己发消息仍滚底</td>
+        </tr><tr>
+          <td><a class="fid-link" href="#L-02">L-02</a></td>
+          <td>桌面恢复发图按钮 + 附件/拖拽/粘贴按 MIME 分流</td>
+          <td class="accept">桌面选 PNG 发成图片气泡；非图片仍是文件卡；粘贴/拖拽同样</td>
+        </tr><tr>
+          <td><a class="fid-link" href="#D-07">D-07</a></td>
+          <td>会话右键/长按菜单补齐（置顶/免打扰/标记已读/删除）</td>
+          <td class="accept">菜单 ≥6 项，危险项红色 + 二次确认；手机长按同一菜单</td>
+        </tr><tr>
+          <td><a class="fid-link" href="#M-05">M-05</a></td>
+          <td>手机聊天 ⋯ 改底部 Action Sheet / 聊天信息页</td>
+          <td class="accept">底部弹出、有遮罩和取消；危险项单独分组</td>
+        </tr><tr>
+          <td><a class="fid-link" href="#M-10">M-10</a></td>
+          <td>手机搜索改全屏页（取消按钮 + 自动聚焦）</td>
+          <td class="accept">390 搜索有 ≥44 的「取消」；无桌面 ↩ 提示</td>
+        </tr><tr>
+          <td><a class="fid-link" href="#M-08">M-08</a></td>
+          <td>通知权限 denied 时开关显示「未授权」并给系统设置指引</td>
+          <td class="accept">denied 下开关不是绿色开启态；点按给出可照做的步骤</td>
+        </tr><tr>
+          <td><a class="fid-link" href="#I-04">I-04</a></td>
+          <td>旋转/改宽后保持 message-scroll 阅读位置</td>
+          <td class="accept">横→竖→横旋转后 scrollTop 保持（按距底部锚定）</td>
+        </tr><tr>
+          <td><a class="fid-link" href="#X-04">X-04</a></td>
+          <td>桌面 message-menu 焦点陷阱 + Esc 归还焦点</td>
+          <td class="accept">Tab 在菜单内循环，不落到背后列表</td>
+        </tr><tr>
+          <td><a class="fid-link" href="#X-13">X-13</a></td>
+          <td>全屏预览支持点空白/下滑关闭，关闭键 44</td>
+          <td class="accept">点头像/图片外区域关闭；关闭键 ≥44×44</td>
+        </tr></tbody>
+      </table></div>
+    </section><section class="batch">
+      <div class="batch-head">
+        <span class="batch-tag" style="--c:#8a4fd0">C</span>
+        <h3>设备断点与设置结构（3–5 天/组，单独排期）</h3>
+        <span class="batch-meta">6 项 · 预计 6–8 人日 · 风险中高</span>
+      </div>
+      <p class="batch-why">这一批是「同一套代码服务三种设备形态」的根问题；改完 iPad 才真正像 iPad，桌面窄窗才不再变成手机。建议一个分支一次做完，避免中间态。</p>
+      <div class="table-scroll"><table class="batch-table">
+        <thead><tr><th>编号</th><th>改什么</th><th>验收标准</th></tr></thead>
+        <tbody><tr>
+          <td><a class="fid-link" href="#I-01">I-01</a></td>
+          <td>tablet 档 ≥700px 双栏（侧栏 300）+ 去掉 iPad 竖屏底部标签栏</td>
+          <td class="accept">768/810/820 竖屏双栏；底部无手机 tab bar；分屏 375/678 仍单栏</td>
+        </tr><tr>
+          <td><a class="fid-link" href="#I-03">I-03</a></td>
+          <td>旋转/改宽保持当前视图（发现页不被顶掉）</td>
+          <td class="accept">竖屏发现页 → 横屏仍显示发现；一级导航横竖屏一致</td>
+        </tr><tr>
+          <td><a class="fid-link" href="#D-11">D-11</a></td>
+          <td>桌面窄窗：920→760 断点，720–920 保持窄双栏；不降级手机版</td>
+          <td class="accept">Mac 左右分屏 720 宽仍是列表+聊天；有 hover/右键</td>
+        </tr><tr>
+          <td><a class="fid-link" href="#X-11">X-11</a></td>
+          <td>字号 token 从 px 迁到 rem（先正文/列表，再全站）</td>
+          <td class="accept">浏览器 200% 文字缩放后无裁剪、可读</td>
+        </tr><tr>
+          <td><a class="fid-link" href="#I-10">I-10</a></td>
+          <td>iPad form sheet 尺寸（≥700pt：min(640,92vw)）+ 关闭键 44</td>
+          <td class="accept">横屏 640 宽居中；竖屏不再 96.5% 宽；圆角/遮罩符合 iPad</td>
+        </tr><tr>
+          <td><a class="fid-link" href="#L-03">L-03</a></td>
+          <td>设置信息架构 v2：手机二级页 / 桌面左导航 / iPad 分栏</td>
+          <td class="accept">任意设置项 ≤2 次点击可达；通知在前 2 屏；有搜索</td>
+        </tr></tbody>
+      </table></div>
+    </section><section class="batch">
+      <div class="batch-head">
+        <span class="batch-tag" style="--c:#e87500">D</span>
+        <h3>需要你拍板 / 进 backlog</h3>
+        <span class="batch-meta">8 个决策点</span>
+      </div>
+      <p class="batch-why">这些不是「实现不了」，而是取舍会改变产品定位或工作量明显超出本轮；建议你看完报告后逐项给个方向，我再排。</p>
+      <div class="table-scroll"><table class="batch-table">
+        <thead><tr><th>编号</th><th>改什么</th><th>验收标准</th></tr></thead>
+        <tbody><tr>
+          <td><a class="fid-link" href="#D-08">D-08</a></td>
+          <td>收藏：做完整收藏页（+M）还是先移除收藏入口（+0.2 天）？</td>
+          <td class="accept">二选一；不能继续「能收藏但找不到」</td>
+        </tr><tr>
+          <td><a class="fid-link" href="#D-03">D-03</a></td>
+          <td>17 处 window.confirm 是否一次性全替换（含审核后台）？</td>
+          <td class="accept">全替换 / 仅用户侧；审核后台可低保真</td>
+        </tr><tr>
+          <td><a class="fid-link" href="#I-01">I-01</a></td>
+          <td>iPad 竖屏是否一律双栏（768 iPad mini 双栏后聊天区 452 是否接受）？</td>
+          <td class="accept">确认 iPad 竖屏双栏 + 768 支持；同步更新 DEVICE_ADAPTATION_SPEC 的 920 断点</td>
+        </tr><tr>
+          <td><a class="fid-link" href="#D-11">D-11</a></td>
+          <td>桌面窄窗允许降级为手机版吗？（影响最小窗宽与布局回归范围）</td>
+          <td class="accept">确认「桌面窄窗保持双栏」的方向</td>
+        </tr><tr>
+          <td><a class="fid-link" href="#M-02">M-02</a></td>
+          <td>输入条是否接受把图片/语音/语音输入收进「＋」面板（交互改变）？</td>
+          <td class="accept">接受 → 输入框可回到 240px；不接受 → 只放大热区，输入框仍偏窄</td>
+        </tr><tr>
+          <td><a class="fid-link" href="#M-05">M-05</a></td>
+          <td>手机聊天顶部 6 个操作是否收进 ⋯（送礼/亲密度是情侣特色）？</td>
+          <td class="accept">确认保留项与收纳项</td>
+        </tr><tr>
+          <td><a class="fid-link" href="#D-13">D-13</a></td>
+          <td>桌宠默认显示位置/是否默认半透明或隐藏？</td>
+          <td class="accept">确认桌宠的默认存在感</td>
+        </tr><tr>
+          <td><a class="fid-link" href="#X-11">X-11</a></td>
+          <td>200% 文字缩放（px→rem）改造面很大，是否进 backlog？</td>
+          <td class="accept">确认排期或不排</td>
+        </tr></tbody>
+      </table></div>
+    </section>
+  </section>
+
+  <section id="good">
+    <h2>做得对的部分</h2>
+    <p class="section-sub">不是只挑毛病：以下这些已经符合习惯、并且有实测证据；改动时不要回退。</p>
+    <div class="good-grid"><div class="good-col"><h4 style="--dev:#5b6bff">跨端 / 平台</h4><ul><li>设备识别与适配层是真的做了：<code>data-device / data-two-pane / data-keyboard</code> 等属性齐全，安全区、软键盘可视高度、横屏紧凑布局都有专门处理（见 <code>DEVICE_ADAPTATION_SPEC.md</code>）。</li><li>桌面双栏在 1024–1920 宽度下稳定，侧栏宽度、右栏拖拽、宽屏留白都正常；输入条支持多行输入。</li><li>同一 App 里的「注销账号 / 解除关系」已经是 App 内红色确认框，方向是对的，只差统一替换 17 处原生 confirm。</li><li>手机聊天页会隐藏底部标签栏，把整屏给消息；输入条固定在键盘上方（布局层面）。</li><li>多账号切换、冻结构建上的 console/pageerror 为 0，说明基础质量不错。</li></ul></div><div class="good-col"><h4 style="--dev:#0a84ff">电脑端</h4><ul><li><b>Enter 发送 / Shift+Enter 换行 / 输入法组合中不误发</b>——实测：Enter 后输入框清空、消息出现；Shift+Enter 后 <code>textarea</code> 值为 <code>&quot;第一行\n第二行&quot;</code> 未发送；模拟 <code>isComposing=true</code> 的 Enter 后消息未发出（<code>app/src/shortcuts.ts</code> 的 <code>isComposingEvent</code> 生效）。分类：表单/输入 ✓</li><li><b>快捷键体系完整且不与浏览器打架</b>——⌘K 打开搜索面板（阻止浏览器默认，输入框自动聚焦）、⌘B 折叠左栏、⌘, 打开设置、⌘/ 与 ? 打开快捷键帮助、⌥↑/⌥↓ 切会话、Esc 逐层返回；帮助面板与 <code>shortcuts.ts</code> 注册表同源，不会「写了没实现」。证据：<code>evidence/desktop/D-10-palette.png</code>。</li><li><b>弹窗规范到位</b>——设置弹窗：Esc 关闭；20 次 Tab 焦点 0 次跑出弹窗（焦点陷阱有效）；关闭后焦点回到触发按钮（BUTTON.me-button）；打开时背景滚轮实测 <code>message-scroll.scrollTop</code> 不变（滚动锁定有效）；焦点环 2px solid 可见。证据：<code>evidence/desktop/D-06-settings-top.png</code>。</li><li><b>拖拽上传完整</b>——<code>dragenter</code> 到聊天区弹出遮罩「松手添加文件 · 照片先预览确认 · 文件确认后统一发送 · 单个不超过 200MB」；<code>drop</code> 后正常进入发送流程（页面无异常）；窗口级兜底阻止浏览器直接打开拖入文件。证据：<code>evidence/desktop/G-04-dragdrop-overlay.png</code>。</li><li><b>消息与会话菜单能力强</b>——消息右键 = 5 个表情回应 + 引用/多选/收藏/仅自己删除；聊天页上限菜单 11 项（AI 自动回复/AI 接管回骂/多选/置顶/免打扰/背景/备注/我们的空间/举报/清空/加入黑名单），分组清楚、危险项在底部。证据：<code>evidence/desktop/D-08-message-menu-favorite.png</code>、<code>evidence/desktop/D-03b-chat-more-menu.png</code>（注：菜单内容本身做得不错，问题只在 D-07 列表右键与 D-08 收藏出口）。</li><li><b>跨断点不丢当前会话</b>——1440→900 变窄时仍停在同一个聊天页（不弹回列表），变宽回 1440 自动恢复双栏；双栏下 1100/1280/1024 均能稳定工作（1024 聊天区 720px、composer 688×90）。证据：<code>evidence/desktop/D-11b-900-chat.png</code>、<code>evidence/desktop/G-06-1100-two-pane.png</code>、<code>evidence/desktop/G-06b-1280-two-pane.png</code>。</li><li><b>宽屏消息可读性有上限</b>——1920 下消息气泡实测最大 521px、字号 17px/行高 27.54px（约 28 个汉字/行），不会把一句话拉成超长行；1920 下 shell 占满、消息列仍可读。证据：<code>evidence/desktop/G-07b-1920-longmsg.png</code>、<code>evidence/desktop/G-07-1920-chat.png</code>。</li><li><b>多标签同账号行为安全</b>——第二个标签页自动复用登录态；A 标签停在苏晚时 B 标签切到陈默，A 的当前会话不会被抢走（实测 A 仍为苏晚）；A 标签能实时收到 B 的发送结果。证据：实测数据 + <code>evidence/desktop/D-09-unread-title.png</code>（多标签场景截图）。</li></ul></div><div class="good-col"><h4 style="--dev:#30b158">手机端</h4><ul><li><b>底部标签栏结构正确</b>：390 下 <code>.sidebar-tabs</code> 高 57px、3 个标签各 123×46（≥44），<code>padding-bottom: calc(5px + env(safe-area-inset-bottom))</code> 处理 iPhone Home Indicator；横屏 844×390 时自动压成 41px 高、图标文字横排（实测 <code>.sidebar-tabs</code> y=349 h=41）。切到聊天/朋友圈/附近/玩一玩时底栏正确隐藏。</li><li><b>输入条安全区与键盘基础处理到位</b>：<code>.composer-wrap{padding:7px 10px calc(9px + env(safe-area-inset-bottom))}</code>，textarea <code>font-size:16px</code>（iOS 聚焦不会自动放大），<code>device.ts</code> 有 visualViewport/keyboardInset 计算与 <code>&lt;html data-keyboard&gt;</code>（实测属性存在）；390 聊天页输入条贴底 71px。</li><li><b>弹层底座是手机 Bottom Sheet</b>：<code>Modal</code> 在手机上自动变成贴底 sheet（实测「账号与设置」y=68、高 776、圆角 22/22/0/0 + 拖拽手柄 + 下拉关闭），不是桌面居中弹窗；Esc/遮罩/焦点陷阱逻辑存在。</li><li><b>长按与右键已做好一致性</b>：会话行与消息行都实现了 pointer 长按（450ms）打开同一菜单，实测长按消息弹出 10 项菜单（👍❤️😂😮😢 快捷反应 + 复制/引用/多选/收藏/编辑/撤回/删除），不是只有右键才能用。</li><li><b>左缘滑动返回可用</b>：CDP 触摸模拟从 x=3 向右滑 100px，聊天页 <code>chatOpen</code> 由 true → false 回到列表（EdgeSwipe 生效），起手在输入框/表情面板内会正确让路。</li><li><b>横屏 844×390 布局无横向溢出</b>：<code>document.scrollWidth=844=vw</code>，标签栏 41px 横排、聊天输入条贴底、消息区正常；<code>data-viewport/compactHeight</code> 分支生效。</li><li><b>320 小屏与 430 大屏无横向溢出</b>：320/390/430 的 <code>document.scrollWidth</code> 均等于视口宽；「我」页卡片在 320×568 下可滚动而不会被压扁。</li><li><b>登录表单的 iOS 习惯正确</b>：手机号 <code>autocomplete=&quot;tel&quot; inputmode=&quot;tel&quot; enterkeyhint=&quot;next&quot;</code>、密码 <code>autocomplete=&quot;current-password&quot;</code>、输入框 <code>font-size:16px</code>（实测属性），不会触发 iOS 聚焦放大；有「显示密码」36×36（尺寸问题见 M-12，但功能存在）。</li></ul></div><div class="good-col"><h4 style="--dev:#9b59d0">iPad 端</h4><ul><li><b>横屏双栏本身是标准 iPad 形态</b>：1080×810 横屏 <code>sidebar 304×810 + chat 776×810</code>，双栏边界、宽度、列表/详情分区都符合 iPad 预期（<code>evidence/ipad/I-01-width-1080landscape-list.png</code>、<code>I-01-compare-768-810-920-1080.png</code> 右二）。</li><li><b>双栏下不显示返回按钮</b>：横屏 <code>.chat-back</code> 为 display:none（0×0），符合 iPad 双栏「不需要返回」的习惯（<code>I-01-width-1080landscape-chat.png</code>）。</li><li><b>聚焦输入框不再触发 iOS 自动放大</b>：<code>.composer textarea</code> 在 iOS/iPadOS 上被统一抬到 <b>16px</b>（实测 <code>textareaFont: 16px</code>，810 竖屏输入框 484×39、横屏 650×32、1194 横屏 706×32），这是 11-12 已修项在 iPad 上确认生效。</li><li><b>输入条贴可视视口底、无黑带</b>：810 竖屏 <code>.composer</code> = (0,1009) 810×71 → 下沿正好 1080=视口底；横屏 composer=(304,702) 776×108，右栏贴底。说明 visualViewport 补偿在 iPad 上工作正常（<code>I-06-targets-chat-810.png</code>）。</li><li><b>Esc 能返回</b>：810 竖屏聊天页按 Esc → <code>.chat</code> display:none、列表回来（<code>.sidebar</code> display:flex），外接键盘的「退出」动作符合习惯。</li><li><b>Enter 发送 / Shift+Enter 换行正确</b>：实测 Shift+Enter 在输入框插入换行（值变「键盘测试一\n键盘测试二」），Enter 发送后气泡数 12→13 且输入框清空（横屏同样 13→14）。证据：<code>evidence/ipad/I-09-shift-enter-ipad-810.png</code>、<code>evidence/ipad/I-09-enter-send-ipad-810.png</code>、<code>evidence/ipad/I-09-enter-send-ipad-landscape-1080.png</code></li><li><b>焦点环可见、Tab 顺序合理</b>：Tab 到返回按钮有 <code>outline: solid 2px rgb(0,122,255)</code>，到图标按钮有 2px 粉/蓝 outline；焦点按视觉顺序走（返回 → 内容 → 输入条按钮），<code>:focus-visible</code> 在 20+ 个 CSS 文件里覆盖。证据：<code>evidence/ipad/I-06-tabfocus-810.png</code>、<code>evidence/ipad/I-09-tabfocus-chat-ipad-810.png</code></li><li><b>右键/长按会话有菜单且是 popover 形态</b>：会话右键弹 <code>.conversation-menu</code> 168×111，出现在点击点附近（405,268），不遮挡整屏，符合 iPad 触控板右键预期（<code>evidence/ipad/G08-menu-conversation-810portrait.png</code>、<code>evidence/ipad/G08-menu-conversation-1080landscape.png</code>）。</li></ul></div><div class="good-col"><h4 style="--dev:#e08a00">跨端度量</h4><ul><li><b>Enter / Shift+Enter / 输入法</b>（桌面+手机+iPad 全对）：Enter 发送 1 条、Shift+Enter 换行不发送（<code>valueAfterShiftEnter=&quot;第一行\n第二行&quot;</code>）、CDP <code>Input.imeSetComposition</code> 组词中按 Enter <b>不发送</b>、合成 <code>isComposing:true</code> Enter 也不发送。聊天页实测消息数变化 0。</li><li><b>输入框绝不 &lt;16px</b>：三端所有可见 input/textarea 实测 ≥16px，iOS 聚焦不会自动放大；登录页手机号 <code>inputmode=tel</code>、<code>autocomplete=tel</code>、<code>enterkeyhint=next</code>，密码 <code>autocomplete=current-password</code>、<code>enterkeyhint=go</code> —— 全对。</li><li><b>弹层基础契约全对</b>：抽查 14 个弹层（三端），<code>role=dialog</code>+<code>aria-modal</code> 100%、Esc 关闭 100%、点遮罩关闭 100%、焦点陷阱 100%（仅桌面 message-menu 例外见 X-04），且双层弹层只关最上层（Modal.tsx 的 modalStack 生效）。</li><li><b>快捷键无浏览器冲突</b>：⌘K/⌘B/⌘, 都 <code>preventDefault</code> 成功——⌘K 打开搜索面板（palette-input 获得焦点）、⌘, 打开设置（macOS 标准键位）、⌘B 被接管不触发浏览器书签栏；Esc 关闭搜索面板。</li><li><b>防重复提交 + 飞行态</b>：慢网（1.2s 延迟）下发送键 <code>disabled=true</code>，连点两次只产生 1 条消息（23→24，settled 24）。</li><li><b><code>prefers-reduced-motion</code> 被尊重</b>：三端 <code>reduce</code> 下动画元素 41 → <b>0</b>；<code>no-preference</code> 下 41 个有过渡/动画。</li><li><b>图标按钮可访问性</b>：<code>aria-label</code> 覆盖率桌面列表 9/9、聊天 14/14、手机聊天 13/13、iPad 聊天 16/16 = <b>100%</b>（仅图标按钮）。</li><li><b>焦点环可见</b>：三端 Tab 焦点均为 <code>2px solid rgb(0,122,255)</code> 可见轮廓，实测 10/10 步都有，没有 <code>outline:none</code>。</li></ul></div></div>
+  </section>
+
+  <section id="prior">
+    <h2>遗留问题复验（此前报告里的未修项）</h2>
+    <p class="section-sub">对上一轮报告里明确留到下一批的问题逐项复验；这里只标状态和证据，方案见对应编号。标「未复验」的表示本轮没有覆盖，不代表已修。</p>
+    <div class="table-scroll"><table class="prior">
+    <thead><tr><th>遗留问题（此前报告）</th><th>本轮复验</th><th>证据 / 说明</th></tr></thead>
+    <tbody><tr>
+      <td>收藏是死路（11-11 P1）</td>
+      <td class="status still">仍在</td>
+      <td>D-08 / ⌘K 搜「收藏」0 结果、设置无入口、getFavorites 全仓 0 调用</td>
+    </tr><tr>
+      <td>断网发消息无状态（11-11 P2）</td>
+      <td class="status still">仍在</td>
+      <td>D-01 桌面无任何状态；M-07 手机停在「发送中」6s 无失败/重试；恢复网络会自动补发（部分改善）</td>
+    </tr><tr>
+      <td>危险操作用原生 window.confirm（11-11 P2）</td>
+      <td class="status still">仍在</td>
+      <td>D-03 / 全仓 17 处；实测清空聊天记录仍是原生 confirm</td>
+    </tr><tr>
+      <td>会话右键菜单只有置顶（11-11 P2）</td>
+      <td class="status still">仍在</td>
+      <td>D-07 / M-11 实测 2 项（送礼物、置顶）；免打扰、删除、标为已读仍缺</td>
+    </tr><tr>
+      <td>设置单页超长无分组（11-11 P2）</td>
+      <td class="status still">仍在</td>
+      <td>L-03 合并复验：18 组但无标题/搜索/导航；手机 3864px = 5.6 屏（口径修正：不是没有 group，是没有导航）</td>
+    </tr><tr>
+      <td>桌面无发图入口 / 附件选图变文件卡（11-11 UI3-10）</td>
+      <td class="status still">仍在</td>
+      <td>L-02 / 桌面按钮 display:none；选 PNG 发成文件卡</td>
+    </tr><tr>
+      <td>桌面登录页纵向溢出（11-11 UI3-25）</td>
+      <td class="status still">仍在</td>
+      <td>L-10 / 1440×900 scrollHeight 1228；1280×800 1211；1024×720 1178</td>
+    </tr><tr>
+      <td>标签页标题不提示未读（11-11 P3）</td>
+      <td class="status still">仍在</td>
+      <td>D-09 / 有未读时 document.title 仍不变，多标签也一致</td>
+    </tr><tr>
+      <td>通知权限被拒无降级（11-11 P2）</td>
+      <td class="status still">仍在</td>
+      <td>M-08 / denied 下「消息提醒」仍绿色开启，引导入口在手机上难找</td>
+    </tr><tr>
+      <td>触控目标 &lt;44（11-11 MOB-03）</td>
+      <td class="status still">仍在（已量化）</td>
+      <td>三端 54–62% 可交互元素 &lt;44；聊天页 93%（M-02/M-12/I-06/X-02/X-03）</td>
+    </tr><tr>
+      <td>加好友直接建会话、无好友请求（11-11 P2）</td>
+      <td class="status unknown">未复验</td>
+      <td>本轮未覆盖该路径（需产品确认是否保留现状）</td>
+    </tr><tr>
+      <td>已读回执关闭后对端无解释（11-11 P2）</td>
+      <td class="status unknown">未复验</td>
+      <td>本轮未覆盖双端关系时序</td>
+    </tr><tr>
+      <td>单账号无法移除本机账号（11-11 P2）</td>
+      <td class="status unknown">未复验</td>
+      <td>本轮设置复验聚焦结构，未验该项</td>
+    </tr><tr>
+      <td>通话类：toast 压挂断 / 来电浮层焦点 / 接听方挂断显示失败 / 结束各两条记录（11-11）</td>
+      <td class="status unknown">未复验</td>
+      <td>需要双端真实通话，本轮不做</td>
+    </tr><tr>
+      <td>手机横屏视频通话占 51% / 长图角标 / 心情选择器被裁 / 小程序底部被裁 / 朋友圈 9 图后可见范围（11-11）</td>
+      <td class="status unknown">未复验</td>
+      <td>11-12 已修部分空间问题，本轮未逐项回归</td>
+    </tr></tbody>
+  </table></div>
+  </section>
+
+  <section id="appendix">
+    <h2>方法、边界与复跑</h2>
+    
+  <h3>审计方法</h3>
+  <ul>
+    <li><b>范围</b>：整个泡泡 Web 应用（登录、消息/联系人、聊天、通话入口、朋友圈、附近的人、小程序、心情、提醒、金币、设置、审核中心入口、AI 助手/Pet 等）；电脑 1920/1440/1280/1024 + 窗口拖窄，手机 430/390/375/360(Android)/320 + 横屏 844×390，iPad 768/810/820/1024×1366/1080×810/1194×834 + 台前调度 375/678。</li>
+    <li><b>方法</b>：4 个独立审计员（电脑 / 手机 / iPad / 自动化度量）+ Lead 亲自复验。人工走查按「用户预期 → 实际行为 → 差值」记录，每条都有复现步骤、实测数值、截图；自动化脚本补充触控目标、横向溢出、表单字号、焦点顺序、弹层行为、对比度、reduce-motion 等量化数据。</li>
+    <li><b>证据</b>：216 张截图/组图，全部在 <code>ux-audit-2026-11-13/evidence/</code>，每张对应 findings 编号；原始数据 <code>evidence/metrics/metrics.json</code>（49 个页面态 / 958 个触控目标 / 23 个弹层 / 11 档宽度）。</li>
+    <li><b>隔离</b>：静态资源为 23:55 冻结构建 <code>mwdqb78f-6snrj0</code>；4 个端口（8830–8833）+ 各自独立 SQLite 副本，销毁性操作（拉黑/解绑/清空）只影响审计库，没有碰线上 8787/8788 与 <code>.data/</code>。</li>
+  </ul>
+  <h3>去重与合并说明</h3>
+  <p>同一个问题在多个端出现时只保留一个主条目，其余在卡片头部标「同类」：设置结构合并为 <b>L-03</b>（原 D-06 / M-04 / I-09 / X-06）；断网发送保留 <b>D-01 + M-07</b>（原 X-05）；危险确认保留 <b>D-03</b>（原 X-10）；触控目标保留 <b>M-02 / M-12 / I-06 / X-02 / X-03</b>（原 X-01）。所有原始 findings 仍完整保留在 <code>findings/</code> 目录，可追溯。</p>
+  <h3>可复跑</h3>
+  <ul>
+    <li>启动某端隔离服务：<code>./ux-audit-2026-11-13/lib/start-server.sh 8832 mobile</code>（端口、名字自选，数据库自动从 base.db 拷贝）</li>
+    <li>重跑脚本：<code>source ux-audit-2026-11-13/env.sh &amp;&amp; node ux-audit-2026-11-13/scripts/&lt;脚本&gt;.mjs</code></li>
+    <li>重新生成报告：<code>node ux-audit-2026-11-13/build-report.mjs</code></li>
+  </ul>
+  <h3>已知限制（不要把结论外推到这些场景）</h3>
+  <ul>
+    <li>浏览器是 headless Chromium 的移动/平板模拟（UA + hasTouch + DPR），不是真机 iOS Safari / iPadOS Safari；真机差异（系统返回手势、软键盘、PWA 独立窗口、妙控键盘、通知）已在条目里标注「需真机复验」。</li>
+    <li>通话、语音、屏幕共享、Web Push、ASR/TTS 等依赖麦克风/摄像头/系统权限的能力只验证了入口与布局，没有做双端真实通话。</li>
+    <li>iPad 台前调度 / 分屏用改变视口宽度模拟；真实 Stage Manager 的窗口圆角、拖动、外接显示器多窗口未覆盖。</li>
+    <li>「危险操作」在隔离库里执行，没有验证线上数据；性能（大量消息、长列表）不在本轮范围。</li>
+    <li>审计手机库曾与度量脚本并发登录同一演示账号，未读角标类测试未作为结论（已在 findings 注明）。</li>
+    <li>同一 workspace 还有其它会话在开发（AI / 小游戏），构建已冻结；报告中的代码行号可能随后续提交漂移，以文件和选择器为准。</li>
+  </ul>
+  <h3>依据的「习惯」标准</h3>
+  <p>iOS Human Interface Guidelines（44×44pt 最小热区、手势返回、form sheet vs popover、iPad 分栏）；Apple 平台约定（⌘ 快捷键、Settings 分组）；Material Design（48dp 热区、底部 Sheet）；微信 / Telegram / Slack 桌面与移动端同类行为；WAI-ARIA 对话框焦点管理、滚动位置保持；WCAG 1.4.3 对比度 / 1.4.4 文字缩放。每条 finding 的「用户预期」里都写清是哪一类习惯。</p>
+  
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>审计时间：2026-11-12 深夜 → 2026-11-13 凌晨 &nbsp;·&nbsp; 冻结构建 <code>mwdqb78f-6snrj0</code> &nbsp;·&nbsp; 4 个独立数据库实例 · 全程 0 条 console/pageerror</p>
+    <p>证据目录：<code>ux-audit-2026-11-13/evidence/</code> &nbsp;·&nbsp; 原始 findings：<code>ux-audit-2026-11-13/findings/</code> &nbsp;·&nbsp; 重新生成：<code>node ux-audit-2026-11-13/build-report.mjs</code></p>
+  </div>
+</footer>
+<script>
+  const bar = document.getElementById('progress');
+  addEventListener('scroll', () => {
+    const h = document.documentElement;
+    bar.style.width = (h.scrollTop / (h.scrollHeight - h.clientHeight) * 100) + '%';
+  }, { passive: true });
+</script>
+</body>
+</html>

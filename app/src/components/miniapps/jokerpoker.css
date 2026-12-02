@@ -1,0 +1,2422 @@
+/* ============================================================
+   泡泡小程序 · 小丑扑克 Joker Poker
+   类名统一 jp- 前缀，只服务 JokerPokerGame.tsx。
+   灵感来自扑克肉鸽，但牌面、盲注、小丑、商店与配色均为原创。
+   桌面点击 / 手机触摸共用一套按钮交互，所有可点区域 ≥ 44px。
+   ============================================================ */
+
+.jp-game,
+.jp-game *,
+.jp-game *::before,
+.jp-game *::after {
+  box-sizing: border-box;
+}
+
+.jp-game {
+  --jp-ink: #f8f1e3;
+  --jp-soft: rgba(248, 241, 227, 0.6);
+  --jp-faint: rgba(248, 241, 227, 0.38);
+  --jp-night: #130c20;
+  --jp-night-2: #1d1130;
+  --jp-panel: rgba(255, 255, 255, 0.055);
+  --jp-panel-line: rgba(255, 255, 255, 0.09);
+  --jp-gold: #f0c45c;
+  --jp-gold-2: #ffe39a;
+  --jp-gold-ink: #2a1804;
+  --jp-coral: #ef5d5b;
+  --jp-coral-2: #ff9b96;
+  --jp-teal: #5ad1ba;
+  --jp-violet: #a78bfa;
+  --jp-sky: #72c7ff;
+  --jp-felt-a: #1a4a42;
+  --jp-felt-b: #08201f;
+  --jp-card: #fbf5e6;
+  --jp-card-red: #c8322f;
+  --jp-card-black: #1d1a24;
+  --jp-radius: 24px;
+  --jp-ease: cubic-bezier(0.32, 0.72, 0, 1);
+
+  position: relative;
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  padding: clamp(10px, 1.6vw, 17px);
+  border-radius: var(--jp-radius);
+  border: 1px solid rgba(240, 196, 92, 0.26);
+  background:
+    radial-gradient(120% 65% at 100% -5%, rgba(239, 93, 91, 0.24), transparent 58%),
+    radial-gradient(110% 60% at 0% 8%, rgba(90, 209, 186, 0.16), transparent 55%),
+    radial-gradient(90% 60% at 50% 110%, rgba(167, 139, 250, 0.12), transparent 60%),
+    linear-gradient(168deg, #211331 0%, #130c20 58%, #0f0919 100%);
+  box-shadow:
+    0 22px 48px rgba(10, 5, 18, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  color: var(--jp-ink);
+  font-family: var(--font);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.jp-game::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  border-radius: var(--jp-radius) var(--jp-radius) 0 0;
+  background: linear-gradient(
+    90deg,
+    var(--jp-coral) 0 22%,
+    var(--jp-gold) 22% 48%,
+    var(--jp-teal) 48% 74%,
+    var(--jp-violet) 74% 100%
+  );
+  opacity: 0.72;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* ---------- 顶部 ---------- */
+
+.jp-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.jp-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.jp-brand-mark {
+  position: relative;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  border: 1px solid rgba(240, 196, 92, 0.55);
+  background:
+    radial-gradient(circle at 30% 18%, #ff9d8f, #8f254e 53%, #2d0c28 100%);
+  box-shadow:
+    inset 0 0 12px rgba(255, 210, 120, 0.18),
+    0 4px 10px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+}
+
+.jp-brand-mark i {
+  position: absolute;
+  top: -3px;
+  left: 4px;
+  width: 28px;
+  height: 13px;
+  background: linear-gradient(90deg, var(--jp-teal) 0 50%, var(--jp-gold) 50% 100%);
+  clip-path: polygon(0 100%, 100% 100%, 50% 0);
+  opacity: 0.85;
+}
+
+.jp-brand-mark b {
+  position: relative;
+  z-index: 1;
+  margin-top: 6px;
+  font-size: 18px;
+  line-height: 1;
+  color: #ffeec4;
+  transform: rotate(-6deg);
+  text-shadow: 0 1px 0 #45132b;
+}
+
+.jp-brand-copy {
+  display: grid;
+  gap: 0;
+  min-width: 0;
+}
+
+.jp-brand-copy b {
+  font-size: 16px;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #fff8e9;
+  white-space: nowrap;
+}
+
+.jp-brand-copy small {
+  font-size: 8.5px;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: rgba(240, 196, 92, 0.78);
+  white-space: nowrap;
+}
+
+.jp-hud {
+  flex: 1 1 220px;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.jp-hud-cell {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 106px;
+  display: grid;
+  gap: 1px;
+  padding: 4px 8px 5px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  background: rgba(255, 255, 255, 0.045);
+  text-align: center;
+  overflow: hidden;
+}
+
+.jp-hud-cell small {
+  font-size: 8.5px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--jp-soft);
+  white-space: nowrap;
+}
+
+.jp-hud-cell b {
+  font-family: var(--mono);
+  font-size: clamp(13px, 1.4vw, 16px);
+  line-height: 1.12;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: #fff8e9;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.jp-hud-cell.jp-is-target b {
+  color: var(--jp-gold-2);
+}
+
+.jp-hud-cell.jp-is-score b {
+  color: var(--jp-teal);
+}
+
+.jp-hud-cell.jp-is-hands b {
+  color: #ffb7b3;
+}
+
+.jp-hud-cell.jp-is-discards b {
+  color: #d8c8ff;
+}
+
+.jp-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.jp-icon-btn,
+.jp-restart-btn {
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.055);
+  color: rgba(255, 248, 238, 0.86);
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background 0.16s ease,
+    border-color 0.16s ease,
+    transform 0.12s ease;
+}
+
+.jp-icon-btn {
+  width: 44px;
+  padding: 0;
+  font-size: 16px;
+  color: var(--jp-gold-2);
+}
+
+.jp-restart-btn {
+  padding: 0 12px;
+  color: #ffe6a8;
+  white-space: nowrap;
+}
+
+.jp-icon-btn:hover,
+.jp-restart-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(240, 196, 92, 0.34);
+}
+
+.jp-icon-btn:active,
+.jp-restart-btn:active {
+  transform: translateY(1px);
+}
+
+/* ---------- 牌桌 ---------- */
+
+.jp-board {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(10px, 1.8vw, 16px);
+  border-radius: 20px;
+  border: 1px solid rgba(240, 196, 92, 0.32);
+  background:
+    radial-gradient(95% 75% at 50% -12%, rgba(240, 196, 92, 0.14), transparent 56%),
+    radial-gradient(80% 70% at 50% 118%, rgba(0, 0, 0, 0.4), transparent 60%),
+    linear-gradient(158deg, var(--jp-felt-a) 0%, #0d3330 48%, var(--jp-felt-b) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.13),
+    inset 0 -34px 64px rgba(0, 0, 0, 0.34),
+    0 14px 30px rgba(0, 0, 0, 0.26);
+}
+
+.jp-board::before {
+  content: "♠";
+  position: absolute;
+  top: -66px;
+  right: -24px;
+  font-size: clamp(150px, 24vw, 230px);
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.035);
+  transform: rotate(-14deg);
+  pointer-events: none;
+}
+
+.jp-board::after {
+  content: "♦";
+  position: absolute;
+  left: -18px;
+  bottom: -46px;
+  font-size: clamp(90px, 16vw, 150px);
+  line-height: 1;
+  color: rgba(239, 93, 91, 0.06);
+  transform: rotate(12deg);
+  pointer-events: none;
+}
+
+.jp-board-head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+}
+
+.jp-blind-info {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.jp-ante-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.jp-ante {
+  display: inline-flex;
+  align-items: center;
+  min-height: 18px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--jp-gold-2), var(--jp-gold));
+  color: var(--jp-gold-ink);
+  font-family: var(--mono);
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+
+.jp-blind-progress {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: rgba(248, 241, 227, 0.52);
+  white-space: nowrap;
+}
+
+.jp-blind-name {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: clamp(15px, 2.4vw, 19px);
+  line-height: 1.22;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: #fff8e9;
+}
+
+.jp-blind-name em {
+  font-style: normal;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  color: rgba(240, 196, 92, 0.9);
+}
+
+.jp-blind-sub {
+  font-size: 9.5px;
+  line-height: 1.4;
+  color: rgba(248, 241, 227, 0.54);
+}
+
+.jp-score-plate {
+  margin-left: auto;
+  display: grid;
+  gap: 0;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-align: right;
+}
+
+.jp-score-plate small {
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: rgba(248, 241, 227, 0.52);
+}
+
+.jp-score-plate b {
+  font-family: var(--mono);
+  font-size: clamp(23px, 4.5vw, 33px);
+  line-height: 1.02;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--jp-gold-2);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-shadow: 0 2px 14px rgba(240, 196, 92, 0.26);
+}
+
+.jp-score-plate b em {
+  margin-left: 3px;
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: rgba(248, 241, 227, 0.46);
+  text-shadow: none;
+}
+
+.jp-progress {
+  position: relative;
+  z-index: 1;
+  height: 7px;
+  margin: 7px 0 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(2, 11, 11, 0.5);
+  overflow: hidden;
+}
+
+.jp-progress i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--jp-teal), var(--jp-gold));
+  box-shadow: 0 0 14px rgba(240, 196, 92, 0.44);
+  transition: width 0.5s var(--jp-ease);
+}
+
+.jp-progress.jp-is-hit i {
+  background: linear-gradient(90deg, var(--jp-gold), #fff0b8);
+}
+
+/* ---------- 筹码 × 倍率 ---------- */
+
+.jp-calc {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: stretch;
+  gap: 5px;
+}
+
+.jp-calc-cell {
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  gap: 0;
+  justify-items: center;
+  padding: 5px 4px 7px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(3, 13, 13, 0.45);
+}
+
+.jp-calc-cell small {
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: rgba(248, 241, 227, 0.5);
+  white-space: nowrap;
+}
+
+.jp-calc-cell b {
+  font-family: var(--mono);
+  font-size: clamp(19px, 3.2vw, 27px);
+  line-height: 1.06;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  color: var(--jp-teal);
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+}
+
+.jp-calc-cell b.jp-is-dim {
+  opacity: 0.28;
+}
+
+.jp-calc-mult b {
+  color: #ff918a;
+}
+
+.jp-calc-total {
+  border-color: rgba(240, 196, 92, 0.34);
+  background: linear-gradient(
+    180deg,
+    rgba(240, 196, 92, 0.2),
+    rgba(240, 196, 92, 0.055)
+  );
+}
+
+.jp-calc-total b {
+  color: var(--jp-gold-2);
+}
+
+.jp-calc-cell.jp-is-live b {
+  animation: jp-num-pop 0.38s var(--jp-ease);
+}
+
+.jp-calc-op {
+  align-self: center;
+  flex: 0 0 auto;
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.jp-formula {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px 12px;
+  margin: 4px 0 1px;
+  font-size: 9px;
+  line-height: 1.5;
+  color: rgba(248, 241, 227, 0.52);
+}
+
+.jp-formula b {
+  font-weight: 700;
+  color: rgba(255, 232, 172, 0.92);
+}
+
+.jp-formula .jp-formula-mult b {
+  color: rgba(255, 183, 178, 0.92);
+}
+
+.jp-notes {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 4px 0 0;
+}
+
+.jp-note {
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(240, 196, 92, 0.22);
+  background: rgba(240, 196, 92, 0.1);
+  font-size: 8.5px;
+  line-height: 1.45;
+  font-weight: 650;
+  color: #ffe6ad;
+  overflow-wrap: anywhere;
+}
+
+.jp-note.jp-is-mult {
+  border-color: rgba(255, 159, 154, 0.24);
+  background: rgba(239, 93, 91, 0.13);
+  color: #ffc3bf;
+}
+
+.jp-note.jp-is-x {
+  border-color: rgba(167, 139, 250, 0.32);
+  background: rgba(167, 139, 250, 0.15);
+  color: #ded1ff;
+}
+
+/* ---------- 手牌 ---------- */
+
+.jp-hand-head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.jp-hand-type {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+  line-height: 1.3;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: #fff8e9;
+}
+
+.jp-hand-type em {
+  font-style: normal;
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--jp-gold);
+}
+
+.jp-hand-type.jp-is-empty {
+  font-weight: 650;
+  color: rgba(248, 241, 227, 0.58);
+}
+
+.jp-hand-count {
+  font-size: 9px;
+  line-height: 1.4;
+  color: rgba(248, 241, 227, 0.55);
+  text-align: right;
+}
+
+.jp-hand {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  align-items: end;
+  gap: clamp(4px, 0.75vw, 7px);
+  width: 100%;
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 20px 1px 9px;
+}
+
+.jp-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 5 / 7;
+  padding: 0;
+  border: 1px solid rgba(36, 24, 18, 0.3);
+  border-radius: 9px;
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(255, 255, 255, 0.9), transparent 58%),
+    linear-gradient(160deg, #fffdf6 0%, #f3e8d2 100%);
+  box-shadow:
+    0 3px 0 rgba(0, 0, 0, 0.32),
+    0 8px 16px rgba(0, 0, 0, 0.3);
+  color: var(--jp-card-black);
+  font-family: var(--font);
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 0.16s var(--jp-ease),
+    box-shadow 0.16s var(--jp-ease),
+    border-color 0.16s ease,
+    opacity 0.18s ease,
+    filter 0.18s ease;
+  animation: jp-deal-in 0.36s var(--jp-ease) backwards;
+}
+
+.jp-card::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1px solid rgba(66, 44, 30, 0.13);
+  border-radius: 6px;
+  pointer-events: none;
+}
+
+.jp-card.jp-is-red {
+  color: var(--jp-card-red);
+}
+
+.jp-card.jp-is-black {
+  color: var(--jp-card-black);
+}
+
+.jp-card:disabled {
+  cursor: default;
+}
+
+.jp-card.jp-is-selected {
+  z-index: 3;
+  border-color: rgba(240, 196, 92, 0.9);
+  transform: translateY(-10px);
+  box-shadow:
+    0 0 0 2px rgba(240, 196, 92, 0.55),
+    0 0 22px rgba(240, 196, 92, 0.3),
+    0 12px 20px rgba(0, 0, 0, 0.42);
+}
+
+.jp-card.jp-is-scoring {
+  z-index: 4;
+  border-color: rgba(240, 196, 92, 1);
+  animation: jp-card-pop 0.52s var(--jp-ease);
+}
+
+.jp-card.jp-is-faded {
+  opacity: 0.45;
+  filter: saturate(0.62);
+}
+
+.jp-card.jp-is-muted {
+  opacity: 0.3;
+  filter: saturate(0.35);
+}
+
+.jp-card-corner {
+  position: absolute;
+  top: 5px;
+  left: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+  pointer-events: none;
+}
+
+.jp-card-corner b {
+  font-size: clamp(13px, 1.55vw, 18px);
+  font-weight: 800;
+}
+
+.jp-card-corner i {
+  margin-top: 1px;
+  font-style: normal;
+  font-size: clamp(9px, 1vw, 12px);
+  line-height: 1;
+}
+
+.jp-card-corner.jp-is-bottom {
+  top: auto;
+  right: 6px;
+  bottom: 5px;
+  left: auto;
+  transform: rotate(180deg);
+}
+
+.jp-card-center {
+  position: absolute;
+  inset: 18px 8px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.jp-card-center b {
+  font-size: clamp(24px, 3.2vw, 40px);
+  line-height: 0.95;
+  font-weight: 750;
+  letter-spacing: -0.05em;
+}
+
+.jp-card-center i {
+  font-style: normal;
+  font-size: clamp(10px, 1.25vw, 15px);
+  line-height: 0.9;
+  opacity: 0.9;
+}
+
+.jp-card-pick {
+  position: absolute;
+  top: -7px;
+  left: -4px;
+  z-index: 5;
+  width: 17px;
+  height: 17px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--jp-gold);
+  box-shadow: 0 0 0 2px rgba(18, 11, 29, 0.85);
+  color: var(--jp-gold-ink);
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.jp-card-chip {
+  position: absolute;
+  top: -9px;
+  right: -4px;
+  z-index: 5;
+  padding: 2px 5px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffe7a0, #f0c45c);
+  color: var(--jp-gold-ink);
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1.2;
+  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.35);
+  animation: jp-chip-in 0.32s var(--jp-ease) both;
+  pointer-events: none;
+}
+
+/* ---------- 操作 ---------- */
+
+.jp-actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: stretch;
+  gap: 7px;
+  margin-top: 9px;
+}
+
+.jp-card,
+.jp-btn,
+.jp-icon-btn,
+.jp-restart-btn,
+.jp-foot-link,
+.jp-modal-close {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.jp-btn {
+  min-height: 46px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    transform 0.12s ease,
+    filter 0.16s ease,
+    opacity 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+.jp-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.jp-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  filter: grayscale(0.45);
+  box-shadow: none;
+}
+
+.jp-btn-primary {
+  flex: 1.4 1 0;
+  border-color: #ffeab5;
+  background: linear-gradient(180deg, #ffe093, #ecb54a);
+  color: var(--jp-gold-ink);
+  box-shadow:
+    0 3px 0 #8c5f17,
+    0 8px 18px rgba(0, 0, 0, 0.24);
+}
+
+.jp-btn-discard {
+  flex: 1 1 0;
+  border-color: rgba(199, 170, 241, 0.35);
+  background: linear-gradient(180deg, #4c3468, #32204a);
+  color: #efe2ff;
+  box-shadow: 0 3px 0 #1d1130;
+}
+
+.jp-btn-clear {
+  flex: 0 0 auto;
+  min-width: 54px;
+  padding: 0 10px;
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 248, 238, 0.72);
+}
+
+.jp-btn-ghost {
+  flex: 1 1 0;
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 248, 238, 0.85);
+}
+
+.jp-btn-side {
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.16);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.jp-btn-primary .jp-btn-side {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.jp-btn-discard .jp-btn-side {
+  background: rgba(0, 0, 0, 0.26);
+}
+
+.jp-status {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 16px;
+  margin: 8px 2px 0;
+  font-size: 9.5px;
+  line-height: 1.45;
+  color: rgba(248, 241, 227, 0.58);
+  overflow-wrap: anywhere;
+}
+
+.jp-status::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--jp-teal);
+  box-shadow: 0 0 8px rgba(90, 209, 186, 0.8);
+}
+
+/* ---------- 小丑席 ---------- */
+
+.jp-jokers {
+  padding: 10px 11px 11px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.jp-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  flex-wrap: wrap;
+  margin-bottom: 7px;
+}
+
+.jp-section-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1.3;
+  font-weight: 800;
+  color: #fff7e8;
+}
+
+.jp-section-title em {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(240, 196, 92, 0.9);
+  color: var(--jp-gold-ink);
+  font-family: var(--mono);
+  font-style: normal;
+  font-size: 8.5px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.jp-section-hint {
+  font-size: 8.5px;
+  line-height: 1.4;
+  color: rgba(248, 241, 227, 0.4);
+}
+
+.jp-joker-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 142px), 1fr));
+  gap: 7px;
+}
+
+.jp-joker {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  min-width: 0;
+  padding: 7px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(
+    150deg,
+    rgba(255, 255, 255, 0.07),
+    rgba(255, 255, 255, 0.02)
+  );
+}
+
+.jp-joker-copy {
+  min-width: 0;
+}
+
+.jp-joker-copy b {
+  display: block;
+  font-size: 11px;
+  line-height: 1.25;
+  font-weight: 750;
+  color: #fff8e9;
+}
+
+.jp-joker-copy small {
+  display: block;
+  margin-top: 2px;
+  font-size: 9px;
+  line-height: 1.45;
+  color: rgba(248, 241, 227, 0.58);
+  overflow-wrap: anywhere;
+}
+
+.jp-joker-empty {
+  margin: 0;
+  font-size: 9.5px;
+  line-height: 1.55;
+  color: rgba(248, 241, 227, 0.48);
+}
+
+/* ---------- 小丑脸（纯 CSS） ---------- */
+
+.jp-joker-art {
+  position: relative;
+  display: inline-block;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  overflow: hidden;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background:
+    radial-gradient(circle at 72% 16%, rgba(255, 255, 255, 0.2), transparent 42%),
+    linear-gradient(155deg, #3a214f, #1a1026);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+
+.jp-tone-crimson {
+  --jp-tone: #ef5d5b;
+  --jp-tone-2: #ffd27a;
+}
+
+.jp-tone-gold {
+  --jp-tone: #f0c45c;
+  --jp-tone-2: #ef5d5b;
+}
+
+.jp-tone-teal {
+  --jp-tone: #5ad1ba;
+  --jp-tone-2: #f0c45c;
+}
+
+.jp-tone-violet {
+  --jp-tone: #a78bfa;
+  --jp-tone-2: #5ad1ba;
+}
+
+.jp-tone-sky {
+  --jp-tone: #72c7ff;
+  --jp-tone-2: #ffd27a;
+}
+
+.jp-tone-crimson.jp-joker-art {
+  background:
+    radial-gradient(circle at 75% 15%, rgba(239, 93, 91, 0.58), transparent 55%),
+    linear-gradient(155deg, #4d1733, #1d0d1a);
+}
+
+.jp-tone-gold.jp-joker-art {
+  background:
+    radial-gradient(circle at 75% 15%, rgba(240, 196, 92, 0.55), transparent 55%),
+    linear-gradient(155deg, #4a3413, #1f170b);
+}
+
+.jp-tone-teal.jp-joker-art {
+  background:
+    radial-gradient(circle at 75% 15%, rgba(90, 209, 186, 0.52), transparent 55%),
+    linear-gradient(155deg, #123c3a, #0b1d1f);
+}
+
+.jp-tone-violet.jp-joker-art {
+  background:
+    radial-gradient(circle at 75% 15%, rgba(167, 139, 250, 0.56), transparent 55%),
+    linear-gradient(155deg, #322051, #160f26);
+}
+
+.jp-tone-sky.jp-joker-art {
+  background:
+    radial-gradient(circle at 75% 15%, rgba(114, 199, 255, 0.52), transparent 55%),
+    linear-gradient(155deg, #173a55, #0c1926);
+}
+
+.jp-joker-hat {
+  position: absolute;
+  top: 9%;
+  left: 50%;
+  width: 64%;
+  height: 47%;
+  transform: translateX(-50%);
+}
+
+.jp-joker-hat i {
+  position: absolute;
+  bottom: 7%;
+  width: 52%;
+  height: 88%;
+  background: var(--jp-tone);
+}
+
+.jp-joker-hat i:first-child {
+  left: 0;
+  clip-path: polygon(0 100%, 100% 100%, 0 0);
+  transform: skewY(-6deg);
+}
+
+.jp-joker-hat i:last-of-type {
+  right: 0;
+  clip-path: polygon(0 100%, 100% 100%, 100% 0);
+  filter: brightness(0.82);
+  transform: skewY(6deg);
+}
+
+.jp-joker-hat b {
+  position: absolute;
+  top: -4%;
+  left: 50%;
+  z-index: 2;
+  width: 27%;
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--jp-tone-2);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2);
+  color: #241326;
+  font-family: var(--mono);
+  font-size: 6px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.jp-joker-face {
+  position: absolute;
+  bottom: 8%;
+  left: 50%;
+  width: 54%;
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  border-radius: 50% 50% 46% 46%;
+  border: 1px solid rgba(20, 10, 20, 0.22);
+  background: radial-gradient(circle at 35% 28%, #fff9e9, #e7d2ac);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.18);
+}
+
+.jp-joker-eye {
+  position: absolute;
+  top: 34%;
+  width: 13%;
+  height: 13%;
+  border-radius: 50%;
+  background: #2b152d;
+}
+
+.jp-joker-eye.jp-is-left {
+  left: 28%;
+}
+
+.jp-joker-eye.jp-is-right {
+  right: 28%;
+}
+
+.jp-joker-smile {
+  position: absolute;
+  bottom: 22%;
+  left: 50%;
+  width: 34%;
+  height: 18%;
+  transform: translateX(-50%);
+  border-bottom: 1.5px solid #b02a43;
+  border-radius: 0 0 50% 50%;
+}
+
+/* ---------- 页脚 ---------- */
+
+.jp-foot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  padding: 0 3px;
+  font-size: 9px;
+  line-height: 1.45;
+  color: rgba(248, 241, 227, 0.44);
+}
+
+.jp-foot span {
+  white-space: nowrap;
+}
+
+.jp-foot b {
+  font-family: var(--mono);
+  font-weight: 700;
+  color: rgba(255, 244, 220, 0.86);
+}
+
+.jp-foot-link {
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.045);
+  color: rgba(255, 232, 172, 0.82);
+  font-family: var(--font);
+  font-size: 9.5px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.jp-foot-link:hover {
+  background: rgba(255, 255, 255, 0.09);
+}
+
+/* ---------- overlay 通用 ---------- */
+
+.jp-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding:
+    max(14px, env(safe-area-inset-top))
+    14px
+    max(14px, env(safe-area-inset-bottom));
+  background: rgba(8, 4, 14, 0.74);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.jp-help-overlay {
+  z-index: 95;
+}
+
+.jp-modal {
+  position: relative;
+  width: min(520px, 100%);
+  max-height: calc(100vh - 28px);
+  max-height: calc(100dvh - 28px);
+  padding: clamp(16px, 3.4vw, 26px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 22px;
+  border: 1px solid rgba(240, 196, 92, 0.32);
+  background:
+    radial-gradient(120% 70% at 50% -10%, rgba(240, 196, 92, 0.12), transparent 55%),
+    linear-gradient(165deg, #28183c 0%, #130c20 76%);
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.62),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  color: var(--jp-ink);
+  animation: jp-modal-in 0.26s var(--jp-ease);
+}
+
+.jp-modal::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    var(--jp-coral),
+    var(--jp-gold),
+    var(--jp-teal),
+    var(--jp-violet)
+  );
+}
+
+.jp-modal-wide {
+  width: min(880px, 100%);
+}
+
+.jp-kicker {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.14em;
+  color: var(--jp-gold);
+  text-transform: uppercase;
+}
+
+.jp-modal h2 {
+  margin: 4px 0 6px;
+  font-size: clamp(22px, 5vw, 31px);
+  line-height: 1.14;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #fff8e9;
+}
+
+.jp-modal p {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.6;
+  color: rgba(248, 241, 227, 0.62);
+  overflow-wrap: anywhere;
+}
+
+.jp-modal-actions {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.jp-modal-actions .jp-btn {
+  flex: 1 1 0;
+}
+
+.jp-modal-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 248, 238, 0.82);
+  font-family: var(--font);
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.jp-modal-close:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.jp-endcard {
+  width: min(440px, 100%);
+  padding-top: clamp(20px, 4vw, 28px);
+  text-align: center;
+}
+
+.jp-endcard-stamp {
+  width: 70px;
+  height: 70px;
+  margin: 8px auto 2px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px dashed rgba(240, 196, 92, 0.5);
+  background: rgba(240, 196, 92, 0.08);
+  color: var(--jp-gold);
+  font-size: 29px;
+  line-height: 1;
+  transform: rotate(-8deg);
+}
+
+.jp-endcard h2 {
+  margin-bottom: 4px;
+}
+
+.jp-endcard p b {
+  font-family: var(--mono);
+  color: var(--jp-gold-2);
+}
+
+.jp-endcard-reward {
+  width: fit-content;
+  margin: 13px auto 8px;
+  padding: 7px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(240, 196, 92, 0.32);
+  background: rgba(240, 196, 92, 0.14);
+  color: var(--jp-gold-2);
+  font-family: var(--mono);
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.jp-endcard-reward small {
+  margin-left: 4px;
+  font-family: var(--font);
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  color: var(--jp-soft);
+}
+
+.jp-endcard-stats {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 14px;
+  flex-wrap: wrap;
+  margin: 9px 0 2px;
+  font-size: 9.5px;
+  color: rgba(248, 241, 227, 0.52);
+}
+
+.jp-endcard-stats b {
+  font-family: var(--mono);
+  color: rgba(255, 243, 216, 0.92);
+}
+
+.jp-endcard-note {
+  display: block;
+  margin-top: 10px;
+  font-size: 9px;
+  line-height: 1.55;
+  color: rgba(248, 241, 227, 0.4);
+}
+
+/* ---------- 商店 ---------- */
+
+.jp-shop-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  padding-right: 2px;
+}
+
+.jp-shop-heading {
+  min-width: 0;
+}
+
+.jp-shop-head h2 {
+  margin-bottom: 3px;
+}
+
+.jp-shop-sub {
+  max-width: 560px;
+  font-size: 10px;
+}
+
+.jp-shop-side {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.jp-shop-side .jp-icon-btn {
+  flex: 0 0 44px;
+}
+
+.jp-coin-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(240, 196, 92, 0.3);
+  background: rgba(240, 196, 92, 0.13);
+  color: var(--jp-gold-2);
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.jp-coin-pill small {
+  font-family: var(--font);
+  font-size: 8.5px;
+  font-weight: 650;
+  color: rgba(248, 241, 227, 0.5);
+}
+
+.jp-offer-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  margin: 15px 0 13px;
+}
+
+.jp-offer {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 10px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(
+    165deg,
+    rgba(255, 255, 255, 0.075),
+    rgba(255, 255, 255, 0.02)
+  );
+  transition:
+    border-color 0.16s ease,
+    opacity 0.16s ease;
+}
+
+.jp-offer.jp-is-bought {
+  border-color: rgba(240, 196, 92, 0.5);
+  background: linear-gradient(
+    165deg,
+    rgba(240, 196, 92, 0.16),
+    rgba(255, 255, 255, 0.02)
+  );
+}
+
+.jp-offer.jp-is-muted {
+  opacity: 0.52;
+}
+
+.jp-offer-art {
+  min-height: 104px;
+  margin-bottom: 8px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: radial-gradient(
+    circle at 50% 45%,
+    rgba(255, 255, 255, 0.08),
+    transparent 70%
+  );
+}
+
+.jp-offer-art .jp-joker-art {
+  width: 86px;
+  height: 86px;
+  flex: 0 0 86px;
+  border-radius: 14px;
+}
+
+.jp-offer-art .jp-joker-hat b {
+  font-size: 11px;
+}
+
+.jp-offer-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.jp-offer h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.3;
+  font-weight: 800;
+  color: #fff8e9;
+}
+
+.jp-offer h3 em {
+  font-style: normal;
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: rgba(248, 241, 227, 0.4);
+}
+
+.jp-offer p {
+  flex: 1;
+  margin: 5px 0 9px;
+  font-size: 10px;
+  line-height: 1.55;
+  color: rgba(248, 241, 227, 0.62);
+  overflow-wrap: anywhere;
+}
+
+.jp-offer-buy {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+}
+
+.jp-offer-price {
+  flex: 0 0 auto;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--jp-gold-2);
+  white-space: nowrap;
+}
+
+.jp-offer-buy .jp-btn {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-left: auto;
+  padding: 0 8px;
+  font-size: 11.5px;
+}
+
+.jp-sold-stamp {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 2px 6px;
+  border: 1px solid rgba(240, 196, 92, 0.55);
+  border-radius: 5px;
+  color: var(--jp-gold-2);
+  font-family: var(--mono);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  transform: rotate(-7deg);
+  background: rgba(13, 8, 20, 0.45);
+  pointer-events: none;
+}
+
+.jp-shop-empty {
+  margin: 15px 0 13px;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px dashed rgba(240, 196, 92, 0.3);
+  background: rgba(240, 196, 92, 0.05);
+  text-align: center;
+}
+
+.jp-shop-empty b {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 14px;
+  color: var(--jp-gold-2);
+}
+
+.jp-shop-empty p {
+  font-size: 10px;
+}
+
+.jp-shop-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.jp-shop-foot p {
+  flex: 1 1 170px;
+  font-size: 9px;
+  line-height: 1.55;
+}
+
+.jp-shop-foot .jp-btn {
+  flex: 0 0 auto;
+  min-width: 168px;
+}
+
+/* ---------- 结算 ---------- */
+
+.jp-result {
+  width: min(560px, 100%);
+  text-align: center;
+}
+
+.jp-result-icon {
+  width: 72px;
+  height: 72px;
+  margin: 6px auto 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid rgba(240, 196, 92, 0.32);
+  background: rgba(240, 196, 92, 0.08);
+}
+
+.jp-result-icon .jp-joker-art {
+  width: 54px;
+  height: 54px;
+  flex: 0 0 54px;
+  border-radius: 12px;
+}
+
+.jp-result-icon .jp-joker-hat b {
+  font-size: 8px;
+}
+
+.jp-result h2 {
+  margin-bottom: 4px;
+}
+
+.jp-result-lead {
+  font-size: 10.5px;
+  color: rgba(248, 241, 227, 0.55);
+}
+
+.jp-record-badge {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--jp-coral), var(--jp-gold));
+  color: #2a1005;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  animation: jp-badge-pulse 1.6s ease-in-out infinite;
+}
+
+.jp-result-score {
+  width: min(330px, 100%);
+  margin: 13px auto 10px;
+  padding: 10px 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(240, 196, 92, 0.2);
+  background: rgba(0, 0, 0, 0.22);
+}
+
+.jp-result-score small {
+  display: block;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: rgba(248, 241, 227, 0.46);
+}
+
+.jp-result-score b {
+  display: block;
+  font-family: var(--mono);
+  font-size: clamp(36px, 9vw, 54px);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+  color: var(--jp-gold-2);
+  text-shadow: 0 3px 20px rgba(240, 196, 92, 0.26);
+}
+
+.jp-result-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin: 11px 0;
+}
+
+.jp-result-cell {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  padding: 7px 9px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.04);
+  text-align: left;
+}
+
+.jp-result-cell small {
+  font-size: 8.5px;
+  font-weight: 650;
+  color: rgba(248, 241, 227, 0.46);
+}
+
+.jp-result-cell b {
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #fff3d8;
+}
+
+.jp-result-best {
+  margin-bottom: 0;
+  font-size: 9px;
+  color: rgba(248, 241, 227, 0.4);
+}
+
+/* ---------- 图鉴 ---------- */
+
+.jp-help {
+  padding-right: clamp(16px, 3.4vw, 26px);
+}
+
+.jp-help h2 {
+  margin-bottom: 9px;
+  padding-right: 40px;
+}
+
+.jp-rules {
+  display: grid;
+  gap: 6px;
+  margin: 11px 0 15px;
+  padding: 0;
+  list-style: none;
+}
+
+.jp-rules li {
+  position: relative;
+  padding-left: 17px;
+  font-size: 10px;
+  line-height: 1.6;
+  color: rgba(248, 241, 227, 0.64);
+  overflow-wrap: anywhere;
+}
+
+.jp-rules li::before {
+  content: "✦";
+  position: absolute;
+  top: 1px;
+  left: 0;
+  font-size: 8px;
+  line-height: 1.6;
+  color: var(--jp-gold);
+}
+
+.jp-codex-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 7px;
+  padding-top: 11px;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.jp-codex-head b {
+  font-size: 13px;
+  font-weight: 800;
+  color: #fff8e9;
+}
+
+.jp-codex-head span {
+  font-size: 8.5px;
+  color: rgba(248, 241, 227, 0.4);
+}
+
+.jp-codex-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.jp-codex-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  min-width: 0;
+  padding: 7px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.jp-codex-item .jp-joker-art {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+}
+
+.jp-codex-copy {
+  min-width: 0;
+}
+
+.jp-codex-copy b {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  flex-wrap: wrap;
+  font-size: 10.5px;
+  line-height: 1.3;
+  font-weight: 750;
+  color: #fff8e9;
+}
+
+.jp-codex-copy b em {
+  font-style: normal;
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: rgba(240, 196, 92, 0.7);
+}
+
+.jp-codex-price {
+  font-family: var(--mono);
+  font-size: 7.5px;
+  color: var(--jp-gold-2);
+}
+
+.jp-codex-copy p {
+  margin-top: 2px;
+  font-size: 9.5px;
+  line-height: 1.45;
+  color: rgba(248, 241, 227, 0.56);
+  overflow-wrap: anywhere;
+}
+
+.jp-help-actions {
+  margin-top: 14px;
+}
+
+/* ---------- 动效 ---------- */
+
+@keyframes jp-deal-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes jp-card-pop {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  35% {
+    transform: translateY(-13px) scale(1.055);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes jp-chip-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes jp-num-pop {
+  0% {
+    transform: scale(0.72);
+  }
+  55% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes jp-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes jp-badge-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.045);
+  }
+}
+
+/* ---------- hover / focus ---------- */
+
+@media (hover: hover) and (pointer: fine) {
+  .jp-card:hover:not(:disabled) {
+    transform: translateY(-4px);
+    box-shadow:
+      0 4px 0 rgba(0, 0, 0, 0.32),
+      0 12px 20px rgba(0, 0, 0, 0.32);
+  }
+
+  .jp-card.jp-is-selected:hover:not(:disabled) {
+    transform: translateY(-12px);
+  }
+
+  .jp-btn:hover:not(:disabled) {
+    filter: brightness(1.06);
+  }
+}
+
+.jp-card:active:not(:disabled) {
+  transform: translateY(-5px) scale(0.985);
+}
+
+.jp-card.jp-is-selected:active:not(:disabled) {
+  transform: translateY(-11px) scale(0.99);
+}
+
+.jp-card:focus-visible,
+.jp-btn:focus-visible,
+.jp-icon-btn:focus-visible,
+.jp-restart-btn:focus-visible,
+.jp-foot-link:focus-visible,
+.jp-modal-close:focus-visible {
+  outline: 2px solid var(--jp-gold-2);
+  outline-offset: 2px;
+}
+
+/* ---------- 响应式 ---------- */
+
+@media (max-width: 900px) {
+  .jp-brand-copy small {
+    display: none;
+  }
+
+  .jp-hud {
+    flex-basis: 190px;
+  }
+}
+
+@media (max-width: 720px) {
+  .jp-game {
+    gap: 10px;
+    padding: 10px;
+    border-radius: 20px;
+  }
+
+  .jp-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 7px 6px;
+  }
+
+  .jp-brand {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .jp-top-actions {
+    grid-column: 2;
+    grid-row: 1;
+    margin-left: 0;
+  }
+
+  .jp-hud {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+    width: 100%;
+    max-width: none;
+    flex: none;
+  }
+
+  .jp-hud-cell {
+    max-width: none;
+    min-width: 0;
+    padding: 5px 2px 6px;
+    border-radius: 9px;
+  }
+
+  .jp-hud-cell small {
+    font-size: 8px;
+    letter-spacing: 0;
+  }
+
+  .jp-hud-cell b {
+    font-size: clamp(12px, 3.7vw, 15px);
+  }
+
+  .jp-board {
+    padding: 11px;
+    border-radius: 17px;
+  }
+
+  .jp-blind-name {
+    font-size: 15px;
+  }
+
+  .jp-score-plate b {
+    font-size: clamp(23px, 6vw, 29px);
+  }
+
+  .jp-calc-cell {
+    padding: 5px 3px 6px;
+    border-radius: 10px;
+  }
+
+  .jp-calc-cell small {
+    font-size: 7.5px;
+    letter-spacing: 0.06em;
+  }
+
+  .jp-calc-cell b {
+    font-size: clamp(18px, 5vw, 24px);
+  }
+
+  .jp-calc-op {
+    font-size: 13px;
+  }
+
+  .jp-hand {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    row-gap: 20px;
+    max-width: 430px;
+    padding-top: 22px;
+  }
+
+  .jp-card-corner {
+    top: 5px;
+    left: 5px;
+  }
+
+  .jp-card-corner.jp-is-bottom {
+    right: 5px;
+    bottom: 5px;
+  }
+
+  .jp-card-center {
+    inset: 17px 6px 13px;
+  }
+
+  .jp-card-center b {
+    font-size: clamp(24px, 7vw, 34px);
+  }
+
+  .jp-actions {
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .jp-btn {
+    font-size: 12.5px;
+    padding: 0 10px;
+  }
+
+  .jp-btn-primary {
+    flex: 1.5 1 0;
+  }
+
+  .jp-btn-clear {
+    min-width: 50px;
+  }
+
+  .jp-jokers {
+    padding: 9px;
+  }
+
+  .jp-section-hint {
+    display: none;
+  }
+
+  .jp-joker-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .jp-joker {
+    padding: 6px;
+    gap: 6px;
+  }
+
+  .jp-joker-art {
+    width: 34px;
+    height: 34px;
+    flex-basis: 34px;
+    border-radius: 8px;
+  }
+
+  .jp-joker-copy b {
+    font-size: 10.5px;
+  }
+
+  .jp-joker-copy small {
+    font-size: 9px;
+  }
+
+  .jp-foot {
+    gap: 2px 10px;
+  }
+
+  .jp-foot-link {
+    margin-left: 0;
+  }
+
+  .jp-offer-grid {
+    grid-template-columns: 1fr;
+    gap: 7px;
+    margin: 12px 0;
+  }
+
+  .jp-offer {
+    flex-direction: row;
+    align-items: center;
+    gap: 9px;
+    padding: 8px;
+  }
+
+  .jp-offer-art {
+    flex: 0 0 60px;
+    min-height: 0;
+    margin: 0;
+    width: 60px;
+  }
+
+  .jp-offer-art .jp-joker-art {
+    width: 58px;
+    height: 58px;
+    flex-basis: 58px;
+    border-radius: 11px;
+  }
+
+  .jp-offer-art .jp-joker-hat b {
+    font-size: 8px;
+  }
+
+  .jp-offer h3 {
+    font-size: 12.5px;
+  }
+
+  .jp-offer p {
+    margin: 3px 0 6px;
+    font-size: 9.5px;
+    line-height: 1.45;
+  }
+
+  .jp-offer-buy {
+    gap: 6px;
+  }
+
+  .jp-offer-buy .jp-btn {
+    min-height: 44px;
+    width: auto;
+    flex: 0 0 auto;
+    padding: 0 12px;
+  }
+
+  .jp-shop-foot {
+    gap: 8px;
+  }
+
+  .jp-shop-foot .jp-btn {
+    width: 100%;
+    flex: 1 1 100%;
+  }
+
+  .jp-codex-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .jp-modal {
+    border-radius: 19px;
+    padding: 16px;
+  }
+
+  .jp-modal-wide {
+    width: 100%;
+  }
+
+  .jp-endcard {
+    padding-top: 21px;
+  }
+
+  .jp-result-grid {
+    gap: 5px;
+  }
+
+  .jp-modal-actions {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 400px) {
+  .jp-brand-copy b {
+    font-size: 15px;
+  }
+
+  .jp-brand-mark {
+    flex-basis: 34px;
+    width: 34px;
+    height: 34px;
+  }
+
+  .jp-restart-btn {
+    padding: 0 9px;
+    font-size: 11.5px;
+  }
+
+  .jp-icon-btn {
+    width: 44px;
+  }
+
+  .jp-score-plate b {
+    font-size: 24px;
+  }
+
+  .jp-score-plate b em {
+    font-size: 9px;
+  }
+
+  .jp-calc {
+    gap: 4px;
+  }
+
+  .jp-calc-op {
+    font-size: 12px;
+  }
+
+  .jp-formula {
+    font-size: 8.5px;
+  }
+
+  .jp-note {
+    font-size: 8px;
+  }
+
+  .jp-btn {
+    padding: 0 8px;
+    font-size: 12px;
+  }
+
+  .jp-btn-clear {
+    min-width: 46px;
+  }
+
+  .jp-btn-side {
+    font-size: 9px;
+    padding: 2px 5px;
+  }
+
+  .jp-card-corner b {
+    font-size: 14px;
+  }
+
+  .jp-card-center b {
+    font-size: 26px;
+  }
+
+  .jp-joker-list {
+    grid-template-columns: 1fr;
+  }
+
+  .jp-modal {
+    padding: 15px;
+  }
+
+  .jp-modal h2 {
+    font-size: 23px;
+  }
+
+  .jp-offer-art {
+    flex-basis: 54px;
+    width: 54px;
+  }
+
+  .jp-offer-art .jp-joker-art {
+    width: 52px;
+    height: 52px;
+    flex-basis: 52px;
+  }
+}
+
+@media (max-width: 340px) {
+  .jp-brand-copy b {
+    font-size: 14px;
+  }
+
+  .jp-restart-btn span {
+    display: none;
+  }
+
+  .jp-restart-btn {
+    width: 44px;
+    padding: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jp-game *,
+  .jp-game *::before,
+  .jp-game *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

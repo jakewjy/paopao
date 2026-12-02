@@ -1,0 +1,1505 @@
+/* ============================================================
+   泡泡 · 常驻 AI 宠物「小泡泡」· 交互层样式（AiPet.tsx 配套）
+   ------------------------------------------------------------
+   层级：常驻层 fixed z-index:50（低于弹窗遮罩 60 / 通话 90 / Toast 100）；
+   卡片 / 菜单 / 通知在同一层内用 60/61/62 排序，不新增全局层。
+   颜色全部走 theme.css 的语义 token（--surface / --ink / --line /
+   --shadow-lg / --material-thick / --blue / AI 紫 --ai-user-accent），
+   深色 / 主题皮肤 / 手机端自动适配；宠物自己的配色只收在 `.ai-pet`
+   作用域里，不往 :root 加变量。
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   1. 常驻层 / 停靠点
+   ------------------------------------------------------------ */
+
+.ai-pet {
+  /* 宠物自己的配色（组件作用域，不污染主题层）。 */
+  --pet-pop-bg: var(--material-thick, var(--surface, #fff));
+  --pet-pop-line: color-mix(in srgb, var(--line, rgba(60, 60, 67, 0.12)) 92%, transparent);
+  --pet-face: var(--ai-user-accent, #6c5ce7);
+  --pet-pop-shadow: var(--shadow-lg, 0 8px 24px rgba(16, 24, 40, 0.08), 0 32px 80px rgba(16, 24, 40, 0.14));
+
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  font-family: var(--font);
+  color: var(--ink);
+  transition: opacity 0.16s linear;
+}
+
+/* 默认右下角：桌面 right:24 / bottom:110；手机在底部标签栏 + 输入条上方。
+   JS 首次 layout effect 会把默认换算成 left/top 写入（并夹进 .app-shell），
+   这里的值用于首帧与无 JS 兜底。 */
+.ai-pet-anchor {
+  position: absolute;
+  right: 24px;
+  bottom: 110px;
+  width: max-content;
+  pointer-events: none;
+}
+
+@media (max-width: 919px) {
+  .ai-pet-anchor {
+    right: 14px;
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* 占位元素：完全不参与布局（位置全部由 JS 写 left/top）。 */
+.ai-pet-ghost {
+  display: none;
+}
+
+/* ------------------------------------------------------------
+   2. 宠物本体（可点击 / 可拖动）
+   ------------------------------------------------------------ */
+
+.ai-pet-hit {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 46% 46% 42% 42%;
+  background: none;
+  color: inherit;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none; /* 拖动时不让页面跟着滚 */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+  isolation: isolate;
+  /* 不在会移动/变形的宠物外层挂 drop-shadow：滤镜会让整棵 SVG 每帧重栅格，
+     Safari/部分 GPU 上表现为登录后/漫游时形象闪烁。软影由 SVG 内 ground 承担；
+     悬停只做 1px 位移，不改变滤镜。 */
+  transition: transform 0.24s var(--ease, ease);
+  will-change: transform;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.ai-pet-hit:hover {
+  transform: translateY(-1px);
+}
+
+.ai-pet-hit:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--pet-face) 72%, transparent);
+  outline-offset: 4px;
+}
+
+.ai-pet.is-dragging .ai-pet-hit {
+  cursor: grabbing;
+  transform: translateY(-2px) rotate(-1.2deg);
+}
+
+/* 拖动中禁止选中文字（也避免拖到其它组件上时选中文本）。 */
+body.ai-pet-dragging,
+body.ai-pet-dragging * {
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  cursor: grabbing !important;
+}
+
+/* 页面不可见时暂停角色动画，回来再继续。 */
+.ai-pet.is-paused .pet-mascot,
+.ai-pet.is-paused .pet-mascot * {
+  animation-play-state: paused !important;
+}
+
+/* 未读红点（数量文本由控制器写入）。 */
+.ai-pet-badge {
+  position: absolute;
+  top: -2px;
+  right: -4px;
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 99px;
+  background: var(--red, #ff3b30);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  box-shadow:
+    0 0 0 2px var(--paper, #f5f5f7),
+    0 4px 10px rgba(201, 34, 44, 0.32);
+  animation: ai-pet-badge-pop 0.42s var(--ease, ease) both;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------
+   3. 浮层公共底座
+   ------------------------------------------------------------ */
+
+.ai-pet-pop {
+  position: fixed;
+  z-index: 60;
+  box-sizing: border-box;
+  pointer-events: auto;
+  font-family: var(--font);
+  color: var(--ink);
+}
+
+.ai-pet-pop button {
+  font: inherit;
+  color: inherit;
+}
+
+/* ------------------------------------------------------------
+   4. 说话气泡 / 悬停提示
+   ------------------------------------------------------------ */
+
+.ai-pet-say {
+  z-index: 57;
+  max-width: min(250px, 64vw);
+  padding: 8px 11px;
+  border: 1px solid var(--pet-pop-line);
+  border-radius: 14px;
+  background: var(--pet-pop-bg);
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--ink) 12%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  backdrop-filter: blur(18px) saturate(1.3);
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  transform-origin: bottom center;
+  animation: ai-pet-pop-in 0.24s var(--ease, ease) both;
+}
+
+.ai-pet-say::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 9px;
+  height: 9px;
+  margin-left: -4.5px;
+  border-right: 1px solid var(--pet-pop-line);
+  border-bottom: 1px solid var(--pet-pop-line);
+  background: var(--pet-pop-bg);
+  transform: rotate(45deg);
+}
+
+.ai-pet-say[data-side="below"] {
+  transform-origin: top center;
+}
+
+.ai-pet-say[data-side="below"]::after {
+  top: -5px;
+  bottom: auto;
+  border: 0;
+  border-left: 1px solid var(--pet-pop-line);
+  border-top: 1px solid var(--pet-pop-line);
+}
+
+.ai-pet-say-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.ai-pet-say-caret {
+  display: inline-block;
+  width: 5px;
+  height: 11px;
+  margin-left: 2px;
+  vertical-align: -1px;
+  border-radius: 2px;
+  background: var(--pet-face);
+  animation: ai-pet-caret 0.8s steps(2, end) infinite;
+}
+
+.ai-pet-hint {
+  z-index: 56;
+  max-width: min(250px, 64vw);
+  padding: 6px 10px;
+  border: 1px solid var(--pet-pop-line);
+  border-radius: 99px;
+  background: var(--pet-pop-bg);
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--ink) 10%, transparent);
+  font-size: 10.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  animation: ai-pet-pop-in 0.2s var(--ease, ease) both;
+}
+
+/* ------------------------------------------------------------
+   5. 新消息通知气泡
+   ------------------------------------------------------------ */
+
+.ai-pet-notif {
+  /* 刻意低于卡片 60 / 菜单 61：通知永远不能挡住卡片按钮；
+     卡片/菜单开着时控制器也会直接把通知挂起。 */
+  z-index: 59;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: min(300px, 78vw);
+  padding: 9px 12px 9px 9px;
+  border: 1px solid var(--pet-pop-line);
+  border-radius: 15px;
+  background: var(--pet-pop-bg);
+  box-shadow: var(--pet-pop-shadow);
+  text-align: left;
+  cursor: pointer;
+  transform-origin: bottom center;
+  animation: ai-pet-notif-in 0.32s var(--ease, ease) both;
+}
+
+.ai-pet-notif:hover {
+  border-color: color-mix(in srgb, var(--pet-face) 35%, var(--pet-pop-line));
+}
+
+.ai-pet-notif[data-side="below"] {
+  transform-origin: top center;
+}
+
+.ai-pet-notif-avatar {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  border-radius: 9px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+
+.ai-pet-notif-avatar.is-reminder {
+  background: color-mix(in srgb, var(--orange, #ff9500) 16%, transparent);
+  color: var(--orange, #ff9500);
+}
+
+.ai-pet-notif-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.ai-pet-notif-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ai-pet-notif-preview {
+  font-size: 10.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ------------------------------------------------------------
+   6. 快捷卡
+   ------------------------------------------------------------ */
+
+.ai-pet-card {
+  z-index: 60;
+  width: min(340px, calc(100vw - 24px));
+  max-height: min(72dvh, 560px);
+  padding: 12px 12px 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--pet-pop-line);
+  border-radius: var(--r-xl, 20px);
+  background: var(--pet-pop-bg);
+  box-shadow: var(--pet-pop-shadow);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  backdrop-filter: blur(22px) saturate(1.4);
+  transform-origin: bottom right;
+  animation: ai-pet-pop-in 0.24s var(--ease, ease) both;
+}
+
+.ai-pet-card[data-side="below"],
+.ai-pet-menu[data-side="below"] {
+  transform-origin: top right;
+}
+
+.ai-pet-card::-webkit-scrollbar {
+  width: 4px;
+}
+
+/* 卡片头：头像 / 标题 / 关闭（子视图换成返回） */
+.ai-pet-card-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 10px;
+}
+
+.ai-pet-card-face {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  overflow: hidden;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--pet-face) 11%, transparent);
+}
+
+.ai-pet-card-face .pet-mascot {
+  pointer-events: none;
+}
+
+/* 暗色下卡片头像底加一层柔光，避免深蓝 v3 形象在深底上糊成一团。 */
+:root[data-resolved-appearance="dark"] .ai-pet-card-face,
+:root[data-appearance="dark"] .ai-pet-card-face {
+  background:
+    radial-gradient(circle at 50% 58%, rgba(155, 231, 255, 0.26), transparent 68%),
+    rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.ai-pet-card-title {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  flex: 1;
+}
+
+.ai-pet-card-title b {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ai-pet-card-title small {
+  font-size: 10px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ai-pet-round-btn {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  color: var(--muted);
+  background: var(--fill-1, rgba(120, 120, 128, 0.08));
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.ai-pet-round-btn:hover {
+  background: var(--fill-2, rgba(120, 120, 128, 0.12));
+  color: var(--ink);
+}
+
+/* 四宫格 */
+.ai-pet-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ai-pet-grid-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 9px 10px;
+  border-radius: var(--r-md, 12px);
+  background: var(--fill-1, rgba(120, 120, 128, 0.08));
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+  transition: background 0.16s ease, transform 0.16s ease;
+}
+
+.ai-pet-grid-btn:hover {
+  background: var(--fill-2, rgba(120, 120, 128, 0.12));
+}
+
+.ai-pet-grid-btn:active {
+  transform: scale(0.97);
+}
+
+.ai-pet-grid-icon {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex: 0 0 auto;
+  border-radius: 9px;
+  color: var(--pet-face);
+  background: color-mix(in srgb, var(--pet-face) 13%, transparent);
+}
+
+.ai-pet-grid-count {
+  position: absolute;
+  top: 6px;
+  right: 7px;
+  display: grid;
+  place-items: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 99px;
+  background: var(--red, #ff3b30);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* 状态行 */
+.ai-pet-status-line {
+  margin: 10px 2px 0;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.ai-pet-sub-line {
+  margin: 2px 2px 0;
+  font-size: 10px;
+  color: var(--muted-2);
+}
+
+/* 卡片底：AI 入口 / 设置 / 睡觉 */
+.ai-pet-card-foot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid var(--line, rgba(60, 60, 67, 0.12));
+}
+
+.ai-pet-ai-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  min-height: 34px;
+  padding: 0 10px;
+  border-radius: 10px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--pet-face) 88%, #fff),
+    color-mix(in srgb, var(--pet-face) 72%, #3f8cff)
+  );
+  box-shadow: 0 6px 14px color-mix(in srgb, var(--pet-face) 24%, transparent);
+  transition: filter 0.16s ease, transform 0.16s ease;
+}
+
+.ai-pet-ai-btn:hover {
+  filter: brightness(1.05);
+}
+
+.ai-pet-ai-btn:active {
+  transform: scale(0.98);
+}
+
+.ai-pet-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  border-radius: 10px;
+  color: var(--muted);
+  background: var(--fill-1, rgba(120, 120, 128, 0.08));
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.ai-pet-icon-btn:hover {
+  background: var(--fill-2, rgba(120, 120, 128, 0.12));
+  color: var(--ink);
+}
+
+/* ------------------------------------------------------------
+   7. 时间卡
+   ------------------------------------------------------------ */
+
+.ai-pet-time {
+  padding: 8px 4px 10px;
+  text-align: center;
+}
+
+.ai-pet-clock {
+  font-family: var(--mono);
+  font-size: 44px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.ai-pet-date {
+  margin: 9px 0 0;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.ai-pet-countdown {
+  margin: 5px 0 0;
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+
+.ai-pet-greeting {
+  margin: 10px 0 0;
+  font-size: 10.5px;
+  color: var(--muted-2);
+}
+
+/* ------------------------------------------------------------
+   8. 谁找我
+   ------------------------------------------------------------ */
+
+.ai-pet-who {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ai-pet-who-sum {
+  margin: 1px 2px 3px;
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.ai-pet-unread-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 8px;
+  border-radius: 11px;
+  background: var(--fill-1, rgba(120, 120, 128, 0.08));
+  text-align: left;
+  transition: background 0.16s ease;
+}
+
+.ai-pet-unread-row:hover {
+  background: var(--fill-2, rgba(120, 120, 128, 0.12));
+}
+
+.ai-pet-avatar {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  border-radius: 9px;
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+
+.ai-pet-unread-main {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  flex: 1;
+}
+
+.ai-pet-unread-top {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ai-pet-unread-top b {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ai-pet-unread-count {
+  flex: 0 0 auto;
+  font-size: 9.5px;
+  font-weight: 600;
+  color: var(--red, #ff3b30);
+}
+
+.ai-pet-unread-preview {
+  font-size: 10px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ai-pet-muted-tag {
+  flex: 0 0 auto;
+  padding: 2px 5px;
+  border-radius: 6px;
+  background: var(--fill-2, rgba(120, 120, 128, 0.12));
+  color: var(--muted-2);
+  font-size: 9px;
+}
+
+.ai-pet-reminder-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 38px;
+  padding: 7px 9px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--orange, #ff9500) 10%, transparent);
+  color: color-mix(in srgb, var(--orange, #ff9500) 68%, var(--ink));
+  font-size: 11px;
+}
+
+.ai-pet-reminder-row span {
+  flex: 1;
+  text-align: left;
+}
+
+.ai-pet-reminder-row:hover {
+  background: color-mix(in srgb, var(--orange, #ff9500) 16%, transparent);
+}
+
+.ai-pet-online-line {
+  margin: 4px 2px 0;
+  font-size: 10px;
+  color: var(--muted-2);
+}
+
+.ai-pet-offline {
+  margin: 2px 2px 0;
+  font-size: 10px;
+  color: var(--orange, #ff9500);
+}
+
+.ai-pet-empty {
+  margin: 6px 2px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* ------------------------------------------------------------
+   9. 帮我回复
+   ------------------------------------------------------------ */
+
+.ai-pet-reply {
+  display: flex;
+  flex-direction: column;
+}
+
+.ai-pet-reply-context {
+  margin: 0 2px 8px;
+  font-size: 10.5px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.ai-pet-reply-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ai-pet-reply-row {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.ai-pet-reply-pick {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+  padding: 8px 9px;
+  border-radius: 11px;
+  background: var(--fill-1, rgba(120, 120, 128, 0.08));
+  text-align: left;
+  transition: background 0.16s ease;
+}
+
+.ai-pet-reply-pick:hover {
+  background: var(--fill-2, rgba(120, 120, 128, 0.12));
+}
+
+.ai-pet-reply-row.is-filled .ai-pet-reply-pick {
+  background: color-mix(in srgb, var(--pet-face) 11%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pet-face) 32%, transparent);
+}
+
+.ai-pet-tone {
+  align-self: flex-start;
+  padding: 1px 6px;
+  border-radius: 6px;
+  color: var(--pet-face);
+  background: color-mix(in srgb, var(--pet-face) 12%, transparent);
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.ai-pet-reply-text {
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  word-break: break-word;
+}
+
+.ai-pet-reply-send {
+  flex: 0 0 auto;
+  align-self: stretch;
+  padding: 0 9px;
+  border-radius: 11px;
+  color: var(--pet-face);
+  background: color-mix(in srgb, var(--pet-face) 12%, transparent);
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ai-pet-reply-send:hover {
+  background: color-mix(in srgb, var(--pet-face) 20%, transparent);
+}
+
+.ai-pet-reply-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 9px;
+}
+
+.ai-pet-reply-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex: 1;
+  min-height: 32px;
+  border-radius: 10px;
+  background: var(--fill-1, rgba(120, 120, 128, 0.08));
+  color: var(--ink-soft);
+  font-size: 10.5px;
+  font-weight: 500;
+}
+
+.ai-pet-reply-actions button:hover {
+  background: var(--fill-2, rgba(120, 120, 128, 0.12));
+}
+
+.ai-pet-reply-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 6px 2px 2px;
+}
+
+.ai-pet-reply-empty p {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.ai-pet-reply-loading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 2px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.ai-pet-thinking-dots {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.ai-pet-thinking-dots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--pet-face);
+  animation: ai-pet-think 1.1s ease-in-out infinite;
+}
+
+.ai-pet-thinking-dots i:nth-child(2) {
+  animation-delay: 0.14s;
+}
+
+.ai-pet-thinking-dots i:nth-child(3) {
+  animation-delay: 0.28s;
+}
+
+/* ------------------------------------------------------------
+   10. 设置
+   ------------------------------------------------------------ */
+
+.ai-pet-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ai-pet-setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 36px;
+}
+
+.ai-pet-setting-label {
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+
+.ai-pet-seg {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 9px;
+  background: var(--fill-1, rgba(120, 120, 128, 0.08));
+}
+
+.ai-pet-seg button {
+  min-width: 38px;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 7px;
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+.ai-pet-seg button[aria-pressed="true"] {
+  color: var(--ink);
+  background: var(--surface, #fff);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.1);
+}
+
+.ai-pet-skins {
+  display: inline-flex;
+  gap: 5px;
+}
+
+.ai-pet-skin {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 9px;
+  background: var(--fill-1, rgba(120, 120, 128, 0.08));
+  color: var(--muted);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.ai-pet-skin i {
+  display: block;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+.ai-pet-skin[data-skin-id="bubble"] i {
+  background: linear-gradient(135deg, #2b2e6b, #6c5ce7);
+}
+
+.ai-pet-skin[data-skin-id="sakura"] i {
+  background: linear-gradient(135deg, #f7b8c8, #e0568a);
+}
+
+.ai-pet-skin[data-skin-id="mint"] i {
+  background: linear-gradient(135deg, #8fe0c5, #2fa987);
+}
+
+.ai-pet-skin[aria-pressed="true"] {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--pet-face) 11%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pet-face) 30%, transparent);
+}
+
+.ai-pet-switch {
+  position: relative;
+  width: 40px;
+  height: 24px;
+  flex: 0 0 auto;
+  border-radius: 99px;
+  background: var(--fill-3, rgba(120, 120, 128, 0.18));
+  transition: background 0.2s ease;
+}
+
+.ai-pet-switch i {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.24);
+  transition: transform 0.2s var(--ease, ease);
+}
+
+.ai-pet-switch[aria-checked="true"] {
+  background: var(--pet-face);
+}
+
+.ai-pet-switch[aria-checked="true"] i {
+  transform: translateX(16px);
+}
+
+.ai-pet-setting-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.ai-pet-setting-actions button {
+  flex: 1;
+  min-height: 34px;
+  border-radius: 10px;
+  background: var(--fill-1, rgba(120, 120, 128, 0.08));
+  color: var(--ink-soft);
+  font-size: 10.5px;
+}
+
+.ai-pet-setting-actions button:hover {
+  background: var(--fill-2, rgba(120, 120, 128, 0.12));
+}
+
+.ai-pet-setting-actions button:last-child {
+  color: var(--danger, #d70015);
+}
+
+.ai-pet-setting-hint {
+  margin: 0;
+  font-size: 9.5px;
+  color: var(--muted-2);
+  text-align: center;
+}
+
+/* ------------------------------------------------------------
+   11. 动作菜单
+   ------------------------------------------------------------ */
+
+.ai-pet-menu {
+  z-index: 61;
+  width: 257px;
+  max-height: min(72dvh, 520px);
+  padding: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--pet-pop-line);
+  border-radius: var(--r-lg, 16px);
+  background: var(--pet-pop-bg);
+  box-shadow: var(--pet-pop-shadow);
+  -webkit-backdrop-filter: blur(20px) saturate(1.3);
+  backdrop-filter: blur(20px) saturate(1.3);
+  transform-origin: bottom right;
+  animation: ai-pet-pop-in 0.2s var(--ease, ease) both;
+}
+
+.ai-pet-menu-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 8px 7px;
+}
+
+.ai-pet-menu-head b {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.ai-pet-menu-head span {
+  font-size: 9.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ai-pet-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 8px;
+  border-radius: 9px;
+  color: var(--ink-soft);
+  font-size: 11.5px;
+  text-align: left;
+}
+
+.ai-pet-menu-item:hover:not(:disabled) {
+  background: var(--fill-1, rgba(120, 120, 128, 0.08));
+}
+
+.ai-pet-menu-item:focus-visible {
+  outline: none;
+  background: var(--fill-1, rgba(120, 120, 128, 0.08));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pet-face) 40%, transparent);
+}
+
+.ai-pet-menu-item:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.ai-pet-menu-icon {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  color: var(--muted);
+}
+
+.ai-pet-menu-label {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.ai-pet-menu-count {
+  display: grid;
+  place-items: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 99px;
+  background: var(--pet-face);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.ai-pet-menu-hint {
+  max-width: 96px;
+  overflow: hidden;
+  color: var(--muted-2);
+  font-size: 9px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ai-pet-menu-divider {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--line, rgba(60, 60, 67, 0.12));
+}
+
+/* ------------------------------------------------------------
+   12. 藏起来之后的唤醒胶囊
+   ------------------------------------------------------------ */
+
+.ai-pet-restore {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--pet-pop-line);
+  border-radius: 99px;
+  background: var(--pet-pop-bg);
+  box-shadow: var(--shadow-md, 0 2px 6px rgba(16, 24, 40, 0.05), 0 12px 32px rgba(16, 24, 40, 0.08));
+  color: var(--ink-soft);
+  font-size: 11px;
+  white-space: nowrap;
+  pointer-events: auto;
+  cursor: pointer;
+  transform: translateX(-50%);
+  /* 不做无限循环动画：胶囊要能被点击，持续位移会让自动化与触屏点不准。 */
+  animation: ai-pet-restore-in 0.28s var(--ease, ease) both;
+}
+
+.ai-pet-restore:hover {
+  color: var(--ink);
+}
+
+.ai-pet-restore-star {
+  color: var(--pet-face);
+  font-size: 12px;
+}
+
+/* ------------------------------------------------------------
+   13. 读屏播报（视觉上隐藏）
+   ------------------------------------------------------------ */
+
+.ai-pet-live {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ------------------------------------------------------------
+   14. 手机端（≤919px）：卡片 / 菜单变底部浮层
+   ------------------------------------------------------------ */
+
+@media (max-width: 919px) {
+  .ai-pet-card.is-sheet,
+  .ai-pet-menu.is-sheet {
+    position: fixed;
+    left: max(10px, env(safe-area-inset-left, 0px));
+    right: max(10px, env(safe-area-inset-right, 0px));
+    top: auto;
+    bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    max-width: none;
+    max-height: 60dvh;
+    border-radius: 20px;
+    transform: none;
+    transform-origin: bottom center;
+    animation: ai-pet-sheet-in 0.26s var(--ease, ease) both;
+  }
+
+  .ai-pet-card.is-sheet {
+    padding: 12px 14px 12px;
+  }
+
+  .ai-pet-menu.is-sheet {
+    padding: 6px 8px;
+  }
+
+  /* 触控目标 ≥ 44px（spec §9.2）：只放大交互控件，不改排版。 */
+  .ai-pet-round-btn {
+    width: 42px;
+    height: 42px;
+  }
+
+  .ai-pet-icon-btn {
+    width: 42px;
+    height: 42px;
+  }
+
+  .ai-pet-menu-item {
+    min-height: 44px;
+    font-size: 12.5px;
+  }
+
+  .ai-pet-grid-btn {
+    min-height: 50px;
+  }
+
+  .ai-pet-seg button {
+    min-width: 44px;
+    height: 32px;
+  }
+
+  .ai-pet-setting-row {
+    min-height: 44px;
+  }
+
+  .ai-pet-reply-actions button,
+  .ai-pet-setting-actions button {
+    min-height: 42px;
+  }
+
+  .ai-pet-reply-send {
+    min-width: 52px;
+  }
+
+  .ai-pet-skin {
+    height: 36px;
+  }
+
+  .ai-pet-clock {
+    font-size: 46px;
+  }
+
+  .ai-pet-notif {
+    width: min(300px, calc(100vw - 32px));
+  }
+}
+
+/* 软键盘弹出时淡出并禁用，别挡输入框（spec §9.1）。 */
+@media (max-width: 919px) {
+  :root[data-keyboard="open"] .ai-pet {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+/* ------------------------------------------------------------
+   15. 深色 / 低端机 / 减少动态效果
+   ------------------------------------------------------------ */
+
+:root[data-resolved-appearance="dark"] .ai-pet,
+:root[data-appearance="dark"] .ai-pet {
+  --pet-pop-bg: var(--material-thick, rgba(22, 22, 24, 0.92));
+  --pet-pop-line: rgba(255, 255, 255, 0.1);
+  --pet-pop-shadow: 0 12px 34px rgba(0, 0, 0, 0.48), 0 40px 90px rgba(0, 0, 0, 0.42);
+}
+
+:root[data-resolved-appearance="dark"] .ai-pet-hit,
+:root[data-appearance="dark"] .ai-pet-hit {
+  filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.5));
+}
+
+:root[data-resolved-appearance="dark"] .ai-pet-seg button[aria-pressed="true"],
+:root[data-appearance="dark"] .ai-pet-seg button[aria-pressed="true"] {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+/* 低端机：关掉最贵的模糊与投影（视线追踪在 JS 里也会关掉）。 */
+:root[data-perf="low"] .ai-pet-pop {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:root[data-perf="low"] .ai-pet-hit {
+  filter: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-pet-pop,
+  .ai-pet-badge,
+  .ai-pet-restore {
+    animation: none !important;
+  }
+
+  .ai-pet-hit,
+  .ai-pet-grid-btn,
+  .ai-pet-ai-btn {
+    transition: none;
+  }
+
+  .ai-pet-say-caret,
+  .ai-pet-thinking-dots i {
+    animation: none !important;
+  }
+}
+
+/* ------------------------------------------------------------
+   16. 关键帧
+   ------------------------------------------------------------ */
+
+@keyframes ai-pet-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes ai-pet-sheet-in {
+  /* 只缩放入场：底部浮层的 bottom 必须稳定，不能因为入场位移让
+     自动化 / 视觉检查在动画中途量到「压住标签栏」。 */
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ai-pet-notif-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ai-pet-badge-pop {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes ai-pet-restore-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+
+@keyframes ai-pet-caret {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes ai-pet-think {
+  0%,
+  80%,
+  100% {
+    opacity: 0.28;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
+/* ------------------------------------------------------------
+   17. 桌面自由漫游（spec §14.2）
+   ------------------------------------------------------------
+   只给 `.ai-pet-anchor` 的 left/top 加过渡，并且只在 .is-roaming 生效：
+   - 拖拽跟手时必须没有过渡（下面单独压掉）；
+   - 暂停 / 关闭漫游后控制器直接写 left/top，不会残留动画；
+   - 手机端 / 减少动态效果下不漫游，也不给过渡。 */
+
+.ai-pet.is-roaming .ai-pet-anchor {
+  transition:
+    left var(--pet-roam-duration, 1400ms) var(--ease, cubic-bezier(0.32, 0.72, 0, 1)),
+    top var(--pet-roam-duration, 1400ms) var(--ease, cubic-bezier(0.32, 0.72, 0, 1));
+  will-change: left, top;
+}
+
+.ai-pet.is-dragging .ai-pet-anchor,
+body.ai-pet-dragging .ai-pet-anchor {
+  transition: none !important;
+}
+
+@media (max-width: 919px) {
+  .ai-pet.is-roaming .ai-pet-anchor {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-pet.is-roaming .ai-pet-anchor {
+    transition: none;
+  }
+}
+
+
+/* ------------------------------------------------------------
+   18. 语音面板定位壳 / 设置入口（面板本体样式在 petVoice.css）
+   ------------------------------------------------------------ */
+
+/* 语音面板 59：低于卡片 60 —— 命令切出的时间卡/消息卡会叠在面板上方，
+   两个都在 DOM 里（verifier 会同时断言面板与时间卡存在）。
+   面板根 `.ai-pet-voice` 不自带 fixed，由这个 .ai-pet-pop 负责定位。 */
+.ai-pet-voice-pop {
+  z-index: 59;
+  width: max-content;
+  max-width: min(384px, calc(100vw - 24px));
+}
+
+/* 宠物设置卡里的「声音与音色」入口按钮。 */
+.ai-pet-setting-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  padding: 0 12px;
+  border-radius: 9px;
+  background: var(--fill-1, rgba(120, 120, 128, 0.08));
+  color: var(--pet-face);
+  font-size: 10.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ai-pet-setting-link:hover {
+  background: var(--fill-2, rgba(120, 120, 128, 0.12));
+}
+
+/* 语音说话时给宠物一点「在发声」的柔和光，表达在说话（不影响布局）。 */
+.ai-pet[data-voice="speaking"] .ai-pet-hit {
+  filter: drop-shadow(
+    0 10px 18px color-mix(in srgb, var(--pet-face, #6c5ce7) 32%, transparent)
+  );
+}
+
+
+/* ------------------------------------------------------------
+   19. 泡泡衣橱浮层（面板本体样式在 petWardrobe.css）
+   ------------------------------------------------------------ */
+
+/* 衣橱 660 宽：由 .ai-pet-pop 外壳负责 fixed 定位与夹边，这里只定层级/尺寸。
+   打开衣橱时控制器会关闭卡片/菜单/语音面板，避免浮层互相压住。 */
+.ai-pet-wardrobe-pop {
+  z-index: 61;
+  width: max-content;
+  max-width: min(684px, calc(100vw - 24px));
+}
+
+/* 快捷卡底部「衣橱」入口图标（复用 .ai-pet-icon-btn 的尺寸/悬停）。 */
+.ai-pet-wardrobe-entry-icon {
+  display: block;
+  font-size: 15px;
+  line-height: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-pet-wardrobe-pop {
+    animation: none;
+  }
+}
+
+/* 3D 骷髅桌宠启用时，隐藏 2D 小泡泡；设置里隐藏 3D 后会恢复。 */
+html[data-pet3d="on"] .ai-pet { display: none !important; }
+
+/* 3D 开启时隐藏 2D 小泡泡设置入口；关闭 3D 后自动恢复。 */
+html[data-pet3d="on"] .pet2d-settings { display: none !important; }

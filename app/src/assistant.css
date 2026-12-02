@@ -1,0 +1,380 @@
+/* ============================================================
+   文件传输助手（助手头像 / 上传说明卡 / 空状态提示）
+   Lead 在 main.tsx 最后引入，覆盖 styles.css / glass.css 里的旧规则。
+   设计契约见 dsh-scratchpad/design-avatars/DESIGN_CONTRACT.md
+
+   方向：Restrained Native —— 低饱和、纸感/玻璃感一致、hairline 描边，
+   强调色只出现在图标和数字上；说明卡从「一屏描边小方块」收成
+   「标题 → 限制 → 格式文本 → 脚注」的一条阅读线。
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   1. 助手头像：安静的「系统对象」，低饱和奶白青圆角方块
+   浅色 / 三套深色上下文（手动深色、跟随系统、固定深色皮肤）。
+   ------------------------------------------------------------ */
+
+.assistant-avatar {
+  /* 默认（浅色）：奶白青底 + 同色系深青图形 */
+  --aa-bg: linear-gradient(160deg, #f4fcfd 0%, #dff3f8 100%);
+  --aa-fg: #0f7e99;
+  --aa-edge: rgba(15, 126, 153, 0.18);
+  --aa-glow: rgba(255, 255, 255, 0.9);
+  --aa-shadow: 0 2px 8px rgba(15, 126, 153, 0.1);
+
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: 30%;
+  color: var(--aa-fg);
+  background: var(--aa-bg);
+  box-shadow:
+    inset 0 0 0 1px var(--aa-edge),
+    inset 0 1px 0 var(--aa-glow),
+    var(--aa-shadow);
+  user-select: none;
+}
+
+.assistant-avatar svg {
+  display: block;
+  width: 52%;
+  height: 52%;
+}
+
+.assistant-avatar:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 3px;
+}
+
+/* 深色：半透明青底让毛玻璃透出来，图形换成亮青色，不要外阴影 */
+:root[data-appearance="dark"] .assistant-avatar {
+  --aa-bg: linear-gradient(
+    160deg,
+    rgba(76, 200, 224, 0.22),
+    rgba(30, 110, 140, 0.14)
+  );
+  --aa-fg: #8be6f7;
+  --aa-edge: rgba(139, 230, 247, 0.2);
+  --aa-glow: rgba(255, 255, 255, 0.08);
+  --aa-shadow: 0 0 0 0 rgba(0, 0, 0, 0);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-appearance="light"]) .assistant-avatar {
+    --aa-bg: linear-gradient(
+      160deg,
+      rgba(76, 200, 224, 0.22),
+      rgba(30, 110, 140, 0.14)
+    );
+    --aa-fg: #8be6f7;
+    --aa-edge: rgba(139, 230, 247, 0.2);
+    --aa-glow: rgba(255, 255, 255, 0.08);
+    --aa-shadow: 0 0 0 0 rgba(0, 0, 0, 0);
+  }
+}
+
+/* 极夜：不写 data-appearance，但永远是深色 */
+:root[data-skin="midnight"] .assistant-avatar {
+  --aa-bg: linear-gradient(
+    160deg,
+    rgba(76, 200, 224, 0.22),
+    rgba(30, 110, 140, 0.14)
+  );
+  --aa-fg: #8be6f7;
+  --aa-edge: rgba(139, 230, 247, 0.2);
+  --aa-glow: rgba(255, 255, 255, 0.08);
+  --aa-shadow: 0 0 0 0 rgba(0, 0, 0, 0);
+}
+
+/* ------------------------------------------------------------
+   2. 上传说明卡：一张安静的欢迎卡
+   ------------------------------------------------------------ */
+
+.file-transfer-card {
+  width: min(600px, 100%);
+  margin: 4px auto 20px;
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm, 0 1px 2px rgba(16, 24, 40, 0.04));
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+/* 标题行：小号助手头像 + 名字 + 一句话说明 */
+.ft-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ft-head-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.ft-head-text strong {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.ft-head-text p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+/* 限制区：一整块浅填充容器，不再是 3 个各自描边的盒子 */
+.ft-limits {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 16px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--fill-1);
+}
+
+.ft-limit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.ft-limit > svg {
+  flex: 0 0 auto;
+  color: var(--teal);
+}
+
+.ft-limit > span {
+  min-width: 0;
+}
+
+.ft-limit b {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+
+/* 「不设上限」后面的小字补充：只受服务器磁盘剩余空间限制 */
+.ft-limit-sub {
+  display: block;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--muted) 82%, var(--ink));
+}
+
+/* 分片上传说明：整行小字，语气是注释而不是第三条限制 */
+.ft-note {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  font-size: 11.5px;
+  line-height: 1.55;
+  /* 11.5px 小字：和 --ink 混一点，深浅两套主题下都压到 4.5:1 以上。 */
+  color: color-mix(in srgb, var(--muted) 78%, var(--ink));
+}
+
+.ft-note > svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: color-mix(in srgb, var(--muted-2) 70%, var(--muted));
+}
+
+.ft-note > span {
+  min-width: 0;
+}
+
+/* 支持格式：6 行纯文本，格式之间只用「 · 」分隔 */
+.ft-formats {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ft-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 10px;
+  min-width: 0;
+}
+
+.ft-label {
+  font-size: 11px;
+  line-height: 1.65;
+  /* 11px 标签在樱花皮肤下 --muted 只有 4.43:1，混 10% ink 压到 4.9:1。 */
+  color: color-mix(in srgb, var(--muted) 90%, var(--ink));
+  letter-spacing: 0.04em;
+}
+
+.ft-items {
+  min-width: 0;
+  font-size: 11.5px;
+  line-height: 1.65;
+  color: color-mix(in srgb, var(--muted) 85%, var(--ink));
+  overflow-wrap: anywhere;
+}
+
+/* 脚注：不支持的格式（沿用旧的暖橙警示）+ 隐私说明 */
+.ft-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 2px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.ft-foot p {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.ft-foot svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+.ft-blocked {
+  color: color-mix(in srgb, var(--orange) 50%, var(--ink));
+}
+
+.ft-privacy {
+  color: color-mix(in srgb, var(--muted) 85%, var(--ink));
+}
+
+/* ------------------------------------------------------------
+   3. 窄屏：卡片占满消息区，限制区先两列后单列
+   ------------------------------------------------------------ */
+
+@media (max-width: 919px) {
+  .file-transfer-card {
+    width: 100%;
+    padding: 16px;
+  }
+}
+
+@media (max-width: 520px) {
+  .file-transfer-card {
+    padding: 14px;
+    border-radius: 16px;
+    gap: 12px;
+  }
+
+  .ft-head {
+    gap: 10px;
+  }
+
+  .ft-head-text strong {
+    font-size: 15px;
+  }
+
+  .ft-head-text p {
+    font-size: 12px;
+  }
+
+  .ft-limits {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 11px 12px;
+    border-radius: 12px;
+  }
+
+  .ft-limit {
+    font-size: 12px;
+  }
+
+  .ft-limit b {
+    font-size: 14px;
+  }
+
+  .ft-note {
+    font-size: 11px;
+  }
+
+  .ft-row {
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .ft-items {
+    font-size: 11px;
+  }
+}
+
+/* ------------------------------------------------------------
+   4. 空状态提示：安静的小胶囊（不是裸文字，也不是第二个描边框）
+   ------------------------------------------------------------ */
+
+.chat-day.assistant-empty {
+  margin: 2px 0 18px;
+  font-size: 11.5px;
+  letter-spacing: 0;
+}
+
+.chat-day.assistant-empty > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--fill-1);
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.4;
+  letter-spacing: 0;
+  vertical-align: middle;
+}
+
+.chat-day.assistant-empty svg {
+  flex: 0 0 auto;
+  color: var(--muted-2);
+}
+
+/* 毛玻璃：胶囊自己就是那层磨砂，别再叠 glass.css 的第二个框 */
+:root[data-skin="glass"] .chat-day.assistant-empty > span {
+  background: rgba(255, 255, 255, 0.5);
+  border: 1px solid var(--glass-edge-soft);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+:root[data-skin="glass"]:not([data-appearance="light"])
+  .chat-day.assistant-empty
+  > span,
+:root[data-skin="glass"][data-appearance="dark"]
+  .chat-day.assistant-empty
+  > span {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* 文件传输助手信息卡里的「选择文件」入口（手机端没有附件按钮时用） */
+.ft-pick-file {
+  width: 100%;
+  justify-content: center;
+  margin-top: 10px;
+  min-height: 38px;
+  font-size: 13px;
+}

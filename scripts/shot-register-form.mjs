@@ -1,0 +1,11 @@
+import { chromium } from "playwright";
+const browser = await chromium.launch({ headless: true });
+const page = await browser.newPage({ viewport: { width: 1440, height: 960 }, deviceScaleFactor: 2 });
+await page.goto("http://127.0.0.1:18888", { waitUntil: "networkidle" });
+await page.getByRole("button", { name: "注册新账号" }).click();
+await page.waitForTimeout(300);
+const box = await page.locator(".auth-card").boundingBox();
+const scroll = await page.evaluate(() => ({ h: document.documentElement.scrollHeight, wh: innerHeight }));
+await page.screenshot({ path: "shots/38-register-form.png" });
+console.log(JSON.stringify({ box, scroll }, null, 2));
+await browser.close();

@@ -1,0 +1,280 @@
+/* ============================================================
+   头像视觉系统（Lead 在 main.tsx 最后引入，覆盖此前所有头像样式）
+   低饱和 monogram + hairline 内描边；照片头像保持原样。
+   设计契约见 dsh-scratchpad/design-avatars/DESIGN_CONTRACT.md
+
+   结构：
+   1. 调色板：浅色 token + 8 个 tint 的绑定
+   2. 调色板：深色 token（手动深色 / 跟随系统 / 极夜皮肤，三套上下文）
+   3. 小头像 .avatar（底色、字色、hairline、照片内描边）
+   4. 头像大图预览 .avatar-preview-circle
+   5. 管理后台 / 登录页复用头像出口
+   ============================================================ */
+
+/* ---------- 1. 浅色调色板（默认 / data-appearance="light"） ---------- */
+
+:root {
+  --av-rose-bg: #fbe7ea;
+  --av-rose-fg: #a63a4e;
+  --av-indigo-bg: #e9e8f7;
+  --av-indigo-fg: #4e4b9b;
+  --av-violet-bg: #f2e6f8;
+  --av-violet-fg: #8442a6;
+  --av-teal-bg: #e1f1f4;
+  --av-teal-fg: #1f7181;
+  --av-amber-bg: #f9eedf;
+  --av-amber-fg: #8f5f16;
+  --av-blue-bg: #e4eefa;
+  --av-blue-fg: #2a5ea8;
+  --av-green-bg: #e4f2e7;
+  --av-green-fg: #2e6b40;
+  --av-slate-bg: #eaecf0;
+  --av-slate-fg: #555c67;
+
+  /* 统一的 hairline：浅色压一层很淡的黑描边，避免色纸底和卡片糊在一起。 */
+  --av-hairline: rgba(0, 0, 0, 0.07);
+}
+
+/* ---------- 2. 深色调色板 ---------- */
+
+/*
+ * 深色 token 用半透明底，让毛玻璃 / 深色卡片的层次透出来。
+ * 三套上下文都要覆盖：
+ *   a) <html data-appearance="dark">
+ *   b) 跟随系统深色（没有显式选浅色时）
+ *   c) 固定深色皮肤「极夜」（它不写 data-appearance，但永远是深色）
+ */
+
+:root[data-appearance="dark"] {
+  --av-rose-bg: rgba(255, 69, 97, 0.2);
+  --av-rose-fg: #ffa0ae;
+  --av-indigo-bg: rgba(94, 92, 230, 0.2);
+  --av-indigo-fg: #a8a6ff;
+  --av-violet-bg: rgba(175, 82, 222, 0.18);
+  --av-violet-fg: #d2a0f0;
+  --av-teal-bg: rgba(48, 176, 199, 0.18);
+  --av-teal-fg: #6fd6e8;
+  --av-amber-bg: rgba(255, 159, 10, 0.18);
+  --av-amber-fg: #ffc46b;
+  --av-blue-bg: rgba(10, 132, 255, 0.18);
+  --av-blue-fg: #7dbaff;
+  --av-green-bg: rgba(48, 209, 88, 0.16);
+  --av-green-fg: #6fe08e;
+  --av-slate-bg: rgba(235, 235, 245, 0.1);
+  --av-slate-fg: rgba(235, 235, 245, 0.72);
+
+  --av-hairline: rgba(255, 255, 255, 0.1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-appearance="light"]) {
+    --av-rose-bg: rgba(255, 69, 97, 0.2);
+    --av-rose-fg: #ffa0ae;
+    --av-indigo-bg: rgba(94, 92, 230, 0.2);
+    --av-indigo-fg: #a8a6ff;
+    --av-violet-bg: rgba(175, 82, 222, 0.18);
+    --av-violet-fg: #d2a0f0;
+    --av-teal-bg: rgba(48, 176, 199, 0.18);
+    --av-teal-fg: #6fd6e8;
+    --av-amber-bg: rgba(255, 159, 10, 0.18);
+    --av-amber-fg: #ffc46b;
+    --av-blue-bg: rgba(10, 132, 255, 0.18);
+    --av-blue-fg: #7dbaff;
+    --av-green-bg: rgba(48, 209, 88, 0.16);
+    --av-green-fg: #6fe08e;
+    --av-slate-bg: rgba(235, 235, 245, 0.1);
+    --av-slate-fg: rgba(235, 235, 245, 0.72);
+
+    --av-hairline: rgba(255, 255, 255, 0.1);
+  }
+}
+
+:root[data-skin="midnight"] {
+  --av-rose-bg: rgba(255, 69, 97, 0.2);
+  --av-rose-fg: #ffa0ae;
+  --av-indigo-bg: rgba(94, 92, 230, 0.2);
+  --av-indigo-fg: #a8a6ff;
+  --av-violet-bg: rgba(175, 82, 222, 0.18);
+  --av-violet-fg: #d2a0f0;
+  --av-teal-bg: rgba(48, 176, 199, 0.18);
+  --av-teal-fg: #6fd6e8;
+  --av-amber-bg: rgba(255, 159, 10, 0.18);
+  --av-amber-fg: #ffc46b;
+  --av-blue-bg: rgba(10, 132, 255, 0.18);
+  --av-blue-fg: #7dbaff;
+  --av-green-bg: rgba(48, 209, 88, 0.16);
+  --av-green-fg: #6fe08e;
+  --av-slate-bg: rgba(235, 235, 245, 0.1);
+  --av-slate-fg: rgba(235, 235, 245, 0.72);
+
+  --av-hairline: rgba(255, 255, 255, 0.1);
+}
+
+/*
+ * 固定深色 chrome：通话浮层 / 群通话浮层 / 头像大图预览不管当前外观
+ * 都是深色底（.call-overlay 固定 #121826，.avatar-preview 固定深色遮罩），
+ * 里面的头像固定用深色 tint——否则浅色外观下会是一张发白的 pastel 圆盘，
+ * 在暗底上很刺眼（对比度虽够，但和周围 chrome 不是一个语言）。
+ */
+.call-overlay,
+.group-call-overlay,
+.avatar-preview {
+  --av-rose-bg: rgba(255, 69, 97, 0.2);
+  --av-rose-fg: #ffa0ae;
+  --av-indigo-bg: rgba(94, 92, 230, 0.2);
+  --av-indigo-fg: #a8a6ff;
+  --av-violet-bg: rgba(175, 82, 222, 0.18);
+  --av-violet-fg: #d2a0f0;
+  --av-teal-bg: rgba(48, 176, 199, 0.18);
+  --av-teal-fg: #6fd6e8;
+  --av-amber-bg: rgba(255, 159, 10, 0.18);
+  --av-amber-fg: #ffc46b;
+  --av-blue-bg: rgba(10, 132, 255, 0.18);
+  --av-blue-fg: #7dbaff;
+  --av-green-bg: rgba(48, 209, 88, 0.16);
+  --av-green-fg: #6fe08e;
+  --av-slate-bg: rgba(235, 235, 245, 0.1);
+  --av-slate-fg: rgba(235, 235, 245, 0.72);
+
+  --av-hairline: rgba(255, 255, 255, 0.1);
+}
+
+/* tint → 当前外观下的色纸底 / 同色系深字。 */
+[data-tint="rose"] {
+  --av-bg: var(--av-rose-bg);
+  --av-fg: var(--av-rose-fg);
+}
+
+[data-tint="indigo"] {
+  --av-bg: var(--av-indigo-bg);
+  --av-fg: var(--av-indigo-fg);
+}
+
+[data-tint="violet"] {
+  --av-bg: var(--av-violet-bg);
+  --av-fg: var(--av-violet-fg);
+}
+
+[data-tint="teal"] {
+  --av-bg: var(--av-teal-bg);
+  --av-fg: var(--av-teal-fg);
+}
+
+[data-tint="amber"] {
+  --av-bg: var(--av-amber-bg);
+  --av-fg: var(--av-amber-fg);
+}
+
+[data-tint="blue"] {
+  --av-bg: var(--av-blue-bg);
+  --av-fg: var(--av-blue-fg);
+}
+
+[data-tint="green"] {
+  --av-bg: var(--av-green-bg);
+  --av-fg: var(--av-green-fg);
+}
+
+[data-tint="slate"] {
+  --av-bg: var(--av-slate-bg);
+  --av-fg: var(--av-slate-fg);
+}
+
+/* ---------- 3. 小头像 ---------- */
+
+/*
+ * 底色 / 字色都来自 tint token；行内只留 width / height / fontSize。
+ * 注意：不要给 .avatar 加 overflow: hidden —— 心情标签和在线绿点都是
+ * 绝对定位在框外的子元素（预览圆盘另有一套 15% 内缩的点位），
+ * 裁圆交给图片自己的 border-radius 就够。
+ *
+ * 用重复类名 .avatar.avatar 提高优先级：.avatar 本身是 <span>，
+ * 有些容器会给后代 span 统一设置样式（例如 .call-peer span、.settings-profile
+ * span 的副标题色/display），会把 monogram 的字色和居中抢走。这里把头像
+ * 自己的语气抢回来，不用 !important。
+ */
+.avatar.avatar {
+  display: inline-grid;
+  place-items: center;
+  background: var(--av-bg, var(--fill-2));
+  color: var(--av-fg, var(--ink-soft));
+  box-shadow: none;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* 统一 hairline：内描边放 ::before（::after 留给情侣 ring）。 */
+.avatar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--av-hairline);
+  pointer-events: none;
+}
+
+/* 照片头像：裁剪用图片自己的圆角，hairline 始终压在照片之上。 */
+.avatar > img {
+  position: relative;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+/* 层级：照片 < hairline < 在线绿点 < 心情标签。
+   绿点位置/尺寸/颜色仍由 apple.css 决定；心情标签位置由 styles.css 决定。 */
+.avatar .online-dot {
+  z-index: 2;
+}
+
+.avatar .avatar-mood {
+  z-index: 3;
+}
+
+/* 通话浮层头部把头像放在 .call-peer / .group-call-title 里，这两处有
+   「后代 span」的副标题样式（display:block、白色字、margin-top:2px），
+   会把 monogram 顶偏；单独把头像复位。 */
+.call-peer .avatar,
+.group-call-title .avatar {
+  margin-top: 0;
+}
+
+/* ---------- 4. 头像大图预览 ---------- */
+
+.avatar-preview-circle {
+  background: var(--av-bg, var(--fill-2));
+  color: var(--av-fg, var(--ink-soft));
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* 照片头像仍然整屏显示原图（圆形裁切/绿点内缩沿用 styles.css 里的预览规则）。 */
+
+/* ---------- 5. 其它复用头像的出口 ---------- */
+
+/* 管理后台：用户列表 / 用户统计「最近加入」的小圆盘。 */
+.admin-users-avatar[data-tint],
+.admin-dash-avatar[data-tint] {
+  background: var(--av-bg);
+  color: var(--av-fg);
+}
+
+/* 登录页演示账号头像：和站内同一套 tint + hairline。 */
+.demo-avatar[data-tint] {
+  position: relative;
+  background: var(--av-bg);
+  color: var(--av-fg);
+}
+
+.demo-avatar[data-tint]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--av-hairline);
+  pointer-events: none;
+}

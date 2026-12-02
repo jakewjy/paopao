@@ -1,0 +1,2796 @@
+/* ============================================================
+   泡泡 · 桌面端「Apple 原生从容」收口层
+   ------------------------------------------------------------
+   1. 桌面窗口：去掉「网页浮卡」——四周留白 / 大圆角 / 大阴影，
+      让 App 直接铺满窗口，读起来像 macOS App，而不是网页里的卡片；
+   2. 桌面快捷栏：朋友圈 / 附近 / 小程序 / 心情 的彩色图标块改成单色
+      线性图标，只用选中态给一点强调色（和第一轮设计提案一致）；
+   3. 登录页：去掉粉蓝渐变光斑、把右侧浮动卡片变成整面表单面板，
+      去掉 WELCOME BACK 眉标，三个彩色功能图标统一成中性；
+   4. 只做视觉收口，不改布局结构、不改交互、不动业务逻辑。
+   加载顺序：放在所有主题 / 皮肤 / 设备层之后（main.tsx 末尾）。
+   ============================================================ */
+
+/* ---------------- 1. 桌面窗口：原生铺满 ---------------- */
+
+@media (min-width: 920px) {
+  .app-shell {
+    width: 100%;
+    height: 100dvh;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+
+/* ---------------- 2. 桌面快捷栏：单色图标 ---------------- */
+
+.sidebar-dock .discover-icon,
+.sidebar-dock .discover-icon.nearby,
+.sidebar-dock .discover-icon.admin,
+.sidebar-dock .discover-icon.mini {
+  background: transparent;
+  color: var(--muted);
+}
+
+.sidebar-dock .discover-link:hover .discover-icon,
+.sidebar-dock .discover-icon:hover {
+  background: var(--fill-1);
+  color: var(--ink);
+}
+
+.sidebar-dock .discover-link.active .discover-icon {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+
+/* 心情的 emoji 属于内容，不强行改成单色，只把底座收干净 */
+.sidebar-dock .mood-entry-emoji {
+  background: transparent;
+}
+
+.sidebar-dock .mood-entry:hover .mood-entry-emoji {
+  background: var(--fill-1);
+}
+
+.sidebar-dock .mood-entry.active .mood-entry-emoji {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+/* ---------------- 3. 登录页：一面表单，不做海报 ---------------- */
+
+.auth-shell {
+  background: var(--paper);
+}
+
+/* 去掉品牌区里两团彩色的装饰圆 */
+.auth-brand::before,
+.auth-brand::after {
+  display: none;
+}
+
+/* 右栏成为整面表单面板，而不是浮在背景上的卡片 */
+.auth-panel {
+  background: var(--surface);
+  border-left: 1px solid var(--line);
+}
+
+@media (min-width: 920px) {
+  .auth-panel {
+    justify-content: center;
+  }
+}
+
+.auth-card {
+  width: min(384px, 100%);
+  margin: 0 auto;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+/* 去掉卡片上的 WELCOME BACK 眉标，标题直接承接内容 */
+.auth-card > .eyebrow,
+.auth-card .eyebrow {
+  display: none;
+}
+
+.auth-card h2 {
+  margin-top: 0;
+}
+
+/* 三个功能介绍的彩色图标块 → 中性线性 */
+.point-icon,
+.auth-points li:nth-child(2) .point-icon,
+.auth-points li:nth-child(3) .point-icon {
+  background: var(--fill-1);
+  color: var(--muted);
+}
+
+/* 引用块压平，只留一条 hairline，不再像一张浮起来的卡片 */
+.auth-quote {
+  background: transparent;
+  border-color: var(--line);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* 深色 / 跟随系统：面板和品牌区用同一套深色表面 */
+:root[data-appearance="dark"] .auth-panel {
+  background: var(--surface);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-appearance="light"]) .auth-panel {
+    background: var(--surface);
+  }
+}
+
+/* ============================================================
+   4. 提案 token（对照 design-proposal/shots/proposal-chat-light.png / -dark.png）
+   ------------------------------------------------------------
+   中性底 + 单一强调色 + 玫瑰只做签名。
+   只新增一组 --rn-* 局部 token，不改 theme.css 的既有值，
+   主题皮肤（玻璃 / 纸感 / 极夜 …）仍然生效。
+   ============================================================ */
+
+:root {
+  --rn-accent: #0a72e8;
+  --rn-accent-ink: #0a5fc4;
+  --rn-bubble-in: #f1f1f4;
+  --rn-rail: #f7f8fa;
+  --rn-rail-tint: rgba(176, 74, 95, 0.055);
+  --rn-selected: rgba(10, 114, 232, 0.075);
+  --rn-rose: #b04a5f;
+}
+
+:root[data-appearance="dark"] {
+  --rn-accent: #7fa9f2;
+  --rn-accent-ink: #a8c4f8;
+  --rn-bubble-in: #222124;
+  --rn-rail: #1e1e20;
+  --rn-rail-tint: rgba(255, 255, 255, 0.03);
+  --rn-selected: rgba(255, 255, 255, 0.10);
+  --rn-rose: #c07d8c;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-appearance="light"]) {
+    --rn-accent: #7fa9f2;
+    --rn-accent-ink: #a8c4f8;
+    --rn-bubble-in: #222124;
+    --rn-rail: #1e1e20;
+    --rn-rail-tint: rgba(255, 255, 255, 0.03);
+    --rn-selected: rgba(255, 255, 255, 0.10);
+    --rn-rose: #c07d8c;
+  }
+}
+
+/* ============================================================
+   5. 三栏统一 52px 工具条
+   ------------------------------------------------------------
+   注意：这里曾经为了「像 macOS 原生窗口」在 Web / PWA 版左上角用伪元素
+   画三颗装饰性窗口按钮（红黄绿），Electron 版也重复画了一份；但它们没有
+   任何点击行为（pointer-events: none），网页版点不了、桌面版又和系统原生
+   标题栏按钮重复。2026-11-11 按用户反馈全部删除，左栏不再预留 78px。
+   ============================================================ */
+
+@media (min-width: 920px) {
+  .sidebar-head,
+  .chat-head,
+  .couple-panel-head {
+    height: 52px;
+    min-height: 52px;
+    padding-top: 0;
+    padding-bottom: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .sidebar-head {
+    /* 假交通灯删除后不再预留 78px；右侧动作按钮的包含块是 .sidebar-full
+       （它有 transform，天然形成包含块），这里不需要 position。 */
+    padding-left: 16px;
+    padding-right: 8px;
+  }
+
+  /* 工具条不再是浮起来的毛玻璃条，而是一条实色 hairline 栏 */
+  .chat-head {
+    background: var(--bg);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .couple-panel-head {
+    background: transparent;
+    padding: 0 18px;
+  }
+}
+
+/* ============================================================
+   6. 左栏：搜索在前、标题在后；会话行 58px；快捷栏收成竖排行
+   ============================================================ */
+
+@media (min-width: 920px) {
+  .sidebar-page {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .sidebar-page > .search-box {
+    order: 1;
+  }
+
+  .sidebar-page > .sidebar-title-row {
+    order: 2;
+  }
+
+  .sidebar-page > .conversation-list {
+    order: 3;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .sidebar-head .brand-name {
+    font-size: 14.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .conversation {
+    height: 58px;
+    min-height: 58px;
+    padding: 0 10px;
+    border-radius: 10px;
+    gap: 11px;
+  }
+
+  .conversation.active {
+    background: var(--rn-selected);
+  }
+
+  .conversation .conversation-name,
+  .conversation .name {
+    font-size: 13px;
+    font-weight: 590;
+    letter-spacing: -0.005em;
+  }
+
+  .conversation time,
+  .conversation .conversation-time {
+    font-size: 10.5px;
+    color: var(--muted-3, var(--muted-2));
+  }
+
+  /* 底部快捷栏：从「五格图标」变成提案里的竖排行，行高 36，右侧 chevron */
+  .sidebar-foot.sidebar-dock {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 1px;
+    padding: 8px;
+  }
+
+  .sidebar-dock .discover-link,
+  .sidebar-dock .mood-entry {
+    flex: 0 0 auto;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    height: 36px;
+    min-height: 36px;
+    padding: 0 10px 0 6px;
+    border-radius: 8px;
+  }
+
+  .sidebar-dock .discover-icon {
+    width: 22px;
+    height: 22px;
+    background: transparent;
+  }
+
+  .sidebar-dock .discover-icon svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .sidebar-dock .discover-label {
+    flex: 1;
+    text-align: left;
+    font-size: 12.5px;
+    font-weight: 400;
+    color: var(--ink-2, var(--ink));
+    letter-spacing: -0.005em;
+  }
+
+  .sidebar-dock .discover-badge {
+    margin-left: 0;
+  }
+
+  .sidebar-dock .discover-link::after {
+    content: "";
+    width: 12px;
+    height: 12px;
+    flex: none;
+    background: currentColor;
+    opacity: 0.32;
+    -webkit-mask: var(--rn-chevron) center / contain no-repeat;
+    mask: var(--rn-chevron) center / contain no-repeat;
+  }
+
+  .sidebar-dock .mood-entry .mood-entry-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .sidebar-dock .mood-entry .mood-entry-text b {
+    font-size: 12.5px;
+    font-weight: 400;
+    color: var(--ink-2, var(--ink));
+  }
+
+  .sidebar-dock .mood-entry .mood-entry-text small {
+    font-size: 10.5px;
+    color: var(--muted-3, var(--muted-2));
+    text-align: right;
+  }
+
+  .sidebar-dock .mood-entry-emoji {
+    width: 22px;
+    font-size: 14px;
+    text-align: center;
+  }
+
+  /* 「我」：从图标格变成一行（头像 + 名字 + 在线 + 设置） */
+  .sidebar-dock .me-button.dock-me {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 9px;
+    width: 100%;
+    min-width: 0;
+    height: 46px;
+    padding: 0 10px;
+    margin-top: 6px;
+    border-top: 1px solid var(--line);
+    border-radius: 0 0 8px 8px;
+  }
+
+  .sidebar-dock .me-button.dock-me .avatar {
+    width: 26px;
+    height: 26px;
+    font-size: 11px;
+  }
+
+  .sidebar-dock .me-button.dock-me .me-meta {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .sidebar-dock .me-button.dock-me > svg {
+    display: block;
+    width: 15px;
+    height: 15px;
+    margin-left: auto;
+    color: var(--muted-2);
+  }
+}
+
+:root {
+  --rn-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E");
+}
+
+/* ============================================================
+   7. 中间聊天区：实色蓝气泡 + 时间戳内嵌 + 中性横幅 + 44px 输入条
+   ============================================================ */
+
+/* 情侣模式不再整块玫红：自己的气泡统一系统蓝，玫瑰只留给心形 / 主题点 / 纪念日。
+   关系模式 2.0 的「专属配色」例外：关系会话优先用 --chat-own-bubble（当前主题色），
+   没有这个变量时才是系统蓝。 */
+:root:not([data-bskin]) .chat .message-row.own .message-bubble {
+  background: var(--chat-own-bubble, var(--rn-accent));
+  color: var(--chat-own-bubble-ink, #fff);
+  box-shadow: none;
+}
+
+:root:not([data-bskin]) .chat.is-couple .message-row.own .message-bubble.bubble-art,
+:root:not([data-bskin]) .chat.is-relationship .message-row.own .message-bubble.bubble-art {
+  background: var(--chat-own-bubble, var(--rn-accent));
+  background-image: none;
+  color: var(--chat-own-bubble-ink, #fff);
+}
+
+:root:not([data-bskin]) .chat .message-row.other .message-bubble {
+  background: var(--rn-bubble-in);
+  color: var(--ink);
+}
+
+/* 气泡尺寸按提案：17px 圆角、尾巴一侧 6px、7/12 内边距 */
+.message-bubble {
+  border-radius: 17px;
+  padding: 7px 12px;
+  border: 0;
+  box-shadow: none;
+}
+
+.message-row.other .message-bubble {
+  border-radius: 17px 17px 17px 6px;
+}
+
+.message-row.own .message-bubble {
+  border-radius: 17px 17px 6px 17px;
+}
+
+.message-text {
+  font-size: 14px;
+  line-height: 1.55;
+  letter-spacing: 0.002em;
+}
+
+/* 时间戳收进气泡右下角（9.5px），不再单独一行 */
+.message-bubble:has(> .message-text) {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: 100%;
+}
+
+.message-bubble:has(> .message-text) .message-text {
+  min-width: 0;
+}
+
+.message-bubble time {
+  font-size: 9.5px;
+  line-height: 1;
+  opacity: 1;
+  margin: 0;
+  padding-bottom: 1px;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex: none;
+}
+
+.message-row.other .message-bubble time {
+  color: var(--muted-2);
+  opacity: 0.9;
+}
+
+.message-row.own .message-bubble time {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+/* 连续消息之间留出可辨认的间距：同人 10px，换人 16px。
+ *
+ * 2026-11-11 修：原来的 `.message-row + .message-row { margin-top: 3px }` 是死规则——
+ * 真实 DOM 是 `.message-scroll > div.message-unit > .message-row`，每条消息外面还有一层
+ * 包日期分隔的 div，`.message-row` 之间永远不是兄弟节点。实测连发 3 条的相邻间距是 **0px**
+ * （气泡直接贴在一起），用户反馈「连着发送消息，之间要隔一段距离」。
+ * 现在间距落在包裹层 `.message-unit` 上，换人时用 `:has()` 保留原来的层级差。
+ *
+ * 2026-11-13 修：11-11 晚加的多选功能在 `.message-unit` 和 `.message-row` 之间插入了
+ * `.message-select-wrap`（ChatView.tsx），原来 `:has(> .message-row.own)` 的直接子选择器
+ * 全部失配，换人 16px 退化回 10px。改用后代查询（每条 unit 内只有一条消息，不会误判）。
+ */
+.message-row {
+  margin: 0;
+}
+
+.message-unit + .message-unit {
+  margin-top: 10px;
+}
+
+.message-unit:has(.message-row.own) + .message-unit:has(.message-row.other),
+.message-unit:has(.message-row.other) + .message-unit:has(.message-row.own) {
+  margin-top: 16px;
+}
+
+/* 「正在输入」直接挂在滚动容器里（没有 .message-unit 包裹），也留同样的间距 */
+.message-unit + .message-row {
+  margin-top: 10px;
+}
+
+/* 「已读」只留一处，字号压到 9.5 */
+.message-status {
+  font-size: 9.5px;
+  letter-spacing: 0.01em;
+  margin: 4px 5px 0;
+  color: var(--muted-2);
+}
+
+.message-status.read {
+  color: var(--rn-accent-ink);
+  opacity: 0.75;
+}
+
+/* 已读回执横幅：粉底 → 一条中性 hairline 提示，不抢视线 */
+.read-banner {
+  background: transparent;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted-2);
+  font-size: 10.5px;
+  padding: 5px 14px;
+  letter-spacing: 0.01em;
+}
+
+/* 聊天头部信息按提案字阶 */
+.chat-head .avatar {
+  width: 28px;
+  height: 28px;
+  font-size: 11.5px;
+}
+
+.chat-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.chat-sub {
+  font-size: 11px;
+  color: var(--muted-2);
+}
+
+/* 输入条：44px 胶囊 + 实色 hairline + 30px 蓝色发送键 */
+.composer-wrap {
+  padding: 8px 24px 12px;
+}
+
+.composer {
+  /* 高度跟随 textarea 自动增高：写死 44px 时多行输入会溢出胶囊、压住聊天记录。 */
+  height: auto;
+  min-height: 44px;
+  border-radius: 22px;
+  background: var(--surface-2, var(--fill-1));
+  border: 1px solid var(--line);
+  box-shadow: inset 0 1px 2px rgba(16, 24, 40, 0.03);
+}
+
+.composer .icon-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: var(--muted);
+}
+
+.composer .send-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #2c8bf0 0%, #0a6ad8 100%);
+  box-shadow:
+    0 1px 2px rgba(10, 106, 216, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+/* 空输入时发送键必须看起来「不可点」：native 的渐变会盖掉 apple.css 的 :disabled 中性色，
+   导致禁用态和可用态一模一样（点了没反应会以为卡住）。 */
+.composer .send-btn:disabled {
+  background: var(--fill-3);
+  color: var(--muted);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.composer-hint {
+  font-size: 10px;
+  color: var(--muted-3, var(--muted-2));
+  padding: 7px 6px 0;
+}
+
+/* 日期分隔：10.5px、字距 .03em、上下留白 */
+.date-separator,
+.chat-day {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--muted-2);
+  letter-spacing: 0.03em;
+  margin: 16px 0 12px;
+}
+
+/* ============================================================
+   8. 右栏「我们的空间」：粉色卡片堆 → macOS 检查器式分组
+   ============================================================ */
+
+@media (min-width: 920px) {
+  .couple-panel {
+    padding: 0;
+    gap: 0;
+    background: var(--rn-rail);
+    border-left: 1px solid var(--line);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* 只留 2% 色相的极淡玫瑰底，不再做粉色卡片 */
+  .couple-panel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, var(--rn-rail-tint) 0%, transparent 34%);
+    pointer-events: none;
+  }
+
+  .couple-panel > * {
+    position: relative;
+  }
+
+  .couple-panel-inner {
+    padding: 18px 18px 14px;
+    gap: 0;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .couple-panel-head h2 {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  /* 情侣头部：无卡片、无光晕，头像叠放 + 大数字 */
+  .couple-hero,
+  .couple-hero.glow-module {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 2px 0 22px;
+    margin: 0;
+  }
+
+  .couple-hero.glow-module::before,
+  .couple-hero.glow-module::after {
+    display: none;
+  }
+
+  .couple-days {
+    margin-top: 10px;
+  }
+
+  .days-number {
+    font-size: 50px;
+    font-weight: 600;
+    line-height: 0.95;
+    letter-spacing: -0.045em;
+    color: var(--ink);
+  }
+
+  .days-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted-2);
+    margin-top: 0;
+  }
+
+  .couple-since {
+    font-size: 10.5px;
+    color: var(--muted-3, var(--muted-2));
+    margin-top: 5px;
+  }
+
+  /* 每个分组之间只有一条 hairline */
+  .panel-card {
+    background: transparent;
+    border: 0;
+    border-top: 1px solid var(--line);
+    border-radius: 0;
+    padding: 17px 0 16px;
+    box-shadow: none;
+    gap: 9px;
+  }
+
+  .panel-card.quiet {
+    background: transparent;
+    border: 0;
+    border-top: 1px solid var(--line);
+    border-radius: 0;
+    padding: 17px 0 16px;
+  }
+
+  /* 提案里的分组没有彩色图标块 */
+  .panel-icon {
+    display: none;
+  }
+
+  .panel-card-title {
+    gap: 0;
+  }
+
+  .panel-card-title b {
+    font-size: 12.5px;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+  }
+
+  .panel-card-title small {
+    font-size: 10.5px;
+    color: var(--muted-2);
+    line-height: 1.45;
+  }
+
+  .panel-note {
+    font-size: 10.5px;
+    line-height: 1.55;
+    color: var(--muted-2);
+    margin-top: 0;
+  }
+
+  /* 主题色点：22px 圆点 + 10px 标签，选中项描边而不是玫瑰粉块 */
+  .theme-row {
+    gap: 10px;
+  }
+
+  .theme-swatch {
+    padding: 4px 0 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .theme-swatch i {
+    width: 22px;
+    height: 22px;
+    box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.1);
+  }
+
+  .theme-swatch.active i {
+    box-shadow:
+      inset 0 0 0 0.5px rgba(0, 0, 0, 0.1),
+      0 0 0 2px var(--rn-rail),
+      0 0 0 3px var(--line-strong, var(--line));
+  }
+
+  .theme-swatch span {
+    font-size: 10px;
+    color: var(--muted-2);
+  }
+
+  .theme-swatch.active span {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  /* 纪念日：34px hairline 行 */
+  .date-input,
+  .anniv {
+    height: 34px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    font-size: 12px;
+    padding: 0 10px;
+  }
+
+  /* 解除绑定：底部一行小字，不做按钮 */
+  .unbind-btn {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    font-size: 11px;
+    color: var(--muted-2);
+    padding: 12px 0 6px;
+  }
+
+  .unbind-btn:hover {
+    background: transparent;
+    color: var(--muted);
+  }
+}
+
+/* ============================================================
+   9. 压过 relationship.css / device.css 的既有强调色（提案：中性 + 单一蓝）
+   ============================================================ */
+
+@media (min-width: 920px) {
+  /* 右栏头部不重复眉标 */
+  .couple-panel.relationship-panel .couple-panel-head .eyebrow {
+    display: none;
+  }
+
+  /* 情侣头部：去掉模式色光晕卡片，回到中性底 */
+  .couple-panel.relationship-panel .couple-hero,
+  .couple-panel.relationship-panel .couple-hero.group-hero {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .couple-panel.relationship-panel .couple-avatars .avatar-ring::after {
+    border-color: var(--line-strong, var(--line));
+  }
+
+  .couple-panel.relationship-panel .couple-heart {
+    background: var(--rn-rail);
+    border-color: var(--line);
+    box-shadow: 0 0 0 1px var(--line);
+    color: var(--rn-rose);
+  }
+
+  /* 541 天：数字是墨色，不上玫瑰 / 模式色 */
+  .couple-panel.relationship-panel .days-number {
+    color: var(--ink);
+  }
+
+  /* 主题色点：只留圆点 + 标签，选中项用 hairline 环，不做粉块 */
+  .couple-panel.relationship-panel .theme-swatch,
+  .couple-panel.relationship-panel .theme-swatch:hover,
+  .couple-panel.relationship-panel .theme-swatch.active {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 4px 0 0;
+  }
+
+  .couple-panel.relationship-panel .theme-swatch i {
+    background: var(--swatch);
+    width: 22px;
+    height: 22px;
+    box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.1);
+  }
+
+  .couple-panel.relationship-panel .theme-swatch.active i {
+    box-shadow:
+      inset 0 0 0 0.5px rgba(0, 0, 0, 0.1),
+      0 0 0 2px var(--rn-rail),
+      0 0 0 3px var(--line-strong, var(--line));
+  }
+
+  /* 开关：跟强调色走（浅色系统蓝，深色是柔和蓝，不再用一段高饱和硬编码渐变） */
+  .couple-panel.relationship-panel .switch input:checked + span {
+    background: linear-gradient(180deg, var(--blue-hover) 0%, var(--blue) 100%);
+  }
+
+  /* 已读 banner：中性 hairline，不刷模式色底 */
+  .chat.is-relationship .read-banner,
+  :root[data-skin="glass"] .chat.is-relationship .read-banner {
+    color: var(--muted-2);
+    background: transparent;
+    border-bottom-color: var(--line);
+  }
+
+  /* 快捷栏「心情」：文案回到行内（device.css 在桌面把它做成了屏幕阅读器专用） */
+  .sidebar-dock .mood-entry-text {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+  }
+
+  /* 文件传输助手头像：从青绿渐变方块收回成中性灰 */
+  .sidebar-dock .assistant-avatar,
+  .conversation .assistant-avatar {
+    --aa-bg: var(--fill-1);
+    --aa-fg: var(--muted);
+    --aa-edge: var(--line);
+    --aa-glow: transparent;
+    --aa-shadow: none;
+  }
+}
+
+/* 消息区贴底：对话少时也从底部往上排（和提案一致） */
+.message-scroll {
+  display: flex;
+  flex-direction: column;
+}
+
+.message-scroll > :first-child {
+  margin-top: auto;
+}
+
+/* ============================================================
+   10. 左栏字阶 / 圆角 / 间距按提案收口（22 / 13 / 11.5 / 10.5）
+   ============================================================ */
+
+@media (min-width: 920px) {
+  .sidebar-title-row h2 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+  }
+
+  .search-box {
+    min-height: 32px;
+    border-radius: 8px;
+    padding: 0 9px;
+    font-size: 12.5px;
+    background: var(--fill-1);
+  }
+
+  .conversation-preview {
+    font-size: 11.5px;
+  }
+
+  /* 未读角标：红色大圆点 → 系统蓝小胶囊 */
+  .sidebar-dock .discover-badge {
+    min-width: 15px;
+    height: 15px;
+    padding: 0 4px;
+    font-size: 9.5px;
+    font-weight: 600;
+    background: var(--rn-accent);
+    color: #fff;
+    box-shadow: none;
+  }
+
+  /* 心情行：主文案不换行，副文案单行截断 */
+  .sidebar-dock .mood-entry .mood-entry-text b {
+    white-space: nowrap;
+  }
+
+  .sidebar-dock .mood-entry .mood-entry-text small {
+    max-width: 104px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* 解除情侣绑定：像检查器底部的一行操作，而不是一颗按钮 */
+  .couple-panel .unbind-btn {
+    width: 100%;
+    margin: 14px 0 0;
+    padding: 14px 0 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    font-size: 11px;
+    color: var(--muted-2);
+    text-align: center;
+  }
+
+  .couple-panel .unbind-btn:hover {
+    background: transparent;
+    color: var(--muted);
+  }
+}
+
+/* ============================================================
+   11. 收尾：快捷栏心情行只留一行字；登录页引用块 / 中性图标
+   ============================================================ */
+
+@media (min-width: 920px) {
+  /* 快捷栏里的「心情」和其它三项保持同样的行节奏：图标 + 标签 + chevron，
+     长描述只在手机端出现，桌面端不再挤成两行。 */
+  .sidebar-dock .mood-entry .mood-entry-text {
+    display: none;
+  }
+
+  .sidebar-dock .mood-entry .discover-label {
+    flex: 1;
+    text-align: left;
+  }
+
+  .sidebar-dock .mood-entry::after {
+    content: "";
+    width: 12px;
+    height: 12px;
+    flex: none;
+    background: currentColor;
+    opacity: 0.32;
+    -webkit-mask: var(--rn-chevron) center / contain no-repeat;
+    mask: var(--rn-chevron) center / contain no-repeat;
+  }
+
+  .sidebar-dock .me-button.dock-me .me-meta b {
+    font-size: 12.5px;
+    font-weight: 590;
+  }
+
+  .sidebar-dock .me-button.dock-me .me-meta small {
+    font-size: 10.5px;
+    color: var(--muted-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/* 登录页：以前在品牌区左上角画过三颗装饰性窗口按钮，2026-11-11 一并删除 */
+@media (min-width: 920px) {
+  /* 三个功能介绍：去掉底座方块，只留一条中性线性图标 */
+  .auth-points .point-icon,
+  .auth-points li:nth-child(2) .point-icon,
+  .auth-points li:nth-child(3) .point-icon {
+    background: transparent;
+    color: var(--muted-2);
+    width: auto;
+    height: auto;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  /* 引用块：从「卡片」改成左侧一条细线 */
+  .auth-quote {
+    background: transparent;
+    border: 0;
+    border-left: 2px solid color-mix(in srgb, var(--rn-rose) 55%, transparent);
+    border-radius: 0;
+    padding: 2px 0 2px 14px;
+    box-shadow: none;
+  }
+}
+
+/* 移动端同样保持中性：已读回执横幅不再刷玫红底 */
+.chat.is-relationship .read-banner,
+:root[data-skin="glass"] .chat.is-relationship .read-banner {
+  color: var(--muted-2);
+  background: transparent;
+  border-bottom-color: var(--line);
+}
+
+/* 设置弹窗里的分组图标：彩色底 → 中性 hairline 方块 */
+.settings-icon {
+  background: var(--fill-1);
+  color: var(--muted);
+  box-shadow: none;
+}
+
+/* ============================================================
+   12. 按参考稿逐处对齐（2026-11-11 第二轮）
+   ------------------------------------------------------------
+   对照 design-proposal/shots/proposal-chat-light.png：
+   品牌标、窗口工具条、聊天头、消息区、输入条、右栏逐项收敛。
+   ============================================================ */
+
+:root {
+  --rn-bubble-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4.6 4h14.8A1.6 1.6 0 0 1 21 5.6v9.3a1.6 1.6 0 0 1-1.6 1.6H9.2L4.4 20.4a.5.5 0 0 1-.8-.4V5.6A1.6 1.6 0 0 1 4.6 4Z'/%3E%3C/svg%3E");
+  --rn-heart-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 20.4 4.6 13a4.9 4.9 0 0 1 6.9-6.9l.5.5.5-.5A4.9 4.9 0 0 1 19.4 13L12 20.4Z'/%3E%3C/svg%3E");
+  --rn-arrow-up-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 19V5M6 11l6-6 6 6'/%3E%3C/svg%3E");
+}
+
+/* ---------- 12.1 品牌标：两个空心圆 → 玫红圆角方块 + 白气泡 ---------- */
+
+.brand-mark,
+.brand-mark.large {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  display: inline-grid;
+  place-items: center;
+  background: linear-gradient(158deg, #d64c6e 0%, #b04a5f 100%);
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.08);
+}
+
+.brand-mark.large {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+}
+
+.brand-mark i {
+  display: none;
+}
+
+.brand-mark::after {
+  content: "";
+  width: 12px;
+  height: 12px;
+  background: #fff;
+  -webkit-mask: var(--rn-bubble-svg) center / contain no-repeat;
+  mask: var(--rn-bubble-svg) center / contain no-repeat;
+}
+
+.brand-mark.large::after {
+  width: 16px;
+  height: 16px;
+}
+
+/* ---------- 12.2 窗口工具条：动作按钮搬进顶栏，「消息」标题只留字数 ---------- */
+
+@media (min-width: 920px) {
+  .sidebar {
+    position: relative;
+  }
+
+  /* 已连接状态在提案里没有，收进顶栏右端只剩折叠按钮 */
+  .sidebar-head .connection {
+    display: none;
+  }
+
+  /* 铃铛 / 发起群聊 / 加好友 → 顶栏右侧 */
+  .sidebar-head-actions {
+    position: absolute;
+    top: 0;
+    right: 42px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    z-index: 3;
+  }
+
+  .sidebar-head-actions .icon-btn {
+    width: 28px;
+    height: 28px;
+    color: var(--muted);
+  }
+
+  /* 键盘快捷键帮助留在「设置」里，标题行不再挂 ? */
+  .sidebar-head-actions .shortcut-help-toggle {
+    display: none;
+  }
+
+  .sidebar-head .sidebar-toggle-btn {
+    margin-left: 6px;
+    color: var(--muted-2);
+  }
+
+  .sidebar-unread-total {
+    margin-left: 7px;
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--muted-2);
+  }
+
+  .sidebar-title-row {
+    padding: 4px 4px 2px;
+  }
+
+  /* 会话行：头像 34、名字 13、预览 11.5、时间 10.5（提案值） */
+  .conversation .conversation-main {
+    gap: 2px;
+  }
+
+  .conversation-top {
+    gap: 6px;
+  }
+
+  .conversation-time {
+    font-size: 10.5px;
+    color: var(--muted-3, var(--muted-2));
+  }
+}
+
+/* ---------- 12.3 聊天头：名字后面的心形、副标题、去掉粉条 ---------- */
+
+@media (min-width: 920px) {
+  .chat-head .couple-chip {
+    display: none;
+  }
+
+  .chat-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .chat-head .chat-name::after {
+    content: "";
+    width: 11px;
+    height: 11px;
+    flex: none;
+    background: var(--rn-rose);
+    -webkit-mask: var(--rn-heart-svg) center / contain no-repeat;
+    mask: var(--rn-heart-svg) center / contain no-repeat;
+  }
+
+  /* 情侣头像不描玫瑰环，和提案一样只有 hairline */
+  .chat-head .avatar-ring::after {
+    display: none;
+  }
+
+  /* 已读回执提示已经写进副标题，聊天区不再留一条横幅 */
+  .chat .read-banner {
+    display: none;
+  }
+}
+
+/* ---------- 12.4 消息区：一对一不挂头像，气泡宽度收窄居中 ---------- */
+
+@media (min-width: 920px) {
+  .chat:not(.is-group) .message-row > .avatar {
+    display: none;
+  }
+
+  .message-scroll {
+    padding: 10px 44px 4px;
+  }
+
+  .message-row {
+    gap: 0;
+  }
+
+  .message-stack {
+    max-width: min(66%, 430px);
+  }
+
+  /* 自己这一侧不再需要「未读」两个字，只留一处「已读」 */
+  .message-row.own .message-status:not(.read) {
+    display: none;
+  }
+}
+
+/* ---------- 12.5 输入条：只留 表情 / 附件 / 语音 + 圆形上箭头 ---------- */
+
+@media (min-width: 920px) {
+  .composer > button[title="表情包"],
+  .composer > button[title="发送图片"],
+  .composer > .dictate-btn {
+    display: none;
+  }
+
+  .composer .send-btn svg {
+    display: none;
+  }
+
+  .composer .send-btn::after {
+    content: "";
+    width: 15px;
+    height: 15px;
+    background: #fff;
+    -webkit-mask: var(--rn-arrow-up-svg) center / contain no-repeat;
+    mask: var(--rn-arrow-up-svg) center / contain no-repeat;
+  }
+
+  .composer {
+    padding: 0 6px 0 7px;
+    gap: 2px;
+  }
+
+  .composer .placeholder,
+  .composer textarea::placeholder {
+    font-size: 12.5px;
+    color: var(--muted-2);
+  }
+}
+
+/* ---------- 12.6 右栏：名字行 / 天 / 小标签分组 / 底部引用 ---------- */
+
+@media (min-width: 920px) {
+  /* 提案里右栏是纯中性底，只留极淡的环境光 */
+  .couple-panel::before {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--rn-rail-tint) 55%, transparent) 0%,
+      transparent 30%
+    );
+  }
+
+  /* 两个头像并排略微重叠，心形是右上角的小徽标 */
+  .couple-panel .couple-avatars {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+  }
+
+  .couple-panel .couple-avatars .avatar {
+    width: 44px;
+    height: 44px;
+    font-size: 14px;
+  }
+
+  .couple-panel .couple-avatars > .avatar {
+    position: relative;
+    z-index: 1;
+  }
+
+  .couple-panel .couple-avatar-me {
+    position: relative;
+    margin-left: -10px;
+    z-index: 0;
+  }
+
+  .couple-panel .couple-avatar-me .avatar {
+    width: 44px;
+    height: 44px;
+    font-size: 14px;
+  }
+
+  .couple-panel .couple-avatars .avatar-ring::after {
+    display: none;
+  }
+
+  .couple-panel .couple-heart {
+    position: absolute;
+    right: -3px;
+    top: 2px;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    z-index: 3;
+    background: var(--surface);
+    border: 0;
+    box-shadow: 0 0 0 1px var(--line);
+  }
+
+  .couple-panel .couple-heart svg {
+    width: 8px;
+    height: 8px;
+  }
+
+  .couple-names {
+    margin-top: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    text-align: center;
+  }
+
+  .couple-names em {
+    font-style: normal;
+    font-weight: 400;
+    color: var(--muted-2);
+    margin: 0 4px;
+  }
+
+  /* 541 + 小号「天」，下面只留开始日期 */
+  .couple-panel .couple-days {
+    align-items: baseline;
+    gap: 5px;
+    margin-top: 12px;
+  }
+
+  .couple-panel .days-unit {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted-2);
+  }
+
+  .couple-panel .days-label {
+    display: none;
+  }
+
+  .couple-panel .couple-since {
+    font-size: 10.5px;
+    color: var(--muted-3, var(--muted-2));
+    margin-top: 5px;
+  }
+
+  /* 分组标题按提案：第一组是粗标题 + 说明，其余是小号灰标签 */
+  .couple-panel .panel-card-title b {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .couple-panel .panel-card + .panel-card:not(.couple-mood):not(:has(.switch)) .panel-card-title b {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  .couple-panel .panel-card + .panel-card:not(.couple-mood):not(:has(.switch)) .panel-card-title small {
+    display: none;
+  }
+
+  /* 只有「边界」保留整段说明，其余卡片不再堆长注释 */
+  .couple-panel .panel-card:not(.couple-mood) .panel-note {
+    display: none;
+  }
+
+  .couple-panel .panel-card.quiet .panel-note {
+    display: block;
+    margin-top: 2px;
+  }
+
+  .couple-panel .panel-card.quiet .panel-card-title {
+    margin-bottom: 2px;
+  }
+
+  /* 底部引用 */
+  .couple-quote {
+    margin-top: auto;
+    padding: 22px 0 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    text-align: center;
+  }
+
+  .couple-quote svg {
+    width: 11px;
+    height: 11px;
+    color: var(--rn-rose);
+    fill: var(--rn-rose);
+    opacity: 0.8;
+  }
+
+  .couple-quote p {
+    margin: 0;
+    font-size: 10.5px;
+    line-height: 1.6;
+    color: var(--muted-2);
+    letter-spacing: 0.01em;
+  }
+}
+
+/* ---------- 12.7 二轮微调：天数横排 / 顶栏图标靠右 / 未读点 ---------- */
+
+@media (min-width: 920px) {
+  /* 541 与小号「天」在同一基线上，整体居中 */
+  .couple-panel .couple-days {
+    display: flex;
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: center;
+    gap: 5px;
+    margin-top: 12px;
+  }
+
+  .couple-panel .days-number {
+    display: inline-flex;
+    align-items: baseline;
+  }
+
+  /* 顶栏动作按钮贴近右端（参考稿里就是三颗图标贴边） */
+  .sidebar-head-actions {
+    right: 36px;
+  }
+
+  .sidebar-dock .discover-badge {
+    background: var(--rn-accent);
+  }
+
+  /* 情侣头像组：心形徽标贴在第二个头像的右上角 */
+  .couple-panel .couple-heart {
+    right: 6px;
+    top: 0;
+  }
+}
+
+/* ---------- 12.8 三轮微调：天紧贴数字 / 心形徽标 / 未读改圆点 ---------- */
+
+@media (min-width: 920px) {
+  .couple-panel .couple-days .days-number {
+    flex: none;
+    width: auto;
+  }
+
+  .couple-panel .couple-heart {
+    right: 2px;
+    top: -2px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--surface);
+    box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgba(16, 24, 40, 0.06);
+  }
+
+  .couple-panel .couple-heart svg {
+    width: 9px;
+    height: 9px;
+    color: var(--rn-rose);
+    fill: var(--rn-rose);
+  }
+
+  /* 未读：红色数字角标 → 参考稿里的单个蓝点 */
+  .sidebar-dock .discover-badge {
+    min-width: 7px;
+    width: 7px;
+    height: 7px;
+    padding: 0;
+    font-size: 0;
+    line-height: 0;
+    border-radius: 50%;
+    background: var(--rn-accent);
+  }
+
+  .sidebar-dock .discover-link {
+    gap: 10px;
+  }
+}
+
+/* ============================================================
+   13. 深色模式的右栏：压过 dark.css 的高优先级卡片外观
+   ------------------------------------------------------------
+   dark.css 用 `:root[data-resolved-appearance="dark"]:not([data-skin]) #root
+   .couple-panel .panel-card` 把每个分组画成深色卡片；参考稿的深色右栏
+   只有 hairline 分隔，所以这里用同权重（多一个 .relationship-panel）覆盖。
+   ============================================================ */
+
+@media (min-width: 920px) {
+  :root[data-resolved-appearance="dark"]:not([data-skin]) #root
+    .couple-panel.relationship-panel {
+    background: var(--rn-rail);
+  }
+
+  :root[data-resolved-appearance="dark"]:not([data-skin]) #root
+    .couple-panel.relationship-panel .couple-hero,
+  :root[data-resolved-appearance="dark"]:not([data-skin]) #root
+    .couple-panel.relationship-panel .couple-hero.glow-module {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    padding: 2px 0 22px;
+    margin: 0;
+    box-shadow: none;
+  }
+
+  :root[data-resolved-appearance="dark"]:not([data-skin]) #root
+    .couple-panel.relationship-panel .panel-card,
+  :root[data-resolved-appearance="dark"]:not([data-skin]) #root
+    .couple-panel.relationship-panel .panel-card.quiet {
+    background: transparent;
+    border: 0;
+    border-top: 1px solid var(--line);
+    border-radius: 0;
+    padding: 17px 0 16px;
+    margin: 0;
+    box-shadow: none;
+  }
+
+  :root[data-resolved-appearance="dark"]:not([data-skin]) #root
+    .couple-panel.relationship-panel .date-input {
+    background: transparent;
+    border: 1px solid var(--line);
+  }
+
+  :root[data-resolved-appearance="dark"]:not([data-skin]) #root
+    .couple-panel.relationship-panel .unbind-btn {
+    background: transparent;
+    border-top: 1px solid var(--line);
+  }
+
+  :root[data-resolved-appearance="dark"]:not([data-skin]) #root
+    .couple-panel.relationship-panel .couple-heart {
+    background: var(--rn-rail);
+    box-shadow: 0 0 0 1px var(--line);
+  }
+}
+
+/* 心形只属于情侣 / 关系空间，文件传输助手与群聊不挂 */
+@media (min-width: 920px) {
+  .chat:not(.is-couple) .chat-head .chat-name::after {
+    display: none;
+  }
+}
+
+/* ============================================================
+   14. 好友心情入口（并行开发的新行）也走同一套竖排行节奏
+   ============================================================ */
+
+@media (min-width: 920px) {
+  .sidebar-dock .friends-mood-entry {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    height: 36px;
+    min-height: 36px;
+    padding: 0 10px 0 6px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+  }
+
+  .sidebar-dock .friends-mood-entry:hover {
+    background: var(--fill-1);
+  }
+
+  .sidebar-dock .friends-mood-entry .friends-mood-entry-emoji {
+    width: 22px;
+    flex: none;
+    font-size: 14px;
+    line-height: 1;
+    text-align: center;
+  }
+
+  .sidebar-dock .friends-mood-entry .discover-label {
+    flex: 1;
+    text-align: left;
+    font-size: 12.5px;
+    font-weight: 400;
+    color: var(--ink-2, var(--ink));
+    letter-spacing: -0.005em;
+  }
+
+  .sidebar-dock .friends-mood-entry .discover-badge {
+    min-width: 15px;
+    height: 15px;
+    padding: 0 4px;
+    font-size: 9.5px;
+    font-weight: 600;
+    border-radius: 999px;
+    background: var(--rn-accent);
+    color: #fff;
+  }
+
+  .sidebar-dock .friends-mood-entry::after {
+    content: "";
+    width: 12px;
+    height: 12px;
+    flex: none;
+    background: currentColor;
+    opacity: 0.32;
+    -webkit-mask: var(--rn-chevron) center / contain no-repeat;
+    mask: var(--rn-chevron) center / contain no-repeat;
+  }
+}
+
+/* 已读回执行永远是「粗标题 + 说明」那一组，不因为前面多了心情卡片而变成小灰标签 */
+@media (min-width: 920px) {
+  .couple-panel .panel-card:has(.switch) .panel-card-title b {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+
+  .couple-panel .panel-card:has(.switch) .panel-card-title small {
+    display: block;
+    font-size: 10.5px;
+    color: var(--muted-2);
+  }
+}
+
+/* ============================================================
+   15. 未绑定状态的关系面板：彩色卡片 → 中性底 + 单一蓝
+   ------------------------------------------------------------
+   参考稿只允许「一个强调色 + 玫瑰做签名」：关系模式卡片、邀请码、
+   主按钮全部回到中性面 + hairline，蓝只给主按钮与选中态，
+   玫瑰只留在心形图标上。
+   ============================================================ */
+
+@media (min-width: 920px) {
+  /* 头部大圆球：彩色渐变 → 中性方块 + 玫瑰心形 */
+  .relationship-panel .bind-orb {
+    width: 52px;
+    height: 52px;
+    border-radius: 15px;
+    background: var(--fill-1);
+    border: 0;
+    box-shadow: inset 0 0 0 1px var(--line);
+    color: var(--rn-rose);
+  }
+
+  .relationship-panel .bind-orb svg {
+    width: 22px;
+    height: 22px;
+    stroke-width: 1.7;
+  }
+
+  .relationship-panel .bind-hero {
+    padding-top: 2px;
+  }
+
+  .relationship-panel .bind-hero h3 {
+    margin: 0 0 5px;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+
+  .relationship-panel .bind-hero > p {
+    max-width: 30em;
+    font-size: 11px;
+    line-height: 1.6;
+    color: var(--muted-2);
+  }
+
+  /* 关系模式卡片：彩色渐变 → 中性面 + hairline */
+  .relationship-panel .mode-card {
+    background: var(--fill-1);
+    border: 1px solid transparent;
+    border-radius: 11px;
+    box-shadow: none;
+    transition: background 0.16s ease, border-color 0.16s ease;
+  }
+
+  .relationship-panel .mode-card:hover:not(:disabled) {
+    transform: none;
+    background: var(--fill-2);
+    border-color: transparent;
+    box-shadow: none;
+  }
+
+  .relationship-panel .mode-card.selected {
+    background: color-mix(in srgb, var(--rn-accent) 9%, transparent);
+    border-color: color-mix(in srgb, var(--rn-accent) 42%, transparent);
+    box-shadow: none;
+  }
+
+  .relationship-panel .mode-card:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--rn-accent) 48%, transparent);
+    outline-offset: 1px;
+  }
+
+  /* 模式图标章：彩色底 → 中性；选中时给一点强调蓝 */
+  .relationship-panel .mode-card-icon,
+  .relationship-panel .mode-add-icon {
+    background: transparent;
+    color: var(--muted);
+    border-radius: 8px;
+    box-shadow: none;
+  }
+
+  .relationship-panel .mode-card.selected .mode-card-icon {
+    color: var(--rn-accent);
+  }
+
+  .relationship-panel .mode-card-tag {
+    background: var(--fill-2);
+    color: var(--muted-2);
+    border: 0;
+  }
+
+  .relationship-panel .mode-card-check {
+    background: var(--rn-accent);
+    color: #fff;
+    box-shadow: none;
+  }
+
+  .relationship-panel .mode-card-text b {
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .relationship-panel .mode-card-text small {
+    font-size: 10.5px;
+    color: var(--muted-2);
+    line-height: 1.45;
+  }
+
+  .relationship-panel .mode-add-card {
+    background: transparent;
+    border: 1px dashed var(--line-strong);
+    border-radius: 11px;
+    box-shadow: none;
+  }
+
+  .relationship-panel .mode-add-card:hover {
+    background: var(--fill-1);
+  }
+
+  /* 邀请码盒子 */
+  .relationship-panel .invite-box {
+    background: var(--fill-1);
+    border: 1px dashed var(--line-strong);
+    border-radius: 10px;
+    box-shadow: none;
+  }
+
+  .relationship-panel .invite-code {
+    color: var(--ink);
+    letter-spacing: 0.16em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 主按钮：玫红渐变 → 系统蓝 */
+  .relationship-panel .primary-btn {
+    background: linear-gradient(180deg, #2c8bf0 0%, #0a6ad8 100%);
+    box-shadow:
+      0 1px 2px rgba(10, 106, 216, 0.3),
+      inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  }
+
+  .relationship-panel .primary-btn:hover:not(:disabled) {
+    background: linear-gradient(180deg, #3492f5 0%, #0a72e8 100%);
+  }
+
+  .relationship-panel .code-input {
+    background: var(--fill-1);
+    border: 1px solid transparent;
+    border-radius: 10px;
+    color: var(--ink);
+  }
+
+  .relationship-panel .code-input:focus {
+    border-color: color-mix(in srgb, var(--rn-accent) 45%, transparent);
+    background: var(--fill-1);
+  }
+
+  .relationship-panel .or-divider {
+    color: var(--muted-3, var(--muted-2));
+    font-size: 10.5px;
+  }
+
+  /* 面板标题：和「我们的空间」同一字阶 */
+  .relationship-panel .couple-panel-head h2 {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  /* 右栏里的说明文字统一 10.5–11px 的安静灰 */
+  .relationship-panel .panel-card-title b {
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .relationship-panel .panel-card-title small {
+    font-size: 10.5px;
+    color: var(--muted-2);
+  }
+
+  /* 添加关系卡片文字 */
+  .relationship-panel .mode-add-text b {
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .relationship-panel .mode-add-text small {
+    font-size: 10.5px;
+    color: var(--muted-2);
+  }
+}
+
+/* 输入条左侧那颗 AI 星：从高饱和蓝收回中性，鼠标悬停再点亮 */
+@media (min-width: 920px) {
+  .composer .ai-compose-btn,
+  .composer .icon-btn.ai-entry {
+    color: var(--muted);
+  }
+
+  .composer .ai-compose-btn:hover,
+  .composer .icon-btn.ai-entry:hover {
+    color: var(--ink);
+  }
+}
+
+/* ---------- 15.1 邀请主按钮 / AI 入口：玫红与高饱和蓝 → 系统蓝 / 中性 ---------- */
+
+@media (min-width: 920px) {
+  .relationship-panel .invite-card .primary-btn.full,
+  .relationship-panel .invite-card .primary-btn.full:hover:not(:disabled),
+  .relationship-panel .invite-card .primary-btn.full:active:not(:disabled) {
+    color: #fff;
+    background: linear-gradient(180deg, #2c8bf0 0%, #0a6ad8 100%);
+    border-color: transparent;
+    box-shadow:
+      0 1px 2px rgba(10, 106, 216, 0.3),
+      inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    filter: none;
+  }
+
+  .relationship-panel .invite-card .primary-btn.full:hover:not(:disabled) {
+    background: linear-gradient(180deg, #3492f5 0%, #0a72e8 100%);
+  }
+
+  /* AI 入口：高饱和蓝星 → 中性，悬停 / 打开时再给一点强调色 */
+  .composer .ai-entry-btn {
+    color: var(--muted);
+  }
+
+  .composer .ai-entry-btn:hover {
+    color: var(--ink);
+  }
+
+  .composer .ai-entry-btn.active {
+    color: var(--rn-accent);
+  }
+}
+
+/* AI 入口（ai.css 在 native.css 之后加载，这里用更高权重收回中性） */
+@media (min-width: 920px) {
+  .composer .icon-btn.ai-entry-btn {
+    color: var(--muted);
+    background: transparent;
+  }
+
+  .composer .icon-btn.ai-entry-btn::after {
+    display: none;
+  }
+
+  .composer .icon-btn.ai-entry-btn:hover {
+    background: var(--fill-1);
+    color: var(--ink);
+  }
+
+  .composer .icon-btn.ai-entry-btn.active {
+    background: color-mix(in srgb, var(--rn-accent) 12%, transparent);
+    color: var(--rn-accent);
+    box-shadow: none;
+  }
+}
+
+/* ============================================================
+   15. 左栏改版（2026-11-11 晚）：消息 / 联系人 + 紧凑快捷栏
+   ------------------------------------------------------------
+   背景：一屏只放得下 7 个会话，找一个人只能滚列表；底部 5 行快捷入口
+   又占掉 255px（回归脚本 test-mobile-nav 的期望是 ≤84px）。
+   这次把左栏重新排成：
+     [品牌 + 提醒/建群/加好友/折叠]
+     [消息 | 联系人] 分段控件        [未读 3]
+     [搜索框 / 联系人过滤]
+     [置顶分组 + 会话列表] 或 [A-Z 联系人 + 字母跳转]
+     [朋友圈 附近 小程序 心情 好友心情 | 我头像]  ← 一行图标栏
+   手机单栏（≤919px）不渲染这块改动，保持「消息 / 发现 / 我」原样。
+   ============================================================ */
+
+@media (min-width: 920px) {
+  /* ---------- 15.1 页面纵向节奏：分段控件 → 搜索 → 列表 ---------- */
+
+  .sidebar-page {
+    gap: 8px;
+  }
+
+  .sidebar-page > .sidebar-title-row {
+    order: 1;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 4px 0;
+    min-height: 30px;
+  }
+
+  .sidebar-page > .search-box {
+    order: 2;
+  }
+
+  .sidebar-page > .conversation-list,
+  .sidebar-page > .contacts-pane {
+    order: 3;
+    flex: 1;
+    min-height: 0;
+  }
+
+  /* ---------- 15.2 消息 / 联系人分段控件 ---------- */
+
+  .sidebar-view-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px;
+    border-radius: 9px;
+    background: var(--fill-1);
+  }
+
+  .sidebar-view-tab {
+    position: relative;
+    height: 26px;
+    padding: 0 11px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 510;
+    letter-spacing: -0.01em;
+    line-height: 1;
+    white-space: nowrap;
+    transition:
+      background var(--dur-fast) var(--ease),
+      color var(--dur-fast) var(--ease);
+  }
+
+  .sidebar-view-tab:hover {
+    color: var(--ink);
+  }
+
+  .sidebar-view-tab.active {
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 590;
+    box-shadow:
+      0 1px 2px rgba(16, 24, 40, 0.06),
+      inset 0 0 0 1px var(--line);
+  }
+
+  .sidebar-view-count {
+    min-width: 15px;
+    height: 15px;
+    padding: 0 4px;
+    display: inline-grid;
+    place-items: center;
+    border-radius: 999px;
+    background: var(--blue);
+    color: #fff;
+    font-size: 9.5px;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .sidebar-view-tab:not(.active) .sidebar-view-count {
+    background: var(--fill-2);
+    color: var(--muted);
+  }
+
+  /* 只看未读：小胶囊，激活后变成「全部」 */
+  .sidebar-unread-filter {
+    height: 24px;
+    padding: 0 9px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--fill-1);
+    color: var(--muted);
+    font: inherit;
+    font-size: 10.5px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    transition:
+      background var(--dur-fast) var(--ease),
+      color var(--dur-fast) var(--ease);
+  }
+
+  .sidebar-unread-filter:hover {
+    background: var(--fill-1);
+    color: var(--ink);
+  }
+
+  .sidebar-unread-filter.active {
+    background: var(--blue-soft);
+    color: var(--blue);
+  }
+
+  .sidebar-contact-total {
+    padding-right: 4px;
+    font-size: 10.5px;
+    color: var(--muted-2);
+  }
+
+  /* ---------- 15.3 分组标签 / 联系人过滤框 ---------- */
+
+  .list-section-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 10px 3px;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    line-height: 1;
+    color: var(--muted-2);
+  }
+
+  .list-section-count {
+    font-size: 9.5px;
+    font-weight: 500;
+    opacity: 0.75;
+  }
+
+  .list-section-divider {
+    height: 1px;
+    margin: 7px 10px;
+    background: var(--line);
+  }
+
+  .search-box.contact-search {
+    cursor: text;
+    background: var(--fill-1);
+  }
+
+  .search-box.contact-search:focus-within {
+    background: var(--surface);
+    border-color: var(--line-strong);
+    box-shadow: 0 0 0 3px var(--blue-soft);
+  }
+
+  .search-box.contact-search input {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 12.5px;
+    line-height: 1.2;
+    outline: none;
+  }
+
+  .search-box.contact-search input::placeholder {
+    color: var(--muted-2);
+  }
+
+  .contact-search-clear {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: var(--fill-2);
+    color: var(--muted);
+    line-height: 1;
+  }
+
+  .contact-search-clear:hover {
+    background: var(--fill-3);
+    color: var(--ink);
+  }
+
+  /* ---------- 15.4 联系人：A-Z 分组 + 右侧字母跳转 ---------- */
+
+  .contacts-pane {
+    position: relative;
+    display: flex;
+    min-height: 0;
+  }
+
+  .contacts-list {
+    flex: 1;
+    min-width: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 16px 10px 2px;
+    margin: 0 -4px 0 -2px;
+  }
+
+  .contact-letter-head {
+    padding: 9px 8px 4px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    line-height: 1;
+    color: var(--muted-2);
+  }
+
+  .contact-group:first-child .contact-letter-head {
+    padding-top: 2px;
+  }
+
+  .contact-row {
+    width: 100%;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    text-align: left;
+    color: inherit;
+    transition:
+      background var(--dur-fast) var(--ease),
+      color var(--dur-fast) var(--ease);
+  }
+
+  .contact-row:hover {
+    background: var(--fill-1);
+  }
+
+  .contact-row.active {
+    background: var(--fill-2);
+  }
+
+  .contact-row-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .contact-row-name {
+    overflow: hidden;
+    font-size: 12.5px;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .contact-row.active .contact-row-name {
+    font-weight: 510;
+  }
+
+  .contact-row-partner {
+    flex: 0 0 auto;
+    display: inline-flex;
+    color: var(--couple);
+  }
+
+  .contact-index {
+    position: absolute;
+    top: 4px;
+    bottom: 6px;
+    right: 0;
+    width: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0;
+    padding: 2px 0;
+  }
+
+  .contact-index-key {
+    width: 14px;
+    min-height: 12px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--muted-2);
+    font: inherit;
+    font-size: 8.5px;
+    font-weight: 600;
+    line-height: 12px;
+    text-align: center;
+    transition: color var(--dur-fast) var(--ease);
+  }
+
+  .contact-index-key:hover {
+    color: var(--blue);
+  }
+
+  .empty-list.compact {
+    padding: 28px 16px 16px;
+  }
+
+  /* ---------- 15.5 底部快捷栏：5 行 → 一行图标 ---------- */
+
+  .sidebar-foot.sidebar-dock {
+    flex-direction: row;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 2px;
+    padding: 6px 2px 2px;
+    border-top: 1px solid var(--line);
+  }
+
+  .sidebar-dock .discover-link,
+  .sidebar-dock .mood-entry,
+  .sidebar-dock .friends-mood-entry {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    height: 52px;
+    min-height: 52px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 4px 1px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+  }
+
+  .sidebar-dock .discover-icon {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: transparent;
+  }
+
+  .sidebar-dock .discover-icon svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .sidebar-dock .discover-label,
+  .sidebar-dock .friends-mood-entry .discover-label {
+    flex: none;
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--muted);
+  }
+
+  .sidebar-dock .me-dock-label {
+    color: var(--muted-2);
+  }
+
+  .sidebar-dock .discover-link.active .discover-label,
+  .sidebar-dock .mood-entry.active .discover-label,
+  .sidebar-dock .friends-mood-entry.has-care .discover-label {
+    color: var(--ink);
+  }
+
+  /* 竖排版的右箭头 / 长说明在图标栏里都收起来 */
+  .sidebar-dock .discover-link::after,
+  .sidebar-dock .mood-entry::after,
+  .sidebar-dock .friends-mood-entry::after {
+    display: none;
+  }
+
+  .sidebar-dock .mood-entry .mood-entry-text {
+    display: none;
+  }
+
+  .sidebar-dock .mood-entry-emoji {
+    width: 26px;
+    height: 26px;
+    display: grid;
+    place-items: center;
+    border-radius: 8px;
+    background: var(--fill-2);
+    font-size: 17px;
+    line-height: 1;
+  }
+
+  .sidebar-dock .friends-mood-entry .friends-mood-entry-emoji {
+    width: 26px;
+    height: 26px;
+    display: grid;
+    place-items: center;
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  /* 新内容 / 待关心角标：贴在图标右上角，不再把行撑高 */
+  .sidebar-dock .discover-badge,
+  .sidebar-dock .friends-mood-entry .discover-badge {
+    position: absolute;
+    top: 2px;
+    right: 7px;
+    min-width: 14px;
+    height: 14px;
+    padding: 0 3px;
+  }
+
+  /* 「我」：只留头像，点开设置；名字 / 简介 / 心情标签都收进 tooltip 和设置页 */
+  .sidebar-dock .me-button.dock-me {
+    flex: 0 0 auto;
+    width: 40px;
+    min-width: 40px;
+    height: 52px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    margin: 0;
+    padding: 2px 0;
+    border: 0;
+    border-radius: 9px;
+  }
+
+  .sidebar-dock .me-button.dock-me .me-meta,
+  .sidebar-dock .me-button.dock-me > svg {
+    display: none;
+  }
+
+  .sidebar-dock .me-button.dock-me .avatar-mood {
+    display: none;
+  }
+}
+
+/* ============================================================
+   16. 左栏改版收口（状态消歧 / 可读性 / 索引点击区）
+   ------------------------------------------------------------
+   按设计批注修的三类问题：
+   - 置顶行原来整行灰底，和选中态亮度只差 1.01:1，看不出当前会话 → 置顶只用组头 + pin；
+   - 时间戳 10.5px + muted-3 对比过淡 → 11px + muted；
+   - A-Z 索引键 14×12px 点击区太小 → 18×18。
+   ============================================================ */
+
+@media (min-width: 920px) {
+  .conversation.pinned,
+  .conversation.pinned:hover {
+    background: transparent;
+  }
+
+  .conversation.pinned:hover {
+    background: var(--fill-1);
+  }
+
+  .conversation.pinned.active {
+    background: var(--rn-selected);
+  }
+
+  .conversation-time {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* 名字后面的心情 emoji：原先只在手机端出现，桌面端头像下挂标签会压到下一行 */
+  .conversation-mood {
+    flex: 0 0 auto;
+    font-size: 11.5px;
+    line-height: 1;
+  }
+
+  .contacts-list {
+    padding-right: 22px;
+  }
+
+  /* 索引键跟着列表高度均分：13 人只有 8 个字母时每个键 24px 高，
+      字母多到 20+ 个时自动压到 16px，绝不溢出列表。 */
+  .contact-index {
+    top: 2px;
+    bottom: 4px;
+    width: 20px;
+    justify-content: flex-start;
+    gap: 0;
+  }
+
+  /* 索引键紧凑排列：13 人通常只有 8 个字母，堆在右上角比均分整个高度更像索引；
+     字母多到 24 个时总高约 430px，也放得下 700px 窗口的列表。 */
+  .contact-index-key {
+    width: 20px;
+    flex: 0 0 auto;
+    height: 18px;
+    min-height: 18px;
+    border-radius: 4px;
+    font-size: 9.5px;
+    line-height: 18px;
+  }
+
+  .contact-index-key:hover {
+    background: var(--fill-2);
+    color: var(--blue);
+  }
+
+  /* 折叠窄条：五个发现入口统一单色（原先朋友圈/附近是彩色底），选中态才给强调 */
+  .rail-btn.moments,
+  .rail-btn.nearby,
+  .rail-btn.admin {
+    width: 40px;
+    height: 34px;
+    border-radius: 10px;
+    color: var(--muted);
+    background: transparent;
+  }
+
+  .rail-btn.moments:hover,
+  .rail-btn.nearby:hover,
+  .rail-btn.admin:hover,
+  .rail-btn.mini:hover {
+    background: var(--fill-1);
+    color: var(--ink);
+    transform: none;
+  }
+
+  .rail-btn.moments.active,
+  .rail-btn.nearby.active,
+  .rail-btn.mini.active {
+    color: var(--ink);
+    background: var(--fill-2);
+  }
+}
+
+/* 左栏可以拖到 264px：窄到放不下 4 字图标标签时，把图标栏文案收到 9px。
+   用容器查询跟侧栏自身宽度走（不跟视口走），手机单栏宽度拉满时不会误伤。 */
+@media (min-width: 920px) {
+  .sidebar {
+    container-type: inline-size;
+  }
+}
+
+/* 容器宽度是 .sidebar 的 content-box：304px 侧栏 ≈ 内容 276px，264px 侧栏 ≈ 236px，
+   所以阈值取 250px，只在拖到最窄时才缩字号 / 索引键。 */
+@container (max-width: 250px) {
+  .sidebar-dock .discover-label,
+  .sidebar-dock .friends-mood-entry .discover-label {
+    font-size: 9px;
+    letter-spacing: -0.04em;
+  }
+
+  .sidebar-dock .me-button.dock-me {
+    width: 36px;
+    min-width: 36px;
+  }
+
+  .contact-index {
+    width: 16px;
+  }
+
+  .contact-index-key {
+    width: 16px;
+  }
+}
+
+/* ============================================================
+   14. 手机登录页首屏空间优化（≤919px）
+   ------------------------------------------------------------
+   目标：一屏内同时看到「演示账号入口 + 手机号/密码/登录按钮」，
+   不再需要先滚过安装卡和 4 张竖排演示卡。
+   - 演示账号仍是第一入口（沿用 polish.css 的 order:1），但压成 2×2 网格；
+   - 安装卡下沉到表单之后（order:3），不再占首屏主任务的位置；
+   - 最近登录改成横向可滚动一行，登录过 6 个账号也不会把表单顶到第二屏。
+   ============================================================ */
+
+@media (max-width: 919px) {
+  .auth-card > .auth-install {
+    order: 3;
+    margin-top: 14px;
+    padding-top: 12px;
+  }
+
+  .auth-card > .auth-install .install-shortcut {
+    padding: 8px 10px;
+    gap: 9px;
+  }
+
+  .auth-card > .auth-install .install-shortcut-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+  }
+
+  .auth-card > .auth-install .install-shortcut-copy small {
+    font-size: 9px;
+    line-height: 1.35;
+  }
+
+  /* 演示账号：2×2 网格，行高 46px（原 4×56px ≈ 224px → 2×46px ≈ 98px） */
+  .auth-card > .demo-block {
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+  }
+
+  .auth-card > .demo-block .demo-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .auth-card > .demo-block .demo-account {
+    min-height: 46px;
+    padding: 6px 8px;
+    gap: 8px;
+    border: 1px solid var(--line);
+    background: var(--fill-1);
+  }
+
+  .auth-card > .demo-block .demo-avatar {
+    width: 28px;
+    height: 28px;
+    font-size: 11.5px;
+  }
+
+  .auth-card > .demo-block .demo-meta {
+    min-width: 0;
+    gap: 0;
+  }
+
+  .auth-card > .demo-block .demo-meta b {
+    font-size: 12.5px;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .auth-card > .demo-block .demo-meta small {
+    font-size: 10px;
+    line-height: 1.3;
+  }
+
+  .auth-card > .demo-block .demo-label {
+    font-size: 9.5px;
+    padding: 1px 5px;
+    white-space: nowrap;
+  }
+
+  /* 最近登录：一行横向滚动，保留一键进入 */
+  .auth-card > .recent-accounts .demo-list {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .auth-card > .recent-accounts .demo-list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .auth-card > .recent-accounts .demo-account {
+    flex: 0 0 auto;
+    min-width: 130px;
+    min-height: 44px;
+    padding: 5px 8px;
+    border: 1px solid var(--line);
+    background: var(--fill-1);
+  }
+
+  .auth-card > .recent-accounts .demo-meta b {
+    font-size: 12.5px;
+  }
+
+  .auth-card > .recent-accounts .demo-meta small {
+    font-size: 9.5px;
+  }
+
+  .auth-card > .recent-accounts .demo-label {
+    font-size: 9.5px;
+  }
+}
+
+/* ============================================================
+   15. 手机横屏（844×390 / 932×430）空间利用
+   ------------------------------------------------------------
+   横屏手机宽度有 844–932，但仍是单栏：内容会被拉成 814–816px/行，
+   一行文字只占 200px、右侧 600px 空；登录页则因内容竖排把主按钮顶到
+   折叠线下 310px。这里做两件事：
+   - 页面内容列限宽 640px 居中，阅读行宽正常；
+   - 登录卡片改成「表单优先」：横屏首屏就能看到手机号/密码/登录按钮。
+   ============================================================ */
+
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 1100px) {
+  .sidebar-pages > .sidebar-page {
+    width: 100%;
+    max-width: 640px;
+    margin-inline: auto;
+  }
+
+  .auth-card {
+    display: flex;
+    flex-direction: column;
+    width: min(100%, 600px);
+    padding: 12px 16px;
+  }
+
+  .auth-card > .eyebrow {
+    display: none;
+  }
+
+  .auth-card > .auth-tabs {
+    order: 0;
+    margin-bottom: 6px;
+  }
+
+  .auth-card > h2 {
+    order: 0;
+    font-size: 20px;
+    margin: 0 0 2px;
+  }
+
+  .auth-card > .auth-sub {
+    display: none;
+  }
+
+  .auth-card > .auth-form {
+    order: 1;
+    gap: 7px;
+  }
+
+  .auth-card > .auth-form .field {
+    gap: 4px;
+  }
+
+  /* 横屏手机本来就只够放表单：品牌头图让位，不把手机号/登录按钮顶下去。 */
+  .auth-card > .auth-brandmark {
+    display: none;
+  }
+
+  .auth-card > .demo-block {
+    order: 2;
+    margin-top: 10px;
+    padding-top: 8px;
+  }
+
+  .auth-card > .auth-install {
+    order: 3;
+  }
+
+  .auth-card > .recent-accounts {
+    order: 4;
+    margin-bottom: 0 !important;
+  }
+}
+
+/* ============================================================
+   16. 手机聊天页空间修复（来自手机审计 2）
+   ------------------------------------------------------------
+   - 群通话 2 人时格子 aspect-ratio 3/4 把两格撑到 986px > 网格高，
+     两格互相重叠、名字被裁；按网格行等高分配即可。
+   - 文件卡片 340px 固定宽在 320/360 屏会向左溢出，按消息栈宽收敛。
+   - 表情面板改成在流内显示（和 AI 帮写面板一致），打开时压缩消息区，
+     不再以浮层盖住最近消息。
+   - 381–430px 断点多出 AI/语音输入两个按钮，input 被挤到 130px：
+     收窄输入条内边距与按钮，不隐藏任何入口。
+   - 已读回执横幅与聊天头副标题重复，手机收起把高度还给消息区。
+   ============================================================ */
+
+@media (max-width: 760px) {
+  .group-call-grid.count-2 {
+    grid-template-columns: 1fr;
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    align-content: stretch;
+  }
+
+  .group-call-grid.count-2 .group-call-tile {
+    aspect-ratio: auto;
+    height: 100%;
+    min-height: 0;
+  }
+}
+
+@media (max-width: 919px) {
+  /* 媒体文件卡片不能超出消息栈 */
+  .chat .message-stack {
+    min-width: 0;
+  }
+
+  .chat .message-bubble.media-bubble {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .chat .file-message {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  /* 表情面板：在流内显示，消息区跟着收窄（不再浮层盖住最近消息） */
+  div.sticker-panel {
+    position: relative;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    width: auto;
+    max-width: none;
+    height: auto;
+    max-height: min(42dvh, 420px);
+    margin: 0 8px 6px;
+    border-radius: var(--r-xl);
+  }
+
+  /* 已读回执信息已在聊天头副标题里，手机不再占用整行 */
+  .chat .read-banner {
+    display: none;
+  }
+
+  /* 输入条底部留出 iPhone 安全区（native 的固定 12px 会盖掉 device 层的 env） */
+  .composer-wrap {
+    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* 多选操作条：窄屏允许横向滚动，避免在 320 上折成 3 行。
+     multiSelect.css 在 native.css 之后加载，用 .chat 前缀提高优先级。 */
+  .chat .message-select-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .chat .message-select-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .chat .message-select-bar .select-actions {
+    flex-wrap: nowrap;
+  }
+}
+
+/* 381–430px：AI 帮写 + 语音输入会常驻，把手机号输入框挤到 130px；
+   收窄间距/按钮而不是隐藏入口，输入框回到 ~170px。 */
+@media (min-width: 381px) and (max-width: 430px) {
+  .composer-wrap {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .composer {
+    gap: 1px;
+  }
+
+  .composer .icon-btn.soft,
+  .composer .send-btn {
+    width: 28px;
+    height: 28px;
+    flex: 0 0 28px;
+  }
+}
+
+/* ≤380px（iPhone SE / 窄安卓）：说明文案让位给表单，登录按钮回到首屏。 */
+@media (max-width: 380px) {
+  .auth-card > .auth-sub {
+    display: none;
+  }
+}

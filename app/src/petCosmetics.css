@@ -1,0 +1,512 @@
+/* ============================================================
+   泡泡衣橱 · 宠物装扮 / 特效浮层（独立文件，不覆盖角色本体规则）
+   ------------------------------------------------------------
+   图层：
+     .pet-cosmetics--back   在角色 SVG 之前（翅膀在身体后）
+     .pet-mascot-svg        角色本体
+     .pet-cosmetics--front  在角色 SVG 之后（服装 / 头饰 / 面饰 / 特效 / 光环）
+   全部 pointer-events:none；动画只动 transform / opacity；
+   prefers-reduced-motion 与 html[data-perf="low"] 自动降级。
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   1. 图层定位 / 与角色同坐标系
+   ------------------------------------------------------------ */
+.pet-mascot > .pet-cosmetics {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  transform-origin: 50% 92%;
+  transition: transform 320ms var(--pet-ease, cubic-bezier(0.32, 0.72, 0, 1));
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.pet-mascot > .pet-cosmetics * {
+  pointer-events: none;
+}
+
+/* 角色本体夹在 back / front 之间；只补 z 轴，不改尺寸与动画。 */
+.pet-mascot > .pet-mascot-svg {
+  position: relative;
+  z-index: 1;
+}
+
+.pet-mascot > .pet-cosmetics--back {
+  z-index: 0;
+}
+
+.pet-mascot > .pet-cosmetics--front {
+  z-index: 2;
+}
+
+/* 朝向 / 滑翔时与 .pet-mascot-svg 保持完全相同的旋转，避免浮层错位。 */
+.pet-mascot[data-facing="right"] > .pet-cosmetics {
+  transform: rotate(3.2deg);
+}
+
+.pet-mascot[data-facing="left"] > .pet-cosmetics {
+  transform: rotate(-3.2deg);
+}
+
+.pet-mascot[data-gliding="true"] > .pet-cosmetics {
+  transform: rotate(6deg) translateY(-1px);
+}
+
+.pet-mascot[data-gliding="true"][data-facing="right"] > .pet-cosmetics {
+  transform: rotate(9deg) translateY(-1px);
+}
+
+.pet-mascot[data-gliding="true"][data-facing="left"] > .pet-cosmetics {
+  transform: rotate(-9deg) translateY(-1px);
+}
+
+/* ------------------------------------------------------------
+   2. 跟随角色漂浮 / 表情姿态（duration 与 petMascot.css 对齐）
+   ------------------------------------------------------------ */
+.pet-cos-figure {
+  transform-box: view-box;
+  transform-origin: 100px 236px;
+  animation: pet-cos-float 4.2s ease-in-out infinite;
+}
+
+@keyframes pet-cos-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+.pet-cos-head {
+  transform-box: view-box;
+  transform-origin: 100px 122px;
+  transition: transform 280ms var(--pet-ease, cubic-bezier(0.32, 0.72, 0, 1));
+}
+
+.pet-mascot[data-expression="idle"] .pet-cos-figure { animation-duration: 4.2s; }
+.pet-mascot[data-expression="talk"] .pet-cos-figure { animation-duration: 3.6s; }
+.pet-mascot[data-expression="curious"] .pet-cos-figure { animation-duration: 4.8s; }
+.pet-mascot[data-expression="thinking"] .pet-cos-figure { animation-duration: 5.2s; }
+
+.pet-mascot[data-expression="sleepy"] .pet-cos-figure {
+  animation: pet-cos-sleep 5.6s ease-in-out infinite;
+}
+.pet-mascot[data-expression="happy"] .pet-cos-figure {
+  animation: pet-cos-happy-hop 1.5s ease-in-out infinite;
+}
+.pet-mascot[data-expression="notify"] .pet-cos-figure {
+  animation: pet-cos-notify-hop 1.2s ease-in-out infinite;
+}
+.pet-mascot[data-expression="held"] .pet-cos-figure {
+  animation: pet-cos-held-sway 1.4s ease-in-out infinite;
+}
+.pet-mascot[data-expression="dizzy"] .pet-cos-figure {
+  animation: pet-cos-wobble 0.95s ease-in-out infinite;
+}
+
+@keyframes pet-cos-sleep {
+  0%,
+  100% {
+    transform: translateY(1.6px) scaleY(0.988);
+  }
+  50% {
+    transform: translateY(2.6px) scaleY(0.98);
+  }
+}
+
+@keyframes pet-cos-happy-hop {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  26% {
+    transform: translateY(-4.5px);
+  }
+  52% {
+    transform: translateY(0);
+  }
+  68% {
+    transform: translateY(-1.6px);
+  }
+  84% {
+    transform: translateY(0);
+  }
+}
+
+@keyframes pet-cos-notify-hop {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  20% {
+    transform: translateY(-5px) scale(1.012);
+  }
+  46% {
+    transform: translateY(0) scale(0.996);
+  }
+  62% {
+    transform: translateY(-1.8px) scale(1.004);
+  }
+  82% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes pet-cos-held-sway {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1.6deg) scaleY(1.03);
+  }
+  50% {
+    transform: translateY(-1px) rotate(1.6deg) scaleY(1.04);
+  }
+}
+
+@keyframes pet-cos-wobble {
+  0%,
+  100% {
+    transform: rotate(-2.6deg) translateY(0);
+  }
+  25% {
+    transform: rotate(0deg) translateY(-1px);
+  }
+  50% {
+    transform: rotate(2.6deg) translateY(0);
+  }
+  75% {
+    transform: rotate(0deg) translateY(-1px);
+  }
+}
+
+/* 头部姿态（头饰 / 眼镜 / 眼贴跟着头歪） */
+.pet-mascot[data-expression="curious"] .pet-cos-head {
+  transform: rotate(-4deg) translateY(-1px);
+}
+.pet-mascot[data-expression="thinking"] .pet-cos-head {
+  transform: rotate(3.4deg);
+}
+.pet-mascot[data-expression="shy"] .pet-cos-head {
+  transform: rotate(-2.6deg) translateY(1.2px);
+}
+.pet-mascot[data-expression="sleepy"] .pet-cos-head {
+  transform: rotate(-2deg) translateY(2px);
+}
+.pet-mascot[data-expression="dizzy"] .pet-cos-head {
+  animation: pet-cos-head-shake 1.1s ease-in-out infinite;
+}
+.pet-mascot[data-expression="held"] .pet-cos-head {
+  transform: translateY(-1px);
+}
+
+@keyframes pet-cos-head-shake {
+  0%,
+  100% {
+    transform: rotate(-2.2deg);
+  }
+  50% {
+    transform: rotate(2.2deg);
+  }
+}
+
+/* 单击小跳（与 .pet-mascot.is-hop .pet-char 对齐） */
+.pet-mascot.is-hop .pet-cos-figure {
+  animation: pet-cos-hop-once 480ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes pet-cos-hop-once {
+  0% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-7px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+/* 背饰轻微扇动（叠在整体漂浮上面） */
+.pet-cos-back--bubble-wings,
+.pet-cos-back--angel-wings {
+  transform-box: view-box;
+  transform-origin: 100px 124px;
+  animation: pet-cos-wing-sway 4.6s ease-in-out infinite;
+}
+
+@keyframes pet-cos-wing-sway {
+  0%,
+  100% {
+    transform: rotate(-0.8deg) scale(1);
+  }
+  50% {
+    transform: rotate(0.8deg) scale(1.012);
+  }
+}
+
+/* ------------------------------------------------------------
+   3. 服装 / 性别差异 / 被拎起时的手臂
+   ------------------------------------------------------------ */
+.pet-cos-male-only {
+  display: none;
+}
+
+.pet-mascot--male .pet-cos-female-only {
+  display: none;
+}
+
+.pet-mascot--male .pet-cos-male-only {
+  display: inline;
+}
+
+.pet-cos-sleeves--held {
+  display: none;
+}
+
+.pet-mascot[data-expression="held"] .pet-cos-sleeves--normal {
+  display: none;
+}
+
+.pet-mascot[data-expression="held"] .pet-cos-sleeves--held {
+  display: inline;
+}
+
+.pet-cos-held-hands {
+  display: none;
+}
+
+.pet-mascot[data-expression="held"] .pet-cos-held-hands {
+  display: inline;
+}
+
+/* ------------------------------------------------------------
+   4. 特效粒子（CSS 动画，只动 transform / opacity）
+   ------------------------------------------------------------ */
+.pet-cos-effect {
+  pointer-events: none;
+}
+
+.pet-cos-particle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+.pet-cos-effect--stardust .pet-cos-particle {
+  animation-name: pet-cos-twinkle;
+  animation-duration: 3.8s;
+}
+
+@keyframes pet-cos-twinkle {
+  0%,
+  100% {
+    opacity: 0.24;
+    transform: scale(0.72) rotate(0deg);
+  }
+  46% {
+    opacity: 1;
+    transform: scale(1.14) rotate(16deg);
+  }
+  70% {
+    opacity: 0.6;
+    transform: scale(0.92) rotate(6deg);
+  }
+}
+
+.pet-cos-effect--petals .pet-cos-particle {
+  animation-name: pet-cos-petal-fall;
+  animation-duration: 5.4s;
+}
+
+@keyframes pet-cos-petal-fall {
+  0% {
+    opacity: 0;
+    transform: translate(0, -7px) rotate(0deg);
+  }
+  18% {
+    opacity: 0.95;
+  }
+  70% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(10px, 18px) rotate(130deg);
+  }
+}
+
+.pet-cos-effect--snow .pet-cos-particle {
+  animation-name: pet-cos-snow-drift;
+  animation-duration: 7s;
+}
+
+@keyframes pet-cos-snow-drift {
+  0% {
+    opacity: 0.2;
+    transform: translate(0, -5px) rotate(0deg);
+  }
+  30% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0.15;
+    transform: translate(-7px, 15px) rotate(90deg);
+  }
+}
+
+.pet-cos-effect--hearts .pet-cos-particle {
+  animation-name: pet-cos-heart-rise;
+  animation-duration: 4.6s;
+}
+
+@keyframes pet-cos-heart-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.7);
+  }
+  22% {
+    opacity: 1;
+    transform: translateY(2px) scale(1);
+  }
+  78% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-16px) scale(1.06);
+  }
+}
+
+.pet-cos-effect--notes .pet-cos-particle {
+  animation-name: pet-cos-note-rise;
+  animation-duration: 5.2s;
+}
+
+@keyframes pet-cos-note-rise {
+  0% {
+    opacity: 0;
+    transform: translate(0, 9px) rotate(-6deg);
+  }
+  20% {
+    opacity: 0.95;
+  }
+  55% {
+    transform: translate(5px, -5px) rotate(4deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-4px, -20px) rotate(-5deg);
+  }
+}
+
+.pet-cos-effect--rainbow-bubbles .pet-cos-particle {
+  animation-name: pet-cos-bubble-rise;
+  animation-duration: 5.8s;
+}
+
+@keyframes pet-cos-bubble-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.66);
+  }
+  24% {
+    opacity: 0.95;
+    transform: translateY(2px) scale(1);
+  }
+  70% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-18px) scale(1.08);
+  }
+}
+
+/* ------------------------------------------------------------
+   5. 光环（脚边）
+   ------------------------------------------------------------ */
+.pet-cos-aura-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pet-cos-aura-breathe 3.8s ease-in-out infinite;
+}
+
+@keyframes pet-cos-aura-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.35;
+  }
+  50% {
+    transform: scale(1.07);
+    opacity: 0.75;
+  }
+}
+
+.pet-cos-aura-dash {
+  animation: pet-cos-aura-dash 7s linear infinite;
+}
+
+@keyframes pet-cos-aura-dash {
+  to {
+    stroke-dashoffset: -52;
+  }
+}
+
+/* ------------------------------------------------------------
+   6. 38px 卡面：只留服装 / 头饰 / 面饰，隐藏小字级细节
+   ------------------------------------------------------------ */
+.pet-cosmetics--compact .pet-cos-detail {
+  display: none;
+}
+
+.pet-cosmetics--compact .pet-cos-effect,
+.pet-cosmetics--compact .pet-cos-aura,
+.pet-cosmetics--compact .pet-cos-back {
+  display: none !important;
+}
+
+/* ------------------------------------------------------------
+   7. 减少动效 / 低端机降级
+   ------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  .pet-mascot > .pet-cosmetics {
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .pet-mascot .pet-cos-figure,
+  .pet-mascot .pet-cos-head,
+  .pet-mascot .pet-cos-particle,
+  .pet-mascot .pet-cos-aura-pulse,
+  .pet-mascot .pet-cos-aura-dash,
+  .pet-mascot .pet-cos-back--bubble-wings,
+  .pet-mascot .pet-cos-back--angel-wings {
+    animation: none !important;
+  }
+
+  .pet-mascot .pet-cos-effect {
+    opacity: 0.85;
+  }
+}
+
+html[data-perf="low"] .pet-cos-effect {
+  display: none !important;
+}
+
+html[data-perf="low"] .pet-cos-figure,
+html[data-perf="low"] .pet-cos-head,
+html[data-perf="low"] .pet-cos-aura-pulse,
+html[data-perf="low"] .pet-cos-aura-dash,
+html[data-perf="low"] .pet-cos-back--bubble-wings,
+html[data-perf="low"] .pet-cos-back--angel-wings {
+  animation: none !important;
+}

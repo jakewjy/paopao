@@ -1,0 +1,312 @@
+/* ============================================================
+   泡泡 · 侧栏底部快捷栏（dock）重构收口层
+   ------------------------------------------------------------
+   用户反馈（2026-11-12 21:51）：截了线上底部快捷栏说
+   「这个设计太拥挤了，好丑，改进一下」。
+
+   拥挤的三个根因：
+   1. 6 个入口全挤在一行 45px 的格子里，4 个汉字（附近的人 / 好友心情）
+      在 11–12px 下比格子还宽，标签互相撞在一起；
+   2. 图标样式各自为政：朋友圈 / 附近 / 小程序是线性图标，
+      心情 / 好友心情是 emoji 彩色方块，我 是头像 —— 三种图层叠在一行；
+   3. 历次「为了塞下更多入口」的补丁（9px 字、8.5px 字、负字距、去内边距、
+      把恋爱入口 display:none）让这一行越改越挤。
+
+   本次做法（不改任何功能入口 / 类名 / 事件）：
+   - 改成 2 行等宽网格：正常账号 6 格 → 3 列 × 2 行；审核员 7 格 → 4 列 × 2 行；
+   - 每格统一为「28px 圆角图标底座 + 11px 标签」，底座形状 / 尺寸 / 间距一致，
+     只用极淡的品类色（蓝 / 绿 / 橙 / 玫红 / 紫 / 青 / 中性）区分，不再是三种图层；
+   - 标签给足宽度（85–90px），恢复 11px 正字号，不再压字距、不再省略号；
+   - 保留 .discover-link / .mood-entry / .friends-mood-entry / .me-button
+     以及 data-testid、aria-label、选中态 .active，回归脚本选择器全部不变。
+   加载顺序：main.tsx 最后（排在 familiar.css / familiarLarge.css 之后）。
+   ============================================================ */
+
+/* 2026-11-13：断点从 920 扩到 700 —— iPad 竖屏（768/810/820）现在也是双栏，
+   底部 dock 是它唯一的导航入口，必须用同一套两行网格几何；手机横屏 932 这类
+   「宽但紧凑」的单栏不会被命中（单栏不渲染 dock），桌面 ≥920 行为不变。 */
+@media (min-width: 700px) {
+  /* ---------- 容器：两行、居中、等分 ---------- */
+  #root .sidebar-foot.sidebar-dock {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    align-content: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 10px 8px 8px;
+    border-top: 1px solid var(--fam-line-soft, var(--line));
+  }
+
+  /* ---------- 每一格 ---------- */
+  #root .sidebar-dock > button {
+    position: relative;
+    box-sizing: border-box;
+    /* 列数由行内 --dock-cols 决定（6 格→3 列，7 格→4 列） */
+    flex: 0 0 calc((100% - (var(--dock-cols, 3) - 1) * 4px) / var(--dock-cols, 3));
+    width: auto;
+    min-width: 0;
+    min-height: 0;
+    height: 46px;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--fam-muted-2, var(--muted-2));
+    text-align: center;
+    transition:
+      background var(--dur-fast, 140ms) var(--ease, ease),
+      color var(--dur-fast, 140ms) var(--ease, ease);
+  }
+
+  #root .sidebar-dock > button:hover {
+    background: var(--fam-hover, var(--fill-1));
+  }
+
+  #root .sidebar-dock > button:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--dock-tone, var(--blue)) 55%, transparent);
+    outline-offset: -1px;
+  }
+
+  /* 选中：整格淡色底 + 标签提到正文色 */
+  #root .sidebar-dock > button.active,
+  #root .sidebar-dock > button.has-care {
+    background: color-mix(in srgb, var(--dock-tone, var(--blue)) 9%, transparent);
+  }
+
+  /* ---------- 品类色：只用在图标底座 / 选中态上（很淡，不抢正文） ---------- */
+  #root .sidebar-dock > button.tone-moments {
+    --dock-tone: var(--blue);
+  }
+  #root .sidebar-dock > button.tone-nearby {
+    --dock-tone: var(--green);
+  }
+  #root .sidebar-dock > button.tone-mini {
+    --dock-tone: var(--orange);
+  }
+  #root .sidebar-dock > button.tone-love {
+    --dock-tone: var(--couple);
+  }
+  #root .sidebar-dock > button.tone-mood {
+    --dock-tone: var(--purple);
+  }
+  #root .sidebar-dock > button.tone-friends {
+    --dock-tone: var(--teal);
+  }
+  #root .sidebar-dock > button.tone-admin {
+    --dock-tone: var(--muted);
+  }
+  /* 好友心情有「需要关心」的角标时，底座换成提醒红（和旧版语义一致） */
+  #root .sidebar-dock > button.friends-mood-entry.has-care {
+    --dock-tone: var(--red);
+  }
+
+  /* ---------- 图标底座：全栏同一套几何 ---------- */
+  #root .sidebar-dock > button > .discover-icon,
+  #root .sidebar-dock > button > .dock-icon {
+    flex: 0 0 auto;
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    background: color-mix(in srgb, var(--dock-tone, var(--fam-muted, var(--muted))) 12%, transparent);
+    color: var(--dock-tone, var(--fam-ink-2, var(--ink)));
+    font-size: 15px;
+    line-height: 1;
+    transition:
+      background var(--dur-fast, 140ms) var(--ease, ease),
+      color var(--dur-fast, 140ms) var(--ease, ease);
+  }
+
+  #root .sidebar-dock > button > .discover-icon svg,
+  #root .sidebar-dock > button > .dock-icon svg {
+    width: 16px !important;
+    height: 16px !important;
+  }
+
+  /* 旧层给 discover-icon 的彩色底 / 描边全部清掉，统一由 .dock-icon 逻辑接管 */
+  #root .sidebar-dock > button > .discover-icon {
+    border: 0;
+    box-shadow: none;
+  }
+
+  #root .sidebar-dock > button:hover > .discover-icon,
+  #root .sidebar-dock > button:hover > .dock-icon {
+    background: color-mix(in srgb, var(--dock-tone, var(--fam-muted, var(--muted))) 17%, transparent);
+  }
+
+  #root .sidebar-dock > button.active > .discover-icon,
+  #root .sidebar-dock > button.active > .dock-icon,
+  #root .sidebar-dock > button.has-care > .dock-icon {
+    background: color-mix(in srgb, var(--dock-tone, var(--blue)) 19%, transparent);
+    color: var(--dock-tone, var(--blue));
+  }
+
+  /* ---------- 标签：11px 正字，给足宽度，不做负字距 ---------- */
+  #root .sidebar-dock > button .discover-label {
+    flex: 0 0 auto;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    font-size: 11px !important;
+    line-height: 1.2 !important;
+    font-weight: 500 !important;
+    letter-spacing: 0 !important;
+    color: inherit !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  #root .sidebar-dock > button.active .discover-label,
+  #root .sidebar-dock > button.has-care .discover-label {
+    color: var(--fam-ink, var(--ink)) !important;
+    font-weight: 600 !important;
+  }
+
+  /* 我：头像 + 「我」，和左边图标格同一套几何 */
+  #root .sidebar-dock .me-button.dock-me {
+    color: var(--fam-muted-2, var(--muted-2));
+  }
+
+  #root .sidebar-dock .me-button.dock-me .avatar {
+    width: 28px !important;
+    min-width: 28px !important;
+    height: 28px !important;
+    border-radius: 9px !important;
+    box-shadow: none;
+  }
+
+  #root .sidebar-dock .me-button.dock-me > svg {
+    display: none !important;
+  }
+
+  #root .sidebar-dock .me-button.dock-me .me-meta {
+    display: none !important;
+  }
+
+  /* 心情 / 好友心情：旧层的 emoji 底座尺寸统一掉 */
+  #root .sidebar-dock > button > .mood-entry-emoji,
+  #root .sidebar-dock > button > .friends-mood-entry-emoji {
+    width: 28px !important;
+    height: 28px !important;
+    border-radius: 9px !important;
+    font-size: 15px !important;
+  }
+
+  /* 「今天的心情」：已选心情时显示心情 emoji（内容），否则显示笑脸线性图标 */
+  #root .sidebar-dock > button .mood-entry-emoji.has-emoji {
+    font-size: 16px !important;
+  }
+
+  /* 角标：贴在自己图标的右上角（水平位置跟着居中列走，与列宽无关） */
+  #root .sidebar-dock > button .discover-badge {
+    top: 1px;
+    right: calc(50% - 18px);
+    min-width: 15px;
+    height: 15px;
+    padding: 0 4px;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    background: var(--red);
+    color: #fff;
+    font-size: 9px;
+    font-weight: 600;
+    line-height: 1;
+    box-shadow: 0 0 0 2px var(--fam-side, var(--surface));
+  }
+}
+
+/* ---------- 深色：淡色底 / 选中底各提一档，避免发灰看不见 ---------- */
+/* 2026-11-13：断点从 920 扩到 700 —— iPad 竖屏（768/810/820）现在也是双栏，
+   底部 dock 是它唯一的导航入口，必须用同一套两行网格几何；手机横屏 932 这类
+   「宽但紧凑」的单栏不会被命中（单栏不渲染 dock），桌面 ≥920 行为不变。 */
+@media (min-width: 700px) {
+  /* dark.css 的旧快捷栏规则（padding 6/2/2、hover/active 用 --dd-*）先被这一层接住，
+     保证浅色 / 深色是同一套几何和同一套选中语义。 */
+  :root[data-resolved-appearance="dark"]:not([data-skin]) #root .sidebar-foot.sidebar-dock {
+    padding: 10px 8px 8px;
+    border-top: 1px solid var(--dd-line, var(--line));
+    background: transparent;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  :root[data-resolved-appearance="dark"]:not([data-skin]) #root .sidebar-foot.sidebar-dock > button.dock-item:hover,
+  :root[data-resolved-appearance="dark"]:not([data-skin]) #root .sidebar-foot.sidebar-dock > button.me-button:hover {
+    background: var(--dd-hover, var(--fill-1));
+  }
+
+  :root[data-resolved-appearance="dark"]:not([data-skin]) #root .sidebar-foot.sidebar-dock > button.dock-item.active,
+  :root[data-resolved-appearance="dark"]:not([data-skin]) #root .sidebar-foot.sidebar-dock > button.dock-item.has-care {
+    background: color-mix(in srgb, var(--dock-tone, var(--blue)) 16%, transparent);
+    box-shadow: none;
+  }
+
+  :root[data-resolved-appearance="dark"] #root .sidebar-dock > button > .discover-icon,
+  :root[data-resolved-appearance="dark"] #root .sidebar-dock > button > .dock-icon {
+    background: color-mix(in srgb, var(--dock-tone, var(--fam-muted, var(--muted))) 20%, transparent);
+  }
+
+  :root[data-resolved-appearance="dark"] #root .sidebar-dock > button:hover > .discover-icon,
+  :root[data-resolved-appearance="dark"] #root .sidebar-dock > button:hover > .dock-icon {
+    background: color-mix(in srgb, var(--dock-tone, var(--fam-muted, var(--muted))) 27%, transparent);
+  }
+
+  :root[data-resolved-appearance="dark"] #root .sidebar-dock > button.active > .discover-icon,
+  :root[data-resolved-appearance="dark"] #root .sidebar-dock > button.active > .dock-icon {
+    background: color-mix(in srgb, var(--dock-tone, var(--blue)) 30%, transparent);
+  }
+
+  :root[data-resolved-appearance="dark"] #root .sidebar-dock > button .discover-badge {
+    box-shadow: 0 0 0 2px var(--fam-side, var(--surface));
+  }
+}
+
+/* ---------- 大字号（关怀模式）：整体放大一档，仍然两行排得开 ---------- */
+/* 2026-11-13：断点从 920 扩到 700 —— iPad 竖屏（768/810/820）现在也是双栏，
+   底部 dock 是它唯一的导航入口，必须用同一套两行网格几何；手机横屏 932 这类
+   「宽但紧凑」的单栏不会被命中（单栏不渲染 dock），桌面 ≥920 行为不变。 */
+@media (min-width: 700px) {
+  :root[data-familiar-size="large"] #root .sidebar-dock > button {
+    height: 52px !important;
+    gap: 4px !important;
+    padding: 2px 0 !important;
+  }
+
+  :root[data-familiar-size="large"] #root .sidebar-dock > button > .discover-icon,
+  :root[data-familiar-size="large"] #root .sidebar-dock > button > .dock-icon,
+  :root[data-familiar-size="large"] #root .sidebar-dock > button > .mood-entry-emoji,
+  :root[data-familiar-size="large"] #root .sidebar-dock > button > .friends-mood-entry-emoji {
+    width: 30px !important;
+    height: 30px !important;
+    border-radius: 10px !important;
+  }
+
+  :root[data-familiar-size="large"] #root .sidebar-dock > button > .discover-icon svg,
+  :root[data-familiar-size="large"] #root .sidebar-dock > button > .dock-icon svg {
+    width: 17px !important;
+    height: 17px !important;
+  }
+
+  :root[data-familiar-size="large"] #root .sidebar-dock > button .discover-label {
+    font-size: 12px !important;
+    line-height: 1.2 !important;
+    letter-spacing: 0 !important;
+  }
+
+  :root[data-familiar-size="large"] #root .sidebar-dock .me-button.dock-me .avatar {
+    width: 30px !important;
+    min-width: 30px !important;
+    height: 30px !important;
+    border-radius: 10px !important;
+  }
+}

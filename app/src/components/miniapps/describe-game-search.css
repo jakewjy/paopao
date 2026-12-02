@@ -1,0 +1,326 @@
+/* 「描述找游戏」弹窗：一句话识别游戏。样式随主题 token 走，深浅色自动适配。 */
+
+.mini-describe {
+  display: grid;
+  gap: 14px;
+}
+
+.mini-describe-field {
+  display: grid;
+  gap: 7px;
+}
+
+.mini-describe-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+
+.mini-describe-input {
+  width: 100%;
+  min-height: 82px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--fill-1);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.6;
+  resize: vertical;
+  outline: none;
+  transition:
+    border-color 0.16s var(--ease, ease),
+    box-shadow 0.16s var(--ease, ease);
+}
+
+.mini-describe-input::placeholder {
+  color: var(--muted-2);
+}
+
+.mini-describe-input:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 4px var(--blue-soft);
+  background: var(--surface);
+}
+
+.mini-describe-examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mini-describe-example {
+  min-height: 30px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--fill-1);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: left;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease,
+    background 0.15s ease;
+}
+
+.mini-describe-example:hover {
+  border-color: var(--blue);
+  color: var(--blue);
+  background: var(--blue-soft);
+}
+
+.mini-describe-tip {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted-2);
+  line-height: 1.6;
+}
+
+.mini-describe-results {
+  display: grid;
+  gap: 8px;
+}
+
+.mini-describe-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 2px 0;
+}
+
+.mini-describe-head b {
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.mini-describe-head small {
+  font-size: 11.5px;
+  color: var(--muted-2);
+}
+
+.mini-describe-hit {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  text-align: left;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
+}
+
+.mini-describe-hit:hover {
+  border-color: var(--blue);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+}
+
+.mini-describe-hit:active {
+  transform: scale(0.995);
+}
+
+.mini-describe-cover {
+  display: block;
+  width: 46px;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
+}
+
+.mini-describe-main {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.mini-describe-name {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  min-width: 0;
+}
+
+.mini-describe-name b {
+  font-size: 14px;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mini-describe-name em {
+  font-style: normal;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  color: var(--muted-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mini-describe-tagline {
+  font-size: 11.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mini-describe-reasons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--muted-2);
+}
+
+.mini-describe-reasons i {
+  font-style: normal;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-weight: 550;
+}
+
+.mini-describe-play {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--fill-2);
+  color: var(--muted);
+}
+
+.mini-describe-hit:hover .mini-describe-play {
+  background: var(--blue);
+  color: #fff;
+}
+
+.mini-describe-empty {
+  display: grid;
+  gap: 6px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px dashed var(--line-2, var(--line));
+  background: var(--fill-1);
+}
+
+.mini-describe-empty b {
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.mini-describe-empty p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+@media (max-width: 480px) {
+  .mini-describe-hit {
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 9px 10px;
+  }
+
+  .mini-describe-cover {
+    width: 40px;
+    border-radius: 10px;
+  }
+
+  .mini-describe-reasons {
+    font-size: 10.5px;
+  }
+}
+
+/* 首页工具栏入口：描述找游戏 */
+.mini-describe-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: var(--r-pill, 999px);
+  border: 1px dashed var(--line-2, var(--line));
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 550;
+  white-space: nowrap;
+  transition:
+    border-color 0.16s ease,
+    color 0.16s ease,
+    background 0.16s ease;
+}
+
+.mini-describe-open:hover {
+  border-style: solid;
+  border-color: var(--blue);
+  color: var(--blue);
+  background: var(--blue-soft);
+}
+
+.mini-describe-open:active {
+  transform: scale(0.98);
+}
+
+/* 搜索没命中、按描述兜底时的提示条 */
+.mini-describe-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--blue-soft);
+}
+
+.mini-describe-banner > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 550;
+  color: var(--blue);
+  line-height: 1.5;
+}
+
+.mini-describe-banner .ghost-btn {
+  flex: 0 0 auto;
+}
+
+/* 空状态里的「描述找游戏」主按钮在 mini-empty 网格里别占满整行 */
+.mini-empty .primary-btn {
+  min-height: 36px;
+  margin-top: 8px;
+  padding: 0 16px;
+  font-size: 12px;
+}
+
+@media (max-width: 640px) {
+  .mini-describe-open {
+    min-height: 38px;
+    padding: 0 11px;
+  }
+
+  .mini-describe-open span {
+    display: none;
+  }
+}

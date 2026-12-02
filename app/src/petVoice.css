@@ -1,0 +1,995 @@
+/* ============================================================
+   泡泡 · 小泡泡语音面板（PetVoicePanel.tsx 配套，AI_PET_SPEC.md §十五）
+   ------------------------------------------------------------
+   桌面端（≥1024px）：面板宽 340–380px，锚定在宠物上方 / 侧边（由
+   AiPet 控制器定位；直接挂在 `.ai-pet` 下时这里有右下角兜底位置）。
+
+   颜色全部走 theme.css 的语义 token（--surface / --material-thick /
+   --ink / --muted / --line / --fill-* / --shadow-lg / --blue /
+   AI 紫 --ai-user-accent），并复用 aiPet.css 在 `.ai-pet` 作用域里
+   定义的 --pet-pop-bg / --pet-pop-line / --pet-pop-shadow / --pet-face；
+   每处都带兜底值，单独渲染也能看。不改 :root，不写手机端（手机不出现
+   语音面板由控制器负责），深色 / 主题皮肤自动适配。
+   ============================================================ */
+
+.ai-pet-voice {
+  --pet-voice-bg: var(--pet-pop-bg, var(--material-thick, var(--surface, #fff)));
+  --pet-voice-line: var(--pet-pop-line, var(--line, rgba(60, 60, 67, 0.12)));
+  --pet-voice-face: var(--pet-face, var(--ai-user-accent, #6c5ce7));
+  --pet-voice-shadow: var(
+    --pet-pop-shadow,
+    0 8px 24px rgba(16, 24, 40, 0.08),
+    0 32px 80px rgba(16, 24, 40, 0.14)
+  );
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 360px;
+  max-width: calc(100vw - 32px);
+  max-height: min(72dvh, 620px);
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 1px solid var(--pet-voice-line);
+  border-radius: var(--r-xl, 20px);
+  background: var(--pet-voice-bg);
+  box-shadow: var(--pet-voice-shadow);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  backdrop-filter: blur(22px) saturate(1.4);
+  color: var(--ink, #1d1d1f);
+  font-family: var(--font);
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: left;
+  pointer-events: auto;
+  isolation: isolate;
+  transform-origin: bottom right;
+  animation: ai-pet-voice-in 0.24s var(--ease, cubic-bezier(0.32, 0.72, 0, 1)) both;
+}
+
+/* 兜底定位：控制器直接把面板挂在 `.ai-pet` 层、没包定位容器时，
+   放到宠物右上方（宠物默认停在右下角）。包了 .ai-pet-pop 时不生效。 */
+.ai-pet > .ai-pet-voice {
+  position: absolute;
+  right: 12px;
+  bottom: 236px;
+  z-index: 60;
+}
+
+.ai-pet-voice[data-voice-phase="listening"] {
+  border-color: color-mix(in srgb, var(--pet-voice-face) 34%, var(--pet-voice-line));
+}
+
+/* :where() 让重置的优先级为 0：下面各按钮自己的颜色 / 背景一定生效。 */
+.ai-pet-voice :where(button) {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ai-pet-voice button:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--pet-voice-face) 70%, transparent);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------
+   1. 标题栏
+   ------------------------------------------------------------ */
+
+.ai-pet-voice-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: 0 0 auto;
+  padding: 11px 10px 9px 12px;
+}
+
+.ai-pet-voice-face {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  border-radius: 11px;
+  background:
+    radial-gradient(
+      120% 120% at 24% 12%,
+      rgba(255, 255, 255, 0.42),
+      rgba(255, 255, 255, 0) 52%
+    ),
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--pet-voice-face) 72%, #fff),
+      var(--pet-voice-face) 55%,
+      color-mix(in srgb, var(--pet-voice-face) 62%, #3f8cff)
+    );
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.24),
+    0 3px 10px color-mix(in srgb, var(--pet-voice-face) 24%, transparent);
+  font-size: 16px;
+  line-height: 1;
+  user-select: none;
+}
+
+.ai-pet-voice-title {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1;
+  min-width: 0;
+}
+
+.ai-pet-voice-title b {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ai-pet-voice-title small {
+  font-size: 10px;
+  color: var(--muted, #6e6e73);
+  font-variant-numeric: tabular-nums;
+}
+
+.ai-pet-voice-clock {
+  color: var(--muted-2, #8e8e93);
+}
+
+.ai-pet-voice-head-btn {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  color: var(--muted, #6e6e73);
+  background: var(--fill-1, rgba(120, 120, 128, 0.08));
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.ai-pet-voice-head-btn:hover {
+  background: var(--fill-2, rgba(120, 120, 128, 0.12));
+  color: var(--ink, #1d1d1f);
+}
+
+/* ------------------------------------------------------------
+   2. 内容区公共
+   ------------------------------------------------------------ */
+
+.ai-pet-voice-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 168px;
+  padding: 2px 12px 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.ai-pet-voice-body::-webkit-scrollbar {
+  width: 4px;
+}
+
+.ai-pet-voice-body::-webkit-scrollbar-thumb {
+  border-radius: 99px;
+  background: var(--fill-3, rgba(120, 120, 128, 0.18));
+}
+
+.ai-pet-voice-state {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink, #1d1d1f);
+}
+
+.ai-pet-voice-sub {
+  margin: 4px 0 0;
+  font-size: 10.5px;
+  line-height: 1.6;
+  color: var(--muted, #6e6e73);
+  word-break: break-word;
+}
+
+.ai-pet-voice-note {
+  margin: 10px 0 0;
+  font-size: 10px;
+  line-height: 1.55;
+  color: var(--muted-2, #8e8e93);
+  text-align: center;
+}
+
+.ai-pet-voice-link {
+  align-self: center;
+  margin-top: 8px;
+  padding: 3px 8px;
+  border-radius: 8px;
+  color: var(--muted, #6e6e73);
+  font-size: 10.5px;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--muted, #6e6e73) 45%, transparent);
+  text-underline-offset: 2px;
+  transition: color 0.16s ease, background 0.16s ease;
+}
+
+.ai-pet-voice-link:hover {
+  color: var(--ink, #1d1d1f);
+  background: var(--fill-1, rgba(120, 120, 128, 0.08));
+}
+
+/* ------------------------------------------------------------
+   3. idle：说明 + 大麦克风
+   ------------------------------------------------------------ */
+
+.ai-pet-voice-idle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 0 2px;
+  text-align: center;
+}
+
+.ai-pet-voice-blurb {
+  margin: 0 0 14px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--ink-soft, #3a3a3c);
+}
+
+.ai-pet-voice-mic {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  flex: 0 0 auto;
+  margin-bottom: 16px;
+  border-radius: 50%;
+  color: #fff;
+  background:
+    radial-gradient(
+      120% 120% at 26% 14%,
+      rgba(255, 255, 255, 0.34),
+      rgba(255, 255, 255, 0) 56%
+    ),
+    linear-gradient(
+      140deg,
+      color-mix(in srgb, var(--pet-voice-face) 86%, #fff),
+      var(--pet-voice-face) 58%,
+      color-mix(in srgb, var(--pet-voice-face) 68%, #3f8cff)
+    );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 10px 24px color-mix(in srgb, var(--pet-voice-face) 30%, transparent);
+  transition: transform 0.16s var(--ease, ease), filter 0.16s ease;
+}
+
+.ai-pet-voice-mic:hover:not(:disabled) {
+  transform: translateY(-1px) scale(1.03);
+  filter: brightness(1.05);
+}
+
+.ai-pet-voice-mic:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.ai-pet-voice-mic:disabled {
+  color: var(--muted-2, #8e8e93);
+  background: var(--fill-2, rgba(120, 120, 128, 0.12));
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.ai-pet-voice-mic-ring {
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--pet-voice-face) 30%, transparent);
+  animation: ai-pet-voice-ring 2.6s ease-out infinite;
+  pointer-events: none;
+}
+
+.ai-pet-voice-mic-ring-2 {
+  inset: -15px;
+  animation-delay: 1.3s;
+  opacity: 0.6;
+}
+
+.ai-pet-voice-mic:disabled .ai-pet-voice-mic-ring {
+  display: none;
+}
+
+.ai-pet-voice-tips {
+  margin: 0;
+  padding: 5px 11px;
+  border-radius: 99px;
+  background: var(--fill-1, rgba(120, 120, 128, 0.08));
+  color: var(--muted, #6e6e73);
+  font-size: 9.5px;
+  line-height: 1.5;
+}
+
+/* ------------------------------------------------------------
+   4. listening：声波 + 停止
+   ------------------------------------------------------------ */
+
+.ai-pet-voice-listen,
+.ai-pet-voice-speaking,
+.ai-pet-voice-busy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 0 6px;
+  text-align: center;
+}
+
+.ai-pet-voice-wave {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 54px;
+  margin: 4px 0 12px;
+}
+
+.ai-pet-voice-wave i {
+  display: block;
+  width: 5px;
+  height: 26px;
+  border-radius: 99px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--pet-voice-face) 88%, #fff),
+    color-mix(in srgb, var(--pet-voice-face) 52%, transparent)
+  );
+  transform: scaleY(0.3);
+  animation: ai-pet-voice-wave 1.15s ease-in-out infinite;
+}
+
+.ai-pet-voice-wave i:nth-child(1) {
+  animation-delay: -0.9s;
+  height: 16px;
+}
+
+.ai-pet-voice-wave i:nth-child(2) {
+  animation-delay: -0.62s;
+  height: 24px;
+}
+
+.ai-pet-voice-wave i:nth-child(3) {
+  animation-delay: -0.34s;
+  height: 32px;
+}
+
+.ai-pet-voice-wave i:nth-child(4) {
+  animation-delay: -0.06s;
+  height: 38px;
+}
+
+.ai-pet-voice-wave i:nth-child(5) {
+  animation-delay: -0.48s;
+  height: 30px;
+}
+
+.ai-pet-voice-wave i:nth-child(6) {
+  animation-delay: -0.76s;
+  height: 22px;
+}
+
+.ai-pet-voice-wave i:nth-child(7) {
+  animation-delay: -0.2s;
+  height: 15px;
+}
+
+.ai-pet-voice-wave.is-speaking i {
+  animation-duration: 0.85s;
+  opacity: 0.85;
+}
+
+.ai-pet-voice-primary {
+  min-width: 128px;
+  min-height: 36px;
+  margin-top: 14px;
+  padding: 0 20px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--pet-voice-face) 88%, #fff),
+    color-mix(in srgb, var(--pet-voice-face) 68%, #3f8cff)
+  );
+  box-shadow: 0 7px 16px color-mix(in srgb, var(--pet-voice-face) 26%, transparent);
+  transition: filter 0.16s ease, transform 0.16s ease;
+}
+
+.ai-pet-voice-primary:hover {
+  filter: brightness(1.05);
+}
+
+.ai-pet-voice-primary:active {
+  transform: scale(0.98);
+}
+
+.ai-pet-voice-primary.is-quiet {
+  color: var(--ink-soft, #3a3a3c);
+  background: var(--fill-2, rgba(120, 120, 128, 0.12));
+  box-shadow: none;
+}
+
+/* ------------------------------------------------------------
+   5. transcribing：三点
+   ------------------------------------------------------------ */
+
+.ai-pet-voice-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  margin-bottom: 10px;
+}
+
+.ai-pet-voice-dots i {
+  display: block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--pet-voice-face);
+  animation: ai-pet-voice-dot 1.1s ease-in-out infinite;
+}
+
+.ai-pet-voice-dots i:nth-child(2) {
+  animation-delay: 0.14s;
+}
+
+.ai-pet-voice-dots i:nth-child(3) {
+  animation-delay: 0.28s;
+}
+
+/* ------------------------------------------------------------
+   6. result：原话 + 回复 + 操作
+   ------------------------------------------------------------ */
+
+.ai-pet-voice-result {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 8px 0 2px;
+}
+
+.ai-pet-voice-heard {
+  margin: 0;
+  font-size: 10.5px;
+  line-height: 1.6;
+  color: var(--muted, #6e6e73);
+  word-break: break-word;
+}
+
+.ai-pet-voice-heard b {
+  color: var(--ink, #1d1d1f);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ai-pet-voice-reply {
+  margin: 0;
+  padding: 9px 12px;
+  border: 1px solid color-mix(in srgb, var(--pet-voice-face) 14%, var(--pet-voice-line));
+  border-radius: 13px 13px 13px 4px;
+  background: color-mix(in srgb, var(--pet-voice-face) 9%, transparent);
+  color: var(--ink-soft, #3a3a3c);
+  font-size: 12px;
+  line-height: 1.65;
+  word-break: break-word;
+}
+
+.ai-pet-voice-actions {
+  display: flex;
+  gap: 7px;
+  margin-top: 2px;
+}
+
+.ai-pet-voice-actions button {
+  flex: 1;
+  min-width: 0;
+  min-height: 34px;
+  padding: 0 10px;
+  border-radius: 10px;
+  background: var(--fill-1, rgba(120, 120, 128, 0.08));
+  color: var(--ink-soft, #3a3a3c);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background 0.16s ease, transform 0.16s ease;
+}
+
+.ai-pet-voice-actions button:hover {
+  background: var(--fill-2, rgba(120, 120, 128, 0.12));
+}
+
+.ai-pet-voice-actions button:active {
+  transform: scale(0.98);
+}
+
+.ai-pet-voice-actions button.is-primary {
+  color: #fff;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--pet-voice-face) 88%, #fff),
+    color-mix(in srgb, var(--pet-voice-face) 68%, #3f8cff)
+  );
+  box-shadow: 0 6px 14px color-mix(in srgb, var(--pet-voice-face) 22%, transparent);
+}
+
+/* ------------------------------------------------------------
+   7. error：原因 + 重试 / 改用文字
+   ------------------------------------------------------------ */
+
+.ai-pet-voice-error {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 0 4px;
+  text-align: center;
+}
+
+.ai-pet-voice-error-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  margin-bottom: 9px;
+  border-radius: 50%;
+  color: var(--red, #ff3b30);
+  background: color-mix(in srgb, var(--red, #ff3b30) 12%, transparent);
+}
+
+.ai-pet-voice-error-text {
+  max-width: 280px;
+  margin: 5px 0 8px;
+  font-size: 11.5px;
+  line-height: 1.65;
+  color: var(--ink-soft, #3a3a3c);
+  word-break: break-word;
+}
+
+.ai-pet-voice-error .ai-pet-voice-actions {
+  width: 100%;
+}
+
+/* ------------------------------------------------------------
+   8. 底部：[快捷卡][音色][静音]
+   ------------------------------------------------------------ */
+
+.ai-pet-voice-foot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  padding: 9px 10px 10px;
+  border-top: 1px solid var(--line, rgba(60, 60, 67, 0.12));
+}
+
+.ai-pet-voice-foot-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+  min-height: 32px;
+  padding: 0 8px;
+  border-radius: 10px;
+  background: var(--fill-1, rgba(120, 120, 128, 0.08));
+  color: var(--muted, #6e6e73);
+  font-size: 10.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background 0.16s ease, color 0.16s ease, transform 0.16s ease;
+}
+
+.ai-pet-voice-foot-btn:hover {
+  background: var(--fill-2, rgba(120, 120, 128, 0.12));
+  color: var(--ink, #1d1d1f);
+}
+
+.ai-pet-voice-foot-btn:active {
+  transform: scale(0.98);
+}
+
+.ai-pet-voice-done {
+  flex: 1;
+  min-height: 34px;
+  border-radius: 10px;
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--pet-voice-face) 88%, #fff),
+    color-mix(in srgb, var(--pet-voice-face) 68%, #3f8cff)
+  );
+  box-shadow: 0 6px 14px color-mix(in srgb, var(--pet-voice-face) 22%, transparent);
+  transition: filter 0.16s ease, transform 0.16s ease;
+}
+
+.ai-pet-voice-done:hover {
+  filter: brightness(1.05);
+}
+
+.ai-pet-voice-done:active {
+  transform: scale(0.98);
+}
+
+/* ------------------------------------------------------------
+   9. 设置子面板
+   ------------------------------------------------------------ */
+
+.ai-pet-voice-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 0;
+}
+
+.ai-pet-voice-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 40px;
+  padding: 6px 2px;
+}
+
+.ai-pet-voice-row.is-stack {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 8px 2px;
+}
+
+.ai-pet-voice-row-label {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  color: var(--ink-soft, #3a3a3c);
+}
+
+.ai-pet-voice-row-label b {
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.ai-pet-voice-row-label small {
+  font-size: 9.5px;
+  line-height: 1.4;
+  color: var(--muted-2, #8e8e93);
+}
+
+.ai-pet-voice-row.is-stack .ai-pet-voice-row-label {
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ai-pet-voice-value {
+  color: var(--muted, #6e6e73) !important;
+  font-size: 10px !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 开关（结构同 aiPet.css 的 .ai-pet-switch，样式独立不互相依赖） */
+.ai-pet-voice-switch {
+  position: relative;
+  width: 40px;
+  height: 24px;
+  flex: 0 0 auto;
+  border-radius: 99px;
+  background: var(--fill-3, rgba(120, 120, 128, 0.18));
+  transition: background 0.2s ease, opacity 0.2s ease;
+}
+
+.ai-pet-voice-switch i {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.24);
+  transition: transform 0.2s var(--ease, ease);
+}
+
+.ai-pet-voice-switch[aria-checked="true"] {
+  background: var(--pet-voice-face);
+}
+
+.ai-pet-voice-switch[aria-checked="true"] i {
+  transform: translateX(16px);
+}
+
+.ai-pet-voice-switch:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* 下拉 */
+.ai-pet-voice-select {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 32px;
+  min-width: 0;
+  padding: 0 28px 0 10px;
+  border: 1px solid var(--pet-voice-line);
+  border-radius: 9px;
+  background-color: var(--fill-1, rgba(120, 120, 128, 0.08));
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238e8e93' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 10px 6px;
+  color: var(--ink, #1d1d1f);
+  font-family: var(--font);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.ai-pet-voice-select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ai-pet-voice-select:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--pet-voice-face) 60%, transparent);
+  outline-offset: 1px;
+}
+
+.ai-pet-voice-select option,
+.ai-pet-voice-select optgroup {
+  background: var(--surface, #fff);
+  color: var(--ink, #1d1d1f);
+}
+
+.ai-pet-voice-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 8px 2px;
+  margin: 2px 0;
+  border-top: 1px solid var(--line, rgba(60, 60, 67, 0.12));
+  border-bottom: 1px solid var(--line, rgba(60, 60, 67, 0.12));
+}
+
+.ai-pet-voice-group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ai-pet-voice-group-head b {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ink-soft, #3a3a3c);
+}
+
+.ai-pet-voice-group-head small {
+  font-size: 9.5px;
+  color: var(--muted-2, #8e8e93);
+}
+
+.ai-pet-voice-voice-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.ai-pet-voice-voice-row .ai-pet-voice-select {
+  flex: 1;
+}
+
+.ai-pet-voice-test {
+  flex: 0 0 auto;
+  min-width: 58px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--pet-voice-face) 11%, transparent);
+  color: var(--pet-voice-face);
+  font-size: 11px;
+  font-weight: 600;
+  transition: background 0.16s ease, opacity 0.16s ease;
+}
+
+.ai-pet-voice-test:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--pet-voice-face) 18%, transparent);
+}
+
+.ai-pet-voice-test:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* 语速 / 音调（--voice-progress 由面板按当前值写入 0–100%） */
+.ai-pet-voice-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 20px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.ai-pet-voice-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 99px;
+  background: linear-gradient(
+    90deg,
+    var(--pet-voice-face) 0 var(--voice-progress, 50%),
+    var(--fill-3, rgba(120, 120, 128, 0.18)) var(--voice-progress, 50%) 100%
+  );
+}
+
+.ai-pet-voice-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border: 2px solid var(--surface, #fff);
+  border-radius: 50%;
+  background: var(--pet-voice-face);
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.28);
+}
+
+.ai-pet-voice-range::-moz-range-track {
+  height: 4px;
+  border-radius: 99px;
+  background: var(--fill-3, rgba(120, 120, 128, 0.18));
+}
+
+.ai-pet-voice-range::-moz-range-progress {
+  height: 4px;
+  border-radius: 99px;
+  background: var(--pet-voice-face);
+}
+
+.ai-pet-voice-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--surface, #fff);
+  border-radius: 50%;
+  background: var(--pet-voice-face);
+}
+
+.ai-pet-voice-range:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--pet-voice-face) 60%, transparent);
+  outline-offset: 2px;
+  border-radius: 99px;
+}
+
+.ai-pet-voice-hint {
+  margin: 2px 0 0;
+  font-size: 9.5px;
+  line-height: 1.6;
+  color: var(--muted-2, #8e8e93);
+}
+
+/* ------------------------------------------------------------
+   10. 动效
+   ------------------------------------------------------------ */
+
+@keyframes ai-pet-voice-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ai-pet-voice-ring {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.92);
+  }
+  70% {
+    opacity: 0;
+    transform: scale(1.18);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.18);
+  }
+}
+
+@keyframes ai-pet-voice-wave {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes ai-pet-voice-dot {
+  0%,
+  80%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-4px);
+  }
+}
+
+/* ------------------------------------------------------------
+   11. 深色 / 主题适配
+   ------------------------------------------------------------ */
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-appearance="light"]) .ai-pet-voice {
+    box-shadow:
+      0 12px 28px rgba(0, 0, 0, 0.42),
+      0 40px 90px rgba(0, 0, 0, 0.46);
+  }
+
+  :root:not([data-appearance="light"]) .ai-pet-voice-reply {
+    background: color-mix(in srgb, var(--pet-voice-face) 16%, transparent);
+    border-color: color-mix(in srgb, var(--pet-voice-face) 22%, var(--pet-voice-line));
+  }
+
+  :root:not([data-appearance="light"]) .ai-pet-voice-mic,
+  :root:not([data-appearance="light"]) .ai-pet-voice-primary:not(.is-quiet),
+  :root:not([data-appearance="light"]) .ai-pet-voice-done,
+  :root:not([data-appearance="light"]) .ai-pet-voice-actions button.is-primary {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.2),
+      0 8px 20px rgba(0, 0, 0, 0.34);
+  }
+}
+
+:root[data-appearance="dark"] .ai-pet-voice {
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.42),
+    0 40px 90px rgba(0, 0, 0, 0.46);
+}
+
+:root[data-appearance="dark"] .ai-pet-voice-reply,
+:root[data-resolved-appearance="dark"] .ai-pet-voice-reply {
+  background: color-mix(in srgb, var(--pet-voice-face) 16%, transparent);
+  border-color: color-mix(in srgb, var(--pet-voice-face) 22%, var(--pet-voice-line));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-pet-voice,
+  .ai-pet-voice * {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

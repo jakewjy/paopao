@@ -1,0 +1,196 @@
+/* ============================================================
+   festival.css · 节日福利（金币中心节日卡片 + 全屏飘落特效）
+   ------------------------------------------------------------
+   契约见 shared/festivals.ts 与 FESTIVAL_SPEC.md。本文件只新增
+   `.coin-festival*` / `.festival-effect` 两组类，颜色走语义 token，
+   深浅色与主题皮肤自动适配；用户开启「减少动态效果」时不渲染特效。
+   ============================================================ */
+
+.coin-festival {
+  --festival-accent: #ff9f0a;
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border-radius: var(--r-xl);
+  border: 1px solid
+    color-mix(in srgb, var(--festival-accent) 34%, var(--line));
+  background:
+    radial-gradient(
+      120% 160% at 0% 0%,
+      color-mix(in srgb, var(--festival-accent) 16%, transparent) 0%,
+      transparent 62%
+    ),
+    var(--surface);
+}
+
+.coin-festival-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.coin-festival-emoji {
+  flex: 0 0 auto;
+  font-size: 26px;
+  line-height: 1;
+}
+
+.coin-festival-title {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.coin-festival-title b {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.coin-festival-title small {
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+.coin-festival-day {
+  flex: 0 0 auto;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--festival-accent) 14%, var(--fill-1));
+  color: color-mix(in srgb, var(--festival-accent) 78%, var(--ink));
+  font-size: 11px;
+  font-weight: 560;
+  white-space: nowrap;
+}
+
+.coin-festival-welfare {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.coin-festival-reward {
+  display: grid;
+  gap: 1px;
+}
+
+.coin-festival-reward span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.coin-festival-reward b {
+  color: var(--festival-accent);
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+.coin-festival-reward small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.coin-festival-task {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 9px;
+  border-top: 1px dashed var(--line);
+  font-size: 11.5px;
+}
+
+.coin-festival-task-text {
+  flex: 1;
+  min-width: 0;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.coin-festival-task-progress {
+  flex: 0 0 auto;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 节日特效：飘落的表情 ---------- */
+
+.festival-effect {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+
+.festival-effect span {
+  position: absolute;
+  top: -6vh;
+  opacity: 0;
+  animation-name: festival-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  /* 白色柔光晕 + 一点深色接触影：深浅两种底色上都像在「发光」。 */
+  filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.55))
+    drop-shadow(0 0 12px rgba(255, 255, 255, 0.3))
+    drop-shadow(0 2px 3px rgba(0, 0, 0, 0.16));
+  will-change: transform, opacity;
+}
+
+/* 更慢更自然的飘落：四个 1/4 周期的左右摆动（--sway 相位差）+ 慢自转（--spin）。 */
+@keyframes festival-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -12vh, 0) rotate(0deg);
+    animation-timing-function: var(--fx-ease);
+  }
+  6% {
+    opacity: 0.9;
+  }
+  25% {
+    transform: translate3d(var(--sway, 14px), 20vh, 0)
+      rotate(calc(var(--spin, 260deg) * 0.28));
+    animation-timing-function: var(--fx-ease);
+  }
+  50% {
+    transform: translate3d(calc(var(--sway, 14px) * -1), 52vh, 0)
+      rotate(calc(var(--spin, 260deg) * 0.52));
+    animation-timing-function: var(--fx-ease);
+  }
+  75% {
+    transform: translate3d(var(--sway, 14px), 84vh, 0)
+      rotate(calc(var(--spin, 260deg) * 0.76));
+    animation-timing-function: var(--fx-ease);
+  }
+  94% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(var(--sway, 14px) * -1), 116vh, 0)
+      rotate(var(--spin, 260deg));
+  }
+}
+
+@media (max-width: 560px) {
+  .coin-festival-welfare {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .festival-effect {
+    display: none;
+  }
+}
+
+/* 低性能模式：和减少动态效果一样，关掉常驻循环飘落。 */
+:root[data-perf="low"] .festival-effect {
+  display: none;
+}

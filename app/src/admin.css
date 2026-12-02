@@ -1,0 +1,590 @@
+/* ============================================================
+   管理员 · 审核工作台（审核员主页面）
+   ------------------------------------------------------------
+   管理员登录后的主页面：左侧是功能导航（顺序与旧审核中心 tab 一致），
+   右侧是当前功能内容；顶部保留待审核 / 举报数量、刷新与「返回聊天」。
+   颜色全部走 theme.css 的语义 token，深浅色 / 毛玻璃 / 各主题自动适配。
+   ============================================================ */
+
+/* 工作台打开时让出聊天区和右侧信息栏（与朋友圈 / 附近的人同一套做法）。 */
+.app-shell.admin-open .chat,
+.app-shell.admin-open .chat.empty-chat,
+.app-shell.admin-open .couple-panel {
+  display: none;
+}
+
+.admin-workbench {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(
+      120% 90% at 100% 0%,
+      color-mix(in srgb, var(--blue) 7%, transparent) 0%,
+      transparent 56%
+    ),
+    var(--paper);
+  color: var(--ink);
+}
+
+/* ---------- 顶部：标题 / 数量 / 返回聊天 / 刷新 ---------- */
+
+.admin-workbench-head {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 76px;
+  padding: 12px 22px;
+  border-bottom: 1px solid var(--hairline);
+  background: var(--material-bar);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+}
+
+.admin-workbench-back {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 560;
+  cursor: pointer;
+  transition:
+    background var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
+}
+
+.admin-workbench-back:hover {
+  border-color: color-mix(in srgb, var(--blue) 26%, var(--line));
+  background: var(--fill-1);
+  color: var(--ink);
+}
+
+.admin-workbench-back:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.admin-workbench-title {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 1px;
+  min-width: 0;
+}
+
+.admin-workbench-eyebrow {
+  overflow: hidden;
+  color: var(--muted-2);
+  font-size: 9.5px;
+  font-weight: 650;
+  letter-spacing: 0.16em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-workbench-title h1 {
+  overflow: hidden;
+  margin: 0;
+  font-size: 21px;
+  font-weight: 680;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-workbench-title p {
+  overflow: hidden;
+  margin: 0;
+  color: var(--muted);
+  font-size: 11.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-workbench-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-kpi {
+  display: grid;
+  gap: 0;
+  min-width: 66px;
+  padding: 6px 12px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease);
+}
+
+.admin-kpi b {
+  font-family: var(--mono);
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  line-height: 1.1;
+}
+
+.admin-kpi span {
+  color: var(--muted-2);
+  font-size: 10px;
+  line-height: 1.3;
+}
+
+.admin-kpi:hover {
+  border-color: color-mix(in srgb, var(--blue) 34%, transparent);
+}
+
+.admin-kpi:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.admin-kpi.active {
+  border-color: color-mix(in srgb, var(--blue) 42%, transparent);
+  background: var(--blue-soft);
+}
+
+.admin-kpi.active b {
+  color: var(--blue);
+}
+
+.admin-kpi.danger.active {
+  border-color: color-mix(in srgb, var(--red) 40%, transparent);
+  background: color-mix(in srgb, var(--red) 10%, transparent);
+}
+
+.admin-kpi.danger.active b {
+  color: var(--red);
+}
+
+/* ---------- 主体：左侧导航 + 右侧内容 ---------- */
+
+.admin-workbench-body {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: 224px minmax(0, 1fr);
+  min-height: 0;
+}
+
+.admin-workbench-nav {
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  padding: 16px 12px;
+  border-right: 1px solid var(--hairline);
+  background: color-mix(in srgb, var(--surface-2) 55%, transparent);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.admin-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--muted);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
+}
+
+.admin-nav-item:hover {
+  background: var(--fill-1);
+  color: var(--ink);
+}
+
+.admin-nav-item:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}
+
+.admin-nav-item.active {
+  border-color: color-mix(in srgb, var(--blue) 22%, transparent);
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+.admin-nav-icon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  border: 1px solid var(--hairline);
+  border-radius: 9px;
+  background: var(--surface);
+  color: inherit;
+}
+
+.admin-nav-item.active .admin-nav-icon {
+  border-color: color-mix(in srgb, var(--blue) 24%, transparent);
+}
+
+.admin-nav-text {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 0;
+  min-width: 0;
+}
+
+.admin-nav-text b {
+  overflow: hidden;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-nav-text small {
+  overflow: hidden;
+  color: var(--muted-2);
+  font-size: 9.5px;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-nav-item.active .admin-nav-text small {
+  color: color-mix(in srgb, var(--blue) 62%, var(--muted));
+}
+
+.admin-nav-count {
+  flex: 0 0 auto;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--r-pill);
+  background: var(--blue);
+  color: #fff; /* on-accent */
+  font-family: var(--mono);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  line-height: 18px;
+  text-align: center;
+}
+
+.admin-nav-count.danger {
+  background: var(--red);
+}
+
+.admin-workbench-content {
+  min-width: 0;
+  min-height: 0;
+  padding: 18px 22px 28px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.admin-workbench-content-inner {
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+.admin-content-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.admin-content-head h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+
+.admin-content-head p {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+/* 整页形态下内层审核内容不再需要弹窗的顶部工具条间距。 */
+.admin-workbench-content .moderation {
+  gap: 12px;
+}
+
+.admin-workbench-content .moderation-review-toggle {
+  border-radius: var(--r-md);
+}
+
+/* 手机消息标题行：管理员从聊天首页一键回到审核工作台（桌面用底部快捷栏 / 窄栏盾牌）。 */
+.admin-home-btn {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.admin-home-btn.active {
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+.sidebar-mobile-title-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+}
+
+.admin-home-dot {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 3px;
+  border-radius: var(--r-pill);
+  background: var(--red);
+  color: #fff; /* on-accent */
+  font-family: var(--mono);
+  font-size: 8.5px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 15px;
+  text-align: center;
+  box-shadow: 0 0 0 2px var(--cream, var(--surface));
+}
+
+/* 旧版「审核中心」弹窗入口的侧栏高亮：工作台打开时让入口保持选中。 */
+.discover-admin.active {
+  border-color: color-mix(in srgb, var(--blue) 30%, var(--line));
+  background: var(--blue-soft);
+}
+
+.menu-row.active {
+  background: var(--blue-soft);
+}
+
+/* ---------- 响应式 ---------- */
+
+@media (max-width: 1179px) {
+  .admin-workbench-body {
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
+
+  .admin-nav-text small {
+    display: none;
+  }
+
+  .admin-workbench-content {
+    padding: 16px 18px 24px;
+  }
+}
+
+@media (max-width: 919px) {
+  /* 手机上和朋友圈 / 附近的人一样整页覆盖，自带返回聊天按钮。 */
+  .admin-workbench {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+  }
+
+  .admin-workbench-head {
+    min-height: 60px;
+    padding: 10px 12px;
+    gap: 9px;
+  }
+
+  .admin-workbench-back {
+    justify-content: center;
+    width: 34px;
+    min-height: 34px;
+    padding: 0;
+  }
+
+  .admin-workbench-back span {
+    display: none;
+  }
+
+  .admin-workbench-eyebrow,
+  .admin-workbench-title p {
+    display: none;
+  }
+
+  .admin-workbench-title h1 {
+    font-size: 18px;
+  }
+
+  .admin-workbench-actions {
+    gap: 4px;
+  }
+
+  /* 数量改到横向导航的角标里，手机上顶部只留刷新。 */
+  .admin-kpi {
+    display: none;
+  }
+
+  .admin-workbench-body {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .admin-workbench-nav {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 4px;
+    padding: 8px 10px;
+    border-right: 0;
+    border-bottom: 1px solid var(--hairline);
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    /* 左右淡出，提示还有更多功能可以横向滑。 */
+    mask-image: linear-gradient(
+      90deg,
+      transparent 0,
+      #000 10px,
+      #000 calc(100% - 10px),
+      transparent 100%
+    );
+    -webkit-mask-image: linear-gradient(
+      90deg,
+      transparent 0,
+      #000 10px,
+      #000 calc(100% - 10px),
+      transparent 100%
+    );
+  }
+
+  .admin-workbench-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .admin-nav-item {
+    flex: 0 0 auto;
+    width: auto;
+    padding: 6px 9px;
+    border-radius: var(--r-pill);
+  }
+
+  .admin-nav-icon {
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+  }
+
+  .admin-nav-text {
+    display: block;
+  }
+
+  .admin-nav-text b {
+    font-size: 12px;
+  }
+
+  .admin-nav-count {
+    min-width: 16px;
+    height: 16px;
+    font-size: 9.5px;
+    line-height: 16px;
+  }
+
+  .admin-workbench-content {
+    flex: 1 1 auto;
+    padding: 12px 12px calc(20px + env(safe-area-inset-bottom));
+  }
+
+  /* 手机上当前功能已经由横向导航高亮，内容标题只会重复占高度。 */
+  .admin-content-head {
+    display: none;
+  }
+}
+
+/* 紧凑横屏（如 932×430）：压缩头部和左侧导航，把高度留给内容。 */
+@media (orientation: landscape) and (max-height: 560px) and (max-width: 1179px) {
+  .admin-workbench-head {
+    min-height: 54px;
+    padding: 8px 14px;
+  }
+
+  .admin-workbench-eyebrow,
+  .admin-workbench-title p {
+    display: none;
+  }
+
+  .admin-workbench-title h1 {
+    font-size: 17px;
+  }
+
+  .admin-workbench-body {
+    grid-template-columns: 176px minmax(0, 1fr);
+  }
+
+  .admin-workbench-nav {
+    padding: 8px 8px;
+  }
+
+  .admin-nav-item {
+    padding: 6px 8px;
+  }
+
+  .admin-nav-text small {
+    display: none;
+  }
+
+  .admin-workbench-content {
+    padding: 12px 14px 18px;
+  }
+}
+
+@media (pointer: coarse) {
+  .admin-workbench-back,
+  .admin-kpi,
+  .admin-workbench-refresh,
+  .admin-nav-item {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-workbench-back,
+  .admin-kpi,
+  .admin-nav-item {
+    transition: none;
+  }
+}
+
+/* 深色 / 毛玻璃下把面板和导航的层次拉开一点。 */
+:root[data-resolved-appearance="dark"] .admin-workbench-nav {
+  background: color-mix(in srgb, var(--surface-2) 42%, transparent);
+}
+
+:root[data-resolved-appearance="dark"] .admin-kpi,
+:root[data-resolved-appearance="dark"] .admin-nav-icon {
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+}
+
+:root[data-skin="glass"] .admin-workbench-head {
+  background: color-mix(in srgb, var(--material-bar) 86%, transparent);
+}

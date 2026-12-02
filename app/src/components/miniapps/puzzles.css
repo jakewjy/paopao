@@ -1,0 +1,1693 @@
+/* ============================================================
+   泡泡小游戏 · 数独 / 数织 / 推箱子
+   所有类名以 puz- 开头，颜色优先使用 theme.css 的语义 token。
+   控制按钮保持 >= 44px；棋盘格按可用宽度自适应（9 列 / 10 列）。
+   ============================================================ */
+
+.puz-game {
+  --puz-accent: var(--blue);
+  --puz-accent-soft: color-mix(in srgb, var(--blue) 14%, transparent);
+  --puz-panel: var(--surface-2);
+  --puz-line: var(--line);
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: var(--ink);
+  font-family: var(--font);
+  overflow-x: clip;
+  padding-bottom: max(2px, env(safe-area-inset-bottom));
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+.puz-game *,
+.puz-game *::before,
+.puz-game *::after {
+  box-sizing: border-box;
+}
+
+.puz-game button {
+  font-family: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.puz-game button:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.puz-game button:disabled {
+  cursor: default;
+}
+
+.puz-game[data-testid] {
+  scroll-margin-top: 12px;
+}
+
+.puz-mono {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+/* ---------- 顶部工具条 ---------- */
+
+.puz-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.puz-tabs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  max-width: 100%;
+  border-radius: 13px;
+  background: var(--fill-2);
+  min-width: 0;
+}
+
+.puz-tab {
+  appearance: none;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 550;
+  white-space: nowrap;
+  transition:
+    background var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
+}
+
+.puz-tab:hover {
+  color: var(--ink);
+}
+
+.puz-tab.puz-is-active {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 650;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.08),
+    0 3px 8px rgba(0, 0, 0, 0.06);
+}
+
+.puz-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
+  min-width: 0;
+}
+
+.puz-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 13px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  font-weight: 550;
+  white-space: nowrap;
+  transition:
+    background var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
+}
+
+.puz-btn:hover:not(:disabled) {
+  background: var(--fill-1);
+  border-color: var(--line-strong);
+}
+
+.puz-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.puz-btn:disabled {
+  opacity: 0.42;
+}
+
+.puz-btn svg {
+  flex: 0 0 auto;
+}
+
+.puz-btn.puz-btn-primary {
+  border-color: transparent;
+  background: var(--blue);
+  color: #fff;
+  font-weight: 650;
+}
+
+.puz-btn.puz-btn-primary:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--blue-hover);
+}
+
+/* ---------- HUD / 记录 ---------- */
+
+.puz-hud {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  min-width: 0;
+}
+
+.puz-hud-item {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  padding: 8px 9px;
+  border-radius: 13px;
+  background: var(--surface-2);
+  border: 1px solid var(--hairline);
+}
+
+.puz-hud-item small {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.puz-hud-item b {
+  display: block;
+  min-width: 0;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.25;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.puz-hud-item b em {
+  color: var(--muted);
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 550;
+}
+
+.puz-record {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 3px 12px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.puz-record > span {
+  min-width: 0;
+}
+
+.puz-record b {
+  color: var(--ink-soft);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.puz-record-sep {
+  margin: 0 5px;
+  color: var(--muted-2);
+  font-style: normal;
+}
+
+/* ---------- 关卡选择 ---------- */
+
+.puz-levelbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px 9px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.puz-levelbar-label {
+  color: var(--muted);
+  font-weight: 550;
+  letter-spacing: 0.02em;
+}
+
+.puz-levels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.puz-level-btn {
+  appearance: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
+}
+
+.puz-level-btn:hover {
+  border-color: var(--line-strong);
+  background: var(--fill-1);
+}
+
+.puz-level-btn.puz-is-active {
+  border-color: transparent;
+  background: var(--blue);
+  color: #fff;
+  box-shadow: 0 4px 10px var(--blue-soft-2);
+}
+
+.puz-levelbar-note {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- 面板小标题 ---------- */
+
+.puz-panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.puz-panel-head > span:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.puz-panel-head small {
+  color: var(--muted-2);
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: 0.13em;
+  line-height: 1.2;
+}
+
+.puz-panel-head b {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.puz-mode-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 8px;
+  border-radius: var(--r-pill);
+  background: var(--fill-1);
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.puz-mode-badge.puz-is-active {
+  background: var(--blue-soft-2);
+  color: var(--blue);
+}
+
+.puz-foot {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.6;
+}
+
+.puz-foot svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+  opacity: 0.7;
+}
+
+/* ---------- 完成 overlay ---------- */
+
+.puz-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  -webkit-backdrop-filter: blur(10px) saturate(130%);
+  backdrop-filter: blur(10px) saturate(130%);
+  animation: puz-fade-in 180ms var(--ease-out) both;
+}
+
+.puz-overlay-card {
+  width: min(100%, 360px);
+  max-height: 100%;
+  overflow-y: auto;
+  display: grid;
+  justify-items: center;
+  gap: 9px;
+  padding: 20px 18px;
+  border-radius: 22px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-lg);
+  text-align: center;
+  animation: puz-rise-in 240ms var(--ease) both;
+}
+
+.puz-win-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 24%, rgba(255, 255, 255, 0.7), transparent 40%),
+    color-mix(in srgb, var(--yellow) 28%, var(--surface));
+  color: var(--orange);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--orange) 20%, transparent);
+}
+
+.puz-overlay-title {
+  color: var(--ink);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.puz-overlay-sub {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.puz-win-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+  margin-top: 2px;
+}
+
+.puz-win-grid.puz-win-grid-four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.puz-win-grid.puz-win-grid-four > span {
+  padding: 8px 3px;
+}
+
+.puz-win-grid.puz-win-grid-four small {
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.puz-win-grid.puz-win-grid-four b {
+  font-size: 14px;
+}
+
+.puz-win-grid > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 6px;
+  border-radius: 11px;
+  background: var(--fill-1);
+}
+
+.puz-win-grid small {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.2;
+}
+
+.puz-win-grid b {
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.puz-overlay-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  width: 100%;
+  margin-top: 3px;
+}
+
+.puz-overlay-actions .puz-btn {
+  flex: 1 1 128px;
+}
+
+/* ============================================================
+   数独
+   ============================================================ */
+
+.puz-sudoku-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(190px, 220px);
+  gap: 16px;
+  align-items: start;
+  min-width: 0;
+}
+
+.puz-sudoku-stage {
+  position: relative;
+  min-width: 0;
+  width: 100%;
+}
+
+.puz-sudoku-board {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border: 2px solid color-mix(in srgb, var(--ink) 40%, transparent);
+  border-radius: 16px;
+  background: var(--line);
+  box-shadow:
+    0 1px 2px rgba(16, 24, 40, 0.06),
+    0 14px 34px rgba(16, 24, 40, 0.1);
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.puz-sudoku-cell {
+  appearance: none;
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-right: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: clamp(16px, 4.4vw, 24px);
+  font-weight: 500;
+  line-height: 1;
+  overflow: hidden;
+  transition:
+    background 120ms var(--ease),
+    color 120ms var(--ease),
+    box-shadow 120ms var(--ease);
+}
+
+.puz-sudoku-cell:hover {
+  background: var(--fill-1);
+}
+
+.puz-sudoku-cell.puz-is-last-col {
+  border-right: 0;
+}
+
+.puz-sudoku-cell.puz-is-last-row {
+  border-bottom: 0;
+}
+
+.puz-sudoku-cell.puz-is-box-right {
+  border-right: 2px solid color-mix(in srgb, var(--ink) 40%, transparent);
+}
+
+.puz-sudoku-cell.puz-is-box-bottom {
+  border-bottom: 2px solid color-mix(in srgb, var(--ink) 40%, transparent);
+}
+
+.puz-sudoku-cell.puz-is-given {
+  color: var(--ink);
+  font-weight: 680;
+}
+
+.puz-sudoku-cell.puz-is-user {
+  color: var(--blue);
+  font-weight: 600;
+}
+
+.puz-sudoku-cell.puz-is-peer {
+  background: color-mix(in srgb, var(--blue) 7%, var(--surface));
+}
+
+.puz-sudoku-cell.puz-is-same {
+  background: color-mix(in srgb, var(--blue) 14%, var(--surface));
+}
+
+.puz-sudoku-cell.puz-is-selected {
+  z-index: 1;
+  background: color-mix(in srgb, var(--blue) 20%, var(--surface));
+  box-shadow: inset 0 0 0 2px var(--blue);
+}
+
+.puz-sudoku-cell.puz-is-conflict {
+  color: var(--red);
+  background: color-mix(in srgb, var(--red) 13%, var(--surface));
+}
+
+.puz-sudoku-cell.puz-is-selected.puz-is-conflict {
+  box-shadow: inset 0 0 0 2px var(--red);
+}
+
+.puz-sudoku-cell.puz-is-wrong {
+  color: var(--red);
+  text-decoration: underline dotted;
+  text-decoration-color: color-mix(in srgb, var(--red) 60%, transparent);
+  text-underline-offset: 2px;
+}
+
+.puz-sudoku-value {
+  display: block;
+  line-height: 1;
+  transform: translateY(-0.02em);
+}
+
+.puz-sudoku-notes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  height: 100%;
+  padding: 4%;
+  color: var(--muted);
+  font-size: clamp(6px, 1.7vw, 9.5px);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.puz-sudoku-notes i {
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  min-width: 0;
+  min-height: 0;
+}
+
+.puz-sudoku-panel {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px;
+  border-radius: 18px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-xs);
+}
+
+.puz-sudoku-pad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.puz-num-btn {
+  appearance: none;
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 56px;
+  padding: 0;
+  border-radius: 13px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 22px;
+  font-weight: 650;
+  line-height: 1;
+  transition:
+    background var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
+}
+
+.puz-num-btn:hover:not(:disabled) {
+  background: var(--blue-soft);
+  border-color: color-mix(in srgb, var(--blue) 28%, var(--line));
+}
+
+.puz-num-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.puz-num-btn b {
+  font-weight: 650;
+}
+
+.puz-num-btn small {
+  position: absolute;
+  right: 6px;
+  bottom: 4px;
+  color: var(--muted-2);
+  font-size: 8.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.puz-num-btn:disabled {
+  opacity: 0.55;
+  background: var(--fill-1);
+}
+
+.puz-sudoku-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.puz-btn-control {
+  width: 100%;
+  padding: 0 9px;
+}
+
+.puz-btn-control.puz-is-on {
+  border-color: color-mix(in srgb, var(--blue) 35%, transparent);
+  background: var(--blue-soft-2);
+  color: var(--blue);
+}
+
+.puz-toggle-dot {
+  width: 7px;
+  height: 7px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--fill-4);
+  transition:
+    background var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
+}
+
+.puz-btn-control.puz-is-on .puz-toggle-dot {
+  background: var(--blue);
+  box-shadow: 0 0 0 3px var(--blue-soft);
+}
+
+.puz-panel-tip {
+  margin: 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--hairline);
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.6;
+}
+
+/* ============================================================
+   数织
+   ============================================================ */
+
+.puz-nono-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.puz-nono-tools-label {
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 550;
+}
+
+.puz-tool-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  font-weight: 600;
+  transition:
+    background var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
+}
+
+.puz-tool-btn:hover {
+  background: var(--fill-1);
+}
+
+.puz-tool-btn.puz-is-on {
+  border-color: color-mix(in srgb, var(--blue) 38%, transparent);
+  background: var(--blue-soft-2);
+  color: var(--blue);
+}
+
+.puz-tool-swatch {
+  position: relative;
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  flex: 0 0 auto;
+}
+
+.puz-tool-swatch-fill {
+  background: color-mix(in srgb, var(--blue) 70%, var(--ink));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.puz-tool-swatch-cross {
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+}
+
+.puz-tool-swatch-cross::before,
+.puz-tool-swatch-cross::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  top: 50%;
+  height: 1.5px;
+  border-radius: 2px;
+  background: var(--muted);
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.puz-tool-swatch-cross::after {
+  transform: translateY(-50%) rotate(-45deg);
+}
+
+.puz-nono-tools-note {
+  margin-left: auto;
+  color: var(--muted-2);
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.puz-nono-shell {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  min-width: 0;
+  margin: 0 auto;
+}
+
+.puz-nono-frame {
+  display: grid;
+  grid-template-columns: var(--puz-nono-clue-w, 52px) minmax(0, 1fr);
+  grid-template-rows: 60px minmax(0, 1fr);
+  width: 100%;
+  min-width: 0;
+}
+
+.puz-nono-frame.puz-nono-size-5 {
+  --puz-nono-clue-w: 54px;
+}
+
+.puz-nono-frame.puz-nono-size-10 {
+  --puz-nono-clue-w: 46px;
+}
+
+.puz-nono-corner {
+  grid-column: 1;
+  grid-row: 1;
+  background:
+    linear-gradient(135deg, transparent 48%, var(--hairline) 49%, var(--hairline) 51%, transparent 52%),
+    var(--fill-1);
+  border-radius: 9px 0 0 0;
+}
+
+.puz-nono-clues {
+  display: contents;
+}
+
+.puz-nono-col-clues {
+  grid-column: 2;
+  grid-row: 1;
+  display: grid;
+  grid-template-columns: repeat(var(--puz-nono-size, 5), minmax(0, 1fr));
+  align-items: stretch;
+  padding: 0 2px;
+  min-width: 0;
+}
+
+.puz-nono-row-clues {
+  grid-column: 1;
+  grid-row: 2;
+  display: grid;
+  grid-template-rows: repeat(var(--puz-nono-size, 5), minmax(0, 1fr));
+  align-items: stretch;
+  padding: 2px 0;
+  min-width: 0;
+}
+
+.puz-nono-col-clue,
+.puz-nono-row-clue {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  color: var(--ink-soft);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  border-radius: 7px;
+  transition:
+    background var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
+}
+
+.puz-nono-col-clue {
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1px;
+  padding: 3px 1px;
+  line-height: 1.05;
+}
+
+.puz-nono-row-clue {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  padding: 0 4px 0 2px;
+  line-height: 1;
+}
+
+.puz-nono-size-5 .puz-nono-col-clue,
+.puz-nono-size-5 .puz-nono-row-clue {
+  font-size: 12px;
+}
+
+.puz-nono-size-10 .puz-nono-col-clue,
+.puz-nono-size-10 .puz-nono-row-clue {
+  font-size: 9.5px;
+  letter-spacing: -0.01em;
+}
+
+.puz-nono-size-10 .puz-nono-row-clue {
+  gap: 1.5px;
+  padding-right: 3px;
+}
+
+.puz-nono-col-clue.puz-is-done,
+.puz-nono-row-clue.puz-is-done {
+  color: var(--green-ink);
+  background: color-mix(in srgb, var(--green) 11%, transparent);
+}
+
+.puz-nono-col-clue.puz-is-over,
+.puz-nono-row-clue.puz-is-over {
+  color: var(--red);
+  background: color-mix(in srgb, var(--red) 10%, transparent);
+}
+
+.puz-nono-col-clue .puz-zero,
+.puz-nono-row-clue .puz-zero {
+  color: var(--muted-2);
+}
+
+.puz-nono-board {
+  grid-column: 2;
+  grid-row: 2;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--puz-nono-size, 5), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--puz-nono-size, 5), minmax(0, 1fr));
+  aspect-ratio: 1 / 1;
+  min-width: 0;
+  overflow: hidden;
+  border: 2px solid color-mix(in srgb, var(--ink) 35%, transparent);
+  border-radius: 10px;
+  background: var(--line);
+  box-shadow: var(--shadow-sm);
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.puz-nono-cell {
+  appearance: none;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-right: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--ink);
+  transition: background 100ms var(--ease);
+  touch-action: none;
+}
+
+.puz-nono-cell:hover {
+  background: color-mix(in srgb, var(--blue) 7%, var(--surface));
+}
+
+.puz-nono-cell.puz-is-filled {
+  background:
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--blue) 64%, var(--ink)),
+      color-mix(in srgb, var(--blue) 82%, var(--ink))
+    );
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.14);
+  animation: puz-fill-pop 140ms var(--ease-out) both;
+}
+
+.puz-nono-cell.puz-is-crossed::before,
+.puz-nono-cell.puz-is-crossed::after {
+  content: "";
+  position: absolute;
+  left: 23%;
+  right: 23%;
+  top: 50%;
+  height: max(1px, 1.5px);
+  border-radius: 2px;
+  background: var(--muted-2);
+  transform: translateY(-50%) rotate(45deg);
+  pointer-events: none;
+}
+
+.puz-nono-cell.puz-is-crossed::after {
+  transform: translateY(-50%) rotate(-45deg);
+}
+
+/* ============================================================
+   推箱子
+   ============================================================ */
+
+.puz-sok-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 190px;
+  gap: 16px;
+  align-items: start;
+  min-width: 0;
+}
+
+.puz-sok-stage {
+  position: relative;
+  min-width: 0;
+  width: 100%;
+}
+
+.puz-sok-board {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(var(--puz-sok-cols, 9), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--puz-sok-rows, 9), minmax(0, 1fr));
+  aspect-ratio: var(--puz-sok-cols, 9) / var(--puz-sok-rows, 9);
+  overflow: hidden;
+  border: 2px solid #111722;
+  border-radius: 18px;
+  background: #1b2230;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.2),
+    0 18px 42px rgba(15, 23, 42, 0.3);
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.puz-sok-cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.055), transparent 46%),
+    #2c3545;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.035);
+}
+
+.puz-sok-cell.puz-is-wall {
+  margin: 2px;
+  border-radius: 4px;
+  background:
+    linear-gradient(145deg, #566176 0%, #414b5d 52%, #333c4c 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.22),
+    0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.puz-sok-cell.puz-is-goal:not(.puz-is-wall) {
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255, 204, 0, 0.1), transparent 52%),
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.055), transparent 46%),
+    #2c3545;
+}
+
+.puz-sok-goal {
+  position: absolute;
+  width: 34%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 204, 0, 0.78);
+  background: rgba(255, 204, 0, 0.1);
+  box-shadow:
+    0 0 10px rgba(255, 204, 0, 0.25),
+    inset 0 0 6px rgba(255, 204, 0, 0.16);
+  z-index: 1;
+}
+
+.puz-sok-box {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 76%;
+  height: 76%;
+  border-radius: 5px;
+  background:
+    linear-gradient(145deg, #e5ab68 0%, #c4853d 52%, #9a6027 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.24),
+    0 3px 7px rgba(0, 0, 0, 0.36);
+  animation: puz-box-in 140ms var(--ease-out) both;
+}
+
+.puz-sok-box::before {
+  content: "";
+  position: absolute;
+  inset: 16%;
+  border: 2px solid rgba(94, 53, 12, 0.45);
+  border-radius: 3px;
+  z-index: 1;
+}
+
+.puz-sok-box i {
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  top: 48%;
+  height: 2px;
+  background: rgba(94, 53, 12, 0.34);
+  z-index: 2;
+}
+
+.puz-sok-box.puz-is-on-goal {
+  background:
+    linear-gradient(145deg, #ffe08a 0%, #f5b942 55%, #d68f1c 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -3px 0 rgba(120, 68, 0, 0.24),
+    0 0 18px rgba(255, 196, 0, 0.55);
+}
+
+.puz-sok-player {
+  position: relative;
+  z-index: 3;
+  display: block;
+  width: 68%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 27%, #b7e7ff 0%, #54aef0 34%, #2378c9 68%, #14528f 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -3px 5px rgba(0, 0, 0, 0.18),
+    0 3px 8px rgba(0, 0, 0, 0.42);
+  transition: transform 120ms var(--ease);
+  transform: rotate(0deg);
+}
+
+.puz-sok-player i {
+  position: absolute;
+  top: 28%;
+  width: 16%;
+  height: 23%;
+  border-radius: 50%;
+  background: #f4fbff;
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.22);
+}
+
+.puz-sok-player i:first-child {
+  left: 26%;
+}
+
+.puz-sok-player i:last-child {
+  right: 26%;
+}
+
+.puz-sok-player.puz-sok-player-up {
+  transform: rotate(0deg);
+}
+
+.puz-sok-player.puz-sok-player-right {
+  transform: rotate(90deg);
+}
+
+.puz-sok-player.puz-sok-player-down {
+  transform: rotate(180deg);
+}
+
+.puz-sok-player.puz-sok-player-left {
+  transform: rotate(-90deg);
+}
+
+.puz-sok-side {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.puz-sok-card {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px;
+  border-radius: 18px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-xs);
+}
+
+.puz-dpad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  width: min(100%, 190px);
+  margin: 0 auto;
+  aspect-ratio: 1;
+}
+
+.puz-dpad-btn {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 21px;
+  font-weight: 650;
+  line-height: 1;
+  box-shadow: var(--shadow-xs);
+  transition:
+    background var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
+}
+
+.puz-dpad-btn:hover {
+  background: var(--fill-1);
+  border-color: var(--line-strong);
+}
+
+.puz-dpad-btn:active {
+  transform: scale(0.94);
+  background: var(--blue-soft-2);
+}
+
+.puz-dpad-up {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.puz-dpad-left {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.puz-dpad-center {
+  grid-column: 2;
+  grid-row: 2;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--fill-1);
+  color: var(--muted-2);
+}
+
+.puz-dpad-right {
+  grid-column: 3;
+  grid-row: 2;
+}
+
+.puz-dpad-down {
+  grid-column: 2;
+  grid-row: 3;
+}
+
+.puz-sok-keys {
+  display: grid;
+  gap: 3px;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.puz-sok-keys kbd {
+  display: inline-block;
+  padding: 1px 4px;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-family: var(--mono);
+  font-size: 9px;
+}
+
+.puz-sok-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--fill-1);
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+.puz-sok-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.puz-sok-legend i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  flex: 0 0 auto;
+}
+
+.puz-legend-player {
+  border-radius: 50%;
+  background: linear-gradient(145deg, #9ad8ff, #2378c9);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.puz-legend-box {
+  border-radius: 3px;
+  background: linear-gradient(145deg, #e5ab68, #9a6027);
+}
+
+.puz-legend-goal {
+  border-radius: 50%;
+  border: 2px solid rgba(214, 154, 0, 0.9);
+  background: rgba(255, 204, 0, 0.15);
+}
+
+.puz-legend-wall {
+  border-radius: 3px;
+  background: linear-gradient(145deg, #566176, #333c4c);
+}
+
+/* ============================================================
+   响应式
+   ============================================================ */
+
+@media (max-width: 900px) {
+  .puz-sudoku-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(180px, 210px);
+    gap: 12px;
+  }
+
+  .puz-sok-layout {
+    grid-template-columns: minmax(0, 1fr) 178px;
+    gap: 12px;
+  }
+}
+
+@media (max-width: 760px) {
+  .puz-game {
+    gap: 10px;
+  }
+
+  .puz-sudoku-layout,
+  .puz-sok-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .puz-sudoku-board,
+  .puz-sok-board {
+    max-width: 560px;
+  }
+
+  .puz-sudoku-panel {
+    max-width: 560px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .puz-sudoku-pad {
+    gap: 6px;
+  }
+
+  .puz-num-btn {
+    min-height: 52px;
+  }
+
+  .puz-sok-side {
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .puz-sok-card {
+    padding: 10px;
+  }
+
+  .puz-dpad {
+    width: min(100%, 206px);
+  }
+
+  .puz-nono-tools-note {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+
+  .puz-levelbar-note {
+    flex-basis: 100%;
+  }
+
+  .puz-overlay {
+    padding: 10px;
+  }
+
+  .puz-overlay-card {
+    padding: 18px 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .puz-toolbar {
+    gap: 6px;
+  }
+
+  .puz-tabs {
+    padding: 2px;
+  }
+
+  .puz-tab {
+    min-height: 44px;
+    padding: 0 10px;
+    font-size: 12.5px;
+  }
+
+  .puz-btn {
+    min-height: 44px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+
+  .puz-actions {
+    gap: 5px;
+  }
+
+  .puz-hud {
+    gap: 4px;
+  }
+
+  .puz-hud-item {
+    padding: 7px 6px;
+    border-radius: 11px;
+  }
+
+  .puz-hud-item small {
+    font-size: 9px;
+  }
+
+  .puz-hud-item b {
+    font-size: 14px;
+  }
+
+  .puz-record {
+    font-size: 10.5px;
+  }
+
+  .puz-levelbar {
+    gap: 6px;
+    font-size: 10.5px;
+  }
+
+  .puz-level-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .puz-sudoku-cell {
+    font-size: clamp(15px, 4.5vw, 20px);
+  }
+
+  .puz-sudoku-notes {
+    font-size: clamp(6px, 1.8vw, 8.5px);
+  }
+
+  .puz-sudoku-panel {
+    padding: 10px;
+    border-radius: 16px;
+  }
+
+  .puz-panel-tip {
+    font-size: 10px;
+  }
+
+  .puz-nono-tools-label {
+    display: none;
+  }
+
+  .puz-nono-frame {
+    grid-template-rows: 58px minmax(0, 1fr);
+  }
+
+  .puz-nono-frame.puz-nono-size-5,
+  .puz-nono-frame.puz-nono-size-10 {
+    --puz-nono-clue-w: 44px;
+  }
+
+  .puz-nono-size-5 .puz-nono-col-clue,
+  .puz-nono-size-5 .puz-nono-row-clue {
+    font-size: 11px;
+  }
+
+  .puz-nono-size-10 .puz-nono-col-clue,
+  .puz-nono-size-10 .puz-nono-row-clue {
+    font-size: 9px;
+  }
+
+  .puz-sok-card {
+    padding: 10px;
+  }
+
+  .puz-dpad {
+    width: min(100%, 198px);
+  }
+
+  .puz-overlay-title {
+    font-size: 18px;
+  }
+
+  .puz-win-grid b {
+    font-size: 15px;
+  }
+
+  .puz-win-grid.puz-win-grid-four small {
+    font-size: 8.5px;
+  }
+
+  .puz-win-grid.puz-win-grid-four b {
+    font-size: 13px;
+  }
+
+  .puz-overlay-actions .puz-btn {
+    flex-basis: 110px;
+  }
+}
+
+@media (max-width: 360px) {
+  .puz-tab {
+    padding: 0 8px;
+    font-size: 12px;
+  }
+
+  .puz-btn {
+    padding: 0 8px;
+    font-size: 11.5px;
+  }
+
+  .puz-hud-item {
+    padding: 6px 5px;
+  }
+
+  .puz-hud-item b {
+    font-size: 13px;
+  }
+}
+
+@media (max-height: 720px) and (max-width: 760px) {
+  .puz-game {
+    gap: 8px;
+  }
+
+  .puz-foot {
+    font-size: 10px;
+  }
+
+  .puz-overlay-card {
+    gap: 7px;
+    padding: 14px 12px;
+  }
+
+  .puz-win-icon {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* ---------- 深色模式下的细微增强 ---------- */
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-appearance="light"]) .puz-sudoku-board {
+    box-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.5),
+      0 16px 38px rgba(0, 0, 0, 0.42);
+  }
+
+  :root:not([data-appearance="light"]) .puz-sok-board {
+    border-color: #05080d;
+    box-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.5),
+      0 18px 44px rgba(0, 0, 0, 0.55);
+  }
+
+  :root:not([data-appearance="light"]) .puz-nono-board {
+    border-color: var(--line-strong);
+  }
+}
+
+:root[data-appearance="dark"] .puz-sudoku-board {
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.5),
+    0 16px 38px rgba(0, 0, 0, 0.42);
+}
+
+:root[data-appearance="dark"] .puz-sok-board {
+  border-color: #05080d;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.5),
+    0 18px 44px rgba(0, 0, 0, 0.55);
+}
+
+/* ---------- 动效 ---------- */
+
+@keyframes puz-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes puz-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes puz-fill-pop {
+  from {
+    transform: scale(0.72);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes puz-box-in {
+  from {
+    transform: scale(0.86);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .puz-game *,
+  .puz-game *::before,
+  .puz-game *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}

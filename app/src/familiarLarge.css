@@ -1,0 +1,698 @@
+/* ============================================================
+   关怀 / 大字号模式 · 桌面端覆盖层
+   ------------------------------------------------------------
+   设计依据：design-proposal/wechat-familiar（shots/familiar-large.png）
+   由 app/src/familiarScale.ts 写入 <html data-familiar-size="large">，
+   main.tsx 在渲染前调用 applyStoredFamiliarScale()，首帧即生效。
+
+   只放大「尺度」，不改颜色：
+   - 颜色继续走 familiar.css 的 --fam-* token，深色 + 大字自动同时成立；
+   - 不 display:none 任何会话 / 消息，列表保持真实滚动；
+   - 所有规则包在 :root[data-familiar-size="large"] #root 与 @media (min-width:920px) 里，
+     不影响标准模式、手机端与用户皮肤。
+
+   关键数值（与设计稿一致）：
+   正文 22px / 行高 1.7 · 侧栏名字 19 / 预览 16.5 / 时间 14 · 聊天标题 22
+   侧栏 320 / 行 74 / 头像 46 · 聊天头像 42 · 气泡 padding 12 17、圆角 14
+   输入 20px · 发送键 78×44 · 图标 22 / 热区 ≥44
+   ============================================================ */
+
+@media (min-width: 920px) {
+  /* ---------- 0. 侧栏 320：改 --sidebar-w，拖拽手柄一起对齐 ---------- */
+  :root[data-familiar-size="large"] #root .app-shell {
+    --sidebar-w: 320px !important;
+  }
+
+  :root[data-familiar-size="large"] #root .sidebar {
+    padding: 12px 10px 10px;
+  }
+
+  /* ---------- 1. 侧栏头部 / 搜索 / 分组标题 ---------- */
+  :root[data-familiar-size="large"] #root .sidebar-head {
+    height: 64px;
+    padding: 0 4px;
+  }
+
+  :root[data-familiar-size="large"] #root .brand-lockup.small {
+    gap: 10px;
+  }
+
+  :root[data-familiar-size="large"] #root .brand-lockup .brand-mark {
+    width: 28px;
+    height: 28px;
+  }
+
+  :root[data-familiar-size="large"] #root .brand-lockup .brand-name {
+    font-size: 20px;
+    line-height: 32px;
+  }
+
+  :root[data-familiar-size="large"] #root .sidebar-head-tools .icon-btn,
+  :root[data-familiar-size="large"] #root .sidebar-head-actions .icon-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+
+  :root[data-familiar-size="large"] #root .sidebar-head-tools .icon-btn svg,
+  :root[data-familiar-size="large"] #root .sidebar-head-actions .icon-btn svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  :root[data-familiar-size="large"] #root .sidebar-view-tab {
+    padding: 8px 16px;
+    font-size: 16px;
+    line-height: 20px;
+    border-radius: 10px;
+  }
+
+  :root[data-familiar-size="large"] #root .sidebar-view-tab .sidebar-view-count {
+    font-size: 13px;
+  }
+
+  :root[data-familiar-size="large"] #root .search-box {
+    height: 44px;
+    padding: 0 14px;
+    border-radius: 10px;
+    gap: 10px;
+  }
+
+  :root[data-familiar-size="large"] #root .search-box svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  :root[data-familiar-size="large"] #root .search-box span {
+    font-size: 16px;
+  }
+
+  :root[data-familiar-size="large"] #root .search-box kbd {
+    font-size: 13px;
+  }
+
+  :root[data-familiar-size="large"] #root .list-section-label {
+    height: 32px;
+    padding: 0 12px;
+    font-size: 14px;
+    line-height: 32px;
+  }
+
+  /* ---------- 2. 会话行：74px / 头像 46 / 名字 19 / 预览 16.5 / 时间 14 ---------- */
+  :root[data-familiar-size="large"] #root .conversation-list {
+    padding: 2px 0 6px;
+  }
+
+  :root[data-familiar-size="large"] #root .conversation {
+    height: 74px;
+    min-height: 74px;
+    padding: 9px 12px;
+    border-radius: 12px;
+    gap: 12px;
+  }
+
+  :root[data-familiar-size="large"] #root .conversation .avatar,
+  :root[data-familiar-size="large"] #root .conversation .ai-user-avatar,
+  :root[data-familiar-size="large"] #root .conversation .assistant-avatar {
+    width: 46px !important;
+    height: 46px !important;
+    border-radius: 8px !important;
+    font-size: 17px !important;
+  }
+
+  :root[data-familiar-size="large"] #root .conversation .conversation-main {
+    gap: 3px;
+  }
+
+  :root[data-familiar-size="large"] #root .conversation .conversation-name {
+    font-size: 19px !important;
+    line-height: 27px !important;
+  }
+
+  :root[data-familiar-size="large"] #root .conversation .conversation-preview {
+    font-size: 16.5px !important;
+    line-height: 23px !important;
+  }
+
+  :root[data-familiar-size="large"] #root .conversation .conversation-time {
+    font-size: 14px !important;
+    line-height: 20px !important;
+  }
+
+  :root[data-familiar-size="large"] #root .conversation .pin-chip,
+  :root[data-familiar-size="large"] #root .conversation .couple-chip,
+  :root[data-familiar-size="large"] #root .conversation .group-chip,
+  :root[data-familiar-size="large"] #root .conversation .priority-chip,
+  :root[data-familiar-size="large"] #root .conversation .mute-chip {
+    font-size: 13px;
+  }
+
+  :root[data-familiar-size="large"] #root .unread-badge {
+    min-width: 20px;
+    height: 20px;
+    font-size: 13px;
+  }
+
+  :root[data-familiar-size="large"] #root .unread-dot {
+    width: 9px;
+    height: 9px;
+  }
+
+  /* ---------- 3. 侧栏底部：泡泡币 + 六个入口 ---------- */
+  :root[data-familiar-size="large"] #root .coin-pill.sidebar-coin {
+    height: 32px;
+    padding: 0 11px 0 8px;
+    border-radius: 8px;
+  }
+
+  :root[data-familiar-size="large"] #root .coin-pill-name,
+  :root[data-familiar-size="large"] #root .coin-pill-icon,
+  :root[data-familiar-size="large"] #root .coin-pill-value {
+    font-size: 14px !important;
+  }
+
+  :root[data-familiar-size="large"] #root .sidebar-dock .dock-item {
+    gap: 5px !important;
+    padding: 6px 0 4px !important;
+  }
+
+  /* 入口标签比正文小一档：320 宽下四个字的「附近的人 / 好友心情」仍然排得开 */
+  :root[data-familiar-size="large"] #root .sidebar-dock .discover-label {
+    font-size: 12.5px !important;
+    line-height: 1.25 !important;
+    letter-spacing: -0.05em !important;
+  }
+
+  :root[data-familiar-size="large"] #root .sidebar-dock .dock-item .discover-icon svg {
+    width: 24px !important;
+    height: 24px !important;
+  }
+
+  :root[data-familiar-size="large"] #root .sidebar-dock .mood-entry-emoji,
+  :root[data-familiar-size="large"] #root .sidebar-dock .friends-mood-entry-emoji {
+    font-size: 22px;
+    line-height: 1;
+  }
+
+  /* ---------- 4. 聊天头部：72px / 标题 22 / 图标 22 ---------- */
+  :root[data-familiar-size="large"] #root .chat-head {
+    height: 72px !important;
+    min-height: 72px !important;
+    padding: 0 22px !important;
+    gap: 12px !important;
+  }
+
+  :root[data-familiar-size="large"] #root .chat-head > .avatar {
+    width: 42px !important;
+    min-width: 42px !important;
+    height: 42px !important;
+    border-radius: 8px !important;
+    font-size: 16px !important;
+  }
+
+  :root[data-familiar-size="large"] #root .chat-head .chat-title {
+    gap: 2px;
+  }
+
+  :root[data-familiar-size="large"] #root .chat-head .chat-name {
+    font-size: 22px !important;
+    line-height: 30px !important;
+  }
+
+  :root[data-familiar-size="large"] #root .chat-head .chat-sub {
+    font-size: 15px !important;
+    line-height: 21px !important;
+  }
+
+  :root[data-familiar-size="large"] #root .chat-actions .icon-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+
+  :root[data-familiar-size="large"] #root .chat-actions .icon-btn svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  /* ---------- 5. 消息区：正文 22 / 1.7，时间分隔 14 ---------- */
+  :root[data-familiar-size="large"] #root .message-scroll {
+    padding: 0 24px 10px;
+  }
+
+  :root[data-familiar-size="large"] #root .message-unit {
+    max-width: 880px;
+  }
+
+  :root[data-familiar-size="large"] #root .date-separator,
+  :root[data-familiar-size="large"] #root .time-separator {
+    margin: 16px 0 13px;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  :root[data-familiar-size="large"] #root .message-row {
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  :root[data-familiar-size="large"] #root .message-row .avatar {
+    width: 46px !important;
+    height: 46px !important;
+    border-radius: 8px !important;
+    font-size: 17px !important;
+    margin-top: 2px;
+  }
+
+  :root[data-familiar-size="large"] #root .message-row .message-stack {
+    max-width: 66%;
+  }
+
+  /* 气泡：padding 12 17、圆角 14（方向切角跟着放大到 5px）。
+     用 #root + :not([data-bskin]) 对齐 familiar.css 的硬覆盖层优先级。 */
+  :root[data-familiar-size="large"]:root:not([data-bskin])
+    #root
+    .chat
+    .message-row
+    .message-bubble:not(.media-bubble) {
+    padding: 12px 17px !important;
+    border-radius: 14px !important;
+  }
+
+  :root[data-familiar-size="large"]:root:not([data-bskin])
+    #root
+    .chat
+    .message-row.other
+    .message-bubble:not(.media-bubble) {
+    border-top-left-radius: 5px !important;
+  }
+
+  :root[data-familiar-size="large"]:root:not([data-bskin])
+    #root
+    .chat
+    .message-row.own
+    .message-bubble:not(.media-bubble) {
+    border-top-right-radius: 5px !important;
+  }
+
+  :root[data-familiar-size="large"] #root .message-bubble .message-text,
+  :root[data-familiar-size="large"] #root .message-text {
+    font-size: 22px !important;
+    line-height: 1.7 !important;
+  }
+
+  :root[data-familiar-size="large"] #root .message-status,
+  :root[data-familiar-size="large"] #root .message-edited {
+    margin-top: 6px;
+    font-size: 14px;
+  }
+
+  :root[data-familiar-size="large"] #root .message-sender {
+    font-size: 16px;
+  }
+
+  :root[data-familiar-size="large"] #root .message-reply-ref {
+    font-size: 15px;
+    border-radius: 10px;
+  }
+
+  :root[data-familiar-size="large"] #root .typing-row .typing-bubble,
+  :root[data-familiar-size="large"] #root .typing-bubble {
+    font-size: 18px;
+    border-radius: 14px;
+  }
+
+  /* 转发聊天记录卡（其他会话里会出现）：等比放大，不裁切 */
+  :root[data-familiar-size="large"] #root .chat-record-card {
+    min-width: 320px;
+    padding: 14px 16px 13px;
+    border-radius: 14px;
+  }
+
+  :root[data-familiar-size="large"] #root .chat-record-card-title {
+    font-size: 17px;
+  }
+
+  :root[data-familiar-size="large"] #root .chat-record-card-icon {
+    border-radius: 8px;
+  }
+
+  :root[data-familiar-size="large"] #root .chat-record-card-preview span {
+    font-size: 16px;
+  }
+
+  :root[data-familiar-size="large"] #root .chat-record-card-foot {
+    font-size: 14px;
+  }
+
+  :root[data-familiar-size="large"] #root .chat-record-card-more {
+    font-size: 14px;
+  }
+
+  /* ---------- 6. 输入区：输入 20 / 发送键 78×44 / 工具图标 22 ---------- */
+  :root[data-familiar-size="large"] #root .composer-wrap {
+    padding: 10px 16px 12px;
+  }
+
+  :root[data-familiar-size="large"] #root .composer {
+    max-width: 880px !important;
+    min-height: 0 !important;
+    padding: 10px 10px 10px 14px !important;
+    border-radius: 12px !important;
+    gap: 6px !important;
+  }
+
+  :root[data-familiar-size="large"] #root .composer > .icon-btn {
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px;
+    border-radius: 9px !important;
+  }
+
+  :root[data-familiar-size="large"] #root .composer > .icon-btn svg {
+    width: 22px !important;
+    height: 22px !important;
+  }
+
+  :root[data-familiar-size="large"] #root .composer textarea::placeholder {
+    font-size: 20px !important;
+    line-height: 1.5 !important;
+  }
+
+  :root[data-familiar-size="large"] #root .composer textarea {
+    font-size: 20px !important;
+    line-height: 1.5 !important;
+    min-height: 44px !important;
+    max-height: 180px !important;
+    margin: 0 4px;
+    padding: 7px 8px;
+  }
+
+  :root[data-familiar-size="large"] #root .composer .send-btn {
+    width: 78px !important;
+    height: 44px !important;
+    min-width: 78px !important;
+    border-radius: 9px !important;
+    font-size: 17px;
+  }
+
+  /* familiar.css 末尾用 #root 固定了 ::after 的 14px，这里要高一级收回来 */
+  :root[data-familiar-size="large"] #root .composer .send-btn::after {
+    font-size: 17px !important;
+    font-weight: 500 !important;
+    letter-spacing: 0.02em !important;
+  }
+
+  :root[data-familiar-size="large"] #root .composer-reply {
+    max-width: 880px;
+    border-radius: 12px;
+  }
+
+  /* ---------- 7. 触控热区：视觉 36 → 命中 44（≥44pt 基线） ---------- */
+  :root[data-familiar-size="large"] #root .icon-btn::before,
+  :root[data-familiar-size="large"] #root .sidebar-view-tab::before {
+    inset: -4px;
+  }
+
+  /* 侧栏折叠后是 68px 窄条，保持窄条布局，但图标跟着放大 */
+  :root[data-familiar-size="large"] #root .sidebar.collapsed .sidebar-rail .icon-btn svg {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+/* ============================================================
+   关怀 / 大字号模式 · 手机端（单栏）覆盖层
+   ------------------------------------------------------------
+   上面的桌面块只服务 ≥920px；手机是单栏布局，几何不能照搬桌面，
+   但「关怀模式」恰恰是手机上最需要的无障碍能力，所以这里给单栏
+   单独一套放大规则：会话列表、聊天正文、气泡、输入条、发送键。
+
+   与桌面一致的口径：聊天正文 22px / 行高 1.7，会话名 17px、预览 15px，
+   输入 18px，发送键 / 工具按钮 ≥44 触控目标。
+   只放大尺度、不改颜色、不改布局结构，保证 390 / 360 / 320 宽不横向溢出。
+   ============================================================ */
+
+@media (max-width: 919px) {
+  /* ---------- 1. 单栏顶部（消息 / 联系人切换、搜索框） ---------- */
+  :root[data-familiar-size="large"] #root .sidebar-view-tab {
+    font-size: 16px;
+    line-height: 22px;
+  }
+
+  :root[data-familiar-size="large"] #root .sidebar-view-tab .sidebar-view-count {
+    font-size: 12.5px;
+  }
+
+  :root[data-familiar-size="large"] #root .search-box {
+    height: 46px;
+    padding: 0 14px;
+    border-radius: 12px;
+    gap: 10px;
+  }
+
+  :root[data-familiar-size="large"] #root .search-box svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  :root[data-familiar-size="large"] #root .search-box span {
+    font-size: 15.5px;
+  }
+
+  :root[data-familiar-size="large"] #root .search-box kbd {
+    font-size: 12px;
+  }
+
+  :root[data-familiar-size="large"] #root .list-section-label {
+    height: 30px;
+    font-size: 13.5px;
+    line-height: 30px;
+  }
+
+  /* ---------- 2. 会话行：名字 17 / 预览 15 / 时间 13 / 头像 44 ---------- */
+  :root[data-familiar-size="large"] #root .conversation {
+    padding: 10px 10px;
+    gap: 12px;
+    border-radius: 14px;
+  }
+
+  :root[data-familiar-size="large"] #root .conversation .avatar,
+  :root[data-familiar-size="large"] #root .conversation .ai-user-avatar,
+  :root[data-familiar-size="large"] #root .conversation .assistant-avatar {
+    width: 44px !important;
+    height: 44px !important;
+    border-radius: 9px !important;
+    font-size: 16px !important;
+  }
+
+  :root[data-familiar-size="large"] #root .conversation .conversation-name {
+    font-size: 17px !important;
+    line-height: 24px !important;
+  }
+
+  :root[data-familiar-size="large"] #root .conversation .conversation-preview {
+    font-size: 15px !important;
+    line-height: 21px !important;
+  }
+
+  :root[data-familiar-size="large"] #root .conversation .conversation-time {
+    font-size: 13px !important;
+    line-height: 18px !important;
+  }
+
+  :root[data-familiar-size="large"] #root .conversation .pin-chip,
+  :root[data-familiar-size="large"] #root .conversation .couple-chip,
+  :root[data-familiar-size="large"] #root .conversation .group-chip,
+  :root[data-familiar-size="large"] #root .conversation .priority-chip,
+  :root[data-familiar-size="large"] #root .conversation .mute-chip {
+    font-size: 12.5px;
+  }
+
+  :root[data-familiar-size="large"] #root .unread-badge {
+    min-width: 20px;
+    height: 20px;
+    font-size: 12.5px;
+  }
+
+  :root[data-familiar-size="large"] #root .sidebar-tab-label {
+    font-size: 12.5px;
+    line-height: 15px;
+  }
+
+  /* ---------- 3. 聊天头部：标题 19 / 图标 21 / 按钮 ≥44 热区 ---------- */
+  :root[data-familiar-size="large"] #root .chat-head {
+    height: 64px !important;
+    min-height: 64px !important;
+    padding: 0 12px !important;
+    gap: 8px !important;
+  }
+
+  :root[data-familiar-size="large"] #root .chat-head > .avatar {
+    width: 38px !important;
+    min-width: 38px !important;
+    height: 38px !important;
+    border-radius: 9px !important;
+    font-size: 15px !important;
+  }
+
+  :root[data-familiar-size="large"] #root .chat-head .chat-name {
+    font-size: 19px !important;
+    line-height: 26px !important;
+  }
+
+  :root[data-familiar-size="large"] #root .chat-head .chat-sub {
+    font-size: 13.5px !important;
+    line-height: 19px !important;
+  }
+
+  :root[data-familiar-size="large"] #root .chat-actions {
+    gap: 0 !important;
+  }
+
+  :root[data-familiar-size="large"] #root .chat-actions .icon-btn {
+    width: 40px !important;
+    height: 40px !important;
+  }
+
+  :root[data-familiar-size="large"] #root .chat-actions .icon-btn svg {
+    width: 21px !important;
+    height: 21px !important;
+  }
+
+  /* ---------- 4. 消息区：正文 22 / 行高 1.7 ---------- */
+  :root[data-familiar-size="large"] #root .message-scroll {
+    padding: 0 12px 8px;
+  }
+
+  :root[data-familiar-size="large"] #root .date-separator,
+  :root[data-familiar-size="large"] #root .time-separator {
+    margin: 14px 0 11px;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  :root[data-familiar-size="large"] #root .message-row {
+    gap: 9px;
+    margin-bottom: 14px;
+  }
+
+  :root[data-familiar-size="large"] #root .message-row .avatar {
+    width: 38px !important;
+    height: 38px !important;
+    border-radius: 8px !important;
+    font-size: 14px !important;
+    margin-top: 2px;
+  }
+
+  :root[data-familiar-size="large"] #root .message-row .message-stack {
+    max-width: 78% !important;
+  }
+
+  :root[data-familiar-size="large"] #root .message-bubble .message-text,
+  :root[data-familiar-size="large"] #root .message-text {
+    font-size: 22px !important;
+    line-height: 1.7 !important;
+  }
+
+  :root[data-familiar-size="large"]:root:not([data-bskin])
+    #root
+    .chat
+    .message-row
+    .message-bubble:not(.media-bubble) {
+    padding: 12px 16px !important;
+    border-radius: 16px !important;
+  }
+
+  :root[data-familiar-size="large"]:root:not([data-bskin])
+    #root
+    .chat
+    .message-row.other
+    .message-bubble:not(.media-bubble) {
+    border-top-left-radius: 5px !important;
+  }
+
+  :root[data-familiar-size="large"]:root:not([data-bskin])
+    #root
+    .chat
+    .message-row.own
+    .message-bubble:not(.media-bubble) {
+    border-top-right-radius: 5px !important;
+  }
+
+  :root[data-familiar-size="large"] #root .message-status,
+  :root[data-familiar-size="large"] #root .message-edited {
+    font-size: 12.5px;
+  }
+
+  :root[data-familiar-size="large"] #root .message-sender {
+    font-size: 14.5px;
+  }
+
+  :root[data-familiar-size="large"] #root .message-reply-ref {
+    font-size: 13.5px;
+    border-radius: 10px;
+  }
+
+  :root[data-familiar-size="large"] #root .typing-row .typing-bubble,
+  :root[data-familiar-size="large"] #root .typing-bubble {
+    font-size: 17px;
+  }
+
+  /* ---------- 5. 输入条：输入 18 / 发送键 44 / 工具按钮 ≥44 热区 ---------- */
+  :root[data-familiar-size="large"] #root .composer-wrap {
+    padding: 8px 10px 10px;
+  }
+
+  :root[data-familiar-size="large"] #root .composer {
+    padding: 6px 6px 6px 10px !important;
+    border-radius: 16px !important;
+    gap: 2px !important;
+  }
+
+  :root[data-familiar-size="large"] #root .composer > .icon-btn {
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
+    border-radius: 10px !important;
+  }
+
+  :root[data-familiar-size="large"] #root .composer > .icon-btn svg {
+    width: 21px !important;
+    height: 21px !important;
+  }
+
+  :root[data-familiar-size="large"] #root .composer textarea,
+  :root[data-familiar-size="large"] #root .composer textarea::placeholder {
+    font-size: 18px !important;
+    line-height: 1.55 !important;
+  }
+
+  :root[data-familiar-size="large"] #root .composer textarea {
+    min-height: 44px !important;
+    max-height: 160px !important;
+    padding: 9px 6px !important;
+  }
+
+  :root[data-familiar-size="large"] #root .composer .send-btn {
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    border-radius: 50% !important;
+  }
+
+  :root[data-familiar-size="large"] #root .composer .send-btn svg {
+    width: 21px !important;
+    height: 21px !important;
+  }
+
+  /* 触控热区：视觉尺寸之外再补 6px 命中范围（≥44pt 基线，微信关怀模式口径） */
+  :root[data-familiar-size="large"] #root .icon-btn::before,
+  :root[data-familiar-size="large"] #root .sidebar-view-tab::before {
+    inset: -6px;
+  }
+
+  :root[data-familiar-size="large"] #root .sidebar-tabs .sidebar-tab {
+    min-height: 52px;
+  }
+}

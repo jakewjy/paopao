@@ -1,0 +1,258 @@
+/* 2026-11-13 三端 UX 十条优化 · ux10-settings
+ * 只放本次新增/覆盖样式；加载顺序在 main.tsx 所有皮肤层之后，确保能覆盖固定像素规则。
+ * 颜色走语义 token（--ink/--muted/--surface/--line/--blue/--red 等），深浅色与主题自动跟随。
+ *
+ * L-03：设置分组标题 + 吸顶搜索 + 回到顶部。
+ * 所有样式只挂在 SettingsModal 自己新增的节点上（.settings-search* /
+ * .settings-section-title / .settings-back-top / .settings-aux-item），不改 Modal.tsx。
+ */
+
+/* ---------- 1. 吸顶搜索框 ---------- */
+
+/* .modal-body 是设置弹层唯一滚动容器（flex column）。
+   负 margin 抵消它的 6px 上内边距 + 20px 左右内边距：搜索条横向铺满卡片，
+   吸顶后背景能完全盖住下面滚过的设置行，不出现半透明穿透。 */
+.settings-search-wrap {
+  position: sticky;
+  top: -6px;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: -6px -20px 0;
+  padding: 8px 20px;
+  background: var(--surface);
+  box-shadow: 0 1px 0 var(--line);
+}
+
+.settings-search-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.settings-search-icon {
+  flex: 0 0 auto;
+  color: var(--muted-2);
+}
+
+.settings-search {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--fill-1);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 13px;
+  line-height: 38px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.settings-search::placeholder {
+  color: var(--muted-2);
+}
+
+.settings-search:focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px var(--blue-soft);
+}
+
+/* 自己画了清空按钮，隐藏 WebKit 自带的 ×，避免出现两个清空入口。 */
+.settings-search::-webkit-search-cancel-button,
+.settings-search::-webkit-search-decoration {
+  -webkit-appearance: none;
+  display: none;
+}
+
+.settings-search-clear {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--fill-2);
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.settings-search-clear:hover {
+  background: var(--fill-3);
+  color: var(--ink);
+}
+
+.settings-search-status {
+  margin: 0;
+  padding: 0 2px;
+  font-family: var(--font);
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--muted-2);
+}
+
+/* 触屏（手机 / iPad）上把输入框和清空按钮抬到 40px 左右，避免 iOS 聚焦时
+   输入框被键盘挤到不可见；桌面保持紧凑。 */
+:root[data-input="touch"] .settings-search {
+  height: 40px;
+  line-height: 40px;
+}
+
+:root[data-input="touch"] .settings-search-clear {
+  width: 32px;
+  height: 32px;
+}
+
+/* ---------- 2. 分区小标题 ---------- */
+
+/* .modal-body 的 flex gap 是 12px：标题用 margin 微调成「上方 18px / 下方 6px」，
+   分组之间的节奏和原来的纯 12px 间距接近，不显突兀。 */
+.settings-section-title {
+  margin: 6px 0 -6px;
+  padding: 0 4px;
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.4;
+  color: var(--muted-2);
+}
+
+/* 搜索过滤时用 hidden 属性切显隐。.settings-actions / .modal-body > * 里有
+   display:flex 之类的作者样式会盖过浏览器默认的 [hidden]，这里统一兜底。 */
+.modal-body > .settings-group[hidden],
+.modal-body > .settings-profile[hidden],
+.modal-body > .settings-edit[hidden],
+.modal-body > .settings-actions[hidden],
+.modal-body > .settings-footnote[hidden],
+.modal-body > .settings-section-title[hidden],
+.modal-body > .settings-aux-item[hidden] {
+  display: none !important;
+}
+
+.settings-aux-item {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ---------- 3. 回到顶部浮标 ---------- */
+
+/* 浮标是 .modal-body 的子节点，但要贴卡片右下角而不是跟着内容滚：
+   给承载它的 .modal-card 建立定位上下文（:has 只在设置弹层生效，不影响其它弹窗），
+   再把按钮绝对定位到卡片右下角；绝对定位的包含块在滚动容器之外，所以不会被裁切。 */
+.modal-card:has(.settings-search-wrap) {
+  position: relative;
+}
+
+.settings-back-top {
+  position: absolute;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 7;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  box-shadow: var(--shadow-md);
+  font-family: var(--font);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  animation: settings-back-top-in 160ms var(--ease, ease-out);
+}
+
+.settings-back-top:hover {
+  background: var(--fill-1);
+  color: var(--ink);
+}
+
+.settings-back-top:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+@keyframes settings-back-top-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 触屏：44px 下限，避免底部 sheet 里误触/点不中。 */
+:root[data-input="touch"] .settings-back-top {
+  height: 44px;
+  padding: 0 16px;
+  font-size: 13px;
+}
+
+@media (max-width: 520px) {
+  .settings-back-top {
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* 不支持 :has 的旧浏览器：退化成视口右下角的浮标，仍然可点可用。 */
+@supports not selector(:has(*)) {
+  .settings-back-top {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-back-top {
+    animation: none;
+  }
+}
+
+/* ---------- 拍一拍自定义内容（设置 → 资料与隐私） ---------- */
+.settings-poke-form .settings-poke-preview {
+  margin: 0;
+  font-size: 10px;
+  line-height: 1.55;
+  color: var(--muted-2, #8e8e93);
+}
+
+.settings-poke-hint {
+  margin: 0;
+  font-size: 10px;
+  line-height: 1.5;
+  color: #0f766e;
+}
+
+/* 好友专属文案条数摘要：跟在默认说明后面，用主题蓝区分。 */
+.settings-poke-override-summary {
+  color: var(--blue);
+}
+
+.settings-poke-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.settings-poke-actions .ghost-btn {
+  flex: 1;
+  justify-content: center;
+}

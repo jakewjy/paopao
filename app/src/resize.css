@@ -1,0 +1,178 @@
+/*
+ * 左右两栏宽度调节（拖拽手柄）。
+ *
+ * 宽度本身由 app-shell 行内 style 里的 --sidebar-w / --panel-w 控制
+ * （逻辑见 hooks/usePanelResize.ts），这里只负责手柄的外观、命中区域和
+ * 「拖拽中不要有宽度过渡动画」这些细节。
+ *
+ * 层级关系：
+ *   1. 手柄定位（绝对定位到两栏的分隔线上）
+ *   2. 手柄外观 / 拖拽 / 键盘焦点
+ *   3. 设备适配：<920px 不显示；右栏只在 ≥1180px（右栏自身可见时）显示
+ *   4. 拖拽期间关掉过渡与选中，避免拖起来一顿一顿的
+ */
+
+.app-shell {
+  position: relative;
+}
+
+.panel-resizer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 46;
+  width: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: col-resize;
+  touch-action: none;
+  background: transparent;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 左栏：手柄中心压在 app-shell 左边缘 + 左栏宽度处 */
+.panel-resizer[data-side="left"] {
+  left: calc(var(--sidebar-w, 304px) - 8px);
+}
+
+/* 右栏：手柄中心压在 app-shell 右边缘 - 右栏宽度处 */
+.panel-resizer[data-side="right"] {
+  right: calc(var(--panel-w, 320px) - 8px);
+}
+
+.panel-resizer-grip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 5px 2px;
+  border-radius: 999px;
+  transition:
+    background 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.panel-resizer-grip i {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--muted-2, #8a8f98);
+  opacity: 0.36;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+/* 悬停 / 键盘聚焦 / 拖拽中：提示点变清楚，并垫一层浅浅的底 */
+.panel-resizer:hover .panel-resizer-grip,
+.panel-resizer:focus-visible .panel-resizer-grip,
+.panel-resizer.dragging .panel-resizer-grip {
+  background: color-mix(in srgb, var(--ink, #1f2a44) 7%, transparent);
+}
+
+.panel-resizer:hover .panel-resizer-grip i,
+.panel-resizer.dragging .panel-resizer-grip i {
+  opacity: 0.7;
+}
+
+.panel-resizer:focus-visible .panel-resizer-grip i {
+  opacity: 0.75;
+}
+
+.panel-resizer:focus-visible .panel-resizer-grip {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--blue, #0a84ff) 55%, transparent);
+}
+
+/* 拖拽时手柄中间浮一条强调色细线，明确当前正在调哪一栏 */
+.panel-resizer.dragging::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--blue, #0a84ff) 70%, transparent);
+}
+
+/* ---------- 何时显示 ---------- */
+
+/* 默认（手机 / 平板单栏）不显示：手机两栏都是整屏，没有“拖宽”的意义 */
+.panel-resizer {
+  display: none;
+}
+
+@media (min-width: 920px) {
+  .panel-resizer[data-side="left"] {
+    display: flex;
+  }
+}
+
+@media (min-width: 1180px) {
+  .panel-resizer[data-side="right"] {
+    display: flex;
+  }
+}
+
+/*
+ * 920–1179px（平板横屏 / 窄桌面）：设计层把这个区间的会话列表钉在 300px
+ * （此时右栏隐藏），会让拖拽只改变 --sidebar-w 而栏宽不动、手柄脱离子栏边缘。
+ * 用更高优先级的选择器把宽度交还给 --sidebar-w，这样窄桌面 / 平板横屏也能拖。
+ * 右栏在 <1180px 本身 display:none，不需要处理。
+ */
+@media (min-width: 920px) and (max-width: 1179px) {
+  /* 2026-11-13：加 data-two-pane 门控。紧凑横屏（920–1100 宽 × ≤520 高，如 932×430）
+     按 DEVICE_ADAPTATION_SPEC 是整屏单栏，device.css 的 `.sidebar{width:100%}` 特异性
+     低于本规则，会被本规则钉回 300px、右侧露出大片空白；这里只对真正的双栏生效。 */
+  :root[data-two-pane="true"] .sidebar:not(.collapsed) {
+    width: var(--sidebar-w, 300px);
+    flex: 0 0 var(--sidebar-w, 300px);
+  }
+}
+
+/*
+ * 左栏拖到最窄（264px 左右）时，群会话行的「群名 + 群 chip + 时间戳」是 nowrap
+ * 内容，min-content 会顶出 .conversation-main，导致时间戳越过行右缘被裁掉半截。
+ * 让名字列可收缩、时间戳保持完整（正常宽度下没有视觉变化，只是允许极限宽度省略）。
+ */
+.sidebar .conversation-main,
+.sidebar .conversation-top,
+.sidebar .conversation-bottom,
+.sidebar .conversation-name {
+  min-width: 0;
+}
+
+.sidebar .conversation-name {
+  flex: 0 1 auto;
+}
+
+/* 收成窄条时没有拖动意义，隐藏手柄（展开后自动回来） */
+.app-shell[data-sidebar-collapsed="true"] .panel-resizer[data-side="left"],
+.app-shell[data-panel-collapsed="true"] .panel-resizer[data-side="right"] {
+  display: none;
+}
+
+/* 拖拽期间：关掉两栏的宽度过渡，文字不要被选中，整页保持列宽光标 */
+.app-shell[data-resizing="true"] .sidebar,
+.app-shell[data-resizing="true"] .couple-panel {
+  transition: none !important;
+}
+
+.app-shell[data-resizing="true"] {
+  user-select: none;
+  cursor: col-resize;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel-resizer-grip,
+  .panel-resizer-grip i {
+    transition: none;
+  }
+}
+
+/* ---------- 特殊皮肤：保持可读 ---------- */
+
+:root[data-skin="glass"] .panel-resizer-grip i,
+:root[data-appearance="dark"] .panel-resizer-grip i {
+  background: var(--muted, #a0a4ab);
+  opacity: 0.4;
+}

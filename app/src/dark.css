@@ -1,0 +1,556 @@
+/* ============================================================
+   泡泡 · 深色层次层（Deep Dark）
+   ------------------------------------------------------------
+   用户反馈（2026-11-11 14:0x）：「深色模式好丑啊，多弄一些深色的元素」。
+   问题不在「不够黑」，而在「只有一块黑」：侧栏 / 聊天 / 右栏几乎是同一个
+   #1c1c1e，卡片和面板都是透明的，整屏缺少层次和可读的深色块。
+
+   这一层只作用于「默认主题 + 深色外观」，把它拆成：
+     窗口底 < 侧栏 / 右栏 < 聊天区 < 卡片 / 浮层
+   并给卡片、工具条、输入条、快捷栏、弹窗补出真实的深色表面与 hairline。
+
+   毛玻璃 / 纸感 / 极夜等皮肤保留自己的观感，不在本层范围内。
+   ============================================================ */
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) {
+  --dd-window: #0b0b0d;
+  --dd-sidebar-top: #2a2a2c;
+  --dd-sidebar-bottom: #262628;
+  --dd-chat-top: #161618;
+  --dd-chat-bottom: #151517;
+  --dd-rail: #1e1e20;
+  --dd-card: #222124;
+  --dd-card-2: #2c2c2e;
+  --dd-card-quiet: #1c1c1e;
+  --dd-line: rgba(255, 255, 255, 0.07);
+  --dd-line-strong: rgba(255, 255, 255, 0.13);
+  --dd-hover: rgba(255, 255, 255, 0.06);
+  --dd-selected: rgba(255, 255, 255, 0.1);
+  --dd-glow: rgba(255, 255, 255, 0.04);
+  --dd-shadow: 0 1px 2px rgba(0, 0, 0, 0.42), 0 22px 48px rgba(0, 0, 0, 0.38);
+  --dd-inset-top: inset 0 1px 0 rgba(255, 255, 255, 0.045);
+  --dd-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.028'/%3E%3C/svg%3E");
+}
+
+/* ---------------- 窗口 / 三栏：拆出层次 ---------------- */
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) body,
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root {
+  background: var(--dd-window);
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .app-shell {
+  background: var(--dd-window);
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .sidebar {
+  background: linear-gradient(180deg, var(--dd-sidebar-top) 0%, var(--dd-sidebar-bottom) 100%);
+  border-right: 1px solid var(--dd-line);
+  box-shadow:
+    inset -1px 0 0 rgba(255, 255, 255, 0.03),
+    10px 0 30px rgba(0, 0, 0, 0.32);
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .chat {
+  --dd-surface-local: var(--dd-card);
+  background-color: var(--dd-chat-bottom);
+  background-image:
+    var(--dd-noise),
+    radial-gradient(90% 60% at 50% -8%, rgba(255, 255, 255, 0.035), transparent 58%),
+    radial-gradient(120% 90% at 50% 0%, var(--dd-chat-top) 0%, #161618 46%, var(--dd-chat-bottom) 100%);
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .chat.empty-chat {
+  background-color: var(--dd-chat-bottom);
+  background-image:
+    var(--dd-noise),
+    radial-gradient(80% 60% at 50% 40%, rgba(255, 255, 255, 0.03), transparent 60%),
+    radial-gradient(120% 100% at 50% 0%, #18181a 0%, #151517 60%, #121214 100%);
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .couple-panel,
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .info-panel {
+  background: linear-gradient(180deg, #15161c 0%, var(--dd-rail) 100%);
+  border-left: 1px solid var(--dd-line);
+  box-shadow:
+    inset 1px 0 0 rgba(255, 255, 255, 0.03),
+    -10px 0 30px rgba(0, 0, 0, 0.3);
+}
+
+/* 右栏原本那层玫瑰色底，在深色里会发脏：压到几乎看不见 */
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .couple-panel::before {
+  background: linear-gradient(180deg, rgba(210, 104, 125, 0.045) 0%, transparent 30%);
+}
+
+/* ---------------- 三栏统一工具条：一条真正的深色栏 ---------------- */
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .sidebar-head,
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .chat-head,
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .couple-panel-head {
+  background: rgba(20, 21, 27, 0.82);
+  backdrop-filter: blur(24px) saturate(150%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  border-bottom: 1px solid var(--dd-line);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .sidebar-title-row h2 {
+  color: var(--ink);
+  letter-spacing: -0.025em;
+}
+
+/* ---------------- 左栏：搜索 / 会话行 / 快捷栏 ---------------- */
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .search-box {
+  background: #1a1b22;
+  border: 1px solid var(--dd-line);
+  box-shadow: var(--dd-inset-top);
+  color: var(--muted-2);
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .search-box input,
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .search-box::placeholder {
+  color: var(--muted-2);
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .conversation:hover {
+  background: var(--dd-hover);
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .conversation.active {
+  background: var(--dd-selected);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.10);
+}
+
+/* 快捷栏：和浅色一样是一条 hairline 图标栏（2026-11-11 左栏改版后不再是竖排行面板） */
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .sidebar-foot.sidebar-dock {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--dd-line);
+  border-radius: 0;
+  padding: 6px 2px 2px;
+  margin: 0;
+  box-shadow: none;
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .sidebar-dock .discover-link:hover,
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .sidebar-dock .mood-entry:hover,
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .sidebar-dock .me-button:hover {
+  background: var(--dd-hover);
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .sidebar-dock .discover-link.active,
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .sidebar-dock .mood-entry.active {
+  background: var(--dd-selected);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .sidebar-dock .me-button.dock-me {
+  border-top-color: var(--dd-line);
+}
+
+/* ---------------- 中间：已读提示条 / 日期 / 气泡 / 输入条 ---------------- */
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .read-banner {
+  background: rgba(34, 33, 36, 0.92);
+  border-bottom: 1px solid var(--dd-line);
+  color: var(--muted-2);
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .chat .date-separator,
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .chat .chat-day {
+  color: rgba(235, 235, 245, 0.42);
+}
+
+/* 默认（经典）气泡也给一点深度，不再是两块扁色 */
+:root[data-resolved-appearance="dark"]:not([data-skin]):not([data-bskin])
+  #root
+  .chat
+  .message-row.other
+  .message-bubble {
+  background: #222124;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  color: #f0f0f2;
+  box-shadow: var(--dd-inset-top), 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]):not([data-bskin])
+  #root
+  .chat
+  .message-row.own
+  .message-bubble {
+  background: var(--chat-own-bubble, #2c2c2e);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  color: var(--chat-own-bubble-ink, #f4f4f6);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .composer-wrap {
+  background: transparent;
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .composer {
+  background: #2c2c2e;
+  border: 1px solid var(--dd-line-strong);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 12px 28px rgba(0, 0, 0, 0.32);
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .composer textarea {
+  color: var(--ink);
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .composer textarea::placeholder {
+  color: var(--muted-3);
+}
+
+/* ---------------- 右栏：把检查器分组做成深色卡片 ---------------- */
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .couple-panel-inner {
+  padding: 14px 14px 12px;
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .couple-panel .couple-hero,
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .couple-panel .couple-hero.glow-module {
+  background:
+    radial-gradient(90% 70% at 50% 0%, rgba(255, 255, 255, 0.035), transparent 62%),
+    linear-gradient(180deg, #242427 0%, #1e1e20 100%);
+  border: 1px solid var(--dd-line);
+  border-radius: 14px;
+  padding: 18px 14px 16px;
+  margin: 4px 0 10px;
+  box-shadow: var(--dd-inset-top), 0 10px 26px rgba(0, 0, 0, 0.26);
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .couple-panel .panel-card,
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .couple-panel .panel-card.quiet {
+  background: linear-gradient(180deg, var(--dd-card) 0%, #1e1e20 100%);
+  border: 1px solid var(--dd-line);
+  border-radius: 12px;
+  padding: 14px 14px 13px;
+  margin: 8px 0;
+  box-shadow: var(--dd-inset-top);
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .couple-panel .panel-card-title b {
+  color: var(--ink);
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .couple-panel .panel-card-title small,
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .couple-panel .panel-note {
+  color: var(--muted-2);
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .couple-panel .panel-card input,
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .couple-panel .date-input {
+  background: #2c2c2e;
+  border: 1px solid var(--dd-line);
+  color: var(--ink);
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .couple-panel .unbind-btn {
+  color: var(--muted-2);
+}
+
+/* ---------------- 卡片 / 弹窗 / 浮层：真正的深色表面 ---------------- */
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .settings-group,
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .panel-card,
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .moment-card,
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .reminder-card,
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .nearby-person {
+  background: linear-gradient(180deg, var(--dd-card) 0%, #1e1e20 100%);
+  border: 1px solid var(--dd-line);
+  border-radius: 13px;
+  box-shadow: var(--dd-inset-top);
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .settings-row:hover {
+  background: var(--dd-hover);
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .modal-overlay {
+  background: rgba(5, 6, 9, 0.62);
+  backdrop-filter: blur(12px) saturate(120%);
+  -webkit-backdrop-filter: blur(12px) saturate(120%);
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .modal-card {
+  background: linear-gradient(180deg, #1e1f27 0%, #17181f 100%);
+  border: 1px solid var(--dd-line-strong);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    var(--dd-shadow);
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .modal-head,
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .modal-foot {
+  border-color: var(--dd-line);
+  background: transparent;
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .popover,
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .menu-popover,
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .dropdown-menu {
+  background: #1d1e25;
+  border: 1px solid var(--dd-line-strong);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    var(--dd-shadow);
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .toast {
+  background: rgba(34, 35, 42, 0.96);
+  border: 1px solid var(--dd-line-strong);
+  color: var(--ink);
+  box-shadow: var(--dd-shadow);
+}
+
+/* 输入类控件统一成深色填充，避免出现亮色输入框 */
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .input-shell,
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .field input,
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .field textarea {
+  background: #1a1b22;
+  border-color: var(--dd-line);
+  color: var(--ink);
+}
+
+/* ---------------- 滚动条 / 焦点环 ---------------- */
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root ::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.26);
+  background-clip: content-box;
+}
+
+/* ---------------- 登录页：深色也分层 ---------------- */
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .auth-shell {
+  background:
+    radial-gradient(900px 520px at 14% 0%, rgba(255, 255, 255, 0.04), transparent 62%),
+    linear-gradient(180deg, #151517 0%, #101012 100%);
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .auth-panel {
+  background: linear-gradient(180deg, #151517 0%, #111113 100%);
+  border-left: 1px solid var(--dd-line);
+}
+
+/* ============================================================
+   15. 深色模式「石墨黑」收口（2026-11-12 用户反馈：太蓝、希望更黑更舒服）
+   ------------------------------------------------------------
+   参考中性深色界面（近黑底 #151517、石墨面板 #232324/#2c2c2e、
+   大面积用中性灰、浅色实心主操作 + 极少量蓝做强调），把默认主题深色里
+   的大块蓝色拿掉：
+   - 大面积表面 / 气泡 / 选中态改成中性石墨（不再带蓝味）；
+   - 自己的消息气泡用石墨灰，不再高饱和蓝，靠明度区分收发；
+   - 主按钮 / 发送键改成「石墨实心 / 浅色实心 + 深字」；
+   - 蓝色只留在链接、未读、开关、选中描边这些小面积强调上。
+   ============================================================ */
+
+/* 主按钮：石墨实心 + 浅色字（不再整块蓝） */
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .primary-btn:not(.danger-btn):not(:disabled) {
+  background: linear-gradient(180deg, #3a3a3f 0%, #323237 100%);
+  color: #f2f2f4;
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .primary-btn:not(.danger-btn):not(:disabled):hover {
+  background: linear-gradient(180deg, #45454b 0%, #3a3a3f 100%);
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .primary-btn:not(.danger-btn):active:not(:disabled) {
+  background: #2a2a30;
+}
+
+/* 发送键：石墨实心 + 浅色箭头（参考页的深色控件） */
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .composer .send-btn:not(:disabled) {
+  background: linear-gradient(180deg, #3a3a3f 0%, #323237 100%);
+  color: #f2f2f4;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .composer .send-btn:not(:disabled):hover {
+  background: #45454b;
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .composer .send-btn:disabled {
+  background: #2a2a2e;
+  color: rgba(240, 240, 244, 0.36);
+  box-shadow: none;
+}
+
+/* 自己的语音 / 文件卡片：石墨灰（不再蓝色渐变） */
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .message-row.own .voice-message,
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .message-row.own .file-message {
+  background: linear-gradient(180deg, #2f2f32 0%, #2c2c2e 100%);
+  color: #f4f4f6;
+  border-color: transparent;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 2px 8px rgba(0, 0, 0, 0.32);
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .message-row.own .file-message .file-meta b,
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .message-row.own .voice-duration {
+  color: #f4f4f6;
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .message-row.own .file-message .file-meta small {
+  color: rgba(244, 244, 246, 0.62);
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .message-row.own .file-download {
+  background: rgba(255, 255, 255, 0.14);
+  color: #f4f4f6;
+}
+
+/* 朋友圈发布 / 文件预览 CTA：中性石墨 */
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .moments-publish:not(:disabled),
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .moments-hero-write:not(:disabled),
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .file-preview-cta {
+  background: linear-gradient(180deg, #3a3a3f 0%, #323237 100%);
+  color: #f2f2f4;
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* 输入框聚焦：白描边而不是蓝光 */
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .composer:focus-within {
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 0 0 3px rgba(255, 255, 255, 0.06);
+}
+
+/* 顶部更新提示按钮（小面积） */
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .update-pill button {
+  background: #3a3a3f;
+  color: #f2f2f4;
+}
+
+/* 语音输入录制中：低饱和红，避免又一块蓝 */
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .icon-btn.dictate-btn.recording {
+  background: linear-gradient(135deg, #6e3a44 0%, #5a2f37 100%);
+  color: #fff;
+}
+
+
+/* 小程序首页 hero：默认深色下改成中性石墨，保留封面彩色贴纸，
+   不再整块深蓝（用户反馈：深色模式太蓝、黑色一点）。 */
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .mini-hero {
+  background:
+    radial-gradient(circle at 76% 12%, rgba(255, 255, 255, 0.07), transparent 34%),
+    radial-gradient(circle at 92% 88%, rgba(255, 255, 255, 0.05), transparent 38%),
+    radial-gradient(circle at 10% 100%, rgba(255, 255, 255, 0.035), transparent 36%),
+    linear-gradient(138deg, #1c1c1e 0%, #151517 52%, #121214 100%);
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* 深色「我 / 发现」页：彩色渐变卡压成石墨表面，颜色只留在图标上 */
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .me-hero {
+  --hero-bg:
+    radial-gradient(circle at 88% 6%, rgba(255, 255, 255, 0.05), transparent 56%),
+    linear-gradient(145deg, #222124 0%, #1c1c1e 100%);
+  background: var(--hero-bg);
+  border-color: rgba(255, 255, 255, 0.07);
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .me-hero::after {
+  border-color: rgba(255, 255, 255, 0.10);
+  box-shadow:
+    0 0 0 14px rgba(255, 255, 255, 0.03),
+    0 0 0 30px rgba(255, 255, 255, 0.015);
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .me-tile.mood {
+  --tile-bg:
+    radial-gradient(circle at 88% 10%, color-mix(in srgb, var(--orange) 9%, transparent), transparent 58%),
+    linear-gradient(145deg, #222124 0%, #1c1c1e 100%);
+  background: var(--tile-bg);
+  border-color: rgba(255, 255, 255, 0.07);
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .me-tile.reminder {
+  --tile-bg:
+    radial-gradient(circle at 88% 10%, color-mix(in srgb, var(--blue) 9%, transparent), transparent 58%),
+    linear-gradient(145deg, #222124 0%, #1c1c1e 100%);
+  background: var(--tile-bg);
+  border-color: rgba(255, 255, 255, 0.07);
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .friends-mood-entry.me-wide-card {
+  background:
+    radial-gradient(circle at 92% 8%, color-mix(in srgb, var(--purple) 9%, transparent), transparent 58%),
+    linear-gradient(150deg, #222124 0%, #1c1c1e 100%);
+  border-color: rgba(255, 255, 255, 0.07);
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .discover-tile.nearby {
+  background:
+    radial-gradient(circle at 88% 12%, color-mix(in srgb, var(--teal) 9%, transparent), transparent 58%),
+    linear-gradient(145deg, #222124 0%, #1c1c1e 100%);
+  border-color: rgba(255, 255, 255, 0.07);
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .discover-tile.couple {
+  background:
+    radial-gradient(circle at 88% 12%, color-mix(in srgb, var(--couple) 8%, transparent), transparent 58%),
+    linear-gradient(145deg, #222124 0%, #1c1c1e 100%);
+  border-color: rgba(255, 255, 255, 0.07);
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .discover-tile.nearby::after {
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow:
+    0 0 0 12px rgba(255, 255, 255, 0.03),
+    0 0 0 26px rgba(255, 255, 255, 0.015);
+}
+
+
+/* 选中态文字用墨白（蓝色只留下小面积：链接/未读/开关） */
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .sidebar-tab.active,
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .sidebar-tab.active .sidebar-tab-icon {
+  color: var(--ink);
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .sidebar-view-tab.active {
+  color: var(--ink);
+}
+
+/* 手机单栏：侧栏就是整屏，不能再用"浮在黑色桌面上"的浅面板色，
+   否则消息列表整体发灰；手机保持参考页主区 #151517 的黑，卡片/选中态再抬亮。 */
+@media (max-width: 919px) {
+  :root[data-resolved-appearance="dark"]:not([data-skin]) #root .sidebar,
+  :root[data-resolved-appearance="dark"]:not([data-skin]) #root .sidebar.collapsed {
+    background: var(--dd-chat-bottom);
+    border-right: 0;
+    box-shadow: none;
+  }
+
+  :root[data-resolved-appearance="dark"]:not([data-skin]) #root .sidebar-page,
+  :root[data-resolved-appearance="dark"]:not([data-skin]) #root .sidebar-pages {
+    background: transparent;
+  }
+}

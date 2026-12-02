@@ -1,0 +1,110 @@
+/* ============================================================
+   block.css · 微信式单向拉黑的聊天页表现
+   - 拉黑者：仍可发消息，横幅提示 +「解除拉黑」入口；
+   - 被拉黑者：文本仍可输入、可点发送，但 App 会在本地把它拦成一条
+     「发送失败」气泡（红圆叉 + 拉黑说明），不请求服务端、不投递给对方；
+     媒体 / 表情 / 附件 / 语音等非文本入口保持禁用。
+   颜色全部走语义 token，深浅模式 / 毛玻璃 / 各主题皮肤下自动适配。
+   ============================================================ */
+
+.block-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  padding: 7px 18px;
+  border-bottom: 1px solid var(--hairline);
+  background: color-mix(in srgb, var(--blue) 6%, var(--surface));
+  color: var(--ink-soft);
+  font-size: 11.5px;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+}
+
+.block-banner > svg {
+  flex: 0 0 auto;
+  color: var(--blue);
+}
+
+/* 文字允许换行：390 宽手机上整句提示不能把「解除拉黑」按钮挤出屏幕。 */
+.block-banner-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.block-banner button {
+  flex: 0 0 auto;
+  appearance: none;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 11px;
+  line-height: 1.2;
+  color: var(--blue);
+  padding: 4px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.block-banner button:hover {
+  background: var(--blue-soft);
+}
+
+/* 我被对方拉黑：不能发送的警示态，用橙色和「仍可发送」的蓝色区分开。 */
+.block-banner.blocked-by-peer {
+  background: color-mix(in srgb, var(--orange) 10%, var(--surface));
+  border-bottom-color: color-mix(in srgb, var(--orange) 24%, var(--line));
+  color: color-mix(in srgb, var(--orange) 52%, var(--ink));
+}
+
+.block-banner.blocked-by-peer > svg {
+  color: var(--orange);
+}
+
+/* 毛玻璃皮肤：横幅透出后面的聊天背景会发灰，自己补一层磨砂保证可读。 */
+:root[data-skin="glass"] .block-banner {
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+/* 被对方拉黑后的发送尝试：本地失败消息下方的红色说明 + 圆形叉号。
+   文本仍可输入，点发送后由 App 拦成这条失败气泡（不会真的发出）。 */
+.message-blocked-error {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  min-width: 0;
+  margin-top: 2px;
+  color: var(--danger);
+  font-size: 11px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.message-blocked-x {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--red);
+  color: #fff;
+}
+
+/* 手机：收紧内边距和字号；文字可换行，按钮不参与收缩。 */
+@media (max-width: 520px) {
+  .block-banner {
+    gap: 6px;
+    padding: 6px 12px;
+    font-size: 11px;
+  }
+
+  .block-banner button {
+    padding: 3px 6px;
+  }
+}

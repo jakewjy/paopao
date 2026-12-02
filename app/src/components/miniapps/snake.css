@@ -1,0 +1,406 @@
+/* ============================================================
+   贪吃蛇
+   深绿色「街机屏幕」画布 + 小程序统一的浅色数据条。
+   画布颜色通过根节点 CSS 变量读取，深浅模式各有一套高对比值。
+   ============================================================ */
+
+:root {
+  --snake-board-top: #143b22;
+  --snake-board-bottom: #081b10;
+  --snake-checker: rgba(255, 255, 255, 0.032);
+  --snake-body: #55e67d;
+  --snake-body-deep: #1c9c4a;
+  --snake-head: #c4ffd2;
+  --snake-head-deep: #35c95c;
+  --snake-eye: #08200f;
+  --snake-food: #ff5d4d;
+  --snake-food-light: #ffb37a;
+  --snake-leaf: #9bf2a8;
+  --snake-stem: #a9743f;
+  --snake-glow: rgba(52, 199, 89, 0.5);
+  --snake-food-glow: rgba(255, 107, 74, 0.5);
+}
+
+:root[data-appearance="dark"] {
+  --snake-board-top: #0f2f1b;
+  --snake-board-bottom: #051209;
+  --snake-checker: rgba(255, 255, 255, 0.028);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-appearance="light"]) {
+    --snake-board-top: #0f2f1b;
+    --snake-board-bottom: #051209;
+    --snake-checker: rgba(255, 255, 255, 0.028);
+  }
+}
+
+.snake-game {
+  min-width: 0;
+}
+
+.snake-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+.snake-game .snake-action {
+  background: var(--fill-1);
+  border-color: transparent;
+  color: var(--ink-soft);
+  box-shadow: none;
+}
+
+.snake-game .snake-action:hover:not(:disabled) {
+  background: var(--fill-2);
+  border-color: transparent;
+}
+
+.snake-game .snake-action:focus-visible,
+.snake-overlay .snake-primary:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--green) 55%, transparent);
+  outline-offset: 2px;
+}
+
+/* ---------- 数据条 ---------- */
+
+.snake-hud {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.snake-hud-item {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  padding: 7px 10px;
+  border-radius: 11px;
+  background: var(--fill-1);
+  border: 1px solid transparent;
+}
+
+.snake-hud-item small {
+  font-size: 9.5px;
+  line-height: 1.3;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+}
+
+.snake-hud-item b {
+  min-width: 0;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.snake-hud-item.score b {
+  color: var(--green-ink);
+}
+
+.snake-hud-item.best {
+  background: color-mix(in srgb, var(--green) 11%, var(--fill-1));
+}
+
+.snake-hud-item.best b {
+  color: color-mix(in srgb, var(--green-ink) 72%, var(--ink));
+}
+
+.snake-hud-item.speed b {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: 0;
+}
+
+.snake-hud-item.speed em {
+  font-style: normal;
+  font-size: 9.5px;
+  font-weight: 500;
+  color: var(--muted);
+  letter-spacing: 0.01em;
+}
+
+/* ---------- 棋盘 ---------- */
+
+.snake-stage {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: 2px 0;
+}
+
+.snake-board {
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 460px);
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: 22px;
+  border: 1px solid color-mix(in srgb, var(--green) 26%, transparent);
+  background: var(--snake-board-bottom);
+  box-shadow:
+    0 24px 55px -22px rgba(8, 48, 24, 0.6),
+    0 2px 0 rgba(255, 255, 255, 0.08) inset,
+    0 0 0 4px color-mix(in srgb, var(--green) 5%, transparent);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.snake-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.snake-board::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.07),
+    inset 0 0 64px rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+}
+
+:root[data-appearance="dark"] .snake-board {
+  border-color: rgba(70, 220, 110, 0.28);
+  box-shadow:
+    0 24px 55px -22px rgba(0, 0, 0, 0.75),
+    0 2px 0 rgba(255, 255, 255, 0.06) inset,
+    0 0 0 4px rgba(52, 199, 89, 0.06);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-appearance="light"]) .snake-board {
+    border-color: rgba(70, 220, 110, 0.28);
+    box-shadow:
+      0 24px 55px -22px rgba(0, 0, 0, 0.75),
+      0 2px 0 rgba(255, 255, 255, 0.06) inset,
+      0 0 0 4px rgba(52, 199, 89, 0.06);
+  }
+}
+
+/* ---------- 开始 / 暂停 / 结束遮罩 ---------- */
+
+.snake-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 22px;
+  text-align: center;
+  color: #f4fff7;
+  background:
+    radial-gradient(
+      circle at 50% 44%,
+      rgba(5, 24, 12, 0.68) 0%,
+      rgba(3, 13, 7, 0.82) 72%
+    );
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  animation: snake-overlay-in 0.26s var(--ease) both;
+}
+
+.snake-overlay.ready {
+  -webkit-backdrop-filter: blur(1.5px);
+  backdrop-filter: blur(1.5px);
+  background:
+    radial-gradient(
+      circle at 50% 46%,
+      rgba(5, 24, 12, 0.6) 0%,
+      rgba(3, 13, 7, 0.34) 72%
+    );
+}
+
+.snake-overlay-icon {
+  font-size: 32px;
+  line-height: 1.15;
+  filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.4));
+  animation: snake-icon-bob 2.6s ease-in-out infinite;
+}
+
+.snake-overlay.paused .snake-overlay-icon {
+  animation: none;
+}
+
+.snake-overlay b {
+  font-size: clamp(18px, 4.2vw, 23px);
+  font-weight: 720;
+  letter-spacing: -0.02em;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+}
+
+.snake-overlay small {
+  max-width: 290px;
+  font-size: 11.5px;
+  line-height: 1.65;
+  color: rgba(235, 255, 242, 0.72);
+}
+
+.snake-overlay-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.snake-overlay .snake-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 0 18px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #7cf79a 0%, #2ac35b 100%);
+  color: #04240f;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  box-shadow:
+    0 8px 20px rgba(18, 110, 48, 0.4),
+    0 1px 0 rgba(255, 255, 255, 0.3) inset;
+  transition:
+    transform var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
+}
+
+.snake-overlay .snake-primary:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    0 11px 24px rgba(18, 110, 48, 0.48),
+    0 1px 0 rgba(255, 255, 255, 0.35) inset;
+}
+
+.snake-overlay .snake-primary:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* ---------- 底部提示 ---------- */
+
+.snake-foot {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 12px 2px 0;
+  font-size: 10.5px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.snake-foot svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: var(--green-ink);
+}
+
+.snake-foot span {
+  min-width: 0;
+}
+
+@keyframes snake-overlay-in {
+  from {
+    opacity: 0;
+    transform: scale(1.015);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes snake-icon-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+/* ---------- 窄屏 ---------- */
+
+@media (max-width: 620px) {
+  .snake-hud {
+    gap: 6px;
+  }
+
+  .snake-hud-item {
+    padding: 6px 8px;
+    border-radius: 10px;
+  }
+
+  .snake-hud-item b {
+    font-size: 15px;
+  }
+
+  .snake-hud-item.speed b {
+    font-size: 13px;
+  }
+
+  .snake-board {
+    border-radius: 19px;
+  }
+
+  .snake-overlay {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 390px) {
+  .snake-hud-item {
+    padding: 5px 7px;
+    border-radius: 9px;
+  }
+
+  .snake-hud-item small {
+    font-size: 9px;
+  }
+
+  .snake-hud-item b {
+    font-size: 14px;
+  }
+
+  .snake-hud-item.speed b {
+    font-size: 12.5px;
+  }
+
+  .snake-hud-item.speed em {
+    display: none;
+  }
+
+  .snake-board {
+    border-radius: 17px;
+  }
+
+  .snake-overlay-icon {
+    font-size: 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snake-overlay,
+  .snake-overlay-icon {
+    animation: none;
+  }
+}

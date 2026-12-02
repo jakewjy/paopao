@@ -1,0 +1,1299 @@
+/* ============================================================
+   小泡泡 · v5「蓝调校园」女版 · 角色样式（从零重写）
+   ------------------------------------------------------------
+   设计：深海蓝分层大波浪 + 发圈髻 + 碎刘海 + 过腰长侧发；
+   白领短袖衬衫 + 灰蓝百褶裙 + 蓝/黄三层蝴蝶结；白袜乐福鞋；
+   比耶 / 叉腰；爱心气泡「心泡」。
+   · 配色全部收在 .pet-mascot 的 --pet-* 变量里，3 套皮肤只换变量；
+   · 视线由祖先 --pet-look-x / --pet-look-y（-1..1）驱动；
+   · 动效只动 transform / opacity；prefers-reduced-motion 全停；
+     html[data-perf="low"] 隐藏粒子 / 尾迹 / 滤镜。
+   · 男版（petMascotMale.css）复用本文件的共享规则（表情 / 动效 / 降级）。
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   1. 根节点 / 调色板（默认 bubble 皮肤：深海蓝 + 奶油白 + 蓝黄）
+   ------------------------------------------------------------ */
+.pet-mascot {
+  /* 头发：深海蓝分层 */
+  --pet-hair-dark: #1c2b4a;
+  --pet-hair-mid: #2a4a7d;
+  --pet-hair-light: #4c7fb8;
+  --pet-hair-hi: #7fa8d8;
+  --pet-hair-line: rgba(12, 22, 44, 0.52);
+  --pet-hair-tie-1: #4c7fb8;
+  --pet-hair-tie-2: #2a4a7d;
+  /* 皮肤 / 腮红 */
+  --pet-skin-1: #ffecd8;
+  --pet-skin-2: #f7cdaa;
+  --pet-skin-line: rgba(150, 94, 76, 0.34);
+  --pet-blush: #f09aa6;
+  --pet-blush-opacity: 0.5;
+  /* 眼睛：深海蓝渐变虹膜 */
+  --pet-eye-white: #fff9f2;
+  --pet-lash: #1b2440;
+  --pet-iris-1: #0e2247;
+  --pet-iris-2: #1e4c86;
+  --pet-iris-3: #4c86c8;
+  --pet-iris-4: #a8d6f5;
+  --pet-iris-glow: #cfefff;
+  --pet-iris-reflect: #e6f7ff;
+  --pet-iris-rim: #12305c;
+  --pet-pupil: #0a1730;
+  --pet-brow: #39496f;
+  /* 嘴 / 鼻 */
+  --pet-mouth: #b4556a;
+  --pet-mouth-dark: #7a3247;
+  --pet-tongue: #ff9db0;
+  --pet-teeth: #fffdf8;
+  --pet-nose: rgba(150, 90, 80, 0.5);
+  /* 校服：奶油白衬衫 + 灰蓝百褶裙 */
+  --pet-shirt-1: #fffcf4;
+  --pet-shirt-2: #e9e0cc;
+  --pet-shirt-line: rgba(112, 98, 78, 0.28);
+  --pet-collar: #fffef9;
+  --pet-collar-line: rgba(112, 98, 78, 0.32);
+  --pet-button: #c9bfa8;
+  --pet-skirt-1: #94a3ba;
+  --pet-skirt-2: #7a8aa6;
+  --pet-skirt-3: #5c6b87;
+  --pet-skirt-line: rgba(40, 52, 78, 0.42);
+  /* 白袜 + 深色乐福鞋 */
+  --pet-sock: #f8fafe;
+  --pet-sock-line: rgba(72, 92, 124, 0.5);
+  --pet-shoe-1: #3a4863;
+  --pet-shoe-2: #222d44;
+  --pet-shoe-line: #182236;
+  --pet-shoe-sole: #6c7b96;
+  --pet-shoe-strap: rgba(12, 18, 32, 0.55);
+  /* 蓝 / 黄蝴蝶结 */
+  --pet-bow-blue-1: #4c82c4;
+  --pet-bow-blue-2: #2a5a96;
+  --pet-bow-line: rgba(26, 52, 90, 0.45);
+  --pet-bow-yellow-1: #f7ce5c;
+  --pet-bow-yellow-2: #e0ac32;
+  /* 爱心气泡 / 品牌点缀 */
+  --pet-heart-1: #ffa8bc;
+  --pet-heart-2: #f2708f;
+  --pet-heart-line: rgba(180, 86, 110, 0.4);
+  --pet-bubble-fill: rgba(255, 253, 250, 0.94);
+  --pet-bubble-line: rgba(190, 88, 115, 0.32);
+  --pet-sparkle: #f2c44e;
+  --pet-brand-rose: #be5873;
+  --pet-brand-blue: #8fa0ff;
+  /* 装饰 / 氛围 */
+  --pet-alert: #f2708f;
+  --pet-alert-bg: #fffdf8;
+  --pet-zzz: #7fa8d8;
+  --pet-dizzy: #f09aa6;
+  --pet-ground-1: rgba(48, 60, 92, 0.2);
+  --pet-ground-2: rgba(48, 60, 92, 0);
+  --pet-shadow: rgba(40, 52, 88, 0.2);
+  --pet-ease: cubic-bezier(0.32, 0.72, 0, 1);
+
+  position: relative;
+  display: inline-block;
+  flex: 0 0 auto;
+  vertical-align: bottom;
+  line-height: 0;
+}
+
+.pet-mascot-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform-origin: 50% 92%;
+  transition: transform 320ms var(--pet-ease);
+  /* 不在整个 SVG 上挂 drop-shadow：SVG 内部一直在做漂浮/眨眼/口型动画，
+     滤镜会强制每帧重栅格，部分 GPU/浏览器上表现为登录后形象闪烁。
+     软影由 SVG 内的 .pet-ground 椭圆承担；低端机也自动省一层重滤镜。 */
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+/* ------------------------------------------------------------
+   2. 3 套皮肤：只换 --pet-* 变量，不换造型
+   ------------------------------------------------------------ */
+.pet-mascot[data-skin="sakura"] {
+  --pet-iris-limb: #3a1442;
+  --pet-iris-warm: #ffe0d6;
+  --pet-lid-warm: #b07a6a;
+  --pet-hair-dark: #3b2145;
+  --pet-hair-mid: #6e3a66;
+  --pet-hair-light: #b05c88;
+  --pet-hair-hi: #e39bb9;
+  --pet-hair-line: rgba(52, 20, 52, 0.52);
+  --pet-hair-tie-1: #e39bb9;
+  --pet-hair-tie-2: #b05c88;
+  --pet-skin-1: #ffeee0;
+  --pet-skin-2: #f8d2b4;
+  --pet-skin-line: rgba(150, 88, 88, 0.34);
+  --pet-iris-1: #3a1442;
+  --pet-iris-2: #7b3a6e;
+  --pet-iris-3: #be6a9a;
+  --pet-iris-4: #f2c2da;
+  --pet-iris-glow: #ffe1ef;
+  --pet-iris-reflect: #fff2f8;
+  --pet-iris-rim: #4a1c4c;
+  --pet-lash: #2a1730;
+  --pet-brow: #46234a;
+  --pet-skirt-1: #a793af;
+  --pet-skirt-2: #8c7a97;
+  --pet-skirt-3: #6c5a78;
+  --pet-skirt-line: rgba(62, 40, 68, 0.42);
+  --pet-shoe-1: #4a3450;
+  --pet-shoe-2: #2e2036;
+  --pet-shoe-line: #201527;
+  --pet-shoe-sole: #8b7a93;
+  --pet-bow-blue-1: #d1799f;
+  --pet-bow-blue-2: #a34d75;
+  --pet-bow-line: rgba(96, 34, 62, 0.42);
+  --pet-bubble-line: rgba(190, 88, 115, 0.36);
+  --pet-brand-blue: #f0a8c4;
+  --pet-zzz: #d98ab0;
+  --pet-dizzy: #e891a6;
+}
+
+.pet-mascot[data-skin="mint"] {
+  --pet-iris-limb: #0f3a3c;
+  --pet-iris-warm: #ffe6c8;
+  --pet-lid-warm: #a8795f;
+  --pet-hair-dark: #123b3c;
+  --pet-hair-mid: #1f5c58;
+  --pet-hair-light: #3e8e82;
+  --pet-hair-hi: #8fc9b8;
+  --pet-hair-line: rgba(8, 34, 34, 0.52);
+  --pet-hair-tie-1: #8fc9b8;
+  --pet-hair-tie-2: #3e8e82;
+  --pet-skin-1: #ffeedc;
+  --pet-skin-2: #f8d1ad;
+  --pet-skin-line: rgba(140, 92, 76, 0.34);
+  --pet-iris-1: #0d3336;
+  --pet-iris-2: #1d5c5e;
+  --pet-iris-3: #3f9a92;
+  --pet-iris-4: #a8e0d2;
+  --pet-iris-glow: #d8fff4;
+  --pet-iris-reflect: #effffa;
+  --pet-iris-rim: #0f3a3c;
+  --pet-lash: #14282e;
+  --pet-brow: #1c3a3a;
+  --pet-skirt-1: #8aa3a0;
+  --pet-skirt-2: #708c88;
+  --pet-skirt-3: #526b68;
+  --pet-skirt-line: rgba(30, 54, 52, 0.42);
+  --pet-shoe-1: #2c4340;
+  --pet-shoe-2: #1b2d2b;
+  --pet-shoe-line: #122120;
+  --pet-shoe-sole: #6f8783;
+  --pet-bow-blue-1: #4fa596;
+  --pet-bow-blue-2: #2d766c;
+  --pet-bow-line: rgba(18, 66, 60, 0.42);
+  --pet-bubble-line: rgba(120, 170, 170, 0.36);
+  --pet-brand-blue: #9ad9c8;
+  --pet-zzz: #7fc4b4;
+  --pet-dizzy: #e3a0a8;
+}
+
+/* ------------------------------------------------------------
+   3. 渐变 stop（皮肤切换时自动换色）
+   ------------------------------------------------------------ */
+.pet-gs-hair-dark { stop-color: var(--pet-hair-dark); }
+.pet-gs-hair-mid { stop-color: var(--pet-hair-mid); }
+.pet-gs-hair-light { stop-color: var(--pet-hair-light); }
+.pet-gs-hair-hi { stop-color: var(--pet-hair-hi); }
+.pet-gs-skin-1 { stop-color: var(--pet-skin-1); }
+.pet-gs-skin-2 { stop-color: var(--pet-skin-2); }
+.pet-gs-iris-1 { stop-color: var(--pet-iris-1); }
+.pet-gs-iris-2 { stop-color: var(--pet-iris-2); }
+.pet-gs-iris-3 { stop-color: var(--pet-iris-3); }
+.pet-gs-iris-4 { stop-color: var(--pet-iris-4); }
+.pet-gs-shirt-1 { stop-color: var(--pet-shirt-1); }
+.pet-gs-shirt-2 { stop-color: var(--pet-shirt-2); }
+.pet-gs-skirt-1 { stop-color: var(--pet-skirt-1); }
+.pet-gs-skirt-2 { stop-color: var(--pet-skirt-2); }
+.pet-gs-shoe-1 { stop-color: var(--pet-shoe-1); }
+.pet-gs-shoe-2 { stop-color: var(--pet-shoe-2); }
+.pet-gs-bow-blue-1 { stop-color: var(--pet-bow-blue-1); }
+.pet-gs-bow-blue-2 { stop-color: var(--pet-bow-blue-2); }
+.pet-gs-bow-yellow-1 { stop-color: var(--pet-bow-yellow-1); }
+.pet-gs-bow-yellow-2 { stop-color: var(--pet-bow-yellow-2); }
+.pet-gs-heart-1 { stop-color: var(--pet-heart-1); }
+.pet-gs-heart-2 { stop-color: var(--pet-heart-2); }
+.pet-gs-blush-1 { stop-color: var(--pet-blush); stop-opacity: 0.72; }
+.pet-gs-blush-2 { stop-color: var(--pet-blush); stop-opacity: 0; }
+.pet-gs-ground-1 { stop-color: var(--pet-ground-1); }
+.pet-gs-ground-2 { stop-color: var(--pet-ground-2); }
+
+/* ------------------------------------------------------------
+   4. 地面软影 / 整体浮动
+   ------------------------------------------------------------ */
+.pet-ground {
+  fill: var(--pet-fill-ground);
+  transition: opacity 240ms var(--pet-ease);
+}
+
+.pet-char {
+  transform-box: view-box;
+  transform-origin: 100px 236px;
+  /* 待机呼吸：±2px 浮动，1.6s 循环（设计契约 effects-v2 §E，共享 keyframes fx-breathe） */
+  animation: fx-breathe 1.6s ease-in-out infinite;
+}
+
+/* 头发轻摆（后发 / 侧发错开相位） */
+.pet-hair-backwig {
+  transform-box: view-box;
+  transform-origin: 100px 44px;
+  animation: pet-sway 5.4s ease-in-out infinite;
+}
+.pet-side-locks {
+  transform-box: view-box;
+  transform-origin: 100px 64px;
+  animation: pet-sway 4.4s ease-in-out infinite reverse;
+}
+.pet-bun {
+  transform-box: view-box;
+  transform-origin: 100px 28px;
+  animation: pet-sway 3.2s ease-in-out infinite;
+}
+
+@keyframes pet-sway {
+  0%, 100% { transform: rotate(-1.1deg); }
+  50% { transform: rotate(1.1deg); }
+}
+
+/* 头部：表情姿态（歪头 / 低头） */
+.pet-head {
+  transform-box: view-box;
+  transform-origin: 100px 122px;
+  transition: transform 280ms var(--pet-ease);
+}
+
+/* ------------------------------------------------------------
+   5. 头发
+   ------------------------------------------------------------ */
+.pet-hair {
+  stroke: var(--pet-hair-line);
+  stroke-width: 0.95;
+  stroke-linejoin: round;
+}
+.pet-hair--back { fill: var(--pet-fill-hair-back); }
+.pet-hair--back2 { fill: var(--pet-hair-mid); opacity: 0.86; }
+.pet-hair--front { fill: var(--pet-fill-hair); }
+.pet-hair--front2 { fill: var(--pet-hair-mid); stroke-width: 0.75; }
+.pet-hair--bun { fill: var(--pet-fill-hair-front); }
+
+.pet-hair-shine {
+  fill: none;
+  stroke: var(--pet-hair-hi);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+.pet-hair-shine--bang { stroke-width: 1.1; opacity: 0.3; }
+.pet-hair-strand {
+  fill: none;
+  stroke: var(--pet-hair-line);
+  stroke-width: 1;
+  stroke-linecap: round;
+  opacity: 0.34;
+}
+.pet-sclera-shade { fill: #b9d4ec; opacity: 0.34; }
+.pet-hair-shine--lock { stroke-width: 1.4; opacity: 0.4; }
+.pet-hair-shine--top { opacity: 0.5; }
+.pet-hair-shine--bun { opacity: 0.55; stroke-width: 1.5; }
+.pet-hair-shine-dot { fill: var(--pet-hair-hi); opacity: 0.45; }
+
+.pet-bun-swirl {
+  fill: none;
+  stroke: var(--pet-hair-dark);
+  stroke-width: 1.15;
+  stroke-linecap: round;
+  opacity: 0.42;
+}
+.pet-bun-curl {
+  fill: none;
+  stroke: var(--pet-hair-light);
+  stroke-width: 5;
+  stroke-linecap: round;
+  opacity: 0.95;
+}
+.pet-bun-curl-hi {
+  fill: none;
+  stroke: var(--pet-hair-hi);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+.pet-bun-loop {
+  fill: none;
+  stroke: var(--pet-hair-light);
+  stroke-width: 5.6;
+  stroke-linecap: round;
+  opacity: 0.96;
+}
+.pet-bun-loop-shine {
+  fill: none;
+  stroke: var(--pet-hair-hi);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  opacity: 0.5;
+}
+.pet-hair-tie {
+  fill: var(--pet-hair-tie-1);
+  stroke: var(--pet-hair-tie-2);
+  stroke-width: 0.9;
+}
+.pet-hair-tie-ring {
+  fill: none;
+  stroke: var(--pet-hair-tie-1);
+  stroke-width: 3.4;
+  opacity: 0.95;
+}
+.pet-hair-tie-knot {
+  fill: var(--pet-hair-tie-1);
+  stroke: var(--pet-hair-tie-2);
+  stroke-width: 0.9;
+}
+.pet-hair-tie-hi {
+  fill: none;
+  stroke: #dcefff;
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  opacity: 0.7;
+}
+.pet-bun-wisp {
+  fill: none;
+  stroke: var(--pet-hair-light);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  opacity: 0.75;
+}
+.pet-clip-heart {
+  fill: var(--pet-fill-bow-blue);
+  stroke: var(--pet-brand-rose);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.pet-clip-handle {
+  fill: none;
+  stroke: var(--pet-hair-line);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.pet-clip-shine { fill: #ffffff; opacity: 0.8; }
+
+/* ------------------------------------------------------------
+   6. 脸 / 腮红 / 鼻
+   ------------------------------------------------------------ */
+.pet-face {
+  fill: var(--pet-fill-skin);
+  stroke: var(--pet-skin-line);
+  stroke-width: 1;
+}
+.pet-ear {
+  fill: var(--pet-fill-skin);
+  stroke: var(--pet-skin-line);
+  stroke-width: 0.9;
+}
+.pet-neck {
+  fill: var(--pet-fill-skin);
+  stroke: var(--pet-skin-line);
+  stroke-width: 0.9;
+}
+.pet-chin-shadow { fill: var(--pet-skin-2); opacity: 0.4; }
+.pet-blush {
+  fill: var(--pet-fill-blush);
+  opacity: var(--pet-blush-opacity);
+  transition: opacity 200ms linear;
+}
+.pet-forehead-shade { fill: var(--pet-hair-dark); opacity: 0.1; }
+.pet-blush-lines { display: none; }
+.pet-blush-lines path {
+  fill: none;
+  stroke: var(--pet-blush);
+  stroke-width: 1.05;
+  stroke-linecap: round;
+  opacity: 0.75;
+}
+.pet-nose {
+  fill: none;
+  stroke: var(--pet-nose);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+}
+
+/* ------------------------------------------------------------
+   7. 眼睛（10 表情 = 6 组眼睛状态切换）
+   ------------------------------------------------------------ */
+.pet-eyes-open,
+.pet-eyes-wink,
+.pet-eyes-closed,
+.pet-eyes-wide,
+.pet-eyes-shy,
+.pet-eyes-dizzy { display: none; }
+
+.pet-eye-white { fill: var(--pet-eye-white); }
+.pet-iris {
+  transform: translate(
+    calc((var(--pet-look-x, 0) + var(--pet-face-look, 0) * 1.1) * 2.6px),
+    calc(var(--pet-look-y, 0) * 1.9px)
+  );
+  transition: transform 180ms linear;
+}
+.pet-iris-body { fill: var(--pet-fill-iris); }
+.pet-iris-glow { fill: var(--pet-iris-glow); opacity: 0.45; }
+.pet-pupil { fill: var(--pet-pupil); }
+.pet-pupil-hi { fill: var(--pet-iris-3); opacity: 0.55; }
+.pet-iris-shine,
+.pet-iris-spark { fill: #ffffff; }
+.pet-iris-reflect { fill: var(--pet-iris-reflect); opacity: 0.85; }
+.pet-iris-rim {
+  fill: none;
+  stroke: var(--pet-iris-rim);
+  stroke-width: 0.8;
+  opacity: 0.8;
+}
+.pet-lash {
+  fill: none;
+  stroke: var(--pet-lash);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+}
+.pet-eye-outline {
+  fill: none;
+  stroke: var(--pet-lash);
+  stroke-width: 1;
+  stroke-linejoin: round;
+  opacity: 0.45;
+}
+.pet-shoe-welt {
+  fill: none;
+  stroke: var(--pet-shoe-sole);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+.pet-lash-inner {
+  fill: none;
+  stroke: var(--pet-lash);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+.pet-lash-flick {
+  fill: none;
+  stroke: var(--pet-lash);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.pet-lash-flick--b { stroke-width: 1.5; opacity: 0.85; }
+.pet-lash-lower {
+  fill: none;
+  stroke: var(--pet-lash);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  opacity: 0.42;
+}
+.pet-lash-crease {
+  fill: none;
+  stroke: var(--pet-lash);
+  stroke-width: 0.9;
+  stroke-linecap: round;
+  opacity: 0.3;
+}
+.pet-lash-dot { fill: var(--pet-lash); opacity: 0.5; }
+.pet-wink,
+.pet-closed-eye,
+.pet-dizzy-eye {
+  fill: none;
+  stroke: var(--pet-lash);
+  stroke-linecap: round;
+}
+.pet-wink { stroke-width: 2.5; }
+.pet-wink-lash { fill: none; stroke: var(--pet-lash); stroke-width: 1.8; stroke-linecap: round; }
+.pet-closed-eye { stroke-width: 2.2; }
+.pet-closed-lash { fill: none; stroke: var(--pet-lash); stroke-width: 1.5; stroke-linecap: round; }
+.pet-dizzy-eye { stroke-width: 1.9; }
+.pet-eyelid-shy {
+  fill: var(--pet-fill-skin);
+  stroke: var(--pet-lash);
+  stroke-width: 1.3;
+  stroke-linejoin: round;
+}
+
+/* 眨眼：只在睁眼的表情里动 */
+.pet-eyes-open {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.pet-mascot[data-expression="idle"] .pet-eyes-open,
+.pet-mascot[data-expression="curious"] .pet-eyes-open,
+.pet-mascot[data-expression="thinking"] .pet-eyes-open,
+.pet-mascot[data-expression="talk"] .pet-eyes-open {
+  animation: pet-blink 5.6s ease-in-out infinite;
+}
+@keyframes pet-blink {
+  0%, 91.5%, 95.5%, 100% { transform: scaleY(1); }
+  93.5% { transform: scaleY(0.06); }
+}
+
+/* 视线 / 表情的眼睛展示矩阵 */
+.pet-mascot[data-expression="idle"] .pet-eyes-open,
+.pet-mascot[data-expression="curious"] .pet-eyes-open,
+.pet-mascot[data-expression="thinking"] .pet-eyes-open,
+.pet-mascot[data-expression="talk"] .pet-eyes-open { display: inline; }
+.pet-mascot[data-expression="happy"] .pet-eye-l .pet-eyes-open { display: inline; }
+.pet-mascot[data-expression="happy"] .pet-eye-r .pet-eyes-wink { display: inline; }
+.pet-mascot[data-expression="sleepy"] .pet-eyes-closed { display: inline; }
+.pet-mascot[data-expression="dizzy"] .pet-eyes-dizzy { display: inline; }
+.pet-mascot[data-expression="held"] .pet-eyes-wide,
+.pet-mascot[data-expression="notify"] .pet-eyes-wide { display: inline; }
+.pet-mascot[data-expression="shy"] .pet-eyes-shy { display: inline; }
+
+/* 表情附加视线：thinking 看右上，shy 躲开，curious 跟得更紧 */
+.pet-mascot[data-expression="thinking"] .pet-iris {
+  transform: translate(1.8px, -2.2px);
+}
+.pet-mascot[data-expression="shy"] .pet-iris {
+  transform: translate(-2px, 1.4px);
+}
+.pet-mascot[data-expression="curious"] .pet-iris {
+  transform: translate(
+    calc(var(--pet-look-x, 0) * 3.4px),
+    calc(var(--pet-look-y, 0) * 2.4px - 0.6px)
+  );
+}
+
+/* ------------------------------------------------------------
+   8. 眉毛（画在刘海之上）
+   ------------------------------------------------------------ */
+.pet-bangs { transform: translateY(-3px); }
+.pet-brows > g { display: none; }
+.pet-brows { transform: translateY(1.8px); }
+.pet-brow {
+  fill: none;
+  stroke: var(--pet-brow);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+.pet-mascot[data-expression="idle"] .pet-brows-neutral,
+.pet-mascot[data-expression="talk"] .pet-brows-neutral { display: inline; }
+.pet-mascot[data-expression="happy"] .pet-brows-soft,
+.pet-mascot[data-expression="shy"] .pet-brows-soft { display: inline; }
+.pet-mascot[data-expression="curious"] .pet-brows-curious { display: inline; }
+.pet-mascot[data-expression="thinking"] .pet-brows-worry { display: inline; }
+.pet-mascot[data-expression="notify"] .pet-brows-raised,
+.pet-mascot[data-expression="held"] .pet-brows-raised { display: inline; }
+.pet-mascot[data-expression="sleepy"] .pet-brows-droop,
+.pet-mascot[data-expression="dizzy"] .pet-brows-droop { display: inline; }
+
+/* ------------------------------------------------------------
+   9. 嘴（10 表情 + is-talking 口型）
+   ------------------------------------------------------------ */
+.pet-mouths .pet-mouth { display: none; }
+.pet-mascot[data-expression="idle"] .pet-mouth--smile,
+.pet-mascot[data-expression="talk"] .pet-mouth--smile { display: inline; }
+.pet-mascot[data-expression="happy"] .pet-mouth--grin { display: inline; }
+.pet-mascot[data-expression="curious"] .pet-mouth--o,
+.pet-mascot[data-expression="thinking"] .pet-mouth--o { display: inline; }
+.pet-mascot[data-expression="sleepy"] .pet-mouth--flat { display: inline; }
+.pet-mascot[data-expression="dizzy"] .pet-mouth--wave { display: inline; }
+.pet-mascot[data-expression="held"] .pet-mouth--shout,
+.pet-mascot[data-expression="notify"] .pet-mouth--shout { display: inline; }
+.pet-mascot[data-expression="shy"] .pet-mouth--pout { display: inline; }
+
+.pet-mouth--smile path,
+.pet-mouth--flat path,
+.pet-mouth--wave path,
+.pet-mouth--pout path {
+  fill: none;
+  stroke: var(--pet-mouth);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pet-mouth--smile path { stroke-width: 1.9; }
+.pet-mouth--flat path { stroke-width: 1.7; }
+.pet-mouth--wave path { stroke-width: 1.7; }
+.pet-mouth--pout path { stroke-width: 1.8; }
+.pet-mouth-lip {
+  fill: none;
+  stroke: var(--pet-mouth);
+  stroke-width: 1.15;
+  stroke-linecap: round;
+  opacity: 0.5;
+}
+.pet-mouth-grin-bg,
+.pet-mouth-shout { fill: var(--pet-mouth-dark); }
+.pet-mouth-tongue { fill: var(--pet-tongue); }
+.pet-mouth-fang { fill: var(--pet-teeth); }
+.pet-mouth-o { fill: var(--pet-mouth-dark); }
+
+/* 说话口型：is-talking 时盖掉当前嘴型 */
+.pet-mascot.is-talking .pet-mouths .pet-mouth { display: none; }
+.pet-mascot.is-talking .pet-mouths .pet-mouth--talk { display: inline; }
+.pet-mouth-talk-hole { fill: var(--pet-mouth-dark); }
+.pet-mouth-talk-lip {
+  fill: none;
+  stroke: var(--pet-mouth);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.pet-mascot.is-talking .pet-mouth-talk-hole {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pet-talk 340ms ease-in-out infinite alternate;
+}
+@keyframes pet-talk {
+  0% { transform: scaleY(0.42) scaleX(1.05); }
+  100% { transform: scaleY(1) scaleX(0.92); }
+}
+
+/* ------------------------------------------------------------
+   10. 衣服：衬衫 / 领子 / 蝴蝶结 / 百褶裙 / 鞋
+   ------------------------------------------------------------ */
+.pet-shirt {
+  fill: var(--pet-fill-shirt);
+  stroke: var(--pet-shirt-line);
+  stroke-width: 1;
+}
+.pet-shirt-shade { fill: var(--pet-shirt-2); opacity: 0.5; }
+.pet-sleeve {
+  fill: var(--pet-fill-shirt);
+  stroke: var(--pet-shirt-line);
+  stroke-width: 1;
+}
+.pet-sleeve-cuff {
+  fill: none;
+  stroke: var(--pet-shirt-line);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+}
+.pet-placket {
+  fill: none;
+  stroke: var(--pet-shirt-line);
+  stroke-width: 0.8;
+  opacity: 0.8;
+}
+.pet-button {
+  fill: var(--pet-button);
+  stroke: var(--pet-shirt-line);
+  stroke-width: 0.5;
+}
+.pet-collar {
+  fill: var(--pet-collar);
+  stroke: var(--pet-collar-line);
+  stroke-width: 0.9;
+  stroke-linejoin: round;
+}
+.pet-collar-line {
+  fill: none;
+  stroke: var(--pet-collar-line);
+  stroke-width: 0.8;
+  opacity: 0.8;
+}
+
+.pet-bow {
+  stroke: var(--pet-bow-line);
+  stroke-width: 0.9;
+  stroke-linejoin: round;
+}
+.pet-bow--blue { fill: var(--pet-fill-bow-blue); }
+.pet-bow--yellow { fill: var(--pet-fill-bow-yellow); }
+.pet-bow-tail { stroke: var(--pet-bow-line); stroke-width: 0.8; }
+.pet-bow-tail--blue { fill: var(--pet-bow-blue-2); }
+.pet-bow-tail--yellow { fill: var(--pet-bow-yellow-2); }
+.pet-bow-knot { stroke: var(--pet-bow-line); stroke-width: 0.8; }
+.pet-bow-knot--blue { fill: var(--pet-bow-blue-2); }
+.pet-bow-knot--yellow { fill: var(--pet-bow-yellow-2); }
+.pet-bow-fold {
+  fill: none;
+  stroke: var(--pet-bow-line);
+  stroke-width: 0.8;
+  stroke-linecap: round;
+  opacity: 0.4;
+}
+.pet-bow-shine {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+
+.pet-skirt {
+  fill: var(--pet-fill-skirt);
+  stroke: var(--pet-skirt-line);
+  stroke-width: 1;
+}
+.pet-skirt-shade { fill: var(--pet-skirt-3); opacity: 0.32; }
+.pet-pleat {
+  fill: none;
+  stroke: var(--pet-skirt-line);
+  stroke-width: 1;
+  opacity: 0.85;
+}
+.pet-pleat-hi {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 1.2;
+  opacity: 0.32;
+}
+.pet-pleat-fold {
+  fill: none;
+  stroke: var(--pet-skirt-3);
+  stroke-width: 1;
+  opacity: 0.45;
+}
+.pet-skirt-hem {
+  fill: none;
+  stroke: var(--pet-skirt-3);
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+.pet-waistband {
+  fill: var(--pet-skirt-3);
+  stroke: var(--pet-skirt-line);
+  stroke-width: 0.8;
+}
+
+.pet-leg-outline {
+  fill: none;
+  stroke: var(--pet-skin-line);
+  stroke-width: 12.4;
+  stroke-linecap: round;
+}
+.pet-leg {
+  fill: none;
+  stroke: var(--pet-fill-skin);
+  stroke-width: 11;
+  stroke-linecap: round;
+}
+.pet-sock-outline {
+  fill: none;
+  stroke: var(--pet-sock-line);
+  stroke-width: 13;
+  stroke-linecap: round;
+}
+.pet-sock {
+  fill: none;
+  stroke: var(--pet-sock);
+  stroke-width: 11.5;
+  stroke-linecap: round;
+}
+.pet-shoe-opening {
+  fill: var(--pet-shoe-line);
+  opacity: 0.55;
+}
+.pet-sock-cuff {
+  fill: none;
+  stroke: var(--pet-sock-line);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+}
+.pet-shoe {
+  fill: var(--pet-fill-shoe);
+  stroke: var(--pet-shoe-line);
+  stroke-width: 1.05;
+  stroke-linejoin: round;
+}
+.pet-shoe-sole {
+  fill: none;
+  stroke: var(--pet-shoe-sole);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+.pet-shoe-strap {
+  fill: none;
+  stroke: var(--pet-shoe-strap);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+.pet-shoe-shine { fill: #ffffff; opacity: 0.22; }
+.pet-shoe-sole-fill {
+  fill: var(--pet-shoe-sole);
+  opacity: 0.55;
+  stroke: none;
+}
+.pet-shoe-buckle {
+  fill: var(--pet-shoe-sole);
+  opacity: 0.9;
+}
+.pet-shoe-toe {
+  fill: none;
+  stroke: var(--pet-shoe-sole);
+  stroke-width: 1;
+  stroke-linecap: round;
+  opacity: 0.45;
+}
+
+/* ------------------------------------------------------------
+   11. 手臂 / 手
+   ------------------------------------------------------------ */
+.pet-arms-held { display: none; }
+.pet-mascot[data-expression="held"] .pet-arms-normal { display: none; }
+.pet-mascot[data-expression="held"] .pet-arms-held { display: inline; }
+
+.pet-arm-outline {
+  fill: none;
+  stroke: var(--pet-skin-line);
+  stroke-width: 13.6;
+  stroke-linecap: round;
+}
+.pet-arm {
+  fill: none;
+  stroke: var(--pet-fill-skin);
+  stroke-width: 11.8;
+  stroke-linecap: round;
+}
+.pet-hand {
+  fill: var(--pet-fill-skin);
+  stroke: var(--pet-skin-line);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+.pet-hand--dangle {
+  fill: var(--pet-fill-skin);
+  stroke: var(--pet-skin-line);
+  stroke-width: 1;
+}
+.pet-hand-line {
+  fill: none;
+  stroke: var(--pet-skin-line);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+.pet-finger-line {
+  fill: none;
+  stroke: var(--pet-skin-2);
+  stroke-width: 0.95;
+  stroke-linecap: round;
+  opacity: 0.9;
+}
+.pet-wrist-line {
+  fill: none;
+  stroke: var(--pet-skin-line);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  opacity: 0.9;
+}
+
+/* ------------------------------------------------------------
+   12. 爱心气泡「心泡」/ 表情装饰 / 粒子 / 尾迹
+   ------------------------------------------------------------ */
+.pet-heart {
+  transform-box: fill-box;
+  transform-origin: 60% 45%;
+  opacity: 0.34;
+  transition: opacity 220ms linear;
+}
+.pet-heart-bubble {
+  fill: var(--pet-bubble-fill);
+  stroke: var(--pet-bubble-line);
+  stroke-width: 1.2;
+}
+.pet-heart-tail {
+  fill: var(--pet-bubble-fill);
+  stroke: var(--pet-bubble-line);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+}
+.pet-heart-shape {
+  fill: var(--pet-fill-heart);
+  stroke: var(--pet-heart-line);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+.pet-heart-shine { fill: #ffffff; opacity: 0.8; }
+.pet-heart-spark { fill: var(--pet-sparkle); opacity: 0.9; }
+
+.pet-mascot[data-expression="happy"] .pet-heart { opacity: 1; animation: pet-heart-pulse 1.5s ease-in-out infinite; }
+.pet-mascot[data-expression="notify"] .pet-heart { opacity: 1; animation: pet-heart-pulse 1s ease-in-out infinite; }
+.pet-mascot[data-expression="shy"] .pet-heart { opacity: 0.72; }
+.pet-mascot[data-expression="talk"] .pet-heart { opacity: 0.6; }
+.pet-mascot[data-expression="curious"] .pet-heart { opacity: 0.52; }
+.pet-mascot[data-expression="thinking"] .pet-heart { opacity: 0.42; }
+.pet-mascot[data-expression="dizzy"] .pet-heart { opacity: 0.22; }
+.pet-mascot[data-expression="sleepy"] .pet-heart { opacity: 0.16; }
+.pet-mascot[data-expression="held"] .pet-heart { opacity: 0; }
+
+@keyframes pet-heart-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+.pet-zzz { display: none; }
+.pet-mascot[data-expression="sleepy"] .pet-zzz { display: inline; }
+.pet-z {
+  fill: none;
+  stroke: var(--pet-zzz);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.9;
+}
+.pet-z-1 { animation: pet-z-float 3.2s ease-in-out infinite; }
+.pet-z-2 { animation: pet-z-float 3.2s ease-in-out 0.5s infinite; }
+.pet-z-3 { animation: pet-z-float 3.2s ease-in-out 1s infinite; }
+@keyframes pet-z-float {
+  0%, 100% { opacity: 0.25; transform: translateY(1.5px); }
+  50% { opacity: 0.95; transform: translateY(-2px); }
+}
+
+.pet-alert { display: none; }
+.pet-mascot[data-expression="notify"] .pet-alert { display: inline; }
+.pet-alert-bg {
+  fill: var(--pet-alert-bg);
+  stroke: var(--pet-alert);
+  stroke-width: 1.6;
+}
+.pet-alert-mark { fill: var(--pet-alert); }
+.pet-alert-dot { fill: var(--pet-alert); }
+.pet-mascot[data-expression="notify"] .pet-alert {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pet-alert-pulse 1.1s ease-in-out infinite;
+}
+@keyframes pet-alert-pulse {
+  0%, 100% { transform: scale(1); }
+  45% { transform: scale(1.16); }
+}
+
+.pet-dizzy-swirls { display: none; }
+.pet-mascot[data-expression="dizzy"] .pet-dizzy-swirls { display: inline; }
+.pet-dizzy-swirl {
+  fill: none;
+  stroke: var(--pet-dizzy);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  opacity: 0.9;
+}
+.pet-mascot[data-expression="dizzy"] .pet-dizzy-swirls {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pet-dizzy-spin 2.4s linear infinite;
+}
+@keyframes pet-dizzy-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.pet-particle { animation: pet-particle-rise 6.4s ease-in-out infinite; }
+.pet-particle--1 { animation-delay: 0s; }
+.pet-particle--2 { animation-delay: 1.8s; }
+.pet-particle--3 { animation-delay: 3.4s; }
+.pet-particle-body {
+  fill: var(--pet-bubble-fill);
+  stroke: var(--pet-bubble-line);
+  stroke-width: 0.9;
+  opacity: 0.8;
+}
+.pet-particle-shine { fill: #ffffff; opacity: 0.8; }
+@keyframes pet-particle-rise {
+  0% { transform: translateY(6px); opacity: 0; }
+  18% { opacity: 0.9; }
+  80% { opacity: 0.6; }
+  100% { transform: translateY(-26px); opacity: 0; }
+}
+
+.pet-trail-l,
+.pet-trail-r { display: none; }
+.pet-trail-bubble {
+  fill: var(--pet-bubble-fill);
+  stroke: var(--pet-bubble-line);
+  stroke-width: 0.9;
+  opacity: 0.7;
+}
+
+/* ------------------------------------------------------------
+   13. 10 表情的身体姿态
+   ------------------------------------------------------------ */
+.pet-mascot[data-expression="idle"] .pet-char { animation-duration: 1.6s; }
+.pet-mascot[data-expression="talk"] .pet-char { animation-duration: 1.6s; }
+.pet-mascot[data-expression="curious"] .pet-char { animation-duration: 1.6s; }
+.pet-mascot[data-expression="thinking"] .pet-char { animation-duration: 1.6s; }
+.pet-mascot[data-expression="sleepy"] .pet-char {
+  animation: pet-sleep 5.6s ease-in-out infinite;
+}
+.pet-mascot[data-expression="happy"] .pet-char {
+  animation: pet-happy-hop 1.5s ease-in-out infinite;
+}
+/* 收到消息：开心摆动 300ms 只摆一次（fx-happy-wiggle），之后继续 1.6s 呼吸。 */
+.pet-mascot[data-expression="notify"] .pet-char {
+  animation:
+    fx-happy-wiggle 300ms var(--fx-spring),
+    fx-breathe 1.6s ease-in-out infinite;
+}
+.pet-mascot[data-expression="held"] .pet-char {
+  animation: pet-held-sway 1.4s ease-in-out infinite;
+}
+.pet-mascot[data-expression="dizzy"] .pet-char {
+  animation: pet-wobble 0.95s ease-in-out infinite;
+}
+
+.pet-mascot[data-expression="curious"] .pet-head { transform: rotate(-4deg) translateY(-1px); }
+.pet-mascot[data-expression="thinking"] .pet-head { transform: rotate(3.4deg); }
+.pet-mascot[data-expression="shy"] .pet-head { transform: rotate(-2.6deg) translateY(1.2px); }
+.pet-mascot[data-expression="sleepy"] .pet-head { transform: rotate(-2deg) translateY(2px); }
+.pet-mascot[data-expression="dizzy"] .pet-head { animation: pet-head-shake 1.1s ease-in-out infinite; }
+.pet-mascot[data-expression="held"] .pet-head { transform: translateY(-1px); }
+
+.pet-mascot[data-expression="held"] .pet-ground { opacity: 0; }
+.pet-mascot[data-expression="held"] .pet-legs {
+  transform-box: view-box;
+  transform-origin: 100px 200px;
+  animation: pet-leg-dangle 1.2s ease-in-out infinite;
+}
+
+@keyframes pet-sleep {
+  0%, 100% { transform: translateY(1.6px) scaleY(0.988); }
+  50% { transform: translateY(2.6px) scaleY(0.98); }
+}
+@keyframes pet-happy-hop {
+  0%, 100% { transform: translateY(0); }
+  26% { transform: translateY(-4.5px); }
+  52% { transform: translateY(0); }
+  68% { transform: translateY(-1.6px); }
+  84% { transform: translateY(0); }
+}
+@keyframes pet-held-sway {
+  0%, 100% { transform: translateY(0) rotate(-1.6deg) scaleY(1.03); }
+  50% { transform: translateY(-1px) rotate(1.6deg) scaleY(1.04); }
+}
+@keyframes pet-wobble {
+  0%, 100% { transform: rotate(-2.6deg) translateY(0); }
+  25% { transform: rotate(0deg) translateY(-1px); }
+  50% { transform: rotate(2.6deg) translateY(0); }
+  75% { transform: rotate(0deg) translateY(-1px); }
+}
+@keyframes pet-head-shake {
+  0%, 100% { transform: rotate(-2.2deg); }
+  50% { transform: rotate(2.2deg); }
+}
+@keyframes pet-leg-dangle {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+
+/* 腮红深浅随表情 */
+.pet-mascot[data-expression="happy"] { --pet-blush-opacity: 0.85; }
+.pet-mascot[data-expression="shy"] { --pet-blush-opacity: 1; }
+.pet-mascot[data-expression="dizzy"] { --pet-blush-opacity: 0.3; }
+.pet-mascot[data-expression="sleepy"] { --pet-blush-opacity: 0.36; }
+.pet-mascot[data-expression="held"] { --pet-blush-opacity: 0.26; }
+.pet-mascot[data-expression="happy"] .pet-blush-lines,
+.pet-mascot[data-expression="shy"] .pet-blush-lines { display: inline; }
+
+/* ------------------------------------------------------------
+   14. 滑翔 / 朝向（data-facing / data-gliding）
+   ------------------------------------------------------------ */
+.pet-mascot { --pet-face-look: 0; }
+.pet-mascot[data-facing="right"] { --pet-face-look: 0.75; }
+.pet-mascot[data-facing="left"] { --pet-face-look: -0.75; }
+
+.pet-mascot[data-facing="right"] .pet-mascot-svg { transform: rotate(3.2deg); }
+.pet-mascot[data-facing="left"] .pet-mascot-svg { transform: rotate(-3.2deg); }
+
+.pet-mascot[data-gliding="true"] .pet-char { animation-duration: 2.1s; }
+.pet-mascot[data-gliding="true"] .pet-hair-backwig { animation-duration: 2.6s; }
+.pet-mascot[data-gliding="true"] .pet-side-locks { animation-duration: 2.2s; }
+.pet-mascot[data-gliding="true"] .pet-mascot-svg { transform: rotate(6deg) translateY(-1px); }
+.pet-mascot[data-gliding="true"][data-facing="right"] .pet-mascot-svg {
+  transform: rotate(9deg) translateY(-1px);
+}
+.pet-mascot[data-gliding="true"][data-facing="left"] .pet-mascot-svg {
+  transform: rotate(-9deg) translateY(-1px);
+}
+
+/* 尾迹出现在滑翔方向的身后 */
+.pet-mascot[data-gliding="true"][data-facing="right"] .pet-trail-l,
+.pet-mascot[data-gliding="true"]:not([data-facing]) .pet-trail-l,
+.pet-mascot[data-gliding="true"][data-facing="left"] .pet-trail-r {
+  display: inline;
+}
+.pet-mascot[data-gliding="true"] .pet-trail-bubble {
+  animation: pet-trail-drift 1.8s ease-in-out infinite;
+}
+.pet-mascot[data-gliding="true"] .pet-trail-bubble:nth-child(2) { animation-delay: 0.35s; }
+.pet-mascot[data-gliding="true"] .pet-trail-bubble:nth-child(3) { animation-delay: 0.7s; }
+@keyframes pet-trail-drift {
+  0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.65; }
+  50% { transform: translate(-3px, 2px) scale(0.82); opacity: 0.25; }
+}
+
+/* ------------------------------------------------------------
+   15. 控制器工具类：单击弹跳 / 小跳
+   ------------------------------------------------------------ */
+.pet-mascot.is-bounce {
+  animation: pet-bounce 520ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes pet-bounce {
+  0% { transform: translateY(0) scale(1); }
+  35% { transform: translateY(-8px) scale(1.03, 0.97); }
+  68% { transform: translateY(0) scale(0.99, 1.01); }
+  100% { transform: translateY(0) scale(1); }
+}
+.pet-mascot.is-hop .pet-char {
+  animation: pet-hop-once 480ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes pet-hop-once {
+  0% { transform: translateY(0); }
+  40% { transform: translateY(-7px); }
+  100% { transform: translateY(0); }
+}
+
+/* ------------------------------------------------------------
+   16. 减少动效：全部静止；低端机：隐藏粒子 / 尾迹 / 滤镜
+   ------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  .pet-mascot,
+  .pet-mascot * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .pet-mascot .pet-mascot-svg { transform: none !important; }
+}
+
+html[data-perf="low"] .pet-particles,
+html[data-perf="low"] .pet-trail-l,
+html[data-perf="low"] .pet-trail-r {
+  display: none !important;
+}
+html[data-perf="low"] .pet-mascot-svg {
+  filter: none;
+}
+/* 低端机：待机呼吸 / 消息摆动等循环动效静止（设计契约 §一.7）。 */
+html[data-perf="low"] .pet-char,
+html[data-perf="low"] .pet-heart,
+html[data-perf="low"] .pet-alert,
+html[data-perf="low"] .pet-dizzy-swirls {
+  animation: none !important;
+}
+
+/* ============================================================
+   v5.1 眼睛人性化修正（自然杏仁眼 / 眼睑结构 / 睫毛方向）
+   —— 只覆盖眼部相关样式，其它造型不动
+   ============================================================ */
+.pet-mascot {
+  --pet-iris-limb: #0b1d3e;
+  --pet-iris-warm: #ffe3bb;
+  --pet-lid-warm: #b0795f;
+}
+
+.pet-sclera-shade { fill: #a9c2dc; opacity: 0.26; }
+.pet-limbal {
+  fill: none;
+  stroke: var(--pet-iris-limb);
+  stroke-width: 1.5;
+  opacity: 0.85;
+}
+.pet-iris-warm { fill: var(--pet-iris-warm); opacity: 0.38; }
+.pet-aegyo { fill: #fff0da; opacity: 0.3; }
+.pet-iris-shine { fill: var(--pet-fill-soft-shine); }
+.pet-iris-spark { fill: #ffffff; }
+
+.pet-lash {
+  fill: none;
+  stroke: var(--pet-lash);
+  stroke-width: 2.1;
+  stroke-linecap: round;
+}
+.pet-lash-extra {
+  fill: none;
+  stroke: var(--pet-lash);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  opacity: 0.92;
+}
+.pet-lash-extra--b { stroke-width: 1.1; opacity: 0.85; }
+.pet-lash-extra--c { stroke-width: 1; opacity: 0.75; }
+
+.pet-lid-crease {
+  fill: none;
+  stroke: var(--pet-lash);
+  stroke-width: 0.9;
+  stroke-linecap: round;
+  opacity: 0.26;
+}
+.pet-lid-warm {
+  fill: none;
+  stroke: var(--pet-lid-warm);
+  stroke-width: 0.8;
+  stroke-linecap: round;
+  opacity: 0.34;
+}
+
+.pet-wink {
+  fill: none;
+  stroke: var(--pet-lash);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+.pet-wink-lash {
+  fill: none;
+  stroke: var(--pet-lash);
+  stroke-width: 1.15;
+  stroke-linecap: round;
+}
+.pet-wink-soft {
+  fill: none;
+  stroke: var(--pet-lid-warm);
+  stroke-width: 0.9;
+  stroke-linecap: round;
+  opacity: 0.38;
+}
+
+.pet-closed-eye {
+  fill: none;
+  stroke: var(--pet-lash);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.pet-closed-lash {
+  fill: none;
+  stroke: var(--pet-lash);
+  stroke-width: 1.15;
+  stroke-linecap: round;
+}
+.pet-dizzy-eye {
+  fill: none;
+  stroke: var(--pet-lash);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.pet-eyelid-shy {
+  fill: var(--pet-fill-skin);
+  stroke: var(--pet-lash);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+}
+
+.pet-brows { transform: translateY(5.4px); }
+.pet-brow {
+  fill: none;
+  stroke: var(--pet-brow);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+/* v5.1：下眼睑暖阴影（压住眼白下缘，替代生硬卧蚕高光） */
+.pet-sclera-lower { fill: #e8bf9c; opacity: 0.55; }
+
+/* 腿部/鞋子的结构补强（人体建构审查）：可见小腿、踝线、前向圆头鞋 */
+.pet-calf-line {
+  fill: none;
+  stroke: var(--pet-skin-line);
+  stroke-width: 0.7;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+
+/* 白袜在浅背景上靠内侧阴影读出来（契约仍是 near-white 袜色） */
+.pet-sock-shade {
+  fill: none;
+  stroke: rgba(122, 146, 182, 0.58);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}

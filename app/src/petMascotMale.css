@@ -1,0 +1,209 @@
+/* ============================================================
+   小泡泡 · v5「蓝调校园」男版 · 专属样式
+   ------------------------------------------------------------
+   本文件只放「男版专属几何 / 配色 / 小细节」；表情、动效、减少动效、
+   低端机降级等共享规则全部复用 petMascot.css（同一套 .pet-* 语义 class）。
+   作用域：.pet-mascot--male
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   1. 男版调色板：同校服色系，腮红更淡、裤装配色独立
+   ------------------------------------------------------------ */
+.pet-mascot--male {
+  --pet-blush-opacity: 0.36;
+  --pet-brow: #223050;
+  /* 灰蓝长裤 */
+  --pet-pants-1: #8c9bb2;
+  --pet-pants-2: #5e6d89;
+  --pet-pants-3: #47546e;
+  --pet-pants-line: rgba(38, 48, 70, 0.42);
+  --pet-belt: #3a4760;
+  --pet-belt-line: rgba(22, 30, 46, 0.55);
+  --pet-buckle: #c9d2e2;
+  --pet-buckle-line: rgba(58, 70, 92, 0.5);
+}
+
+.pet-mascot--male[data-skin="sakura"] {
+  --pet-pants-1: #a693b4;
+  --pet-pants-2: #7e6c90;
+  --pet-pants-3: #655274;
+  --pet-pants-line: rgba(62, 40, 68, 0.42);
+  --pet-belt: #503c5c;
+  --pet-buckle: #e6d6e8;
+}
+
+.pet-mascot--male[data-skin="mint"] {
+  --pet-pants-1: #8ba6a2;
+  --pet-pants-2: #66827e;
+  --pet-pants-3: #4e6864;
+  --pet-pants-line: rgba(30, 54, 52, 0.42);
+  --pet-belt: #334a47;
+  --pet-buckle: #d4e6df;
+}
+
+/* 渐变 stop */
+.pet-gs-pants-1 { stop-color: var(--pet-pants-1); }
+.pet-gs-pants-2 { stop-color: var(--pet-pants-2); }
+
+/* ------------------------------------------------------------
+   2. 男版专属几何细节
+   ------------------------------------------------------------ */
+/* 长裤 */
+.pet-pants {
+  fill: var(--pet-fill-pants);
+  stroke: var(--pet-pants-line);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+.pet-pants-seam {
+  fill: none;
+  stroke: var(--pet-pants-3);
+  stroke-width: 0.9;
+  opacity: 0.55;
+}
+.pet-pants-cuff {
+  fill: none;
+  stroke: var(--pet-pants-3);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  opacity: 0.9;
+}
+.pet-belt {
+  fill: var(--pet-belt);
+  stroke: var(--pet-belt-line);
+  stroke-width: 0.8;
+}
+.pet-buckle {
+  fill: var(--pet-buckle);
+  stroke: var(--pet-buckle-line);
+  stroke-width: 0.7;
+}
+.pet-buckle-hole {
+  fill: var(--pet-belt);
+  opacity: 0.55;
+}
+
+/* 小发髻 / 呆毛 */
+.pet-bun--male {
+  transform-origin: 100px 24px;
+}
+.pet-ahoge {
+  fill: none;
+  stroke: var(--pet-hair-light);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+.pet-ahoge-shine {
+  fill: none;
+  stroke: var(--pet-hair-hi);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  opacity: 0.7;
+}
+
+/* 男版眉毛更粗、更平直；刘海高光稍弱（短发更利落） */
+.pet-mascot--male .pet-brow {
+  stroke-width: 2.6;
+}
+.pet-mascot--male .pet-brows {
+  transform: translateY(7px);
+}
+.pet-mascot--male .pet-hair-shine--top {
+  opacity: 0.42;
+}
+.pet-mascot--male .pet-hair-shine--bang {
+  opacity: 0.38;
+}
+.pet-mascot--male .pet-hair--back2 {
+  opacity: 0.9;
+}
+
+/* 男版腮红比女版淡：覆盖共享的表情变量（本文件后加载，同权重后写生效） */
+.pet-mascot--male[data-expression="idle"] { --pet-blush-opacity: 0.34; }
+.pet-mascot--male[data-expression="happy"] { --pet-blush-opacity: 0.58; }
+.pet-mascot--male[data-expression="shy"] { --pet-blush-opacity: 0.72; }
+.pet-mascot--male[data-expression="dizzy"] { --pet-blush-opacity: 0.24; }
+.pet-mascot--male[data-expression="sleepy"] { --pet-blush-opacity: 0.28; }
+.pet-mascot--male[data-expression="held"] { --pet-blush-opacity: 0.2; }
+
+/* 男版眼神锐一点：虹膜略小已是几何差异，这里只压一下高光柔度 */
+.pet-mascot--male .pet-iris-glow {
+  opacity: 0.45;
+}
+
+/* ------------------------------------------------------------
+   3. 男版五官：眼睛比女版窄 6%（以眼心为原点缩放）、上睫毛更短更利落
+   ------------------------------------------------------------ */
+.pet-mascot--male .pet-eye-l {
+  transform-box: view-box;
+  transform-origin: 79.2px 92.8px;
+  transform: scale(0.855, 0.965);
+}
+.pet-mascot--male .pet-eye-r {
+  transform-box: view-box;
+  transform-origin: 120.8px 92.8px;
+  transform: scale(0.855, 0.965);
+}
+.pet-mascot--male .pet-lash {
+  stroke-width: 1.9;
+}
+.pet-mascot--male .pet-lid-crease {
+  stroke-width: 0.8;
+}
+.pet-mascot--male .pet-lash-flick--b {
+  display: none;
+}
+.pet-mascot--male .pet-lash-lower {
+  opacity: 0.22;
+}
+.pet-mascot--male .pet-lash-dot {
+  display: none;
+}
+.pet-mascot--male .pet-brow {
+  stroke-width: 2.6;
+}
+.pet-mascot--male .pet-brows {
+  transform: translateY(7px);
+}
+.pet-mascot--male .pet-eyelid-shy {
+  stroke-width: 1.1;
+}
+
+/* 男版领结：双层（蓝色大翼 + 黄色内层） */
+.pet-mascot--male .pet-tie .pet-bow-knot--blue {
+  fill: var(--pet-bow-blue-2);
+}
+.pet-mascot--male .pet-bow-tail--blue {
+  display: none;
+}
+
+/* 男版长裤 / 皮带（几何在上层，这里只做质感细节） */
+.pet-mascot--male .pet-pants {
+  stroke-width: 1.1;
+}
+.pet-mascot--male .pet-belt {
+  /* 小滤镜同样会在动效中触发重栅格，改为纯描边质感。 */
+  stroke: color-mix(in srgb, var(--pet-pants-2, #34405c) 70%, #0e1526);
+}
+
+/* ------------------------------------------------------------
+   4. 小互动动效 · 男版细节（设计契约 effects-v2 §E）
+   待机呼吸 / 收到消息 300ms 摆动等共享动效在 petMascot.css，
+   男版复用同一套规则；这里只补男性独有的细节：
+   呆毛跟着 1.6s 呼吸轻轻晃（相位错开，幅度克制）。
+   减少动效 / 低端机降级由 petMascot.css 的共享规则覆盖。
+   ------------------------------------------------------------ */
+.pet-mascot--male .pet-ahoge {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: pet-ahoge-sway 1.6s ease-in-out infinite;
+}
+
+@keyframes pet-ahoge-sway {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(3deg); }
+}
+
+html[data-perf="low"] .pet-mascot--male .pet-ahoge {
+  animation: none !important;
+}

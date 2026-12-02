@@ -1,0 +1,418 @@
+/* ============================================================
+   响应式控件尺度（2026-11-12）
+   ------------------------------------------------------------
+   用户反馈：「按键的设计尺寸要能完美适配页面大小」。
+   问题：按钮 / 输入 / 键帽全是桌面固定像素（发送键 30、主按钮 38、
+   输入条 44、键帽 20……），在 1440 / 1920 / 2560 的窗口里看起来一样大，
+   大屏上显得又小又空，页面比例不对。
+
+   做法：只在大屏（>= 920px）引入一个随视口宽度线性放大的尺度
+   --ctl-scale（1024px 时 1.0，1920px 约 1.18，2560px 封顶 1.25），
+   所有可点击控件（按钮、输入、图标按钮、分段控件、键帽）按同一
+   尺度放大；布局（侧栏宽度、列表行、头像）保持不变，避免整页重排。
+   手机 / 平板竖屏（< 920px）完全不缩放，保持现有触屏尺寸。
+   ============================================================ */
+
+/* 分档尺度：1024 起 1.0，每档 +0.03~0.05，2560 封顶 1.25。
+   （不用 length/number 除法，避免个别内核把 --ctl-scale 判为无效值） */
+:root {
+  --ctl-scale: 1;
+}
+
+@media (min-width: 1280px) {
+  :root { --ctl-scale: 1.06; }
+}
+
+@media (min-width: 1440px) {
+  :root { --ctl-scale: 1.09; }
+}
+
+@media (min-width: 1680px) {
+  :root { --ctl-scale: 1.13; }
+}
+
+@media (min-width: 1920px) {
+  :root { --ctl-scale: 1.16; }
+}
+
+@media (min-width: 2240px) {
+  :root { --ctl-scale: 1.2; }
+}
+
+@media (min-width: 2560px) {
+  :root { --ctl-scale: 1.25; }
+}
+
+@media (min-width: 920px) {
+  :root {
+
+    /* 尺寸/字号换算（按现有设计值乘 --ctl-scale） */
+    --ctl-h-26: calc(26px * var(--ctl-scale));
+    --ctl-h-28: calc(28px * var(--ctl-scale));
+    --ctl-h-30: calc(30px * var(--ctl-scale));
+    --ctl-h-32: calc(32px * var(--ctl-scale));
+    --ctl-h-34: calc(34px * var(--ctl-scale));
+    --ctl-h-38: calc(38px * var(--ctl-scale));
+    --ctl-h-42: calc(42px * var(--ctl-scale));
+    --ctl-h-44: calc(44px * var(--ctl-scale));
+    --ctl-h-46: calc(46px * var(--ctl-scale));
+    --ctl-h-48: calc(48px * var(--ctl-scale));
+    --ctl-h-56: calc(56px * var(--ctl-scale));
+    --ctl-h-58: calc(58px * var(--ctl-scale));
+    --ctl-h-64: calc(64px * var(--ctl-scale));
+    --ctl-h-94: calc(94px * var(--ctl-scale));
+
+    --ctl-fs-95: calc(9.5px * var(--ctl-scale));
+    --ctl-fs-10: calc(10px * var(--ctl-scale));
+    --ctl-fs-105: calc(10.5px * var(--ctl-scale));
+    --ctl-fs-12: calc(12px * var(--ctl-scale));
+    --ctl-fs-125: calc(12.5px * var(--ctl-scale));
+    --ctl-fs-13: calc(13px * var(--ctl-scale));
+    --ctl-fs-135: calc(13.5px * var(--ctl-scale));
+    --ctl-fs-14: calc(14px * var(--ctl-scale));
+    --ctl-fs-15: calc(15px * var(--ctl-scale));
+    --ctl-fs-155: calc(15.5px * var(--ctl-scale));
+
+    --ctl-r-5: calc(5px * var(--ctl-scale));
+    --ctl-r-6: calc(6px * var(--ctl-scale));
+    --ctl-r-7: calc(7px * var(--ctl-scale));
+    --ctl-r-8: calc(8px * var(--ctl-scale));
+    --ctl-r-10: calc(10px * var(--ctl-scale));
+    --ctl-r-12: calc(12px * var(--ctl-scale));
+    --ctl-r-14: calc(14px * var(--ctl-scale));
+    --ctl-r-22: calc(22px * var(--ctl-scale));
+  }
+
+  /* ---------- 顶部栏：聊天 / 动态 / 小程序 / 右栏 ---------- */
+  #root .chat-head,
+  #root .couple-panel-head {
+    height: calc(52px * var(--ctl-scale));
+    min-height: calc(52px * var(--ctl-scale));
+    padding-inline: calc(16px * var(--ctl-scale));
+  }
+
+  #root .moments-head,
+  #root .miniapps-head {
+    min-height: var(--ctl-h-64);
+    padding-inline: calc(20px * var(--ctl-scale));
+  }
+
+  #root .chat-name {
+    font-size: var(--ctl-fs-155);
+  }
+
+  #root .chat-head .chat-sub {
+    font-size: calc(11px * var(--ctl-scale));
+  }
+
+  #root .chat-head .avatar,
+  #root .couple-panel-head .avatar {
+    width: calc(28px * var(--ctl-scale));
+    height: calc(28px * var(--ctl-scale));
+    font-size: calc(11.5px * var(--ctl-scale));
+  }
+
+  #root .chat-actions .icon-btn,
+  #root .chat-head > .icon-btn {
+    width: var(--ctl-h-32);
+    height: var(--ctl-h-32);
+  }
+
+  #root .chat-actions .icon-btn svg,
+  #root .chat-head > .icon-btn svg {
+    width: calc(18px * var(--ctl-scale));
+    height: calc(18px * var(--ctl-scale));
+  }
+
+  #root .moments-head-actions .icon-btn,
+  #root .miniapps-head .icon-btn,
+  #root .modal-head .icon-btn {
+    width: var(--ctl-h-34);
+    height: var(--ctl-h-34);
+  }
+
+  #root .moments-head-actions .icon-btn svg,
+  #root .miniapps-head .icon-btn svg,
+  #root .modal-head .icon-btn svg {
+    width: calc(18px * var(--ctl-scale));
+    height: calc(18px * var(--ctl-scale));
+  }
+
+  /* ---------- 侧栏：视图切换 / 搜索 / 收起态图标栏 ---------- */
+  #root .sidebar-view-tab {
+    min-height: var(--ctl-h-26);
+    padding: 0 calc(11px * var(--ctl-scale));
+    font-size: var(--ctl-fs-125);
+    border-radius: var(--ctl-r-7);
+  }
+
+  #root .sidebar-head .icon-btn,
+  #root .sidebar-toggle-btn {
+    width: var(--ctl-h-28);
+    height: var(--ctl-h-28);
+    border-radius: var(--ctl-r-7);
+  }
+
+  #root .search-box {
+    min-height: var(--ctl-h-32);
+    padding-inline: calc(9px * var(--ctl-scale));
+    font-size: var(--ctl-fs-125);
+    border-radius: var(--ctl-r-8);
+  }
+
+  #root .search-box kbd {
+    font-size: var(--ctl-fs-105);
+    padding: calc(1px * var(--ctl-scale)) calc(5px * var(--ctl-scale));
+    border-radius: var(--ctl-r-5);
+  }
+
+  #root .rail-btn,
+  #root .rail-mood,
+  #root .rail-friends-mood {
+    width: var(--ctl-h-34);
+    height: var(--ctl-h-34);
+    border-radius: calc(9px * var(--ctl-scale));
+  }
+
+  /* ---------- 输入条 ---------- */
+  #root .composer {
+    min-height: var(--ctl-h-44);
+    border-radius: var(--ctl-r-22);
+    padding: 0 calc(7px * var(--ctl-scale)) 0 calc(8px * var(--ctl-scale));
+  }
+
+  #root .composer textarea {
+    font-size: var(--ctl-fs-15);
+  }
+
+  #root .composer .icon-btn,
+  #root .composer .send-btn {
+    width: var(--ctl-h-30);
+    height: var(--ctl-h-30);
+  }
+
+  #root .composer .icon-btn svg,
+  #root .composer .send-btn svg {
+    width: calc(18px * var(--ctl-scale));
+    height: calc(18px * var(--ctl-scale));
+  }
+
+  /* ---------- 通用按钮 ---------- */
+  #root .primary-btn {
+    min-height: var(--ctl-h-38);
+    padding-inline: calc(18px * var(--ctl-scale));
+    font-size: var(--ctl-fs-13);
+    border-radius: var(--ctl-r-12);
+  }
+
+  #root .primary-btn.auth-submit {
+    min-height: var(--ctl-h-48);
+    font-size: var(--ctl-fs-15);
+  }
+
+  #root .primary-btn svg {
+    width: calc(17px * var(--ctl-scale));
+    height: calc(17px * var(--ctl-scale));
+  }
+
+  #root .ghost-btn {
+    min-height: var(--ctl-h-30);
+    padding-inline: calc(12px * var(--ctl-scale));
+    font-size: var(--ctl-fs-125);
+    border-radius: var(--ctl-r-8);
+  }
+
+  #root .ghost-btn.small {
+    min-height: var(--ctl-h-28);
+    font-size: var(--ctl-fs-12);
+  }
+
+  #root .danger-btn {
+    min-height: var(--ctl-h-38);
+    font-size: var(--ctl-fs-13);
+  }
+
+  #root .segmented {
+    padding: calc(3px * var(--ctl-scale));
+    border-radius: var(--ctl-r-10);
+  }
+
+  #root .segmented-item {
+    min-height: var(--ctl-h-30);
+    font-size: var(--ctl-fs-125);
+    border-radius: var(--ctl-r-8);
+  }
+
+  /* ---------- 登录页表单 ---------- */
+  #root .auth-card {
+    width: min(calc(384px * var(--ctl-scale)), 100%);
+    padding: calc(28px * var(--ctl-scale));
+    border-radius: calc(20px * var(--ctl-scale));
+  }
+
+  #root .auth-tabs {
+    padding: calc(3px * var(--ctl-scale));
+    border-radius: var(--ctl-r-10);
+  }
+
+  #root .auth-tabs button {
+    min-height: var(--ctl-h-32);
+    font-size: var(--ctl-fs-13);
+    border-radius: var(--ctl-r-8);
+  }
+
+  #root .input-shell {
+    min-height: var(--ctl-h-46);
+    padding-inline: calc(14px * var(--ctl-scale));
+    border-radius: var(--ctl-r-10);
+  }
+
+  #root .input-shell input,
+  #root .input-shell select {
+    font-size: var(--ctl-fs-15);
+  }
+
+  #root .field > span,
+  #root .auth-form .field span {
+    font-size: var(--ctl-fs-125);
+  }
+
+  #root .demo-account {
+    min-height: var(--ctl-h-56);
+    padding: calc(8px * var(--ctl-scale)) calc(10px * var(--ctl-scale));
+    font-size: var(--ctl-fs-14);
+    border-radius: var(--ctl-r-10);
+  }
+
+  #root .install-shortcut {
+    min-height: var(--ctl-h-58);
+    border-radius: var(--ctl-r-14);
+    padding-inline: calc(12px * var(--ctl-scale));
+  }
+
+  #root .auth-appearance,
+  #root .appearance-toggle {
+    width: var(--ctl-h-34);
+    height: var(--ctl-h-34);
+  }
+
+  /* ---------- 朋友圈 ---------- */
+  #root .moments-publish {
+    min-height: var(--ctl-h-34);
+    padding-inline: calc(14px * var(--ctl-scale));
+    font-size: var(--ctl-fs-13);
+  }
+
+  #root .moments-scope-switch button {
+    min-height: var(--ctl-h-30);
+    padding-inline: calc(14px * var(--ctl-scale));
+    font-size: var(--ctl-fs-13);
+  }
+
+  #root .moments-hero-write {
+    min-height: var(--ctl-h-32);
+    padding-inline: calc(14px * var(--ctl-scale));
+    font-size: var(--ctl-fs-13);
+  }
+
+  #root .moment-action {
+    min-height: var(--ctl-h-30);
+    padding-inline: calc(10px * var(--ctl-scale));
+    font-size: var(--ctl-fs-13);
+    border-radius: var(--ctl-r-8);
+  }
+
+  #root .moment-delete {
+    width: var(--ctl-h-28);
+    height: var(--ctl-h-28);
+  }
+
+  /* ---------- 小程序 ---------- */
+  #root .mini-hero-primary,
+  #root .mini-hero-ghost {
+    min-height: var(--ctl-h-42);
+    padding-inline: calc(18px * var(--ctl-scale));
+    font-size: var(--ctl-fs-135);
+  }
+
+  #root .mini-category {
+    min-height: var(--ctl-h-32);
+    padding-inline: calc(14px * var(--ctl-scale));
+    font-size: var(--ctl-fs-125);
+  }
+
+  #root .mini-card-fav {
+    width: var(--ctl-h-30);
+    height: var(--ctl-h-30);
+  }
+
+  #root .mini-card-play {
+    height: calc(23px * var(--ctl-scale));
+    font-size: var(--ctl-fs-125);
+  }
+
+  #root .mini-recent-opponent {
+    min-height: var(--ctl-h-26);
+    font-size: var(--ctl-fs-10);
+  }
+
+  #root .ghost-btn.mini-social-invite {
+    min-height: var(--ctl-h-28);
+    font-size: var(--ctl-fs-12);
+  }
+
+  /* ---------- 消息右键菜单（长按 / 右键弹出的按钮组） ---------- */
+  .message-menu {
+    /* 基准宽用 apple.css 里 P1 之后的 224（菜单里还有一排 5 个 36px 回应按钮）。
+       早前乘的是旧版 156，1440 窗口下只有 170px，扣掉内边距装不下 190px 的
+       回应行，第 5 个 emoji 会溢出到卡片右边缘外面（2026-11-13 修）。 */
+    width: calc(224px * var(--ctl-scale));
+    padding: calc(6px * var(--ctl-scale));
+    border-radius: var(--ctl-r-12);
+  }
+
+  .message-menu button {
+    gap: calc(8px * var(--ctl-scale));
+    padding: calc(9px * var(--ctl-scale)) calc(10px * var(--ctl-scale));
+    border-radius: calc(8px * var(--ctl-scale));
+    font-size: var(--ctl-fs-135);
+  }
+
+  /* 回应按钮跟着控件尺度一起放大，整排才始终落在卡片的内容区里。 */
+  .message-menu .message-menu-emoji {
+    gap: calc(2px * var(--ctl-scale));
+    padding:
+      calc(2px * var(--ctl-scale)) calc(2px * var(--ctl-scale))
+      calc(7px * var(--ctl-scale));
+  }
+
+  .message-menu .message-menu-emoji-btn {
+    width: calc(36px * var(--ctl-scale));
+    height: calc(36px * var(--ctl-scale));
+    flex: 0 0 calc(36px * var(--ctl-scale));
+    font-size: calc(19px * var(--ctl-scale));
+  }
+
+  /* ---------- 设置弹窗 ---------- */
+  #root .modal-card.md {
+    width: min(calc(500px * var(--ctl-scale)), calc(100vw - 40px));
+  }
+
+  /* ---------- 搜索面板 / 快捷键帮助的键帽 ---------- */
+  #root .palette-kbd,
+  #root .palette-foot-keys kbd,
+  #root .shortcut-keys kbd {
+    font-size: var(--ctl-fs-10);
+    padding: calc(2px * var(--ctl-scale)) calc(6px * var(--ctl-scale));
+    border-radius: var(--ctl-r-6);
+  }
+
+  #root .shortcut-keys kbd {
+    min-width: calc(22px * var(--ctl-scale));
+  }
+
+  #root .palette-foot-keys kbd {
+    font-size: var(--ctl-fs-95);
+    padding: calc(1px * var(--ctl-scale)) calc(4px * var(--ctl-scale));
+  }
+}

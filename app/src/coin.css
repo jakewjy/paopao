@@ -1,0 +1,1989 @@
+/* ============================================================
+   coin.css · 泡泡金币机制（金币中心 / 侧栏胶囊 / 游戏商店 / 宠物余额）
+   ------------------------------------------------------------
+   契约见 COIN_SPEC.md 与 shared/coins.ts。本文件只新增 `.coin-*`、
+   `.sidebar-coin`、`.rail-coin`、`.mini-shop*`、`.ai-pet-coin` 等新类，
+   不覆盖现有组件；颜色一律走 theme.css / themes.css 的语义 token，
+   所以深浅色、毛玻璃和 8 套主题都会自动跟着变。
+   加载顺序：功能层（customRelationship.css）之后、键盘 / 设备层之前。
+   ============================================================ */
+
+/* ---------- 金币中心：容器与顶部反馈 ---------- */
+
+.coin-center {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.coin-center * {
+  min-width: 0;
+}
+
+.coin-page-toast {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  justify-self: center;
+  max-width: 100%;
+  padding: 8px 14px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--blue) 14%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--blue) 26%, transparent);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 560;
+  line-height: 1.35;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+  animation: coin-toast-in 160ms var(--ease-out);
+}
+
+@keyframes coin-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.coin-center-empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 30px 16px 26px;
+  text-align: center;
+  border-radius: var(--r-xl);
+  border: 1px dashed var(--line-strong);
+  background: var(--fill-1);
+}
+
+.coin-center-empty-icon {
+  font-size: 32px;
+  line-height: 1;
+}
+
+.coin-center-empty b {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.coin-center-empty p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+/* ---------- 余额大数字 + 今日赚币 ---------- */
+
+.coin-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 196px;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--r-xl);
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(
+      120% 150% at 0% 0%,
+      color-mix(in srgb, var(--blue) 12%, transparent) 0%,
+      transparent 62%
+    ),
+    var(--surface);
+}
+
+.coin-hero-main {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+
+.coin-hero-label {
+  font-size: 11.5px;
+  font-weight: 560;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+
+.coin-balance-line {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.coin-balance-value {
+  font-family: var(--mono);
+  font-size: clamp(34px, 9vw, 42px);
+  font-weight: 620;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.coin-balance-unit {
+  font-size: 13px;
+  font-weight: 560;
+  color: var(--muted);
+}
+
+.coin-float-plus {
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  font-family: var(--mono);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--green-ink);
+  pointer-events: none;
+  animation: coin-float-up 1.2s var(--ease-out) forwards;
+}
+
+@keyframes coin-float-up {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.9);
+  }
+  18% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-34px) scale(1.04);
+  }
+}
+
+.coin-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.coin-hero-meta b {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.coin-gift-chip {
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--orange) 14%, transparent);
+  color: color-mix(in srgb, var(--orange) 72%, var(--ink));
+  font-size: 11px;
+  font-weight: 560;
+}
+
+/* ---------- 签到 ---------- */
+
+.coin-checkin-card {
+  display: grid;
+  gap: 7px;
+  align-content: center;
+  padding: 12px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.coin-checkin-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--r-md);
+  background: var(--blue);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 590;
+  letter-spacing: -0.01em;
+  transition:
+    background var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
+}
+
+.coin-checkin-btn:hover:not(:disabled) {
+  background: var(--blue-hover);
+}
+
+.coin-checkin-btn:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.coin-checkin-btn.done,
+.coin-checkin-btn.done:disabled {
+  opacity: 1;
+  background: color-mix(in srgb, var(--green) 16%, transparent);
+  color: var(--green-ink);
+  border: 1px solid color-mix(in srgb, var(--green) 34%, transparent);
+  cursor: default;
+}
+
+.coin-checkin-streak {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--muted);
+  text-align: center;
+}
+
+.coin-checkin-card.done .coin-checkin-streak {
+  color: var(--ink-soft);
+}
+
+.coin-checkin-error {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--danger);
+  text-align: center;
+}
+
+/* ---------- 分组外框 ---------- */
+
+.coin-section {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border-radius: var(--r-xl);
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.coin-section-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.coin-section-head > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.coin-section-head h3 {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 620;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.coin-section-head > span,
+.coin-section-head > div > span {
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--muted);
+  text-align: right;
+}
+
+.coin-section-head > div > span {
+  text-align: left;
+}
+
+.coin-group-icon {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--r-xs);
+  background: var(--fill-2);
+  font-size: 16px;
+  line-height: 1;
+}
+
+.coin-section-head:has(.coin-group-icon) {
+  justify-content: flex-start;
+  gap: 9px;
+}
+
+/* ---------- 名字设置 ---------- */
+
+.coin-name-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.coin-field {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.coin-field-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 560;
+  color: var(--muted);
+}
+
+.coin-field-label em {
+  font-family: var(--mono);
+  font-style: normal;
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-2);
+}
+
+.coin-field-label em.over {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.coin-input-shell {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 42px;
+  padding: 0 10px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease);
+}
+
+.coin-input-shell:focus-within {
+  border-color: color-mix(in srgb, var(--blue) 52%, transparent);
+  background: var(--surface);
+}
+
+.coin-input-shell input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  border: 0;
+  background: transparent;
+  outline: none;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.coin-input-shell input::placeholder {
+  color: var(--muted-2);
+}
+
+.coin-name-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.coin-name-actions .primary-btn,
+.coin-name-actions .ghost-btn {
+  min-height: 40px;
+}
+
+.coin-name-dirty {
+  font-size: 11px;
+  color: var(--orange);
+}
+
+.coin-name-hint {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--muted-2);
+}
+
+/* ---------- 每日任务 ---------- */
+
+.coin-task-list {
+  display: grid;
+  gap: 8px;
+}
+
+.coin-task {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  transition:
+    filter var(--dur) var(--ease),
+    opacity var(--dur) var(--ease);
+}
+
+.coin-task.complete {
+  filter: saturate(0.55);
+  opacity: 0.76;
+}
+
+.coin-task-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-xs);
+  background: var(--fill-2);
+  font-size: 16px;
+  line-height: 1;
+}
+
+.coin-task-main {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.coin-task-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.coin-task-title b {
+  font-size: 13px;
+  font-weight: 620;
+  color: var(--ink);
+}
+
+.coin-task-amount {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 640;
+  font-variant-numeric: tabular-nums;
+  color: var(--green-ink);
+}
+
+.coin-task-amount.done {
+  color: var(--muted-2);
+}
+
+.coin-task-desc {
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.coin-task-track {
+  position: relative;
+  display: block;
+  height: 4px;
+  margin-top: 2px;
+  border-radius: var(--r-pill);
+  background: var(--fill-3);
+  overflow: hidden;
+}
+
+.coin-task-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--blue);
+  transition: width var(--dur-slow) var(--ease);
+}
+
+.coin-task.complete .coin-task-track i {
+  background: var(--green);
+}
+
+.coin-task-progress {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-2);
+}
+
+/* ---------- 明细 ---------- */
+
+.coin-tx-list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.coin-tx-item {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 8px;
+  border-radius: var(--r-sm);
+}
+
+.coin-tx-item + .coin-tx-item {
+  border-top: 1px solid var(--hairline);
+}
+
+.coin-tx-item:hover {
+  background: var(--fill-1);
+}
+
+.coin-tx-amount {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: var(--green-ink);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.coin-tx-amount.spend {
+  color: color-mix(in srgb, var(--red) 82%, var(--ink));
+}
+
+.coin-tx-main {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.coin-tx-main b {
+  font-size: 12.5px;
+  font-weight: 580;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.coin-tx-main small {
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: var(--muted-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.coin-tx-side {
+  display: grid;
+  justify-items: end;
+  gap: 1px;
+}
+
+.coin-tx-time {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-2);
+  white-space: nowrap;
+}
+
+.coin-tx-balance {
+  font-size: 10px;
+  color: var(--muted-2);
+  white-space: nowrap;
+}
+
+.coin-tx-empty {
+  margin: 0;
+  padding: 14px 10px;
+  border-radius: var(--r-md);
+  background: var(--fill-1);
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--muted);
+  text-align: center;
+}
+
+.coin-tx-more {
+  min-height: 40px;
+}
+
+.coin-foot-note {
+  margin: 0;
+  padding: 2px 2px 4px;
+  font-size: 11px;
+  line-height: 1.65;
+  color: var(--muted-2);
+}
+
+.coin-center-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.coin-center-foot > span {
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--muted-2);
+}
+
+.coin-center-foot .ghost-btn {
+  flex: 0 0 auto;
+  min-height: 38px;
+}
+
+/* ---------- 侧栏金币胶囊 / 窄轨 / 手机「我」页 ---------- */
+
+.sidebar-coin {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  margin: 0 0 6px;
+  padding: 0 12px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background: var(--fill-1);
+  color: var(--ink);
+  text-align: left;
+  transition:
+    background var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
+}
+
+.sidebar-coin:hover {
+  background: var(--fill-2);
+  border-color: var(--line-strong);
+}
+
+.coin-pill-icon {
+  flex: 0 0 auto;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.coin-pill-main {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  min-width: 0;
+  flex: 1;
+}
+
+.coin-pill-value {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.coin-pill-name {
+  font-size: 11px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.coin-pill-arrow {
+  flex: 0 0 auto;
+  color: var(--muted-2);
+}
+
+/* 手机「我」页：和资料卡 / 功能卡同一套圆角卡片 */
+.coin-me-card {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 64px;
+  padding: 12px 14px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(
+      120% 160% at 0% 0%,
+      color-mix(in srgb, var(--blue) 12%, transparent) 0%,
+      transparent 64%
+    ),
+    var(--surface);
+  color: var(--ink);
+  text-align: left;
+}
+
+.coin-me-card:hover {
+  border-color: var(--line-strong);
+}
+
+.coin-me-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--blue) 14%, transparent);
+  font-size: 19px;
+  line-height: 1;
+}
+
+.coin-me-main {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.coin-me-main b {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 13.5px;
+  font-weight: 620;
+}
+
+.coin-me-value {
+  font-family: var(--mono);
+  font-size: 17px;
+  font-weight: 660;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.coin-me-name {
+  font-size: 11.5px;
+  font-weight: 560;
+  color: var(--muted);
+}
+
+.coin-me-main small {
+  font-size: 11px;
+  color: var(--muted-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.coin-me-card > svg {
+  flex: 0 0 auto;
+  color: var(--muted-2);
+}
+
+/* 窄轨：44×38 的图标按钮，金币显示成 emoji + 小数字 */
+.rail-coin {
+  position: relative;
+  display: grid;
+  place-items: center;
+  gap: 1px;
+  width: 44px;
+  min-height: 40px;
+  padding: 3px 0 4px;
+  border-radius: 12px;
+  color: var(--ink-soft);
+  transition:
+    background var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
+}
+
+.rail-coin:hover {
+  background: var(--fill-2, rgba(255, 255, 255, 0.72));
+  transform: translateY(-1px);
+}
+
+.rail-coin-icon {
+  font-size: 15px;
+  line-height: 1;
+}
+
+.rail-coin-value {
+  font-family: var(--mono);
+  font-size: 8.5px;
+  font-weight: 650;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  max-width: 40px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- 设置页「金币与虚拟形象」分组 ---------- */
+
+.coin-settings .settings-icon.coin-settings-icon {
+  background: color-mix(in srgb, var(--blue) 12%, transparent);
+  font-size: 15px;
+}
+
+.coin-settings-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 5px;
+}
+
+.coin-settings-balance {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.coin-settings-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 0 13px 12px;
+}
+
+.coin-settings-actions .ghost-btn {
+  min-height: 40px;
+}
+
+/* ---------- 小程序首页：Hero 金币胶囊 + 游戏商店 + 锁 ---------- */
+
+.mini-hero-coin {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 30px;
+  padding: 0 11px;
+  border-radius: var(--r-pill);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.94);
+  font-size: 12px;
+  transition: background var(--dur-fast) var(--ease);
+}
+
+.mini-hero-coin:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.mini-hero-coin b {
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 660;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.mini-hero-coin small {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.mini-shop {
+  padding: 16px;
+  border-radius: var(--r-xl);
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(
+      120% 150% at 100% 0%,
+      color-mix(in srgb, var(--blue) 9%, transparent) 0%,
+      transparent 60%
+    ),
+    var(--surface);
+}
+
+.mini-shop-balance {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  min-height: 30px;
+  padding: 0 10px;
+  border-radius: var(--r-pill);
+  background: var(--fill-2);
+  color: var(--ink);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.mini-shop-balance:hover {
+  background: var(--fill-3);
+}
+
+.mini-shop-balance b {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 660;
+  font-variant-numeric: tabular-nums;
+}
+
+.mini-shop-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.mini-shop-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.mini-shop-cover {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  text-align: left;
+}
+
+.mini-shop-cover .mini-cover {
+  border-radius: 0;
+}
+
+.mini-shop-lock,
+.mini-shop-owned {
+  position: absolute;
+  z-index: 3;
+  top: 7px;
+  right: 7px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: var(--r-pill);
+  font-size: 9.5px;
+  font-weight: 620;
+  letter-spacing: 0.01em;
+  background: rgba(12, 16, 24, 0.55);
+  color: rgba(255, 255, 255, 0.94);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  white-space: nowrap;
+}
+
+.mini-shop-owned {
+  background: color-mix(in srgb, var(--green) 78%, #05240f);
+}
+
+.mini-shop-body {
+  display: grid;
+  gap: 1px;
+  padding: 8px 9px 2px;
+}
+
+.mini-shop-body b {
+  font-size: 12px;
+  font-weight: 590;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mini-shop-body small {
+  font-size: 10px;
+  line-height: 1.35;
+  color: var(--muted-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mini-shop-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 7px 9px 9px;
+}
+
+.mini-shop-price {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.mini-shop-buy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  min-width: 52px;
+  padding: 0 10px;
+  border-radius: var(--r-pill);
+  background: var(--blue);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 600;
+  transition: background var(--dur-fast) var(--ease);
+}
+
+.mini-shop-buy:hover:not(:disabled) {
+  background: var(--blue-hover);
+}
+
+.mini-shop-owned-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 30px;
+  font-size: 11px;
+  font-weight: 560;
+  color: var(--green-ink);
+  white-space: nowrap;
+}
+
+/* 全部小程序：未解锁的付费游戏卡片 */
+.mini-card-lock {
+  position: absolute;
+  z-index: 3;
+  left: 10px;
+  bottom: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--r-pill);
+  font-size: 10px;
+  font-weight: 620;
+  background: rgba(12, 16, 24, 0.58);
+  color: rgba(255, 255, 255, 0.94);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  white-space: nowrap;
+}
+
+.mini-card-locked .mini-card-play {
+  color: var(--orange);
+}
+
+/* 解锁确认弹窗 */
+.mini-unlock {
+  display: grid;
+  gap: 11px;
+}
+
+.mini-unlock-hero {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.mini-unlock-hero .mini-cover {
+  width: 64px;
+  flex: 0 0 auto;
+  border-radius: var(--r-md);
+  overflow: hidden;
+}
+
+.mini-unlock-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mini-unlock-copy b {
+  font-size: 14px;
+  font-weight: 620;
+  color: var(--ink);
+}
+
+.mini-unlock-copy small {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.mini-unlock-rows {
+  display: grid;
+  gap: 1px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.mini-unlock-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  background: var(--surface);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.mini-unlock-row + .mini-unlock-row {
+  border-top: 1px solid var(--hairline);
+}
+
+.mini-unlock-row b {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 640;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.mini-unlock-row.total b {
+  color: var(--blue);
+}
+
+.mini-unlock-warn {
+  margin: 0;
+  padding: 9px 11px;
+  border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--orange) 13%, transparent);
+  color: color-mix(in srgb, var(--orange) 76%, var(--ink));
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.mini-unlock-note {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.65;
+  color: var(--muted-2);
+}
+
+.mini-unlock-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.mini-unlock-actions .primary-btn,
+.mini-unlock-actions .ghost-btn {
+  min-height: 42px;
+}
+
+/* ---------- AI 宠物快捷卡：余额 + 金币中心入口 ---------- */
+
+.ai-pet-coin {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 38px;
+  margin-top: 4px;
+  padding: 0 10px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background: var(--fill-1);
+  color: var(--ink);
+  text-align: left;
+  transition: background var(--dur-fast) var(--ease);
+}
+
+.ai-pet-coin:hover {
+  background: var(--fill-2);
+}
+
+.ai-pet-coin-icon {
+  flex: 0 0 auto;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.ai-pet-coin b {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 660;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.ai-pet-coin > span:not(.ai-pet-coin-icon):not(.ai-pet-coin-link) {
+  font-size: 11px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ai-pet-coin-link {
+  margin-left: auto;
+  flex: 0 0 auto;
+  font-size: 10.5px;
+  color: var(--blue);
+  white-space: nowrap;
+}
+
+/* ---------- 响应式：400–760px 手机 ---------- */
+
+@media (max-width: 760px) {
+  .coin-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .coin-checkin-card {
+    padding: 11px;
+  }
+
+  .coin-name-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .coin-section {
+    padding: 12px;
+  }
+
+  .coin-section-head > span {
+    display: none;
+  }
+
+  .coin-task {
+    padding: 9px 10px;
+  }
+
+  .coin-tx-item {
+    grid-template-columns: 52px minmax(0, 1fr) auto;
+    gap: 6px;
+    padding: 8px 4px;
+  }
+
+  .coin-tx-balance {
+    display: none;
+  }
+
+  .coin-center-foot {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .coin-center-foot > span {
+    flex: 1 1 100%;
+    text-align: right;
+  }
+
+  .mini-shop {
+    padding: 13px;
+  }
+
+  .mini-shop-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mini-shop-body b {
+    font-size: 12.5px;
+  }
+
+  .mini-shop-action {
+    padding: 7px 8px 9px;
+  }
+
+  .coin-settings-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mini-hero-stats .mini-hero-coin {
+    min-height: 34px;
+  }
+}
+
+@media (max-width: 420px) {
+  .coin-balance-value {
+    font-size: 34px;
+  }
+
+  .coin-task-title b {
+    font-size: 12.5px;
+  }
+
+  .coin-name-actions .primary-btn,
+  .coin-name-actions .ghost-btn {
+    flex: 1 1 auto;
+  }
+}
+
+/* 中等宽度：商店从 5 列降到 3 列，避免卡片挤成一条 */
+@media (min-width: 761px) and (max-width: 1180px) {
+  .mini-shop-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* 触屏 / 粗指针：所有可点元素保证 ≥ 44px 命中高度 */
+@media (pointer: coarse) {
+  .coin-checkin-btn,
+  .coin-name-actions .primary-btn,
+  .coin-name-actions .ghost-btn,
+  .mini-shop-buy,
+  .mini-shop-cover,
+  .ai-pet-coin,
+  .sidebar-coin,
+  .coin-me-card {
+    min-height: 44px;
+  }
+
+  .mini-shop-buy {
+    min-width: 60px;
+  }
+}
+
+/* ---------- 减少动态效果：去掉飘字 / 进度条过渡 ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .coin-float-plus {
+    position: static;
+    display: inline-block;
+    margin-left: 6px;
+    font-size: 13px;
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .coin-task-track i,
+  .coin-page-toast {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* ---------- 深色 / 毛玻璃下提高一点点描边对比 ---------- */
+
+:root[data-resolved-appearance="dark"] .coin-task,
+:root[data-resolved-appearance="dark"] .coin-checkin-card,
+:root[data-resolved-appearance="dark"] .coin-input-shell {
+  background: color-mix(in srgb, var(--surface-2) 72%, transparent);
+}
+
+:root[data-skin="glass"] .coin-hero,
+:root[data-skin="glass"] .coin-section,
+:root[data-skin="glass"] .mini-shop,
+:root[data-skin="glass"] .coin-me-card {
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+}
+
+/* ============================================================
+   审核中心 · 送币（审核员给任意成员送泡泡币）
+   ------------------------------------------------------------
+   契约见 COIN_GIFT_SPEC.md / shared/coins.ts。面板挂在 ModerationModal
+   的「送币」tab 里：先自己输入金额 → 再搜索 / 选择成员 → 备注 → 送出，
+   右侧（手机上在下方）是最近送出。颜色全部走 theme.css 的语义 token，
+   深浅色 / 毛玻璃 / 8 套主题自动适配。
+   ============================================================ */
+
+.coin-gift {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items: start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.coin-gift * {
+  min-width: 0;
+}
+
+.coin-gift-main {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.coin-gift-card {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+
+.coin-gift-amount-card {
+  background:
+    radial-gradient(
+      120% 160% at 0% 0%,
+      color-mix(in srgb, var(--blue) 10%, transparent) 0%,
+      transparent 64%
+    ),
+    var(--surface);
+}
+
+.coin-gift-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.coin-gift-card-head > div {
+  display: grid;
+  gap: 2px;
+}
+
+.coin-gift-card-head h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 620;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.coin-gift-card-head > div > span {
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--muted-2);
+}
+
+.coin-gift-step {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 640;
+  line-height: 1;
+}
+
+/* ---------- 第一步：金额 ---------- */
+
+.coin-gift-field {
+  display: grid;
+  gap: 5px;
+}
+
+.coin-gift-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 560;
+  color: var(--muted);
+}
+
+.coin-gift-label small {
+  font-size: 10.5px;
+  font-weight: 400;
+  color: var(--muted-2);
+}
+
+.coin-gift-label em {
+  font-family: var(--mono);
+  font-style: normal;
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-2);
+}
+
+.coin-gift-amount-shell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease);
+}
+
+.coin-gift-amount-shell:focus-within {
+  border-color: color-mix(in srgb, var(--blue) 52%, transparent);
+  background: var(--surface);
+}
+
+.coin-gift-amount-shell input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  outline: none;
+  font-family: var(--mono);
+  font-size: 20px;
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.coin-gift-amount-shell input::placeholder {
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted-2);
+}
+
+/* number 输入的上下小箭头在手机上是误触来源，金额靠键盘输入即可。 */
+.coin-gift-amount-shell input::-webkit-outer-spin-button,
+.coin-gift-amount-shell input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.coin-gift-amount-shell input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.coin-gift-amount-unit {
+  flex: 0 0 auto;
+  font-size: 12px;
+  font-weight: 560;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.coin-gift-hint {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--muted-2);
+}
+
+.coin-gift-error {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--danger);
+}
+
+/* ---------- 第二步：搜索 / 成员列表 ---------- */
+
+.coin-gift-search {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  color: var(--muted-2);
+}
+
+.coin-gift-search:focus-within {
+  border-color: color-mix(in srgb, var(--blue) 44%, transparent);
+  background: var(--surface);
+  color: var(--blue);
+}
+
+.coin-gift-search input {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  border: 0;
+  background: transparent;
+  outline: none;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.coin-gift-search input::placeholder {
+  color: var(--muted-2);
+}
+
+.coin-gift-spin {
+  flex: 0 0 auto;
+  color: var(--blue);
+  animation: coin-gift-spin 0.9s linear infinite;
+}
+
+@keyframes coin-gift-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.coin-gift-results {
+  display: grid;
+  gap: 6px;
+  max-height: 268px;
+  padding-right: 2px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.coin-gift-member {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
+}
+
+.coin-gift-member:hover {
+  background: var(--fill-2);
+}
+
+.coin-gift-member.selected {
+  border-color: color-mix(in srgb, var(--blue) 42%, transparent);
+  background: var(--blue-soft);
+}
+
+.coin-gift-member-main {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+
+.coin-gift-member-main b {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.coin-gift-member-main small {
+  overflow: hidden;
+  color: var(--muted-2);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.coin-gift-member-check {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--blue);
+  color: #fff; /* on-accent */
+}
+
+.coin-gift-results-tip {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  padding: 6px 0;
+}
+
+.coin-gift-target {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--blue) 30%, transparent);
+  border-radius: var(--r-md);
+  background: var(--blue-soft);
+}
+
+.coin-gift-target-avatar {
+  flex: 0 0 auto;
+  display: block;
+}
+
+.coin-gift-target-main {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+
+.coin-gift-target-main b {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.coin-gift-target-balance {
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.4;
+}
+
+.coin-gift-clear {
+  flex: 0 0 auto;
+}
+
+/* 送币面板里的小号按钮（重选 / 重试）也保证 ≥36px，方便触屏点。 */
+.coin-gift .ghost-btn.small {
+  min-height: 36px;
+}
+
+/* ---------- 备注 + 送出 ---------- */
+
+.coin-gift-note-shell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease);
+}
+
+.coin-gift-note-shell:focus-within {
+  border-color: color-mix(in srgb, var(--blue) 44%, transparent);
+  background: var(--surface);
+}
+
+.coin-gift-note-shell input {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  border: 0;
+  background: transparent;
+  outline: none;
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.coin-gift-note-shell input::placeholder {
+  color: var(--muted-2);
+}
+
+/* 计数器贴输入框右下角，输入时能随时看到还剩几个字。 */
+.coin-gift-note-count {
+  flex: 0 0 auto;
+  align-self: flex-end;
+  margin-bottom: 3px;
+  color: var(--muted-2);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+.coin-gift-submit.primary-btn {
+  justify-self: stretch;
+  min-height: 44px;
+  font-size: 14px;
+}
+
+/* ---------- 最近送出 ---------- */
+
+.coin-gift-history {
+  display: grid;
+  gap: 2px;
+  max-height: 380px;
+  padding-right: 2px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.coin-gift-history-list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.coin-gift-history-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 6px;
+  border-radius: var(--r-sm);
+}
+
+.coin-gift-history-item + .coin-gift-history-item {
+  border-top: 1px solid var(--hairline);
+}
+
+.coin-gift-history-main {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+
+.coin-gift-history-main b {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.coin-gift-history-main small {
+  overflow: hidden;
+  color: var(--muted-2);
+  font-size: 10.5px;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.coin-gift-history-side {
+  flex: 0 0 auto;
+  display: grid;
+  justify-items: end;
+  gap: 1px;
+}
+
+.coin-gift-history-amount {
+  color: var(--green-ink);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.coin-gift-history-side small {
+  color: var(--muted-2);
+  font-size: 10px;
+}
+
+.coin-gift-empty {
+  margin: 0;
+  padding: 18px 10px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-md);
+  background: var(--fill-1);
+  color: var(--muted-2);
+  font-size: 11.5px;
+  text-align: center;
+}
+
+/* ---------- 响应式：手机单栏、不横向溢出 ---------- */
+
+@media (max-width: 760px) {
+  .coin-gift {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .coin-gift-card {
+    padding: 12px;
+  }
+
+  .coin-gift-results {
+    max-height: 240px;
+  }
+
+  .coin-gift-history {
+    max-height: none;
+  }
+}
+
+@media (max-width: 520px) {
+  /* 手机上输入框保持 16px，避免 iOS 聚焦自动放大。 */
+  .coin-gift-search input,
+  .coin-gift-note-shell input {
+    font-size: 16px;
+  }
+
+  .coin-gift-amount-shell input {
+    font-size: 18px;
+  }
+
+  /* 送币是审核中心的第 6 个 tab：6 个 tab 的固有宽度会把顶部栏撑得比弹窗还宽
+     （实测 390px 下刷新按钮被挤出可视区、右侧内边距消失）。让顶部栏可以收缩，
+     tab 继续按 polish.css 里既有的横向滚动处理，刷新按钮就一定留在弹窗内。 */
+  .moderation-topbar {
+    min-width: 0;
+  }
+}
+
+/* 触屏 / 粗指针：可点元素保证 ≥44px 命中高度 */
+@media (pointer: coarse) {
+  .coin-gift-member,
+  .coin-gift .ghost-btn.small,
+  .coin-gift-submit.primary-btn {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coin-gift-spin {
+    animation: none;
+  }
+}
+
+/* 深色 / 毛玻璃下提高一点点描边与层次对比 */
+:root[data-resolved-appearance="dark"] .coin-gift-card,
+:root[data-resolved-appearance="dark"] .coin-gift-member:not(.selected),
+:root[data-resolved-appearance="dark"] .coin-gift-search,
+:root[data-resolved-appearance="dark"] .coin-gift-note-shell,
+:root[data-resolved-appearance="dark"] .coin-gift-amount-shell {
+  background: color-mix(in srgb, var(--surface-2) 72%, transparent);
+}
+
+:root[data-skin="glass"] .coin-gift-card {
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+}
+
+/* ---------- 新游上架限免：付费游戏前 3 天免费玩 ---------- */
+
+.mini-shop-card.free-trial {
+  border-color: color-mix(in srgb, var(--orange) 42%, var(--line));
+  background:
+    linear-gradient(150deg, color-mix(in srgb, var(--orange) 8%, var(--surface-2)), var(--surface-2) 55%);
+}
+
+.mini-shop-free {
+  position: absolute;
+  z-index: 3;
+  top: 7px;
+  right: 7px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: var(--r-pill);
+  background: linear-gradient(135deg, rgba(255, 149, 0, 0.94), rgba(255, 55, 95, 0.94));
+  color: #fff;
+  font-size: 9.5px;
+  font-weight: 640;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(255, 87, 34, 0.26);
+}
+
+.mini-shop-card.free-trial .mini-shop-buy {
+  background: linear-gradient(135deg, #ff9500, #ff5e2c);
+}
+
+.mini-shop-card.free-trial .mini-shop-buy:hover {
+  background: linear-gradient(135deg, #ffa726, #ff6b3d);
+}

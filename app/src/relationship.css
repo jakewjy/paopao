@@ -1,0 +1,1235 @@
+/* ============================================================
+   relationship.css · 通用「关系模式」视觉层（情侣 / 兄弟 / 闺蜜 / 家人 / 自定义）
+   ------------------------------------------------------------
+   唯一文案 / 颜色来源：shared/relationships.ts。
+   CSS 不能 import TS，所以下面的 12 套聊天配色、4 个内置模式色是 registry 的
+   镜像值（改色请两边一起改）。面板根节点 / 模式卡由 RelationshipPanel 写入行内
+   `--mode-accent` / `--mode-soft` / `--mode-accent-2`，本文件只负责按这些变量上色；
+   自建关系不需要新 CSS，换一个主色就自动得到新卡片和聊天配色。
+
+   加载顺序：main.tsx 里排在 assistant.css / 所有主题皮肤之后，保证能压过
+   apple.css 的 `.chat.is-couple` 系规则（那些选择器是 (0,2,0) / (0,3,0)，
+   所以这里一律写全 `.chat.is-relationship[data-mode][data-theme]`）。
+
+   分层：
+   1. 模式色表（镜像 shared/relationships.ts）
+   2. 右栏面板：背景 / hero / 图标 / 邀请码 / 主题三色 / 开关 / 窄条
+   3. 未绑定视图：模式选择卡（内置 + 自建 + 添加）+ 已有关系小卡片
+   4. 会话列表 / 聊天头部的小 chip
+   5. 聊天区 12 套模式配色 + 已读 banner
+   6. 抽屉 / 手机 / 深色 / 毛玻璃 / 减少动效
+   ============================================================ */
+
+/* ============================================================
+   1. 模式色表：镜像 shared/relationships.ts
+   ------------------------------------------------------------
+   只挂在面板内的 [data-mode] 元素上：根 aside 的行内变量优先，模式卡 /
+   已有关系卡片则各自拿到自己模式的色，未选中也能看出每个模式的主色。
+   ============================================================ */
+
+.relationship-panel [data-mode="couple"] {
+  --mode-accent: #d23662;
+  --mode-accent-2: #ef6c93;
+  --mode-soft: #fbe9f0;
+}
+
+.relationship-panel [data-mode="bro"] {
+  --mode-accent: #3e63dd;
+  --mode-accent-2: #6b8af2;
+  --mode-soft: #edf1fe;
+}
+
+.relationship-panel [data-mode="bestie"] {
+  --mode-accent: #9333ea;
+  --mode-accent-2: #b26bf5;
+  --mode-soft: #f4ecfe;
+}
+
+.relationship-panel [data-mode="family"] {
+  --mode-accent: #b45309;
+  --mode-accent-2: #e08a2e;
+  --mode-soft: #fbf1e3;
+}
+
+/* ============================================================
+   2. 右栏面板
+   ============================================================ */
+
+/* 默认皮肤：把旧面板写死的玫瑰色换成当前模式色。
+   玻璃 / 低端机皮肤的 `.couple-panel` 规则优先级更高，会保留自己的磨砂背景。 */
+.relationship-panel {
+  background:
+    radial-gradient(
+      circle at 50% 0%,
+      color-mix(in srgb, var(--mode-accent) 8%, transparent) 0,
+      transparent 38%
+    ),
+    var(--cream);
+}
+
+/* 抽屉里没有折叠形态，始终整栏铺满；旧 `.drawer .couple-panel` 继续生效。 */
+.drawer .relationship-panel {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  flex-basis: auto;
+  border-left: 0;
+  background:
+    radial-gradient(
+      circle at 50% 0%,
+      color-mix(in srgb, var(--mode-accent) 8%, transparent) 0,
+      transparent 38%
+    ),
+    var(--cream);
+}
+
+/* 面板眉题（OUR SPACE / BRO CODE / …）：apple.css 的
+   `.couple-panel-head .eyebrow { display: none }` 把它藏掉了，这里恢复旧面板
+   的标题层级（h2 上方那行英文小字），桌面窄栏和抽屉都生效。 */
+.relationship-panel .couple-panel-head .eyebrow {
+  display: inline-block;
+  margin: 0 0 3px;
+  line-height: 1;
+}
+
+/* hero 的模式光晕：顶部主色 + 底部浅色，深色 / 毛玻璃下也不会出现一块发白的浅色底。 */
+.relationship-panel .couple-hero {
+  background:
+    radial-gradient(
+      circle at 50% 6%,
+      color-mix(in srgb, var(--mode-accent) 12%, transparent) 0,
+      transparent 46%
+    ),
+    radial-gradient(
+      circle at 50% 108%,
+      color-mix(in srgb, var(--mode-soft) 26%, transparent) 0,
+      transparent 58%
+    ),
+    var(--surface);
+  border: 1px solid color-mix(in srgb, var(--mode-accent) 12%, var(--line));
+  box-shadow: 0 12px 30px color-mix(in srgb, var(--mode-accent) 7%, transparent);
+}
+
+/* 群聊 hero 保持原来安静的白底，不叠模式色。 */
+.relationship-panel .couple-hero.group-hero {
+  background: var(--surface);
+  border-color: var(--line);
+  box-shadow: var(--shadow-xs, 0 1px 2px rgba(16, 24, 40, 0.04));
+}
+
+/* 头像中间那个小圆章：用模式的「主色 → 亮一档」渐变，图标反白。 */
+.relationship-panel .couple-heart {
+  color: #fff;
+  background: linear-gradient(
+    145deg,
+    var(--mode-accent),
+    var(--mode-accent-2, var(--mode-accent))
+  );
+  border-color: color-mix(in srgb, var(--mode-accent) 24%, transparent);
+  box-shadow:
+    0 4px 10px color-mix(in srgb, var(--mode-accent) 26%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+/* hero 两个头像的描边也跟着模式走，否则兄弟 / 家人空间里还是玫瑰色。 */
+.relationship-panel .couple-avatars .avatar-ring::after {
+  border-color: color-mix(in srgb, var(--mode-accent) 52%, transparent);
+}
+
+.relationship-panel .days-number {
+  color: color-mix(in srgb, var(--mode-accent) 76%, var(--ink));
+}
+
+.relationship-panel .panel-icon {
+  background: color-mix(in srgb, var(--mode-accent) 12%, transparent);
+  color: color-mix(in srgb, var(--mode-accent) 82%, var(--ink));
+}
+
+.relationship-panel .panel-rail-expand:hover {
+  color: color-mix(in srgb, var(--mode-accent) 78%, var(--ink));
+}
+
+.relationship-panel .panel-rail-mark {
+  color: color-mix(in srgb, var(--mode-accent) 82%, var(--ink));
+}
+
+/* 已读回执开关：关掉时是中性灰，打开时用当前模式色。 */
+.relationship-panel .switch input:checked + span {
+  background: linear-gradient(
+    90deg,
+    var(--mode-accent),
+    var(--mode-accent-2, var(--mode-accent))
+  );
+}
+
+/* 未绑定 hero 的圆球：渐变底 + 两圈光晕，比纯色圆更精神。 */
+.relationship-panel .bind-hero {
+  position: relative;
+  padding-top: 4px;
+}
+
+.relationship-panel .bind-orb {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 12px;
+  border-radius: 20px;
+  color: #fff;
+  background: linear-gradient(
+    145deg,
+    var(--mode-accent),
+    var(--mode-accent-2, var(--mode-accent))
+  );
+  border: 1px solid color-mix(in srgb, var(--mode-accent) 30%, transparent);
+  box-shadow:
+    0 12px 26px color-mix(in srgb, var(--mode-accent) 24%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.relationship-panel .bind-hero h3 {
+  margin-bottom: 6px;
+  color: var(--ink);
+}
+
+.relationship-panel .bind-hero > p {
+  color: var(--muted);
+}
+
+.relationship-panel .bind-hero-custom-tag,
+.relationship-panel .relationship-hero-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 9px;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--mode-accent) 74%, var(--ink));
+  background: color-mix(in srgb, var(--mode-accent) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--mode-accent) 22%, transparent);
+}
+
+/* 邀请码盒子 / 数字 */
+.relationship-panel .invite-box {
+  background:
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--mode-accent) 8%, var(--surface)),
+      color-mix(in srgb, var(--mode-soft) 20%, var(--surface))
+    );
+  border: 1px dashed color-mix(in srgb, var(--mode-accent) 38%, var(--line));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 10%, transparent);
+}
+
+.relationship-panel .invite-code {
+  color: color-mix(in srgb, var(--mode-accent) 86%, var(--ink));
+  letter-spacing: 0.14em;
+}
+
+/* 主题三色：选中项的描边用该套配色自己的颜色，其余保持安静。 */
+.relationship-panel .theme-swatch {
+  color: var(--muted);
+}
+
+.relationship-panel .theme-swatch:hover {
+  background: color-mix(in srgb, var(--swatch) 8%, var(--surface));
+  border-color: color-mix(in srgb, var(--swatch) 38%, var(--line));
+}
+
+.relationship-panel .theme-swatch.active {
+  background: color-mix(in srgb, var(--swatch) 10%, var(--surface));
+  border-color: color-mix(in srgb, var(--swatch) 62%, var(--line-strong));
+  color: var(--ink);
+}
+
+.relationship-panel .theme-swatch.active i {
+  box-shadow:
+    inset 0 0 0 3px color-mix(in srgb, var(--surface) 78%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--swatch) 46%, transparent);
+}
+
+.relationship-panel .date-input:focus,
+.relationship-panel .code-input:focus {
+  border-color: color-mix(in srgb, var(--mode-accent) 46%, var(--line));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--mode-accent) 10%, transparent);
+}
+
+/* 文件传输助手说明卡的图标用助手自己的青色，不和关系模式抢色。 */
+.relationship-panel .assistant-relationship-note .panel-icon {
+  background: color-mix(in srgb, var(--teal, #30b0c7) 12%, transparent);
+  color: color-mix(in srgb, var(--teal, #30b0c7) 78%, var(--ink));
+}
+
+/* ============================================================
+   3. 未绑定视图：模式选择卡（内置 + 自建 + 添加）+ 已有关系列表
+   ============================================================ */
+
+.mode-picker {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 11px;
+}
+
+/* 自建关系卡多一个编辑按钮，外面包一层定位容器；内置卡也用同一个容器，
+   这样网格里的卡片尺寸完全一致。 */
+.mode-card-wrap {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+
+/* —— 模式卡本体 ——
+   彩色图标章 + 很淡的模式色渐变底；选中时描边 + 光圈 + 右上角对勾。
+   文字始终用 --ink，不跟着模式色变，深色主题下也不会糊成一片。 */
+.mode-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  padding: 10px 10px 11px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--mode-accent) 17%, var(--line));
+  background:
+    radial-gradient(
+      120% 96% at 14% 0%,
+      color-mix(in srgb, var(--mode-accent) 14%, transparent) 0,
+      transparent 62%
+    ),
+    linear-gradient(
+      152deg,
+      color-mix(in srgb, var(--mode-accent) 7%, var(--surface)),
+      color-mix(in srgb, var(--mode-accent) 2%, var(--surface))
+    );
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform 0.16s ease,
+    border-color 0.16s ease,
+    box-shadow 0.16s ease,
+    background 0.16s ease;
+}
+
+.mode-card:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--mode-accent) 44%, var(--line));
+  box-shadow: 0 6px 14px color-mix(in srgb, var(--mode-accent) 12%, transparent);
+}
+
+.mode-card:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--mode-accent) 55%, transparent);
+  outline-offset: 1px;
+}
+
+.mode-card.selected {
+  border-color: color-mix(in srgb, var(--mode-accent) 72%, var(--ink));
+  background:
+    radial-gradient(
+      120% 96% at 14% 0%,
+      color-mix(in srgb, var(--mode-accent) 22%, transparent) 0,
+      transparent 64%
+    ),
+    linear-gradient(
+      152deg,
+      color-mix(in srgb, var(--mode-accent) 12%, var(--surface)),
+      color-mix(in srgb, var(--mode-accent) 4%, var(--surface))
+    );
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--mode-accent) 18%, transparent),
+    0 8px 18px color-mix(in srgb, var(--mode-accent) 14%, transparent);
+}
+
+/* 卡内第一行：图标章 + 自定义标签 + 选中对勾 */
+.mode-card-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+
+/* 图标章：模式主色 → 亮一档的渐变底，图标反白，带一点内高光。 */
+.mode-card-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  border-radius: 10px;
+  color: #fff;
+  background: linear-gradient(
+    145deg,
+    var(--mode-accent),
+    var(--mode-accent-2, var(--mode-accent))
+  );
+  box-shadow:
+    0 5px 12px color-mix(in srgb, var(--mode-accent) 30%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.36);
+}
+
+.mode-card-icon svg {
+  filter: drop-shadow(0 1px 1px rgba(24, 16, 34, 0.22));
+}
+
+.mode-card-tag {
+  flex: 0 0 auto;
+  padding: 1px 5px;
+  border-radius: 999px;
+  font-size: 10px;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  color: color-mix(in srgb, var(--mode-accent) 76%, var(--ink));
+  background: color-mix(in srgb, var(--mode-accent) 13%, transparent);
+  border: 1px solid color-mix(in srgb, var(--mode-accent) 20%, transparent);
+}
+
+.mode-card-check {
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  margin-left: auto;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  color: #fff;
+  background: color-mix(in srgb, var(--mode-accent) 90%, var(--ink));
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--mode-accent) 40%, transparent);
+}
+
+.mode-card-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  width: 100%;
+}
+
+.mode-card-text b {
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+
+.mode-card-text small {
+  font-size: 10px;
+  line-height: 1.4;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.mode-card:disabled {
+  cursor: not-allowed;
+  opacity: 0.56;
+}
+
+.mode-card.occupied {
+  border-style: dashed;
+}
+
+.mode-card-occupied {
+  margin-top: -2px;
+  font-size: 10px;
+  line-height: 1.35;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+/* 自建关系卡右上角 / 右下角的编辑按钮（独立 button，避免嵌套 button）。 */
+.mode-card-edit {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  color: var(--muted);
+  cursor: pointer;
+  opacity: 0.8;
+  transition:
+    color 0.16s ease,
+    border-color 0.16s ease,
+    opacity 0.16s ease;
+}
+
+.mode-card-edit:hover:not(:disabled) {
+  opacity: 1;
+  color: color-mix(in srgb, var(--mode-accent) 80%, var(--ink));
+  border-color: color-mix(in srgb, var(--mode-accent) 40%, var(--line));
+}
+
+.mode-card-edit:disabled {
+  cursor: not-allowed;
+  opacity: 0.35;
+}
+
+/* 添加关系：和模式卡同尺寸的虚线卡，图标是模式色的加号。 */
+.mode-add-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  padding: 10px 10px 11px;
+  border-radius: 14px;
+  border: 1px dashed var(--line-strong, var(--line));
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+  color: var(--muted);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.16s ease,
+    background 0.16s ease,
+    color 0.16s ease;
+}
+
+.mode-add-card:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--mode-accent) 46%, var(--line));
+  background: color-mix(in srgb, var(--mode-accent) 6%, var(--surface));
+  color: var(--ink);
+}
+
+.mode-add-card:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--mode-accent) 52%, transparent);
+  outline-offset: 1px;
+}
+
+.mode-add-card:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.mode-add-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  border: 1px dashed color-mix(in srgb, var(--mode-accent) 34%, var(--line));
+  background: color-mix(in srgb, var(--mode-accent) 8%, transparent);
+  color: color-mix(in srgb, var(--mode-accent) 74%, var(--ink));
+}
+
+.mode-add-text {
+  display: grid;
+  gap: 2px;
+}
+
+.mode-add-text b {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.mode-add-text small {
+  font-size: 10px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+/* 已有关系：一行一个人，点一下跳去和他的聊天 */
+.relationship-mini-list {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.relationship-mini {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  padding: 8px 9px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--mode-accent) 16%, var(--line));
+  background: linear-gradient(
+    120deg,
+    color-mix(in srgb, var(--mode-accent) 7%, var(--surface)),
+    color-mix(in srgb, var(--mode-accent) 2%, var(--surface))
+  );
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.16s ease,
+    background 0.16s ease;
+}
+
+.relationship-mini:hover {
+  border-color: color-mix(in srgb, var(--mode-accent) 40%, var(--line));
+  background: color-mix(in srgb, var(--mode-accent) 10%, var(--surface));
+}
+
+.relationship-mini:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--mode-accent) 52%, transparent);
+  outline-offset: 1px;
+}
+
+.relationship-mini-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  border-radius: 9px;
+  color: #fff;
+  background: linear-gradient(
+    145deg,
+    var(--mode-accent),
+    var(--mode-accent-2, var(--mode-accent))
+  );
+  box-shadow: 0 4px 10px color-mix(in srgb, var(--mode-accent) 26%, transparent);
+}
+
+.relationship-mini-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1;
+  min-width: 0;
+}
+
+.relationship-mini-text b {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.relationship-mini-tag {
+  padding: 0 4px;
+  border-radius: 999px;
+  font-size: 7px;
+  font-style: normal;
+  line-height: 1.6;
+  color: color-mix(in srgb, var(--mode-accent) 76%, var(--ink));
+  background: color-mix(in srgb, var(--mode-accent) 13%, transparent);
+}
+
+.relationship-mini-text small {
+  font-size: 10px;
+  line-height: 1.3;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.relationship-mini-days {
+  flex: 0 0 auto;
+  font-size: 10px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.relationship-mini-arrow {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  color: var(--muted-2);
+}
+
+/* 邀请按钮跟当前模式走，而不是全站蓝：它是这张卡片的唯一主行动。 */
+.relationship-panel .invite-card .primary-btn.full {
+  color: #fff;
+  background: linear-gradient(
+    145deg,
+    var(--mode-accent),
+    color-mix(in srgb, var(--mode-accent) 78%, #000)
+  );
+  border-color: color-mix(in srgb, var(--mode-accent) 62%, #000);
+  box-shadow:
+    0 8px 18px color-mix(in srgb, var(--mode-accent) 26%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.relationship-panel .invite-card .primary-btn.full:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.relationship-panel .invite-card .primary-btn.full:active:not(:disabled) {
+  filter: brightness(0.96);
+}
+
+/* ============================================================
+   4. 会话列表 / 聊天头部的小 chip（chat-list-dev 会加 data-mode）
+   ------------------------------------------------------------
+   color-mix 里掺 --ink：浅色主题下变深、深色主题下变亮，
+   不用为每套皮肤写一遍深色覆盖。自建关系用行内 --chip-accent。
+   ============================================================ */
+
+.couple-chip[data-mode="bro"] {
+  --chip-accent: #3e63dd;
+}
+
+.couple-chip[data-mode="bestie"] {
+  --chip-accent: #9333ea;
+}
+
+.couple-chip[data-mode="family"] {
+  --chip-accent: #b45309;
+}
+
+.couple-chip[data-mode="bro"],
+.couple-chip[data-mode="bestie"],
+.couple-chip[data-mode="family"],
+.couple-chip[data-custom="true"] {
+  background: color-mix(in srgb, var(--chip-accent) 14%, transparent);
+  color: color-mix(in srgb, var(--chip-accent) 62%, var(--ink));
+}
+
+/* 自建关系的聊天：头部头像描边和 hero 一样跟着自选色走（--couple 是全站旧变量）。 */
+.chat.is-relationship[data-custom="true"] {
+  --couple: var(--accent);
+}
+
+/* 「发现 → 关系空间」tile：4 段关系时小字会折成多行，这里收成单行省略。 */
+.discover-tile.couple .discover-tile-sub {
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ============================================================
+   5. 聊天区 12 套模式配色
+   ------------------------------------------------------------
+   3 套配色 × 4 种模式，颜色与 shared/relationships.ts 的 themes 一致。
+   自建关系不走这里：ChatView 直接写行内 --accent / --accent-2。
+   选择器同时带 data-mode 和 data-theme，确保压过 apple.css 里的
+   `.chat.is-couple` / `.chat.is-couple[data-theme="ink"]`（(0,2,0)/(0,3,0)）。
+   ============================================================ */
+
+/* 情侣：rose / ink / mist */
+.chat.is-relationship[data-mode="couple"] {
+  --accent: #d23662;
+  --accent-2: #ef6c93;
+}
+
+.chat.is-relationship[data-mode="couple"][data-theme="rose"] {
+  --accent: #d23662;
+  --accent-2: #ef6c93;
+}
+
+.chat.is-relationship[data-mode="couple"][data-theme="ink"] {
+  --accent: #26314f;
+  --accent-2: #4b5c7e;
+}
+
+.chat.is-relationship[data-mode="couple"][data-theme="mist"] {
+  --accent: #6e7e94;
+  --accent-2: #9ba9bb;
+}
+
+/* 兄弟：steel / ember / pine */
+.chat.is-relationship[data-mode="bro"] {
+  --accent: #3e63dd;
+  --accent-2: #6b8af2;
+}
+
+.chat.is-relationship[data-mode="bro"][data-theme="steel"] {
+  --accent: #3e63dd;
+  --accent-2: #6b8af2;
+}
+
+.chat.is-relationship[data-mode="bro"][data-theme="ember"] {
+  --accent: #c2410c;
+  --accent-2: #ea580c;
+}
+
+.chat.is-relationship[data-mode="bro"][data-theme="pine"] {
+  --accent: #15803d;
+  --accent-2: #22c55e;
+}
+
+/* 闺蜜：peach / taro / sky */
+.chat.is-relationship[data-mode="bestie"] {
+  --accent: #9333ea;
+  --accent-2: #b26bf5;
+}
+
+.chat.is-relationship[data-mode="bestie"][data-theme="peach"] {
+  --accent: #9333ea;
+  --accent-2: #b26bf5;
+}
+
+.chat.is-relationship[data-mode="bestie"][data-theme="taro"] {
+  --accent: #f06292;
+  --accent-2: #f48fb1;
+}
+
+.chat.is-relationship[data-mode="bestie"][data-theme="sky"] {
+  --accent: #0ea5e9;
+  --accent-2: #38bdf8;
+}
+
+/* 家人：sun / celadon / slate */
+.chat.is-relationship[data-mode="family"] {
+  --accent: #b45309;
+  --accent-2: #e08a2e;
+}
+
+.chat.is-relationship[data-mode="family"][data-theme="sun"] {
+  --accent: #b45309;
+  --accent-2: #e08a2e;
+}
+
+.chat.is-relationship[data-mode="family"][data-theme="celadon"] {
+  --accent: #0f766e;
+  --accent-2: #14b8a6;
+}
+
+.chat.is-relationship[data-mode="family"][data-theme="slate"] {
+  --accent: #334155;
+  --accent-2: #475569;
+}
+
+/* 专属配色必须落到最显眼的地方：自己的消息气泡。
+   native.css（全端）和 familiar.css（≥920）的收口层把自己的气泡写死成
+   系统蓝 / 淡蓝，用户切「琥珀 / 青瓷 / 墨蓝」时聊天区看起来完全没变。
+   这里给关系会话提供一层「气泡用当前配色」的变量，收口层优先取它；
+   普通会话没有这个变量，继续用原来的系统蓝，不动 Apple 原生从容的默认外观。 */
+.chat.is-relationship {
+  --chat-own-bubble: var(--accent);
+  --chat-own-bubble-ink: #fff;
+  --chat-own-bubble-border: transparent;
+}
+
+/* 聊天头部的对象头像描边（手机端可见；桌面 native.css 会把它隐藏）也跟着
+   当前配色走，否则家人 / 兄弟空间里还挂着一圈情侣玫瑰。 */
+.chat.is-relationship .chat-head .avatar-ring::after {
+  border-color: color-mix(in srgb, var(--accent) 58%, transparent);
+}
+
+/* 已读 banner：非情侣模式默认也会被 apple.css 刷成中性灰，这里用当前
+   模式的强调色做浅底；毛玻璃皮肤补一条更高优先级的选择器，保证能看清。 */
+.chat.is-relationship .read-banner {
+  color: color-mix(in srgb, var(--accent) 72%, var(--ink));
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  border-bottom-color: color-mix(in srgb, var(--accent) 18%, var(--line));
+}
+
+:root[data-skin="glass"] .chat.is-relationship .read-banner {
+  color: color-mix(in srgb, var(--accent) 72%, var(--ink));
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  border-bottom-color: var(--glass-edge-soft, var(--line));
+}
+
+/* ============================================================
+   5.1 桌面聊天头：Restrained Native 用名字后的心形代替模式 chip。
+   ------------------------------------------------------------
+   native.css（≥920px）把 `.couple-chip` 藏起来、在名字后画一颗固定玫瑰色的心；
+   关系模式 2.0 让这颗心跟着当前模式 / 自建关系的强调色走；自建关系的名字是用户
+   自己起的，只留一颗心看不出来是哪段关系，所以自建关系改回显示名字 chip。
+   选择器都带 (0,3,x) 优先级，压过 native.css 的 (0,2,x)。
+   ============================================================ */
+
+@media (min-width: 920px) {
+  .chat.is-relationship .chat-head .chat-name::after {
+    background: var(--accent);
+  }
+
+  .chat.is-relationship[data-custom="true"] .chat-head .chat-name::after {
+    display: none;
+  }
+
+  .chat.is-relationship[data-custom="true"] .chat-head .couple-chip {
+    display: inline-flex;
+  }
+}
+
+/* ============================================================
+   6. 抽屉 / 手机 / 深色 / 毛玻璃 / 减少动效
+   ============================================================ */
+
+/* 手机（390px）抽屉里模式卡是 2×2，靠 minmax(0,1fr) + overflow-wrap 不横向溢出。 */
+@media (max-width: 919px) {
+  .mode-picker {
+    gap: 7px;
+  }
+
+  .mode-card,
+  .mode-add-card {
+    padding: 9px 9px 10px;
+  }
+}
+
+/* 毛玻璃 / 深色下，卡片描边用主题自己的线色打底，避免亮色描边浮起来。 */
+:root[data-skin="glass"] .relationship-panel .mode-card,
+:root[data-skin="glass"] .relationship-panel .relationship-mini {
+  border-color: color-mix(
+    in srgb,
+    var(--mode-accent) 16%,
+    var(--glass-edge-soft, var(--line))
+  );
+  background: color-mix(in srgb, var(--mode-accent) 6%, var(--glass-fill, var(--surface)));
+}
+
+:root[data-skin="glass"] .relationship-panel .mode-card.selected {
+  border-color: color-mix(in srgb, var(--mode-accent) 66%, var(--glass-edge-soft));
+  background: color-mix(in srgb, var(--mode-accent) 12%, var(--glass-fill, var(--surface)));
+}
+
+:root[data-appearance="dark"] .relationship-panel .mode-card,
+:root[data-appearance="dark"] .relationship-panel .relationship-mini,
+:root[data-skin="midnight"] .relationship-panel .mode-card,
+:root[data-skin="midnight"] .relationship-panel .relationship-mini {
+  border-color: color-mix(in srgb, var(--mode-accent) 30%, var(--line));
+}
+
+:root[data-appearance="dark"] .relationship-panel .mode-card-text b,
+:root[data-skin="midnight"] .relationship-panel .mode-card-text b {
+  color: var(--ink);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-appearance="light"]) .relationship-panel .mode-card,
+  :root:not([data-appearance="light"]) .relationship-panel .relationship-mini {
+    border-color: color-mix(in srgb, var(--mode-accent) 30%, var(--line));
+  }
+}
+
+/* 低端机 / 毛玻璃皮肤：渐变底仍然保留，但去掉大投影。 */
+:root[data-skin="glass"] .relationship-panel .mode-card-icon,
+:root[data-skin="glass"] .relationship-panel .relationship-mini-icon {
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mode-card,
+  .mode-add-card,
+  .mode-card-edit,
+  .relationship-mini,
+  .relationship-panel .theme-swatch {
+    transition: none !important;
+  }
+
+  .mode-card:hover:not(:disabled) {
+    transform: none;
+  }
+}
+
+/* ============================================================
+   7. 手机排版重做（2026-11-26）
+   ------------------------------------------------------------
+   用户反馈：「手机版泡泡情侣模式的邀请码粘贴不上，感觉像手机版排版不太好」。
+   复现后的问题不是一条，是一组：
+   ① 抽屉是 340px 的桌面窄栏，390 手机上左侧留 50px 暗边，2×2 模式卡被压到
+      145px 一张，副标题在词中间折行（「把日子过成纪 / 念日」）；
+   ② 「邀请对方」和「输入对方的邀请码」是两张卡 + 一条「或者」，要往下滚一屏
+      多才看得到输入框；键盘一弹，输入框又落到键盘下面；
+   ③ 常驻宠物层 z-index 50 / 气泡 60，比抽屉遮罩（45）高，右下角的小泡泡正好
+      盖住生成 / 输入 / 绑定按钮和输入框，点按和长按都被它接走。
+   这里按「整页设置」重排：抽屉铺满、主操作前置、模式卡紧凑但字能读、
+   输入框 + 绑定按钮上下排列；宠物只在抽屉打开期间隐藏（关掉就回来）。
+   ============================================================ */
+
+/* 抽屉打开期间藏起右下角的小泡泡：它比遮罩层级高，会真实挡住输入框和按钮。
+   只改 opacity / visibility，不动布局、不影响其它页面的常驻形象。 */
+body.relationship-drawer-open .ai-pet {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* ---------- 未绑定：合并后的「绑定这段关系」卡 ---------- */
+
+.relationship-panel .bind-card .invite-code-field {
+  margin-top: 2px;
+}
+
+.relationship-panel .bind-card .bind-submit {
+  margin-top: 10px;
+  min-height: 42px;
+}
+
+.relationship-panel .bind-card .or-divider {
+  margin: 13px 0 10px;
+}
+
+.relationship-panel .bind-card .bind-create-btn {
+  min-height: 40px;
+}
+
+/* 未绑定的知情说明：桌面展开，手机默认收成一行（<details> 的展开状态由组件给） */
+.relationship-panel .consent-card {
+  padding: 0;
+  /* 面板是 flex 列、内容高于可视高度时会收缩子项；overflow 不是 visible 的项
+     自动最小尺寸会变成 0，之前加 overflow:hidden 会让这张卡被压成只剩标题行。
+     这里显式不参与收缩（收起状态靠隐藏 .panel-note，不靠 overflow）。 */
+  flex: 0 0 auto;
+}
+
+.relationship-panel .consent-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 13px;
+  border: 0;
+  background: none;
+  font-family: var(--font);
+  text-align: left;
+  list-style: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.relationship-panel .consent-summary-text {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 2px;
+  min-width: 0;
+}
+
+.relationship-panel .consent-summary-text b {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.relationship-panel .consent-summary-text small {
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.relationship-panel .consent-chevron {
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--fill-1);
+  color: var(--muted-2);
+  transition: transform 0.18s var(--ease, ease);
+}
+
+.relationship-panel .consent-card.is-open .consent-chevron {
+  transform: rotate(180deg);
+}
+
+/* 手机默认收起整段说明（摘要仍然写着「每一段关系都必须双方自愿」）；
+   桌面保持展开。 */
+.relationship-panel .consent-card:not(.is-open) .panel-note {
+  display: none;
+}
+
+.relationship-panel .consent-card .panel-note {
+  margin: 0;
+  padding: 0 13px 13px;
+}
+
+@media (max-width: 919px) {
+  /* 抽屉 = 整页设置：铺满宽度，左右不再是「桌面窄栏 + 暗边」。 */
+  .drawer {
+    width: 100%;
+    border-left: 0;
+  }
+
+  .drawer .relationship-panel {
+    padding:
+      max(14px, env(safe-area-inset-top))
+      14px
+      max(18px, env(safe-area-inset-bottom));
+    gap: 10px;
+  }
+
+  .relationship-panel .couple-panel-head {
+    align-items: center;
+    padding: 2px 2px 4px;
+  }
+
+  .relationship-panel .couple-panel-head h2 {
+    font-size: 20px;
+  }
+
+  .relationship-panel .couple-panel-head .eyebrow {
+    margin-bottom: 2px;
+    font-size: 9.5px;
+    letter-spacing: 0.16em;
+  }
+
+  /* 情感 hero 收成一行：图标 + 标语，描述留两行小字；省下的高度全给主操作。 */
+  .relationship-panel .bind-hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    padding: 12px 12px 11px;
+    text-align: left;
+  }
+
+  .relationship-panel .bind-orb {
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    border-radius: 14px;
+  }
+
+  .relationship-panel .bind-orb svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .relationship-panel .bind-hero h3 {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    font-size: 16.5px;
+  }
+
+  /* 手机的 hero 只留图标 + 标语：说明文字在模式卡和「先说明白」里都已覆盖，
+     这里再占两行会把「绑定」卡推到第二屏。桌面仍完整显示。 */
+  .relationship-panel .bind-hero > p {
+    display: none;
+  }
+
+  .relationship-panel .bind-hero-custom-tag {
+    margin-top: 0;
+  }
+
+  /* 先说明白：保留全部文字，只是收紧行高与内边距。 */
+  .relationship-panel .panel-card {
+    padding: 13px;
+    border-radius: 16px;
+  }
+
+  .relationship-panel .panel-card.quiet .panel-note,
+  .relationship-panel .panel-note {
+    font-size: 11.5px;
+    line-height: 1.55;
+  }
+
+  /* 模式卡：2×2 不变，但字号回到能读的大小；说明固定一行，四张卡等高。 */
+  .relationship-panel .mode-picker {
+    margin-top: 9px;
+    gap: 7px;
+  }
+
+  .relationship-panel .mode-card {
+    gap: 6px;
+    padding: 9px 9px 10px;
+    border-radius: 13px;
+  }
+
+  .relationship-panel .mode-card-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+  }
+
+  .relationship-panel .mode-card-text {
+    gap: 1px;
+  }
+
+  .relationship-panel .mode-card-text b {
+    font-size: 13px;
+    line-height: 1.3;
+  }
+
+  .relationship-panel .mode-card-text small {
+    display: block;
+    overflow: hidden;
+    font-size: 10.5px;
+    line-height: 1.45;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .relationship-panel .mode-card-occupied {
+    font-size: 10.5px;
+    line-height: 1.45;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* 「添加关系」原来是网格里一张和模式卡同高的卡，右侧留一整块空白；
+     手机改成横跨两列的窄行，省下的高度让绑定卡进入第一屏。 */
+  .relationship-panel .mode-add-card {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    min-height: 50px;
+    padding: 8px 12px;
+    border-radius: 13px;
+  }
+
+  .relationship-panel .mode-add-text {
+    flex: 1 1 auto;
+  }
+
+  .relationship-panel .mode-add-text b {
+    font-size: 13px;
+  }
+
+  .relationship-panel .mode-add-text small {
+    font-size: 10.5px;
+  }
+
+  /* 已经有关系时：每行放大一点，拇指好点。 */
+  .relationship-panel .relationship-mini {
+    min-height: 52px;
+  }
+
+  /* 绑定卡：输入框更高、粘贴按钮更大，「绑定」跟在输入框下面而不是挤在一行。 */
+  .relationship-panel .bind-card .code-input {
+    height: 54px;
+    min-height: 54px;
+    border-radius: 12px;
+    font-size: 20px;
+    letter-spacing: 0.24em;
+  }
+
+  .relationship-panel .bind-card .bind-submit,
+  .relationship-panel .bind-card .bind-create-btn {
+    min-height: 46px;
+    font-size: 14.5px;
+    border-radius: 13px;
+  }
+
+  .relationship-panel .bind-card .invite-box {
+    margin-top: 0;
+    padding: 12px;
+  }
+
+  .relationship-panel .bind-card .invite-code {
+    font-size: 21px;
+  }
+}
+
+/* 320 / 360 小屏：情感 hero 已经是纯装饰（模式卡自带说明），让位给主操作，
+   保证「绑定这段关系」卡的输入框能在第一屏露出来。 */
+@media (max-width: 380px) {
+  .relationship-panel .bind-hero {
+    display: none;
+  }
+
+  .relationship-panel .mode-card {
+    padding: 8px 8px 9px;
+  }
+
+  .relationship-panel .mode-card-icon {
+    width: 28px;
+    height: 28px;
+  }
+}

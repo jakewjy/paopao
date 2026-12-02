@@ -1,0 +1,764 @@
+/* ============================================================
+   birthdayCake.css · 聊天框「小氧惢生日快乐」生日特效
+   ------------------------------------------------------------
+   契约：app/src/birthdayCakeSpec.ts（触发词 / 时长 / 配色）
+   组件：app/src/components/BirthdayCake.tsx
+   粒子：app/src/birthdayFireworks.ts（canvas，环绕蛋糕的烟花 / 星屑 / 纸屑）
+
+   层级：盖在消息和输入框之上（z-index 26，烟花彩蛋是 24），
+   低于图片预览（60+）、消息菜单（90）和 toast（100）；
+   整层 pointer-events: none，播放时聊天照常可以输入、点按。
+
+   动效原则（和 giftEffect.css 一致）：
+   - 元素自然状态就是演出结束后的造型，关键帧只负责「从哪里来」；
+   - 系统开启「减少动态效果」时关掉全部关键帧，保留完整静态构图。
+   ============================================================ */
+
+.birthday-fx {
+  /* 2026-11-30：从「聊天列内 absolute」改成「全屏 fixed」——
+     演出铺满整个窗口，左右不再露出托盘底色，氛围才立得住。 */
+  position: fixed;
+  inset: 0;
+  z-index: 52; /* 盖过 AI 宠物悬浮层（50），低于图片预览 60+ / 菜单 90 / toast 100 */
+  overflow: hidden;
+  pointer-events: none;
+  contain: layout paint;
+  isolation: isolate;
+  user-select: none;
+}
+
+/* 浅色聊天框压暗成夜空；彩色火星在米白底上是看不清的。
+   深色主题本来就暗，这层只补一点紫蓝调，不做二次压暗。 */
+.birthday-fx-sky {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(118% 78% at 50% 78%, rgba(255, 170, 92, 0.3) 0%, transparent 58%),
+    radial-gradient(92% 56% at 50% 0%, rgba(118, 88, 198, 0.34) 0%, transparent 62%),
+    linear-gradient(
+      180deg,
+      rgba(9, 11, 26, 0.86) 0%,
+      rgba(13, 15, 36, 0.82) 54%,
+      rgba(9, 10, 22, 0.9) 100%
+    );
+  /* 把聊天内容虚化成柔和的背景色块，文字的笔画不再和标题打架；
+     canvas 在它之后的图层，不会被一起虚掉。 */
+  backdrop-filter: blur(18px) brightness(0.66) saturate(0.85);
+  -webkit-backdrop-filter: blur(18px) brightness(0.66) saturate(0.85);
+  opacity: 0;
+  animation: bd-sky-in 380ms var(--fx-ease) forwards;
+}
+
+:root[data-resolved-appearance="dark"] .birthday-fx-sky {
+  background:
+    radial-gradient(118% 78% at 50% 78%, rgba(255, 170, 92, 0.24) 0%, transparent 60%),
+    radial-gradient(92% 56% at 50% 0%, rgba(122, 92, 210, 0.26) 0%, transparent 62%),
+    linear-gradient(
+      180deg,
+      rgba(8, 9, 22, 0.66) 0%,
+      rgba(11, 12, 30, 0.58) 54%,
+      rgba(7, 8, 18, 0.72) 100%
+    );
+  backdrop-filter: blur(16px) brightness(0.78) saturate(0.9);
+  -webkit-backdrop-filter: blur(16px) brightness(0.78) saturate(0.9);
+}
+
+@keyframes bd-sky-in {
+  to {
+    opacity: 1;
+  }
+}
+
+.birthday-fx-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+/* 蛋糕背后的暖光：蜡烛亮起来之后整块画面要有「光源」。 */
+.birthday-fx-halo {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  z-index: 2;
+  width: min(78%, 620px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 194, 118, 0.42) 0%,
+    rgba(255, 160, 92, 0.16) 42%,
+    transparent 68%
+  );
+  filter: blur(6px);
+  opacity: 0;
+  animation:
+    bd-halo-in 900ms 420ms var(--fx-ease) forwards,
+    bd-halo-breathe 2.8s 1200ms var(--fx-ease) infinite alternate;
+}
+
+@keyframes bd-halo-in {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes bd-halo-breathe {
+  from {
+    transform: translate(-50%, -50%) scale(0.96);
+    opacity: 0.82;
+  }
+  to {
+    transform: translate(-50%, -50%) scale(1.06);
+    opacity: 1;
+  }
+}
+
+.birthday-fx-scene {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(2px, 1.4vh, 14px);
+  padding: 3% 4% 7%;
+}
+
+/* ---------- 1. 标题：逐字弹出 ---------- */
+
+.birthday-fx-title {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  margin: 0;
+  font-family: var(--font);
+  font-size: clamp(28px, 6vmin, 54px);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1.24;
+  white-space: nowrap;
+  color: #ffe6a8;
+  text-shadow:
+    0 2px 18px rgba(255, 168, 84, 0.52),
+    0 0 4px rgba(255, 255, 255, 0.26);
+}
+
+/*
+ * 渐变裁字放在每个字自己的盒子上：
+ * - WebKit（Safari / macOS Web App）不会把父容器的 background-clip:text
+ *   裁到子元素的文字上，放父级会导致整行不显示（2026-11-30 实测）；
+ * - --bd-pos 让每个字显示同一段渐变的对应切片，连起来仍是一条完整渐变。
+ */
+.birthday-fx-char {
+  display: inline-block;
+  background-image: linear-gradient(
+    96deg,
+    #fff7d6 0%,
+    #ffd166 26%,
+    #ff9db2 58%,
+    #ffe08a 82%,
+    #fff7d6 100%
+  );
+  background-repeat: no-repeat;
+  background-size: calc(var(--n, 6) * 100%) 100%;
+  background-position: var(--bd-pos, 50%) 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  opacity: 0;
+  animation: bd-char-in 620ms var(--fx-spring) both;
+  animation-delay: calc(180ms + var(--i) * 82ms);
+}
+
+@keyframes bd-char-in {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.55) rotate(-7deg);
+    filter: blur(3px);
+  }
+  62% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.045) rotate(0.8deg);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(0);
+  }
+}
+
+/* ---------- 2. 蛋糕：先弹上桌，再点蜡烛 ---------- */
+
+.birthday-fx-cake {
+  width: clamp(250px, min(42vmin, 62vh), 420px);
+  height: auto;
+  overflow: visible;
+  transform-origin: 50% 90%;
+  opacity: 0;
+  /* 柔和外投影：蛋糕是「站」在聊天框上的小物件，不是贴纸。 */
+  filter: drop-shadow(0 16px 26px rgba(12, 8, 34, 0.34));
+  animation:
+    bd-cake-in 1020ms 260ms var(--fx-spring) forwards,
+    bd-cake-float 4.6s 1.6s var(--fx-ease) infinite alternate;
+}
+
+@keyframes bd-cake-in {
+  0% {
+    opacity: 0;
+    transform: translateY(70px) scale(0.74) rotate(-2.5deg);
+  }
+  62% {
+    opacity: 1;
+    transform: translateY(-8px) scale(1.03) rotate(0.6deg);
+  }
+  82% {
+    transform: translateY(3px) scale(0.994) rotate(0);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(0);
+  }
+}
+
+@keyframes bd-cake-float {
+  from {
+    transform: translateY(0) scale(1);
+  }
+  to {
+    transform: translateY(-4px) scale(1.004);
+  }
+}
+
+/* 上层比下层晚半拍落定，像真的在往蛋糕上放第二层。 */
+.bd-tier-top {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: bd-tier-top-in 560ms 620ms var(--fx-spring) both;
+}
+
+@keyframes bd-tier-top-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* 蜡烛从蛋糕里「长出来」。 */
+.bd-candle {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  opacity: 0;
+  animation: bd-candle-in 420ms var(--fx-spring) both;
+  animation-delay: calc(760ms + var(--i) * 150ms);
+}
+
+@keyframes bd-candle-in {
+  0% {
+    opacity: 0;
+    transform: scaleY(0.06);
+  }
+  70% {
+    opacity: 1;
+    transform: scaleY(1.05);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+/* 火苗：径向暖光，先「点亮」，再持续微缩放呼吸。 */
+.bd-flame {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation:
+    bd-flame-lit 460ms var(--fx-ease) both,
+    bd-flame-breathe 1.35s 1320ms var(--fx-ease) infinite alternate;
+  animation-delay:
+    calc(980ms + var(--i) * 150ms),
+    calc(1320ms + var(--i) * 150ms);
+}
+
+@keyframes bd-flame-lit {
+  0% {
+    opacity: 0;
+    transform: scale(0.15);
+  }
+  62% {
+    opacity: 1;
+    transform: scale(1.3);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes bd-flame-breathe {
+  from {
+    opacity: 0.88;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.07);
+  }
+}
+
+.bd-flame-glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation:
+    bd-glow-in 520ms var(--fx-ease) both,
+    bd-glow-breathe 1.4s 1500ms var(--fx-ease) infinite alternate;
+  animation-delay:
+    calc(980ms + var(--i) * 150ms),
+    calc(1500ms + var(--i) * 150ms);
+}
+
+@keyframes bd-glow-in {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  to {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+}
+
+@keyframes bd-glow-breathe {
+  from {
+    opacity: 0.72;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+/* 蛋糕四周的闪光点。 */
+.bd-spark {
+  animation: bd-spark-twinkle 1.9s var(--delay) var(--fx-ease) infinite;
+}
+
+@keyframes bd-spark-twinkle {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  45% {
+    opacity: 0.95;
+  }
+}
+
+/* ---------- 3. 退场 ---------- */
+
+.birthday-fx.is-leaving {
+  animation: bd-fx-out 520ms var(--fx-exit) forwards;
+}
+
+@keyframes bd-fx-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* ---------- 4. 减少动态效果：只留静态构图 ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .birthday-fx-sky,
+  .birthday-fx-halo,
+  .birthday-fx-title,
+  .birthday-fx-char,
+  .bd-tier-top,
+  .bd-candle,
+  .bd-flame,
+  .bd-flame-glow,
+  .bd-spark {
+    animation: none;
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+
+  /* 蛋糕静态摆好，只去掉入场/浮动动画，柔和投影仍保留。 */
+  .birthday-fx-cake {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .birthday-fx-halo {
+    opacity: 0.75;
+  }
+}
+
+/* 组件自己也会按 prefers-reduced-motion 加 .is-reduced：
+   和媒体查询双重兜底，截图和测试里不依赖系统设置。 */
+.birthday-fx.is-reduced .birthday-fx-sky,
+.birthday-fx.is-reduced .birthday-fx-halo,
+.birthday-fx.is-reduced .birthday-fx-title,
+.birthday-fx.is-reduced .birthday-fx-char,
+.birthday-fx.is-reduced .bd-tier-top,
+.birthday-fx.is-reduced .bd-candle,
+.birthday-fx.is-reduced .bd-flame,
+.birthday-fx.is-reduced .bd-flame-glow,
+.birthday-fx.is-reduced .bd-spark {
+  animation: none;
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+/* 静态生日会：蛋糕直接摆好，保留柔和投影。 */
+.birthday-fx.is-reduced .birthday-fx-cake {
+  animation: none;
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- 4.5 低性能模式：循环呼吸静止，只留一次性入场 ---------- */
+
+:root[data-perf="low"] .birthday-fx-cake {
+  animation: bd-cake-in 1020ms 260ms var(--fx-spring) forwards;
+}
+
+:root[data-perf="low"] .birthday-fx-halo,
+:root[data-perf="low"] .bd-flame,
+:root[data-perf="low"] .bd-flame-glow {
+  animation: none;
+  opacity: 1;
+  transform: none;
+}
+
+.birthday-fx.is-reduced .birthday-fx-halo {
+  opacity: 0.7;
+}
+
+/* ---------- 5. 窄屏 / 矮屏：等比收一点，别把输入框完全盖住 ---------- */
+
+@media (max-width: 560px) {
+  .birthday-fx-title {
+    font-size: clamp(26px, 7.8vw, 36px);
+    letter-spacing: 0.05em;
+  }
+
+  .birthday-fx-cake {
+    width: clamp(232px, 68vw, 340px);
+  }
+
+  .birthday-fx-scene {
+    padding: 2% 3% 11%;
+    gap: 4px;
+  }
+}
+
+@media (max-height: 640px) {
+  .birthday-fx-cake {
+    width: clamp(204px, min(36vmin, 54vh), 330px);
+  }
+
+  .birthday-fx-title {
+    font-size: clamp(22px, 4.4vmin, 34px);
+  }
+
+  .birthday-fx-scene {
+    padding-bottom: 9%;
+  }
+}
+
+
+/* ---------- 6. 演出期间让 AI 宠物暂时退场 ----------
+   AI 宠物是挂在 body 上的 fixed 悬浮层（z-index 50），在聊天面板外面，
+   生日浮层盖不到它；8 秒的演出里让它淡出，结束（data-birthday-fx 移除）后回来。 */
+
+:root[data-birthday-fx="true"] .ai-pet {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms ease;
+}
+
+/* 3D 桌宠是独立的自定义元素（#paopao-pet3d，shadow DOM），不是 .ai-pet；
+   全屏演出时也要一起让位，否则骷髅/角色会站在蛋糕前面。 */
+:root[data-birthday-fx="true"] #paopao-pet3d,
+:root[data-birthday-fx="true"] paopao-pet3d {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 220ms ease;
+}
+
+/* ------------------------------------------------------------------
+   氛围星光（2026-11-30 追加）：绕蛋糕缓缓上升的金粉光点。
+   静态降级（reduced）不渲染；低性能档隐藏。
+   ------------------------------------------------------------------ */
+.bd-dust {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.bd-dust i {
+  position: absolute;
+  left: var(--dx, 50%);
+  bottom: 18%;
+  width: var(--ds, 4px);
+  height: var(--ds, 4px);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.95),
+    rgba(255, 214, 102, 0.7) 45%,
+    transparent 72%
+  );
+  opacity: 0;
+  animation: bd-dust-rise var(--dt, 7s) var(--dd, 0s) ease-in-out infinite;
+}
+
+@keyframes bd-dust-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.7);
+  }
+  20% {
+    opacity: 0.7;
+  }
+  60% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-160px) scale(1.15);
+  }
+}
+
+html[data-perf="low"] .bd-dust {
+  display: none;
+}
+
+/* ==================================================================
+   2026-11-30 · 全屏精良版 + 三种风格可选
+   data-style="starry"（星空童话，默认）/ "party"（暖光派对）/ "elegant"（极简优雅）
+   ================================================================== */
+
+/* 全屏后标题和蛋糕都可以更大：桌面端按视口高度取，手机端仍有上限。 */
+.birthday-fx-scene {
+  padding: 4vh 4vw 8vh;
+}
+
+.birthday-fx-title {
+  font-size: clamp(30px, 6.4vmin, 76px);
+}
+
+.birthday-fx-cake {
+  width: clamp(280px, min(46vmin, 64vh), 560px);
+}
+
+/* 蛋糕底下的接影：全屏后没有聊天底可依附，自己补一层柔和椭圆影。 */
+.birthday-fx-scene::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 12vh;
+  width: clamp(160px, min(28vmin, 34vh), 340px);
+  height: 26px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    50% 50% at 50% 50%,
+    rgba(0, 0, 0, 0.42),
+    transparent 72%
+  );
+  filter: blur(4px);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* ---------- 背景光束（bd-rays）---------- */
+
+.bd-rays {
+  position: absolute;
+  left: 50%;
+  bottom: 18%;
+  z-index: 1;
+  width: min(120vw, 1400px);
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  pointer-events: none;
+  background:
+    conic-gradient(
+      from 200deg at 50% 100%,
+      transparent 0deg,
+      rgba(255, 205, 130, 0.1) 8deg,
+      transparent 16deg,
+      transparent 34deg,
+      rgba(255, 205, 130, 0.07) 42deg,
+      transparent 52deg,
+      transparent 72deg,
+      rgba(255, 205, 130, 0.12) 80deg,
+      transparent 90deg
+    );
+  filter: blur(10px);
+  mask-image: radial-gradient(60% 60% at 50% 100%, #000 20%, transparent 78%);
+  -webkit-mask-image: radial-gradient(60% 60% at 50% 100%, #000 20%, transparent 78%);
+  opacity: 0;
+  animation: bd-rays-in 1200ms 300ms var(--fx-ease) forwards;
+}
+
+@keyframes bd-rays-in {
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------- 暖光派对：顶部彩旗串 ---------- */
+
+.bd-bunting {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 22vh;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.bd-bunting i {
+  position: absolute;
+  top: calc(6vh + (var(--i) % 3) * 18px);
+  left: calc(4% + var(--i) * 8.6%);
+  width: 14px;
+  height: 20px;
+  border-radius: 3px 3px 7px 7px;
+  background: linear-gradient(
+    180deg,
+    hsl(calc(12deg + var(--i) * 26deg), 78%, 62%),
+    hsl(calc(12deg + var(--i) * 26deg), 72%, 48%)
+  );
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+  transform-origin: 50% -10px;
+  animation: bd-flag-sway calc(2.6s + (var(--i) % 4) * 0.35s) ease-in-out infinite alternate;
+}
+
+/* 彩旗串的绳子：用一条极淡的弧线示意。 */
+.bd-bunting::before {
+  content: "";
+  position: absolute;
+  left: 2%;
+  right: 2%;
+  top: calc(6vh - 10px);
+  height: 40px;
+  border-top: 1.5px solid rgba(255, 240, 210, 0.35);
+  border-radius: 50%;
+}
+
+@keyframes bd-flag-sway {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+
+/* ---------- 风格 1：星空童话（默认）---------- */
+
+.birthday-fx[data-style="starry"] .bd-rays {
+  opacity: 1;
+}
+
+/* ---------- 风格 2：暖光派对 ---------- */
+
+.birthday-fx[data-style="party"] .birthday-fx-sky {
+  background:
+    radial-gradient(130% 86% at 50% 84%, rgba(255, 176, 90, 0.42) 0%, transparent 60%),
+    radial-gradient(90% 60% at 50% 0%, rgba(214, 96, 96, 0.3) 0%, transparent 60%),
+    linear-gradient(180deg, rgba(60, 22, 30, 0.9) 0%, rgba(88, 34, 36, 0.84) 52%, rgba(52, 20, 22, 0.92) 100%);
+}
+
+.birthday-fx[data-style="party"] .bd-rays {
+  display: none;
+}
+
+.birthday-fx[data-style="party"] .birthday-fx-title {
+  color: #ffe9c2;
+  text-shadow:
+    0 2px 22px rgba(255, 150, 80, 0.6),
+    0 0 4px rgba(255, 255, 255, 0.3);
+}
+
+.birthday-fx[data-style="party"] .birthday-fx-halo {
+  background: radial-gradient(
+    circle,
+    rgba(255, 186, 110, 0.52) 0%,
+    rgba(255, 132, 82, 0.18) 44%,
+    transparent 70%
+  );
+}
+
+/* ---------- 风格 3：极简优雅 ---------- */
+
+.birthday-fx[data-style="elegant"] .birthday-fx-sky {
+  background:
+    radial-gradient(80% 60% at 50% 78%, rgba(255, 210, 150, 0.14) 0%, transparent 62%),
+    linear-gradient(180deg, #07070c 0%, #0b0b12 56%, #060609 100%);
+  backdrop-filter: blur(22px) brightness(0.42) saturate(0.7);
+  -webkit-backdrop-filter: blur(22px) brightness(0.42) saturate(0.7);
+}
+
+.birthday-fx[data-style="elegant"] .bd-rays {
+  opacity: 0.45;
+}
+
+.birthday-fx[data-style="elegant"] .birthday-fx-title {
+  font-family: var(--serif);
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-shadow:
+    0 2px 24px rgba(255, 214, 160, 0.35),
+    0 0 2px rgba(255, 255, 255, 0.2);
+}
+
+.birthday-fx[data-style="elegant"] .birthday-fx-char {
+  background-image: linear-gradient(
+    96deg,
+    #f7f1e3 0%,
+    #e8d3a8 34%,
+    #d9c8a6 62%,
+    #f2e6cf 100%
+  );
+}
+
+.birthday-fx[data-style="elegant"] .birthday-fx-halo {
+  width: min(60%, 460px);
+  background: radial-gradient(
+    circle,
+    rgba(255, 220, 170, 0.26) 0%,
+    rgba(255, 200, 150, 0.08) 46%,
+    transparent 70%
+  );
+}
+
+.birthday-fx[data-style="elegant"] .bd-dust i {
+  opacity: 0.35;
+}
+
+.birthday-fx[data-style="elegant"] .bd-flame {
+  filter: saturate(0.8) brightness(0.95);
+}

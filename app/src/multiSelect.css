@@ -1,0 +1,229 @@
+/* ── 聊天消息多选 ─────────────────────────────────────────────── */
+
+.message-select-wrap {
+  position: relative;
+}
+
+.message-select-wrap.selecting {
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--blue, #2a6df5) 4%, transparent);
+}
+
+.message-select-wrap.selecting.selected {
+  background: color-mix(in srgb, var(--blue, #2a6df5) 10%, transparent);
+}
+
+/* 多选模式下盖在整条消息上的点击层：点哪里都能切换选中，且不会触发图片/文件/长按菜单。 */
+.message-select-hit {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  appearance: none;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
+
+.message-select-check {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.14);
+}
+
+.message-select-wrap.selected .message-select-check {
+  border-color: var(--blue, #2a6df5);
+  background: var(--blue, #2a6df5);
+}
+
+/* 底部多选操作条 */
+.message-select-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  flex-wrap: wrap;
+}
+
+.message-select-bar .select-count {
+  font-size: 12.5px;
+  font-weight: 590;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.message-select-bar button {
+  appearance: none;
+  font: inherit;
+  font-size: 11.5px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-soft);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.message-select-bar button:hover:not(:disabled) {
+  border-color: var(--blue-soft-2, var(--blue-soft));
+  color: var(--blue, #2a6df5);
+}
+
+.message-select-bar button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.message-select-bar button.danger {
+  color: var(--danger, #c0392b);
+  border-color: color-mix(in srgb, var(--danger, #c0392b) 28%, transparent);
+}
+
+.message-select-bar .select-actions {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+
+.message-select-bar .select-all {
+  margin-left: 2px;
+}
+
+/* 多选时隐藏输入框，把空间让给操作条 */
+.composer-wrap.select-mode-hidden {
+  display: none;
+}
+
+/* ── 转发目标选择器 ─────────────────────────────────────────── */
+
+.message-forward {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.message-forward-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink-soft);
+  background: var(--surface);
+}
+
+.message-forward-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 12.5px;
+  color: var(--ink);
+}
+
+.message-forward-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.message-forward-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+  font: inherit;
+  text-align: left;
+}
+
+.message-forward-row:hover:not(:disabled),
+.message-forward-row.on {
+  background: var(--blue-soft, rgba(42, 109, 245, 0.08));
+  border-color: var(--blue-soft-2, var(--line));
+}
+
+.message-forward-row:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.message-forward-name {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.message-forward-name b {
+  font-size: 12.5px;
+  font-weight: 590;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.message-forward-name em {
+  font-style: normal;
+  font-size: 10.5px;
+  color: var(--ink-soft);
+}
+
+.message-forward-check {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.message-forward-check.on {
+  border-color: var(--blue, #2a6df5);
+  background: var(--blue, #2a6df5);
+}
+
+.message-forward-empty {
+  margin: 0;
+  padding: 20px 10px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.message-forward-footer {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  width: 100%;
+}

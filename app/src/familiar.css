@@ -1,0 +1,1379 @@
+/* ============================================================
+   泡泡 · 「顺手版」聊天页收口层
+   ------------------------------------------------------------
+   设计依据：design-proposal/wechat-familiar（已批准）
+   目标：按主流微信用户的审美——熟悉、清楚、安静、可读。
+   - 中性暖灰底 + 品牌蓝只做「我 / 操作」+ 玫瑰只做情感 + AI 紫只给 AI
+   - 正文 17px；侧栏 64px 行；气泡 12px 圆角；输入区一个面
+   - 去掉：在线状态、已读提示、加密/按键状态字、右栏默认展开
+   加载顺序：main.tsx 最后（排在 controls-responsive.css 之后）。
+   深色 / 主题皮肤：颜色覆盖只在默认皮肤（:root:not([data-skin])）下生效，
+   用户自己选的主题皮肤继续按自己的调色板走。
+   ============================================================ */
+
+:root {
+  --fam-side: #f8f6f2;
+  --fam-bg: #f0eee9;
+  --fam-surface: #fffdfb;
+  --fam-surface-2: #ece9e3;
+  --fam-ink: #24211d;
+  --fam-ink-2: #4a4640;
+  --fam-muted: #67645e;
+  --fam-muted-2: #6d6a64;
+  --fam-line: #e5e2db;
+  --fam-line-soft: #eeece6;
+  --fam-selected: #eae6df;
+  --fam-hover: #f1eee8;
+  --fam-brand: #0a6de0;
+  --fam-brand-soft: rgba(10, 109, 224, 0.1);
+  --fam-rose: #b04a5f;
+  --fam-ai: #6c5ce7;
+  --fam-ok: #07c160;
+  --fam-bubble-in: #fffdfb;
+  --fam-bubble-in-ink: #24211d;
+  --fam-bubble-out: #d9e4f6;
+  --fam-bubble-out-ink: #1b3557;
+  --fam-shadow-bubble: 0 1px 2px rgba(70, 58, 44, 0.035);
+  --fam-shadow-sent: 0 1px 2px rgba(26, 53, 87, 0.04);
+}
+
+:root[data-resolved-appearance="dark"] {
+  --fam-side: #191919;
+  --fam-bg: #1f1f1f;
+  --fam-surface: #2a2a2a;
+  --fam-surface-2: #262626;
+  --fam-ink: #ededed;
+  --fam-ink-2: #c9c9c9;
+  --fam-muted: #a6a6a6;
+  --fam-muted-2: #8e8e8e;
+  --fam-line: #2e2e2e;
+  --fam-line-soft: #262626;
+  --fam-selected: #2a2a2a;
+  --fam-hover: #232323;
+  --fam-brand: #2e6fc4;
+  --fam-brand-text: #77aeff;
+  --fam-brand-soft: rgba(79, 155, 245, 0.16);
+  --fam-bubble-in: #2a2a2a;
+  --fam-bubble-in-ink: #ededed;
+  --fam-bubble-out: #2a4c7a;
+  --fam-bubble-out-ink: #e8f0ff;
+  --fam-shadow-bubble: 0 1px 2px rgba(0, 0, 0, 0.18);
+  --fam-shadow-sent: 0 1px 2px rgba(0, 0, 0, 0.22);
+}
+
+:root:not([data-skin]) {
+  --fam-brand-text: var(--fam-brand);
+}
+
+/* ============================================================
+   1. 侧栏 —— 暖沙底、圆角方头像、64px 行、柔和小胶囊页签
+   ============================================================ */
+
+@media (min-width: 920px) {
+  .sidebar {
+    background: var(--fam-side);
+    border-right: 1px solid var(--fam-line-soft);
+    gap: 4px;
+  }
+
+  /* 2026-11-13：padding 只给真正的双栏。紧凑横屏（920–1100 宽 × ≤520 高，如 932×430）
+     按 DEVICE_ADAPTATION_SPEC 是整屏单栏，device.css 的横屏规则会把 .sidebar 的
+     padding-bottom 归 0 让底部标签栏贴底；原来这条 padding 写在所有 ≥920 宽度上、
+     同 specificity 且后加载，把 device.css 覆盖掉，标签栏距底 10px。 */
+  :root[data-two-pane="true"] .sidebar {
+    padding: 14px 14px 10px;
+  }
+
+  .sidebar-head {
+    height: 52px;
+    padding: 0 4px;
+    flex: none;
+  }
+
+  /* 品牌：心泡圆标 + 0.12em 字距的字标 */
+  .brand-lockup.small {
+    gap: 9px;
+  }
+
+  .brand-lockup .brand-mark {
+    position: relative;
+    width: 25px;
+    height: 25px;
+    filter: drop-shadow(0 2px 5px rgba(10, 109, 224, 0.22));
+  }
+
+  .brand-lockup .brand-mark i {
+    display: none;
+  }
+
+  .brand-lockup .brand-mark::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background:
+      radial-gradient(8px 6px at 32% 26%, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0) 70%),
+      linear-gradient(145deg, #4f9bf5, #0a6de0);
+  }
+
+  .brand-lockup .brand-mark::after {
+    content: "";
+    position: absolute;
+    right: -2px;
+    bottom: -1px;
+    width: 11px;
+    height: 10px;
+    background: var(--fam-rose);
+    -webkit-mask: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21.2c-5.2-3.6-8.3-6.6-8.3-10.2a4.4 4.4 0 0 1 8.3-2.2 4.4 4.4 0 0 1 8.3 2.2c0 3.6-3.1 6.6-8.3 10.2Z'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21.2c-5.2-3.6-8.3-6.6-8.3-10.2a4.4 4.4 0 0 1 8.3-2.2 4.4 4.4 0 0 1 8.3 2.2c0 3.6-3.1 6.6-8.3 10.2Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+
+  .brand-lockup .brand-name {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    line-height: 30px;
+  }
+
+  /* 顶部工具：去掉「已连接」和快捷键问号，只留安静的单线图标 */
+  .sidebar .connection,
+  .sidebar .shortcut-help-toggle {
+    display: none;
+  }
+
+  .sidebar-head-tools .icon-btn {
+    color: var(--fam-muted);
+  }
+
+  .sidebar-head-tools .icon-btn:hover {
+    background: var(--fam-hover);
+    color: var(--fam-ink-2);
+  }
+
+  /* 消息 / 联系人：柔和小胶囊 */
+  .sidebar-title-row {
+    padding: 0 2px;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .sidebar-view-switch {
+    background: transparent;
+    padding: 0;
+    gap: 4px;
+    border-radius: 0;
+  }
+
+  .sidebar-view-tab {
+    border-radius: 8px;
+    padding: 5px 12px 6px;
+    font-size: 13.5px;
+    color: var(--fam-muted);
+    background: transparent;
+  }
+
+  .sidebar-view-tab:hover {
+    background: var(--fam-hover);
+    color: var(--fam-ink-2);
+  }
+
+  .sidebar-view-tab.active {
+    background: var(--fam-selected);
+    color: var(--fam-ink);
+    font-weight: 600;
+    box-shadow: none;
+  }
+
+  /* 2026-11-13：只压「消息 N」数字角标；「未读 N」筛选胶囊是 SIDEBAR_UX_SPEC §2.1 的
+     功能入口，不能一起隐藏（旧规则把它一并 display:none，桌面端完全不可见/不可点）。 */
+  .sidebar-view-count {
+    display: none;
+  }
+
+  .sidebar-head-actions {
+    gap: 0;
+  }
+
+  .sidebar-head-actions .icon-btn {
+    width: 30px;
+    height: 30px;
+    color: var(--fam-muted);
+  }
+
+  .sidebar-head-actions .icon-btn:hover {
+    background: var(--fam-hover);
+    color: var(--fam-ink-2);
+  }
+
+  /* 搜索条 */
+  .search-box {
+    height: 36px;
+    margin: 6px 2px 2px;
+    padding: 0 11px;
+    border-radius: 8px;
+    background: var(--fam-surface-2);
+    border: 1px solid transparent;
+    color: var(--fam-muted);
+    box-shadow: none;
+  }
+
+  .search-box:hover {
+    background: var(--fam-hover);
+  }
+
+  .search-box span {
+    font-size: 13.5px;
+    color: var(--fam-muted);
+  }
+
+  .search-box kbd {
+    font-size: 12px;
+    color: var(--fam-muted-2);
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+
+  /* 分组标题 */
+  .list-section-label {
+    height: 26px;
+    padding: 0 10px;
+    font-size: 12px;
+    line-height: 26px;
+    color: var(--fam-muted-2);
+    letter-spacing: 0.02em;
+  }
+
+  .list-section-count {
+    display: none;
+  }
+
+  .list-section-divider {
+    height: 0;
+    margin: 2px 10px 6px;
+    border-top: 1px solid var(--fam-line-soft);
+    background: none;
+  }
+
+  /* 会话行 */
+  .conversation-list {
+    padding: 2px 0 4px;
+    gap: 0;
+  }
+
+  .conversation {
+    height: 64px;
+    min-height: 64px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 0;
+    background: transparent;
+    gap: 11px;
+  }
+
+  .conversation:hover {
+    background: var(--fam-hover);
+  }
+
+  .conversation.active {
+    background: var(--fam-selected);
+    box-shadow: none;
+  }
+
+  .conversation .avatar,
+  .conversation .ai-user-avatar {
+    width: 40px !important;
+    height: 40px !important;
+    border-radius: 7px !important;
+    font-size: 15px !important;
+  }
+
+  .conversation-main {
+    gap: 2px;
+  }
+
+  .conversation-name {
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 21px;
+  }
+
+  .conversation.active .conversation-name {
+    font-weight: 600;
+  }
+
+  .conversation-preview {
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--fam-muted);
+  }
+
+  .conversation-time {
+    font-size: 12px;
+    color: var(--fam-muted-2);
+  }
+
+  .conversation .pin-chip,
+  .conversation .couple-chip,
+  .conversation .group-chip,
+  .conversation .priority-chip,
+  .conversation .mute-chip {
+    opacity: 0.72;
+  }
+
+  .unread-badge {
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--fam-brand);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    box-shadow: none;
+  }
+
+  .unread-dot {
+    width: 8px;
+    height: 8px;
+    background: var(--fam-brand);
+  }
+
+  /* 邀请另一半的小卡：保留功能，但收成安静的浅卡（2026-11-13 再缩一档，≈50px） */
+  .invite-partner-card {
+    margin: 4px 2px 8px;
+    padding: 8px 9px;
+    border-radius: 10px;
+    background: var(--fam-surface-2);
+    border: 1px solid var(--fam-line-soft);
+    box-shadow: none;
+  }
+
+  .invite-partner-copy b {
+    font-size: 12.5px;
+    color: var(--fam-ink);
+  }
+
+  .invite-partner-copy small {
+    font-size: 10.5px;
+    color: var(--fam-muted);
+  }
+
+  .invite-partner-cta {
+    /* 邀请卡收成浅卡时按钮底色仍是 var(--blue)，字必须保持白色；
+       之前误用品牌色 var(--fam-brand) 造成深蓝字压深蓝底看不清（2026-11-12 修）。 */
+    color: #fff;
+    padding: 3px 7px;
+    font-size: 11px;
+  }
+
+  /* 底部：泡泡币 + 六个入口（快捷栏几何已迁到 dock.css：两行等宽网格） */
+
+  .coin-pill.sidebar-coin {
+    height: 27px;
+    padding: 0 9px 0 6px;
+    border-radius: 7px;
+    background: var(--fam-surface-2);
+    border: 1px solid transparent;
+    box-shadow: none;
+    color: var(--fam-muted);
+    font-size: 12px;
+  }
+
+  .coin-pill-name,
+  .coin-pill-icon {
+    font-size: 12px;
+    color: var(--fam-muted);
+  }
+
+  .coin-pill-value {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--fam-ink-2);
+  }
+
+  /* 底部快捷栏的几何 / 图标底座 / 标签字号统一由 dock.css 接管。 */
+
+  /* ============================================================
+     2. 聊天区 —— 中性暖灰画布、56px 头部、只留 3 个动作
+     ============================================================ */
+
+  .chat {
+    background: linear-gradient(180deg, #f2f0eb 0%, #efede8 100%);
+  }
+
+  :root[data-resolved-appearance="dark"] .chat {
+    background: linear-gradient(180deg, #202020 0%, #1f1f1f 100%);
+  }
+
+  .chat-head {
+    height: 56px;
+    padding: 0 20px;
+    background: var(--fam-side);
+    border-bottom: 1px solid var(--fam-line-soft);
+    gap: 10px;
+  }
+
+  .chat-head > .avatar {
+    width: 36px !important;
+    height: 36px !important;
+    border-radius: 7px !important;
+    font-size: 14px !important;
+  }
+
+  .chat-title {
+    gap: 0;
+    min-width: 0;
+  }
+
+  .chat-name {
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 26px;
+    letter-spacing: 0.002em;
+    color: var(--fam-ink);
+  }
+
+  .chat-sub {
+    font-size: 12px;
+    line-height: 17px;
+    color: var(--fam-muted-2);
+  }
+
+  /* 单聊普通模式下不再显示「普通模式 / 在线 / 免打扰」这类状态字；
+     正在输入和对方心情仍然显示。 */
+  .chat:not(.is-couple):not(.is-group):not(.assistant):not(.ai-user-chat)
+    .chat-sub:not(:has(.typing-text)):not(:has(.chat-sub-mood)) {
+    display: none;
+  }
+
+  .chat-actions {
+    gap: 2px;
+  }
+
+  .chat-actions .icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    color: var(--fam-ink-2);
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .chat-actions .icon-btn:hover {
+    background: var(--fam-hover);
+    color: var(--fam-ink);
+  }
+
+  /* 桌面双栏头部保留「聊天背景 / 聊天样式」入口（CHAT_BACKGROUND_SPEC / CHAT_STYLE_SPEC：
+     聊天页右上角按钮）。窄屏才收进「⋯」菜单 —— 聊天背景由 chatBackground.css 的
+     max-width:919px 规则收起，聊天样式在手机头部仍排得下，保持原入口。 */
+
+  /* ============================================================
+     3. 消息 —— 17px / 12px 圆角 / 浅底深字 / 时间分隔
+     ============================================================ */
+
+  .message-scroll {
+    padding: 0 20px 8px;
+  }
+
+  .message-unit {
+    width: 100%;
+    max-width: 840px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .date-separator {
+    margin: 12px 0 10px;
+    padding: 0;
+    background: none;
+    border: 0;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.4;
+    letter-spacing: 0.02em;
+    text-align: center;
+    color: var(--fam-muted-2);
+  }
+
+  .time-separator {
+    margin: 12px 0 10px;
+    font-size: 12px;
+    line-height: 1.4;
+    text-align: center;
+    color: var(--fam-muted-2);
+    letter-spacing: 0.02em;
+  }
+
+  .message-row {
+    gap: 10px;
+    align-items: flex-start;
+    margin-bottom: 13px;
+  }
+
+  /* native.css 在一对一里默认不挂头像；顺手版把两边头像都放回来（和微信一致）。 */
+  .chat:not(.is-group) .message-row > .avatar {
+    display: grid;
+  }
+
+  .message-row.own {
+    justify-content: flex-end;
+  }
+
+  .message-row .avatar {
+    width: 40px !important;
+    height: 40px !important;
+    border-radius: 7px !important;
+    font-size: 15px !important;
+    margin-top: 1px;
+  }
+
+  .message-row .message-stack {
+    max-width: 62%;
+    min-width: 0;
+  }
+
+  .message-bubble {
+    padding: 10px 15px;
+    border-radius: 12px;
+    background: var(--fam-bubble-in);
+    color: var(--fam-bubble-in-ink);
+    border: 1px solid rgba(0, 0, 0, 0.03);
+    box-shadow: var(--fam-shadow-bubble);
+  }
+
+  .message-row.other .message-bubble {
+    border-top-left-radius: 4px;
+  }
+
+  .message-row.own .message-bubble {
+    background: var(--chat-own-bubble, var(--fam-bubble-out));
+    color: var(--chat-own-bubble-ink, var(--fam-bubble-out-ink));
+    border-color: var(--chat-own-bubble-border, rgba(10, 109, 224, 0.09));
+    border-top-right-radius: 4px;
+    box-shadow: var(--fam-shadow-sent);
+  }
+
+  .message-text {
+    font-size: 17px;
+    line-height: 1.62;
+    letter-spacing: 0;
+  }
+
+  .message-bubble time {
+    display: none;
+  }
+
+  .message-status,
+  .message-edited {
+    margin-top: 4px;
+    font-size: 11.5px;
+    color: var(--fam-muted-2);
+  }
+
+  .message-status.read {
+    color: var(--fam-muted-2);
+  }
+
+  .message-sender {
+    margin-bottom: 4px;
+    font-size: 12px;
+    color: var(--fam-muted);
+  }
+
+  .message-reply-ref {
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.04);
+    color: var(--fam-muted);
+    font-size: 12.5px;
+  }
+
+  .typing-row .typing-bubble,
+  .typing-bubble {
+    background: var(--fam-bubble-in);
+    border-radius: 12px;
+    box-shadow: var(--fam-shadow-bubble);
+  }
+
+  /* 转发聊天记录：白卡 + 12px 圆角，跟微信的聊天记录卡一致 */
+  .chat-record-card {
+    min-width: 260px;
+    padding: 12px 13px 11px;
+    border-radius: 12px;
+    background: var(--fam-surface);
+    border: 1px solid var(--fam-line);
+    box-shadow: none;
+    color: var(--fam-ink);
+  }
+
+  .chat-record-card-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--fam-ink);
+  }
+
+  .chat-record-card-icon {
+    color: var(--fam-brand);
+    background: var(--fam-brand-soft);
+    border-radius: 7px;
+  }
+
+  .chat-record-card-preview span {
+    font-size: 13.5px;
+    color: var(--fam-muted);
+  }
+
+  .chat-record-card-foot {
+    border-top: 1px solid var(--fam-line-soft);
+    font-size: 12.5px;
+    color: var(--fam-muted);
+  }
+
+  .chat-record-card-more {
+    color: var(--fam-brand);
+  }
+
+  .chat-day,
+  .system-message,
+  .recalled-message {
+    font-size: 12px;
+    color: var(--fam-muted-2);
+  }
+
+  :root[data-resolved-appearance="dark"] .message-bubble {
+    border-color: rgba(255, 255, 255, 0.1);
+    box-shadow: var(--fam-shadow-bubble);
+  }
+
+  :root[data-resolved-appearance="dark"] .message-row.own .message-bubble {
+    border-color: rgba(255, 190, 150, 0.12);
+  }
+
+  /* ============================================================
+     4. 输入区 —— 一个白色面：工具行在上，文字 + 发送在下
+     ============================================================ */
+
+  .composer-wrap {
+    background: var(--fam-side);
+    border-top: 1px solid var(--fam-line-soft);
+    padding: 7px 16px 10px;
+  }
+
+  .composer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    max-width: 840px;
+    margin: 0 auto;
+    min-height: 48px;
+    padding: 7px 8px 7px 12px;
+    background: var(--fam-surface);
+    border: 1px solid var(--fam-line);
+    border-radius: 9px;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  /* 一条不可见的换行：让工具图标单独占第一行 */
+  .composer::before {
+    content: "";
+    order: 1;
+    flex-basis: 100%;
+    height: 0;
+  }
+
+  .composer > .icon-btn {
+    order: 0;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--fam-muted);
+    box-shadow: none;
+  }
+
+  .composer > .icon-btn:hover {
+    background: var(--fam-hover);
+    color: var(--fam-ink-2);
+  }
+
+  .composer > .icon-btn svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .composer > input[type="file"] {
+    display: none;
+  }
+
+  .composer textarea {
+    order: 2;
+    flex: 1 1 200px;
+    min-height: 32px;
+    max-height: 140px;
+    margin: 2px 4px;
+    padding: 4px 6px;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--fam-ink);
+    box-shadow: none;
+  }
+
+  .composer textarea::placeholder {
+    color: var(--fam-muted);
+  }
+
+  .composer .send-btn {
+    order: 3;
+    width: 60px;
+    height: 32px;
+    min-width: 60px;
+    padding: 0;
+    border-radius: 7px;
+    background: var(--fam-brand);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 500;
+    box-shadow: none;
+  }
+
+  .composer .send-btn svg {
+    display: none;
+  }
+
+  .composer .send-btn::after {
+    content: "发送";
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    line-height: 1;
+  }
+
+  .composer .send-btn:disabled {
+    background: var(--fam-surface-2);
+    color: var(--fam-muted-2);
+    cursor: default;
+  }
+
+  .composer .send-btn:not(:disabled):hover {
+    background: var(--fam-brand);
+    filter: brightness(1.05);
+  }
+
+  /* 去掉「Enter 发送 / HTTPS 加密传输」两行状态字；但接近字数上限时的字数计数要留下
+     —— CHAT_TEXT_LIMIT_SPEC「剩余 ≤500 字出现 4500/5000，到 5000 变红」，
+     旧规则把整个 .composer-hint 藏掉，桌面端字数上限提示随之失效（2026-11-13 修）。 */
+  .composer-hint {
+    display: none;
+  }
+
+  .composer-hint.with-count {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .composer-hint.with-count .composer-hint-keys,
+  .composer-hint.with-count .secure-hint {
+    display: none;
+  }
+
+  .composer-reply {
+    max-width: 840px;
+    margin: 0 auto 6px;
+    border-radius: 9px;
+    background: var(--fam-surface-2);
+    box-shadow: none;
+  }
+
+  /* 40px 热区（视觉不变，只扩大可点区域） */
+  .icon-btn::before,
+  .dock-item::before,
+  .sidebar-view-tab::before {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: inherit;
+  }
+
+  /* ============================================================
+     5. 右栏 —— 默认收起后的细轨，安静一点
+     ============================================================ */
+
+  .relationship-panel {
+    background: var(--fam-side);
+    border-left: 1px solid var(--fam-line-soft);
+    box-shadow: none;
+  }
+
+  .panel-rail-expand {
+    background: var(--fam-side);
+    border-left: 1px solid var(--fam-line-soft);
+    color: var(--fam-muted);
+  }
+
+  .panel-rail-expand:hover {
+    background: var(--fam-hover);
+    color: var(--fam-ink-2);
+  }
+
+  .panel-rail-title {
+    font-size: 12px;
+    letter-spacing: 0.12em;
+  }
+}
+
+/* ============================================================
+   6. 深色 / 默认皮肤下的中性文字（不覆盖主题皮肤）
+   ============================================================ */
+
+@media (min-width: 920px) {
+  :root:not([data-skin]) .app-shell {
+    background: var(--fam-bg);
+  }
+
+  :root:not([data-skin]) .sidebar,
+  :root:not([data-skin]) .chat-head,
+  :root:not([data-skin]) .composer-wrap,
+  :root:not([data-skin]) .chat-actions .icon-btn,
+  :root:not([data-skin]) .sidebar-head-actions .icon-btn {
+    color: var(--fam-ink);
+  }
+
+  :root:not([data-skin]) .conversation-name,
+  :root:not([data-skin]) .chat-name,
+  :root:not([data-skin]) .brand-name {
+    color: var(--fam-ink);
+  }
+
+  :root:not([data-skin]) .conversation-preview,
+  :root:not([data-skin]) .conversation-time,
+  :root:not([data-skin]) .chat-sub {
+    color: var(--fam-muted);
+  }
+
+  :root:not([data-skin]) .chat-sub {
+    color: var(--fam-muted-2);
+  }
+
+  :root:not([data-skin]) .search-box .kbd,
+  :root:not([data-skin]) .search-box kbd {
+    color: var(--fam-muted-2);
+  }
+}
+
+/* ============================================================
+   7. 硬覆盖层：前面各皮肤 / 收口层用更高特异性写过的属性，
+      这里用与「默认气泡皮肤」不冲突的方式收回来。
+      （:root:not([data-bskin]) = 用户没有自选气泡材质时才生效）
+   ============================================================ */
+
+@media (min-width: 920px) {
+  /* ---- 气泡 ---- */
+  :root:not([data-bskin]) .chat .message-row .message-bubble:not(.media-bubble) {
+    padding: 10px 15px !important;
+    border-radius: 12px !important;
+    background: var(--fam-bubble-in) !important;
+    color: var(--fam-bubble-in-ink) !important;
+    border: 1px solid rgba(0, 0, 0, 0.03) !important;
+    box-shadow: var(--fam-shadow-bubble) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  :root:not([data-bskin]) .chat .message-row.other .message-bubble:not(.media-bubble) {
+    border-top-left-radius: 4px !important;
+  }
+
+  :root:not([data-bskin]) .chat .message-row.own .message-bubble:not(.media-bubble) {
+    background: var(--chat-own-bubble, var(--fam-bubble-out)) !important;
+    color: var(--chat-own-bubble-ink, var(--fam-bubble-out-ink)) !important;
+    border-color: var(--chat-own-bubble-border, rgba(10, 109, 224, 0.09)) !important;
+    border-top-right-radius: 4px !important;
+    box-shadow: var(--fam-shadow-sent) !important;
+  }
+
+  :root[data-resolved-appearance="dark"]:not([data-bskin])
+    .chat
+    .message-row
+    .message-bubble:not(.media-bubble) {
+    border-color: rgba(255, 255, 255, 0.1) !important;
+  }
+
+  :root:not([data-bskin]) .chat .message-bubble .message-text,
+  :root:not([data-bskin]) .chat .message-bubble .markdown-message {
+    font-size: 17px !important;
+    line-height: 1.62 !important;
+    letter-spacing: 0 !important;
+    color: inherit !important;
+  }
+
+  /* 图片 / 文件 / 表情 / 语音气泡保持自己的材质，不上底色 */
+  :root:not([data-bskin]) .chat .message-bubble.media-bubble,
+  :root:not([data-bskin]) .chat .message-bubble.bubble-art.media-bubble {
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+
+  /* ---- 输入区：一个白色面 ---- */
+  /* 几何对所有聊天生效；材质只在「跟随主题」时接管。
+     用户自选聊天背景后，背景 / 边框 / 模糊交给 chatBackground.css，
+     但输入框的位置、内边距、圆角保持不变，切换背景不会跳版。 */
+  #root .chat .composer {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 4px !important;
+    max-width: 840px !important;
+    margin: 0 auto !important;
+    min-height: 48px !important;
+    padding: 7px 8px 7px 12px !important;
+    border-radius: 9px !important;
+  }
+
+  #root .chat:not([data-chatbg]) .composer {
+    background: var(--fam-surface) !important;
+    border: 1px solid var(--fam-line) !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  #root .composer textarea {
+    font-size: 16px !important;
+    color: var(--fam-ink) !important;
+  }
+
+  #root .composer .send-btn {
+    order: 3 !important;
+    width: 60px !important;
+    min-width: 60px !important;
+    height: 32px !important;
+    padding: 0 !important;
+    border-radius: 7px !important;
+    background: var(--fam-brand) !important;
+    color: #fff !important;
+    display: grid !important;
+    place-items: center !important;
+    box-shadow: none !important;
+  }
+
+  #root .composer .send-btn svg {
+    display: none !important;
+  }
+
+  #root .composer .send-btn::after {
+    content: "发送";
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.02em;
+  }
+
+  #root .composer .send-btn:disabled {
+    background: var(--fam-surface-2) !important;
+    color: var(--fam-muted-2) !important;
+  }
+
+  /* ---- 右侧关系细轨：收成 16px 的安静小条，不抢视线 ---- */
+  #root .panel-rail-expand {
+    width: 16px !important;
+    padding: 0 !important;
+    background: var(--fam-side) !important;
+    border-left: 1px solid var(--fam-line-soft) !important;
+    color: var(--fam-muted) !important;
+  }
+
+  #root .panel-rail-expand .panel-rail-title,
+  #root .panel-rail-expand .panel-rail-mark {
+    display: none !important;
+  }
+
+  #root .panel-rail-expand .panel-rail-icon {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.55;
+  }
+
+  #root .panel-rail-expand:hover {
+    background: var(--fam-hover) !important;
+    color: var(--fam-ink-2) !important;
+  }
+
+  /* ---- AI / 文件传输助手头像：安静的浅色方块 ---- */
+  #root .conversation .ai-user-avatar {
+    background: #efebff !important;
+    color: #6c5ce7 !important;
+    border-radius: 7px !important;
+    box-shadow: none !important;
+  }
+
+  :root[data-resolved-appearance="dark"] #root .conversation .ai-user-avatar {
+    background: #2e2a45 !important;
+    color: #c9bfff !important;
+  }
+
+  #root .conversation .assistant-avatar {
+    --aa-bg: #eae8e2;
+    --aa-fg: #5f5c57;
+    --aa-edge: rgba(0, 0, 0, 0.06);
+    --aa-glow: rgba(255, 255, 255, 0.5);
+    --aa-shadow: none;
+    border-radius: 7px !important;
+  }
+
+  :root[data-resolved-appearance="dark"] #root .conversation .assistant-avatar {
+    --aa-bg: #2f2f2f;
+    --aa-fg: #d6d3ce;
+    --aa-edge: rgba(255, 255, 255, 0.08);
+    --aa-glow: rgba(255, 255, 255, 0.05);
+  }
+
+  /* ---- 顶栏提醒红点：降成安静的蓝点，不制造焦虑 ---- */
+  #root .reminder-bell-badge {
+    background: var(--fam-brand) !important;
+    color: #fff !important;
+  }
+}
+
+/* ============================================================
+   8. 细节收口（品牌标 / 发送键文字 / 底栏字号）
+   ============================================================ */
+
+@media (min-width: 920px) {
+  /* 侧栏品牌标：去掉旧层「玫红圆角方块」，只留蓝色气泡圆标 + 玫瑰心 */
+  #root .brand-lockup .brand-mark {
+    background: transparent !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    width: 25px;
+    height: 25px;
+  }
+
+  #root .brand-lockup .brand-mark::before {
+    border-radius: 50%;
+    box-shadow: inset 0 -1px 2px rgba(10, 70, 150, 0.18);
+  }
+
+  #root .brand-lockup .brand-mark::after {
+    width: 11px;
+    height: 10px;
+    right: -2px;
+    bottom: -1px;
+    background: var(--fam-rose);
+    -webkit-mask: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21.2c-5.2-3.6-8.3-6.6-8.3-10.2a4.4 4.4 0 0 1 8.3-2.2 4.4 4.4 0 0 1 8.3 2.2c0 3.6-3.1 6.6-8.3 10.2Z'/%3E%3C/svg%3E") center / contain no-repeat !important;
+    mask: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21.2c-5.2-3.6-8.3-6.6-8.3-10.2a4.4 4.4 0 0 1 8.3-2.2 4.4 4.4 0 0 1 8.3 2.2c0 3.6-3.1 6.6-8.3 10.2Z'/%3E%3C/svg%3E") center / contain no-repeat !important;
+  }
+
+  /* 发送键：旧层给 ::after 套了「白色上箭头」的 mask，这里彻底换回文字 */
+  #root .composer .send-btn::after {
+    content: "发送" !important;
+    width: auto !important;
+    height: auto !important;
+    min-width: 0 !important;
+    background: transparent !important;
+    -webkit-mask: none !important;
+    mask: none !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    line-height: 1 !important;
+    letter-spacing: 0.02em !important;
+    color: inherit !important;
+  }
+
+}
+
+/* 底部入口：桌面快捷栏必须保留「恋爱」入口（LOVE_SPACE_SPEC §2「始终显示」）。
+   旧收口层为塞进 6 格把 `.dock-item.love` 用 display:none 隐藏，与规范/回归脚本冲突；
+   第十轮 dock 重构已改成两行等宽网格，由 Sidebar 的 --dock-cols / dock.css 负责排布，
+   这里不再隐藏任何功能入口。 */
+
+/* 会话名：旧层有多处 13/14.5 覆盖，这里统一到设计稿的 15px */
+@media (min-width: 920px) {
+  #root .conversation .conversation-name {
+    font-size: 15px !important;
+    font-weight: 500 !important;
+    line-height: 21px !important;
+  }
+
+  #root .conversation.active .conversation-name {
+    font-weight: 600 !important;
+  }
+
+  #root .conversation .conversation-preview {
+    font-size: 14px !important;
+  }
+
+  #root .conversation .conversation-time {
+    font-size: 12px !important;
+  }
+
+  #root .chat-head .chat-name {
+    font-size: 18px !important;
+    font-weight: 600 !important;
+  }
+
+  #root .chat-head .chat-sub {
+    font-size: 12px !important;
+  }
+}
+
+/* ============================================================
+   9. 关键修复 + 主题皮肤自适应
+   ============================================================ */
+
+/* 40px 热区伪元素必须挂在已定位的按钮上，否则会铺满整列挡住点击。
+   （QA 实测：没有 position:relative 时，::before 以侧栏/聊天区为包含块） */
+@media (min-width: 920px) {
+  .icon-btn,
+  .composer .icon-btn,
+  .chat-actions .icon-btn,
+  .sidebar-head-actions .icon-btn,
+  .sidebar-toggle-btn,
+  .tool-btn,
+  .dock-item,
+  .sidebar-view-tab,
+  .me,
+  .coin-pill {
+    position: relative;
+  }
+}
+
+/* 主题皮肤（毛玻璃 / 极夜 / 纸感 …）：顺手版只接管布局与字号，
+   颜色改回跟随主题自己的语义 token，避免「浅侧栏 + 深聊天」混搭。 */
+:root[data-skin] {
+  --fam-side: var(--surface);
+  --fam-bg: var(--paper);
+  --fam-surface: var(--surface);
+  --fam-surface-2: var(--surface-2);
+  --fam-ink: var(--ink);
+  --fam-ink-2: var(--ink-soft);
+  --fam-muted: var(--muted);
+  --fam-muted-2: var(--muted-2);
+  --fam-line: var(--line);
+  --fam-line-soft: var(--hairline);
+  --fam-selected: var(--fill-2);
+  --fam-hover: var(--fill-1);
+  --fam-brand: var(--accent);
+  --fam-brand-text: var(--accent);
+  --fam-bubble-in: var(--surface);
+  --fam-bubble-in-ink: var(--ink);
+  --fam-bubble-out: color-mix(in srgb, var(--accent) 20%, var(--surface));
+  --fam-bubble-out-ink: var(--ink);
+  --fam-shadow-bubble: none;
+  --fam-shadow-sent: none;
+}
+
+/* ============================================================
+   10. 深色（默认皮肤）收口：dark.css 用高特异性把整套深色层次写死了，
+       这里用同等特异性 + 后加载把它换回顺手版的 #191919 / #1F1F1F。
+       主题皮肤（data-skin）不走这段，保持主题自己的深色层次。
+   ============================================================ */
+
+@media (min-width: 920px) {
+  :root[data-resolved-appearance="dark"]:not([data-skin]) #root .app-shell {
+    background: var(--fam-bg);
+  }
+
+  :root[data-resolved-appearance="dark"]:not([data-skin]) #root .sidebar {
+    background: var(--fam-side);
+    border-right: 1px solid var(--fam-line-soft);
+    box-shadow: none;
+  }
+
+  :root[data-resolved-appearance="dark"]:not([data-skin]) #root .sidebar-head,
+  :root[data-resolved-appearance="dark"]:not([data-skin]) #root .chat-head {
+    background: var(--fam-side);
+    border-bottom: 1px solid var(--fam-line-soft);
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  :root[data-resolved-appearance="dark"]:not([data-skin]) #root .chat {
+    background-color: var(--fam-bg);
+    background-image: linear-gradient(180deg, #202020 0%, #1f1f1f 100%);
+  }
+
+  :root[data-resolved-appearance="dark"]:not([data-skin]) #root .search-box {
+    background: var(--fam-surface-2);
+    border-color: transparent;
+    box-shadow: none;
+    color: var(--fam-muted);
+  }
+
+  :root[data-resolved-appearance="dark"]:not([data-skin]) #root .search-box input,
+  :root[data-resolved-appearance="dark"]:not([data-skin]) #root .search-box::placeholder {
+    color: var(--fam-muted);
+  }
+
+  :root[data-resolved-appearance="dark"]:not([data-skin]) #root .conversation:hover {
+    background: var(--fam-hover);
+  }
+
+  :root[data-resolved-appearance="dark"]:not([data-skin]) #root .conversation.active {
+    background: var(--fam-selected);
+  }
+
+  :root[data-resolved-appearance="dark"]:not([data-skin]) #root .sidebar-view-tab.active {
+    background: var(--fam-selected);
+    color: var(--fam-ink);
+  }
+
+  :root[data-resolved-appearance="dark"]:not([data-skin]) #root .composer-wrap {
+    background: var(--fam-side);
+    border-top: 1px solid var(--fam-line-soft);
+  }
+
+  :root[data-resolved-appearance="dark"]:not([data-skin]) #root .composer {
+    background: var(--fam-surface);
+    border-color: var(--fam-line);
+    box-shadow: none;
+  }
+
+  :root[data-resolved-appearance="dark"]:not([data-skin]) #root .composer textarea {
+    color: var(--fam-ink);
+  }
+
+  :root[data-resolved-appearance="dark"]:not([data-skin]) #root .composer textarea::placeholder {
+    color: var(--fam-muted);
+  }
+
+  :root[data-resolved-appearance="dark"]:not([data-skin]) #root .composer .send-btn:not(:disabled) {
+    background: var(--fam-brand);
+    color: #fff;
+  }
+
+  :root[data-resolved-appearance="dark"]:not([data-skin]) #root .composer .send-btn:disabled {
+    background: var(--fam-surface-2);
+    color: var(--fam-muted-2);
+  }
+
+  :root[data-resolved-appearance="dark"]:not([data-skin]) #root .sidebar-dock {
+    border-top: 1px solid var(--fam-line-soft);
+    background: transparent;
+  }
+
+  :root[data-resolved-appearance="dark"]:not([data-skin]) #root .sidebar-dock .dock-item {
+    color: #9a9792;
+  }
+
+  :root[data-resolved-appearance="dark"]:not([data-skin]) #root .coin-pill.sidebar-coin {
+    background: var(--fam-surface-2);
+    border-color: transparent;
+  }
+
+  /* 深色下的气泡：dark.css 的特异性比通用硬覆盖更高，这里补一份同级的 */
+  :root[data-resolved-appearance="dark"]:not([data-skin]):not([data-bskin]) #root .chat .message-row .message-bubble:not(.media-bubble) {
+    background: var(--fam-bubble-in) !important;
+    color: var(--fam-bubble-in-ink) !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+    box-shadow: var(--fam-shadow-bubble) !important;
+  }
+
+  :root[data-resolved-appearance="dark"]:not([data-skin]):not([data-bskin]) #root .chat .message-row.own .message-bubble:not(.media-bubble) {
+    background: var(--chat-own-bubble, var(--fam-bubble-out)) !important;
+    color: var(--chat-own-bubble-ink, var(--fam-bubble-out-ink)) !important;
+    border-color: var(--chat-own-bubble-border, rgba(255, 190, 150, 0.12)) !important;
+    box-shadow: var(--fam-shadow-sent) !important;
+  }
+}
+
+/* 深色下 AI / 文件传输头像：和面板同级的暗底，不再在深色里发亮 */
+@media (min-width: 920px) {
+  :root[data-resolved-appearance="dark"] #root .conversation .ai-user-avatar {
+    background: #2e2a45 !important;
+    color: #c9bfff !important;
+    box-shadow: none !important;
+  }
+
+  :root[data-resolved-appearance="dark"] #root .conversation .assistant-avatar {
+    background: #2f2f2f !important;
+    color: #d6d3ce !important;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08) !important;
+  }
+
+  :root[data-resolved-appearance="dark"] #root .conversation .assistant-avatar svg {
+    color: #d6d3ce;
+  }
+}
+
+/* ============================================================
+   11. 头像：容器是圆角方形时，照片和情侣描边也必须跟着方形走，
+       不要再出现「方形底 + 圆形照片 + 圆形描边」的错位。
+   ============================================================ */
+
+@media (min-width: 920px) {
+  /* 照片头像：用容器自己的圆角，和边框严丝合缝 */
+  #root .avatar > img {
+    border-radius: inherit !important;
+    object-fit: cover !important;
+  }
+
+  /* 情侣/关系描边：从圆形改成和头像一致的圆角方形（外扩 3px，圆角 +3） */
+  #root .avatar-ring::after {
+    border-radius: 10px !important;
+  }
+
+  /* 大尺寸头像（资料页 / 设置页）按比例给圆角，避免 84px 还只有 7px */
+  #root .avatar[style*="width: 84px"],
+  #root .avatar[style*="width: 72px"],
+  #root .avatar[style*="width: 64px"] {
+    border-radius: 16px !important;
+  }
+
+  #root .avatar[style*="width: 84px"] > img,
+  #root .avatar[style*="width: 72px"] > img,
+  #root .avatar[style*="width: 64px"] > img {
+    border-radius: 16px !important;
+  }
+
+  #root .avatar[style*="width: 84px"].avatar-ring::after,
+  #root .avatar[style*="width: 72px"].avatar-ring::after,
+  #root .avatar[style*="width: 64px"].avatar-ring::after {
+    border-radius: 19px !important;
+  }
+}
+
+/* ============================================================
+   12. 手机 / iPad：头像统一成和桌面一致的圆角方形
+       （前面第 11 节只写了 ≥920px；这里补全所有视口）
+   ============================================================ */
+
+/* 容器：18% ≈ 桌面 40px 头像的 7px 圆角 */
+:root .avatar {
+  border-radius: 18% !important;
+}
+
+/* 照片：严格跟随容器圆角，不再出现「方框 + 圆照片」 */
+:root .avatar > img {
+  border-radius: inherit !important;
+  object-fit: cover !important;
+}
+
+/* 情侣 / 关系描边：从圆形改成平行于头像轮廓的圆角方形 */
+:root .avatar-ring::after {
+  border-radius: 22% !important;
+}
+
+/* AI 助手 / 文件传输助手：三个端的圆角比例也统一 */
+:root .ai-user-avatar,
+:root .assistant-avatar {
+  border-radius: 18% !important;
+}
+
+/* 头像大图预览窗口里的头像保持独立样式，不受列表方形影响 */
+:root .avatar-preview .avatar {
+  border-radius: 18% !important;
+}

@@ -1,0 +1,158 @@
+/* ============================================================
+   effects.css · 互动特效设计系统 2.0（共享 token + 通用动效）
+   ------------------------------------------------------------
+   用户方向（2026-11-30）：全部互动特效重新设计——更有趣、更精致、
+   纯色、苹果感、不土。设计契约见 design-proposal/effects-v2/DESIGN.md。
+   本文件只放【共享】token 与通用 keyframes；各特效族在自己的 CSS 里
+   引用 var(--fx-*) 并保持语义 class 不变。
+   必须最后加载（main.tsx 末尾，festival.css 之后）。
+   ============================================================ */
+
+:root {
+  /* —— 时长阶 —— */
+  --fx-micro: 140ms; /* 按压 / 微反馈 */
+  --fx-fast: 220ms; /* 小元素入场 */
+  --fx-med: 320ms; /* 标准组件动效 */
+  --fx-slow: 480ms; /* 重点入场 / 落定 */
+  --fx-grand: 900ms; /* 庆祝型（可叠层） */
+
+  /* —— 统一缓动（苹果感弹簧 + 标准 + 退场）—— */
+  --fx-spring: cubic-bezier(0.32, 1.26, 0.42, 1); /* 轻微过冲（≤8%） */
+  --fx-spring-soft: cubic-bezier(0.24, 1.12, 0.36, 1);
+  --fx-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --fx-exit: cubic-bezier(0.4, 0, 1, 1);
+
+  /* —— 纯色强调色板（单个特效 ≤2 色相 + 白/黑）—— */
+  --fx-pink: #ff375f;
+  --fx-gold: #ffcc00;
+  --fx-cyan: #64d2ff;
+  --fx-blue: #0a84ff;
+  --fx-violet: #bf5af2;
+  --fx-mint: #30d158;
+}
+
+/* ------------------------------------------------------------------
+   通用 keyframes（各家族引用；animation-timing-function 走 token）
+   ------------------------------------------------------------------ */
+
+/* 弹簧弹出：轻微过冲后落定。 */
+@keyframes fx-pop-spring {
+  0% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  62% {
+    opacity: 1;
+    transform: scale(1.045);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* 上浮淡入：柔和入场。 */
+@keyframes fx-rise-fade {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 挤压拉伸 pop：横向先挤后弹（表情 / 贴纸发送）。 */
+@keyframes fx-squash-pop {
+  0% {
+    transform: scale(0.6, 1.18);
+  }
+  45% {
+    transform: scale(1.1, 0.9);
+  }
+  72% {
+    transform: scale(0.97, 1.02);
+  }
+  100% {
+    transform: scale(1, 1);
+  }
+}
+
+/* 柔光一闪：高光扫过即散。 */
+@keyframes fx-soft-flash {
+  0% {
+    opacity: 0;
+  }
+  28% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* 星火升散：点缀粒子上升 + 淡出（配合各族的粒子层使用）。 */
+@keyframes fx-spark-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(4px) scale(0.4);
+  }
+  22% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-26px) scale(1);
+  }
+}
+
+/* 待机呼吸：轻微浮动（宠物 / 悬浮物循环用）。 */
+@keyframes fx-breathe {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+/* 开心摆动：收到消息的小反应。 */
+@keyframes fx-happy-wiggle {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-4deg);
+  }
+  55% {
+    transform: rotate(4deg);
+  }
+  80% {
+    transform: rotate(-2deg);
+  }
+}
+
+/* 对角慢扫光：气泡流光（软边渐变 + 前端星光由各族 ::after 补）。 */
+@keyframes fx-sheen-sweep {
+  0% {
+    transform: translateX(-160%) rotate(24deg);
+  }
+  60%,
+  100% {
+    transform: translateX(220%) rotate(24deg);
+  }
+}
+
+/*
+ * 降级说明：不做全局 !important 覆盖（会破坏既有特性各自的 reduced-motion 行为）。
+ * 每个特效族在自己的 CSS 里对循环 / 位移动效补 prefers-reduced-motion: reduce
+ * 与 html[data-perf="low"] 的降级规则，标准写法：
+ *
+ *   @media (prefers-reduced-motion: reduce) {
+ *     .xxx { animation: none; }
+ *   }
+ *   html[data-perf="low"] .xxx { animation: none; }
+ */

@@ -1,0 +1,222 @@
+/* ============================================================
+   motion-final.css · 八个别动效的最终参数
+   在 apple.css / polish.css 之后加载：
+   保留用户要的 8 个交互（流光描边、镜像高光、弹簧回弹、码表、
+   共享元素、流体面板、橡皮筋抽屉、交错入场），只把幅度和时长
+   收到 Apple 式的克制范围，不做无限闪烁或夸张弹跳。
+   ============================================================ */
+
+/* 6. 流光描边：一圈很慢的旋转光弧 + 低强度呼吸光韵 */
+.glow-module {
+  animation: glow-spin 14s linear infinite;
+}
+
+.glow-module::after {
+  animation: glow-breathe 8s ease-in-out infinite;
+  opacity: 0.36;
+}
+
+/* 1. 倾斜光影：保留跟随手指的镜像高光，但压低亮度 */
+.tilt-surface,
+.moments-view .moments-hero.tilt-surface {
+  transform: perspective(1100px) rotateX(var(--tilt-rx, 0deg))
+    rotateY(var(--tilt-ry, 0deg));
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tilt-surface.is-tilting {
+  transition-duration: 0.1s;
+  transition-timing-function: linear;
+}
+
+.tilt-glare,
+.moments-hero .tilt-glare {
+  display: block;
+}
+
+.tilt-surface.is-hovered .tilt-glare,
+.tilt-surface.is-tilting .tilt-glare {
+  opacity: calc(var(--glare-o, 0.5) * 0.62);
+}
+
+/* 7. 交错入场：保留 1px 的物理过冲，不整体弹跳 */
+@keyframes motion-stagger-spring {
+  0% {
+    opacity: 0;
+    transform: translateY(11px) scale(0.99);
+  }
+  68% {
+    opacity: 1;
+    transform: translateY(-1.2px) scale(1.001);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.conversation-list .conversation,
+.moments-feed .moment-card,
+.moments-view .moments-feed .moment-card,
+.nearby-list .nearby-person {
+  animation: motion-stagger-spring 0.46s cubic-bezier(0.22, 1.12, 0.36, 1) backwards;
+}
+
+.conversation-list .conversation:nth-child(2),
+.moments-feed .moment-card:nth-child(2),
+.nearby-list .nearby-person:nth-child(2) {
+  animation-delay: 30ms;
+}
+
+.conversation-list .conversation:nth-child(3),
+.moments-feed .moment-card:nth-child(3),
+.nearby-list .nearby-person:nth-child(3) {
+  animation-delay: 60ms;
+}
+
+.conversation-list .conversation:nth-child(4),
+.moments-feed .moment-card:nth-child(4),
+.nearby-list .nearby-person:nth-child(4) {
+  animation-delay: 90ms;
+}
+
+.conversation-list .conversation:nth-child(5),
+.moments-feed .moment-card:nth-child(5),
+.nearby-list .nearby-person:nth-child(5) {
+  animation-delay: 120ms;
+}
+
+.conversation-list .conversation:nth-child(6),
+.moments-feed .moment-card:nth-child(6),
+.nearby-list .nearby-person:nth-child(6) {
+  animation-delay: 150ms;
+}
+
+.conversation-list .conversation:nth-child(7),
+.moments-feed .moment-card:nth-child(7),
+.nearby-list .nearby-person:nth-child(7) {
+  animation-delay: 180ms;
+}
+
+.conversation-list .conversation:nth-child(8),
+.moments-feed .moment-card:nth-child(8),
+.nearby-list .nearby-person:nth-child(8) {
+  animation-delay: 210ms;
+}
+
+.conversation-list .conversation:nth-child(n + 9),
+.moments-feed .moment-card:nth-child(n + 9),
+.nearby-list .nearby-person:nth-child(n + 9) {
+  animation-delay: 240ms;
+}
+
+/* 4. 码表：滚动到位即可，保留机械感的长尾 */
+.rolling-strip {
+  transition: transform 0.72s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 8. 按压：0.96 微缩 + 松手轻微超调 */
+.primary-btn,
+.ghost-btn,
+.danger-btn,
+.icon-btn,
+.send-btn,
+.moments-publish,
+.moments-hero-write,
+.discover-link,
+.conversation,
+.theme-swatch,
+.nearby-action,
+.nearby-radius-chip,
+.mood-entry,
+.me-button,
+.demo-account,
+.search-box,
+.photo-lightbox-action {
+  transition:
+    transform 0.4s cubic-bezier(0.34, 1.5, 0.64, 1),
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease,
+    box-shadow 0.24s ease,
+    opacity 0.16s ease;
+}
+
+.primary-btn:active:not(:disabled),
+.ghost-btn:active:not(:disabled),
+.danger-btn:active:not(:disabled),
+.icon-btn:active:not(:disabled),
+.send-btn:active:not(:disabled),
+.moments-publish:active:not(:disabled),
+.moments-hero-write:active:not(:disabled),
+.discover-link:active:not(:disabled),
+.conversation:active:not(:disabled),
+.theme-swatch:active:not(:disabled),
+.nearby-action:active:not(:disabled),
+.nearby-radius-chip:active:not(:disabled),
+.mood-entry:active:not(:disabled),
+.me-button:active:not(:disabled),
+.demo-account:active:not(:disabled),
+.search-box:active:not(:disabled),
+.photo-lightbox-action:active:not(:disabled) {
+  transform: scale(0.96);
+  transition-duration: 0.08s;
+}
+
+/* 5. 底部抽屉回弹：保留可感知的弹簧，不拖泥带水 */
+@media (max-width: 720px) {
+  .modal-card,
+  .modal-card.md,
+  .modal-card.lg {
+    transition: transform 0.42s cubic-bezier(0.34, 1.45, 0.64, 1);
+  }
+}
+
+/* 朋友圈卡片在 Apple 布局里带了更高优先级的 animation:none，
+   这里用同等优先级把交错入场还给信息流。 */
+.moments-view .moments-feed .moment-card:nth-child(2) {
+  animation-delay: 30ms;
+}
+.moments-view .moments-feed .moment-card:nth-child(3) {
+  animation-delay: 60ms;
+}
+.moments-view .moments-feed .moment-card:nth-child(4) {
+  animation-delay: 90ms;
+}
+.moments-view .moments-feed .moment-card:nth-child(5) {
+  animation-delay: 120ms;
+}
+.moments-view .moments-feed .moment-card:nth-child(6) {
+  animation-delay: 150ms;
+}
+.moments-view .moments-feed .moment-card:nth-child(7) {
+  animation-delay: 180ms;
+}
+.moments-view .moments-feed .moment-card:nth-child(8) {
+  animation-delay: 210ms;
+}
+.moments-view .moments-feed .moment-card:nth-child(n + 9) {
+  animation-delay: 240ms;
+}
+
+/* 减少动态时彻底停用 */
+@media (prefers-reduced-motion: reduce) {
+  .glow-module,
+  .glow-module::after,
+  .conversation-list .conversation,
+  .moments-feed .moment-card,
+  .nearby-list .nearby-person {
+    animation: none !important;
+  }
+
+  .tilt-surface,
+  .rolling-strip,
+  .modal-card {
+    transition: none !important;
+  }
+
+  .tilt-glare,
+  .moments-hero .tilt-glare {
+    display: none !important;
+  }
+}

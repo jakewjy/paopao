@@ -1,0 +1,491 @@
+/* 2026-11-13 三端 UX 十条优化 · ux10-chat
+ * 只放本次新增/覆盖样式；加载顺序在 main.tsx 所有皮肤层之后，确保能覆盖固定像素规则。
+ * 颜色走语义 token（--ink/--muted/--surface/--line/--blue/--danger 等），深浅色与主题自动跟随。
+ */
+
+/* ============================================================================
+ * D-01 断网 / 重连提示条 + 消息状态（发送中 / 等待网络）
+ * ========================================================================== */
+
+/* 连接状态细条：chat-head 下方、消息区上方。连接正常时组件不渲染，不占高度。 */
+.chat-offline-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 16px;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: 0;
+  color: color-mix(in srgb, var(--danger, #c0392b) 84%, var(--ink));
+  background: color-mix(in srgb, var(--danger, #c0392b) 9%, var(--surface));
+  border-bottom: 1px solid
+    color-mix(in srgb, var(--danger, #c0392b) 20%, var(--line));
+  animation: ux10-offline-in 160ms ease-out;
+}
+
+.chat-offline-bar.reconnecting {
+  color: var(--blue);
+  background: color-mix(in srgb, var(--blue) 8%, var(--surface));
+  border-bottom-color: color-mix(in srgb, var(--blue) 20%, var(--line));
+}
+
+.chat-offline-bar .chat-offline-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+
+.chat-offline-bar.reconnecting .chat-offline-icon {
+  animation: ux10-spin 1.4s linear infinite;
+}
+
+.chat-offline-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@keyframes ux10-offline-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ux10-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* 自己消息下方的「发送中 / 等待网络」。
+ * 刻意不复用 .message-status：native.css 桌面 ≥920 的
+ * `.message-row.own .message-status:not(.read){display:none}` 会把它整行藏掉。
+ * 这里在桌面 / iPad / 手机都固定显示，圆点呼吸表示还在等 ack。 */
+.message-delivery {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-end;
+  margin: 3px 4px 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--muted-2);
+  letter-spacing: 0;
+}
+
+.message-delivery-dot {
+  width: 5px;
+  height: 5px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: currentColor;
+  animation: ux10-delivery-pulse 1.1s ease-in-out infinite;
+}
+
+.message-delivery.queued {
+  color: color-mix(in srgb, var(--blue) 70%, var(--muted-2));
+}
+
+.message-delivery.queued .message-delivery-dot {
+  animation: none;
+  background: var(--blue);
+}
+
+@keyframes ux10-delivery-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ============================================================================
+ * D-02 上翻历史新消息浮标「N 条新消息 ↓」
+ * 放在 .composer 里绝对定位到输入条正上方，不影响滚动容器高度，
+ * 不干扰 atBottom / 键盘 / 翻页的既有逻辑。
+ * ========================================================================== */
+
+.composer {
+  position: relative;
+}
+
+.new-messages-pill {
+  appearance: none;
+  position: absolute;
+  right: 2px;
+  bottom: calc(100% + 10px);
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 0 14px;
+  border: 1px solid color-mix(in srgb, var(--blue) 32%, var(--line));
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--blue);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(16, 24, 40, 0.16);
+  animation: ux10-pill-in 180ms cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+.new-messages-pill:hover {
+  background: color-mix(in srgb, var(--blue) 8%, var(--surface));
+}
+
+.new-messages-pill:active {
+  transform: scale(0.97);
+}
+
+.new-messages-pill:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+@keyframes ux10-pill-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ============================================================================
+ * L-02 桌面发图入口
+ * native.css（@media min-width:920px）把 `发送图片` 藏了；这里放回来。
+ * 只影响这一个按钮，`表情包` / `语音输入` 的桌面去留不在本条范围内。
+ * ========================================================================== */
+
+.composer > button[title="发送图片"] {
+  display: inline-flex;
+}
+
+/* ============================================================================
+ * M-02 / I-06 触控目标
+ * 按 device 识别层的 [data-device] 写，不再堆媒体查询：
+ *   - 手机：输入条只留 [表情][＋][输入框][发送]，4 个目标全部 44px、间距 ≥6；
+ *           聊天头按钮 ≥40、相邻间距 ≥4。
+ *   - iPad：输入条 / 发送 / 聊天头按钮 ≥40。
+ *   - 桌面（data-device="desktop"）不受影响，保持 30–33。
+ * ========================================================================== */
+
+/* --- 手机输入条 --- */
+html[data-device="phone"] .composer {
+  gap: 6px;
+}
+
+html[data-device="phone"] .composer .icon-btn.soft,
+html[data-device="phone"] .composer .send-btn {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  flex: 0 0 44px;
+  border-radius: 50%;
+}
+
+html[data-device="phone"] .composer .icon-btn.soft svg,
+html[data-device="phone"] .composer .send-btn svg {
+  width: 21px;
+  height: 21px;
+}
+
+/* 320 窄屏时 textarea 仍要有一行完整占位文字的宽度（预留一点余量，避免取整后 <120）。 */
+html[data-device="phone"] .composer textarea {
+  min-width: 124px;
+}
+
+/* 「＋」入口用和微信一致的圆形底色，和右边的发送键一眼区分。 */
+html[data-device="phone"] .composer .composer-plus {
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+html[data-device="phone"] .composer .composer-plus.active {
+  border-color: color-mix(in srgb, var(--blue) 45%, var(--line));
+  color: var(--blue);
+  background: color-mix(in srgb, var(--blue) 10%, var(--surface));
+}
+
+/* --- 手机 / iPad 聊天头：热区 ≥40、间距 ≥4 --- */
+html[data-device="phone"] .chat-actions,
+html[data-device="tablet"] .chat-actions {
+  gap: 4px;
+}
+
+html[data-device="phone"] .chat-actions .icon-btn,
+html[data-device="phone"] .chat-head > .icon-btn,
+html[data-device="tablet"] .chat-actions .icon-btn,
+html[data-device="tablet"] .chat-head > .icon-btn {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  border-radius: 10px;
+}
+
+/* 手机头部宽度有限：标题区允许收缩，避免被放大的按钮挤出横向滚动。 */
+html[data-device="phone"] .chat-head {
+  gap: 6px;
+}
+
+html[data-device="phone"] .chat-title {
+  min-width: 0;
+  overflow: hidden;
+}
+
+html[data-device="phone"] .chat-name {
+  min-width: 0;
+  overflow: hidden;
+}
+
+html[data-device="phone"] .chat-name > * {
+  flex-shrink: 0;
+}
+
+html[data-device="phone"] .chat-sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 头部按钮放大后标题区只剩不到一行：关系 / 置顶 / 免打扰小徽章和亲密度徽章
+   在这里会被裁成半截图标，反而比不显示更像故障。手机上隐藏它们：
+   - 关系状态在 chat-sub 里仍有「第 N 天」；
+   - 亲密度 / 送礼物入口就是右边的「送礼物」按钮（点开弹窗里有完整亲密度）；
+   - 置顶 / 免打扰在「⋯」菜单里都有开关。 */
+html[data-device="phone"] .chat-head .couple-chip,
+html[data-device="phone"] .chat-head .pin-chip,
+html[data-device="phone"] .chat-head .mute-chip {
+  display: none;
+}
+
+html[data-device="phone"] .chat-head .chat-intimacy-badge {
+  display: none;
+}
+
+/* iPad 聊天头的亲密度徽章：视觉上保持药丸形，但热区抬到 40 高（M-02/I-06
+   「顶栏按钮 ≥40」；这个徽章本身也是「点开送礼物」的按钮）。 */
+html[data-device="tablet"] .chat-intimacy-badge {
+  min-height: 40px;
+  padding: 4px 12px;
+  font-size: 12px;
+  border-radius: 999px;
+}
+
+/* --- iPad 输入条：和手机同一档触控下限 --- */
+html[data-device="tablet"] .composer .icon-btn,
+html[data-device="tablet"] .composer .send-btn {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  flex: 0 0 40px;
+}
+
+html[data-device="tablet"] .composer .icon-btn svg,
+html[data-device="tablet"] .composer .send-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+html[data-device="tablet"] .composer {
+  gap: 4px;
+}
+
+/* ============================================================================
+ * M-02 / M-05 底部 Action Sheet（输入条「＋」与聊天「⋯」共用）
+ * ========================================================================== */
+
+.chat-sheet-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: color-mix(in srgb, #101828 42%, transparent);
+  animation: ux10-sheet-fade 160ms ease-out;
+}
+
+.chat-sheet {
+  width: 100%;
+  max-width: 520px;
+  max-height: min(78vh, 760px);
+  overflow-y: auto;
+  padding: 6px 10px calc(10px + env(safe-area-inset-bottom));
+  border-radius: 20px 20px 0 0;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 -12px 40px rgba(16, 24, 40, 0.18);
+  outline: none;
+  animation: ux10-sheet-rise 220ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.chat-sheet-grab {
+  display: block;
+  width: 36px;
+  height: 4px;
+  margin: 2px auto 6px;
+  border-radius: 99px;
+  background: var(--line-strong);
+}
+
+.chat-sheet-head {
+  padding: 2px 6px 8px;
+  text-align: center;
+}
+
+.chat-sheet-head h2 {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.01em;
+}
+
+.chat-sheet-body {
+  display: grid;
+  gap: 8px;
+}
+
+.chat-sheet-section {
+  display: grid;
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.chat-sheet-section.danger-section {
+  border-color: color-mix(in srgb, var(--danger, #c0392b) 24%, var(--line));
+}
+
+.chat-sheet-item {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.chat-sheet-item + .chat-sheet-item {
+  border-top: 1px solid var(--hairline, var(--line));
+}
+
+.chat-sheet-item:hover {
+  background: var(--fill-1);
+}
+
+.chat-sheet-item:active {
+  background: var(--fill-2);
+}
+
+.chat-sheet-item:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.chat-sheet-item .chat-sheet-item-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  color: var(--muted);
+}
+
+.chat-sheet-item .chat-sheet-item-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-sheet-item.danger,
+.chat-sheet-item.danger .chat-sheet-item-icon {
+  color: var(--danger, #c0392b);
+}
+
+.chat-sheet-cancel {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 8px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chat-sheet-cancel:hover {
+  background: var(--fill-1);
+}
+
+@keyframes ux10-sheet-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ux10-sheet-rise {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* 手机键盘弹出时：输入条「＋」面板和「⋯」面板都跟随 safe-area。 */
+html[data-device="phone"] .new-messages-pill {
+  min-height: 36px;
+  font-size: 13px;
+}
+
+/* 减少动效：面板 / 浮标直接出现，不做位移和呼吸动画。 */
+@media (prefers-reduced-motion: reduce) {
+  .chat-sheet,
+  .chat-sheet-layer,
+  .new-messages-pill,
+  .chat-offline-bar,
+  .message-delivery-dot {
+    animation: none;
+  }
+}

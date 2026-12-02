@@ -1,0 +1,652 @@
+/* ============================================================
+   泡泡小程序 · 过马路 / 弹弓
+   两套 Canvas 小游戏共用外壳：工具栏、数据条、画布、方向键、关卡条。
+   颜色全部复用 theme.css 的 token，画布内部配色由组件自己绘制。
+   类名统一 rn- 前缀；按钮 ≥ 44px，画布 touch-action: none。
+   ============================================================ */
+
+.rn-game {
+  --rn-accent: var(--green, #34c759);
+  --rn-accent-2: var(--teal, #30b0c7);
+  --rn-deep: var(--ink, #1d1d1f);
+  width: 100%;
+  max-width: 560px;
+  min-width: 0;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  padding-bottom: env(safe-area-inset-bottom);
+  color: var(--ink);
+  font-family: var(--font);
+}
+
+.rn-game *,
+.rn-game *::before,
+.rn-game *::after {
+  box-sizing: border-box;
+}
+
+.rn-game button {
+  font-family: var(--font);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.rn-game button:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--rn-accent) 70%, transparent);
+  outline-offset: 2px;
+}
+
+/* ---------- 顶部工具栏 ---------- */
+
+.rn-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.rn-brand {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.rn-eyebrow {
+  font-size: 9.5px;
+  line-height: 1.2;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.rn-title {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.rn-bar-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.rn-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  max-width: 42vw;
+  padding: 0 10px;
+  border-radius: var(--r-pill, 999px);
+  background: var(--fill-1);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rn-btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--fill-1);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: background var(--dur-fast, 140ms) var(--ease, ease);
+}
+
+.rn-btn:not(.rn-primary):hover {
+  background: var(--fill-2);
+}
+
+.rn-btn:active {
+  transform: scale(0.975);
+}
+
+.rn-btn:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+
+/* ---------- 数据条 ---------- */
+
+.rn-hud {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  width: 100%;
+  min-width: 0;
+}
+
+.rn-stat {
+  display: grid;
+  align-content: center;
+  gap: 1px;
+  min-width: 0;
+  padding: 7px 11px 8px;
+  border-radius: 13px;
+  border: 1px solid transparent;
+  background: var(--fill-1);
+}
+
+.rn-stat small {
+  font-size: 9.5px;
+  line-height: 1.3;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rn-stat b {
+  display: flex;
+  align-items: baseline;
+  gap: 1px;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.rn-stat b em {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0;
+}
+
+/* ---------- 画布舞台 ---------- */
+
+.rn-stage {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid var(--line-strong);
+  background: #1d3c29;
+  box-shadow: var(--shadow-sm);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  isolation: isolate;
+}
+
+.rn-crossy-stage {
+  height: clamp(330px, 52vh, 520px);
+}
+
+.rn-sling-stage {
+  height: clamp(300px, 46vh, 460px);
+  background: #cdeef7;
+  cursor: grab;
+}
+
+.rn-sling-stage:active {
+  cursor: grabbing;
+}
+
+.rn-stage:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--rn-accent) 70%, transparent);
+  outline-offset: 2px;
+}
+
+.rn-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+/* ---------- 遮罩 / 结算卡 ---------- */
+
+.rn-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  background: rgba(14, 26, 20, 0.4);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+/* 弹弓的结算卡常驻 DOM（测试用），只有 rn-show 时才显示。 */
+.rn-result {
+  display: none;
+}
+
+.rn-result.rn-show {
+  display: grid;
+}
+
+.rn-card {
+  width: min(320px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  padding: 16px 16px 14px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: var(--material-thick, var(--surface));
+  box-shadow: var(--shadow-md);
+  color: var(--ink);
+  text-align: center;
+}
+
+.rn-card-emoji {
+  font-size: 26px;
+  line-height: 1;
+}
+
+.rn-card-title {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.rn-card-copy {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.rn-card-facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin: 1px 0;
+}
+
+.rn-card-facts span {
+  display: grid;
+  gap: 1px;
+  min-width: 48px;
+}
+
+.rn-card-facts small {
+  font-size: 9.5px;
+  line-height: 1.3;
+  color: var(--muted);
+}
+
+.rn-card-facts b {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.rn-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  margin-top: 2px;
+}
+
+.rn-card-actions .rn-btn {
+  flex: 1 1 118px;
+}
+
+.rn-card-tip {
+  font-size: 10px;
+  line-height: 1.4;
+  color: var(--muted-2);
+}
+
+.rn-primary {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 0;
+  border-radius: var(--r-pill, 999px);
+  background: linear-gradient(135deg, var(--rn-accent), var(--rn-accent-2));
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--rn-accent) 28%, transparent);
+  touch-action: manipulation;
+}
+
+.rn-primary:hover {
+  filter: brightness(1.05);
+}
+
+.rn-primary:active {
+  transform: scale(0.985);
+}
+
+/* ---------- 方向键（过马路） ---------- */
+
+.rn-pad {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 7px;
+  width: 100%;
+  min-width: 0;
+}
+
+.rn-pad-btn {
+  min-height: 56px;
+  min-width: 44px;
+  padding: 6px 4px;
+  display: grid;
+  place-items: center;
+  gap: 0;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--fill-1);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background var(--dur-fast, 140ms) var(--ease, ease);
+}
+
+.rn-pad-btn b {
+  font-size: 22px;
+  line-height: 1;
+  font-weight: 700;
+}
+
+.rn-pad-btn small {
+  margin-top: 2px;
+  font-size: 9.5px;
+  line-height: 1.2;
+  color: var(--muted);
+}
+
+.rn-pad-btn:hover {
+  background: var(--fill-2);
+}
+
+.rn-pad-btn:active {
+  transform: scale(0.97);
+}
+
+.rn-pad-main {
+  border-color: transparent;
+  background: linear-gradient(160deg, var(--rn-accent), var(--rn-accent-2));
+  color: #fff;
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--rn-accent) 26%, transparent);
+}
+
+.rn-pad-main small {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.rn-pad-main:hover {
+  background: linear-gradient(160deg, var(--rn-accent), var(--rn-accent-2));
+  filter: brightness(1.05);
+}
+
+.rn-pad-btn:disabled {
+  opacity: 0.42;
+  cursor: default;
+  transform: none;
+}
+
+/* ---------- 关卡条（弹弓） ---------- */
+
+.rn-levels {
+  display: flex;
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 0 4px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x;
+}
+
+.rn-levels::-webkit-scrollbar {
+  display: none;
+}
+
+.rn-level {
+  flex: 0 0 auto;
+  width: 46px;
+  min-width: 46px;
+  height: 46px;
+  min-height: 46px;
+  padding: 2px;
+  display: grid;
+  place-items: center;
+  gap: 0;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--fill-1);
+  color: var(--ink);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.rn-level b {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.rn-level small {
+  font-size: 8.5px;
+  line-height: 1.1;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.rn-level.rn-on {
+  border-color: var(--rn-accent);
+  background: color-mix(in srgb, var(--rn-accent) 16%, transparent);
+}
+
+.rn-level.rn-on small {
+  color: var(--ink-soft);
+}
+
+.rn-level.rn-locked {
+  opacity: 0.42;
+  cursor: default;
+}
+
+.rn-level:disabled {
+  opacity: 0.42;
+}
+
+/* ---------- 底部提示 ---------- */
+
+.rn-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.rn-tip > span:first-child {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: var(--fill-2);
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1;
+}
+
+/* ---------- 窄屏 / 短屏适配 ---------- */
+
+@media (max-width: 420px) {
+  .rn-game {
+    gap: 8px;
+  }
+
+  .rn-title {
+    font-size: 16px;
+  }
+
+  .rn-chip {
+    max-width: 34vw;
+    padding: 0 8px;
+  }
+
+  .rn-stat {
+    padding: 6px 9px 7px;
+  }
+
+  .rn-stat b {
+    font-size: 18px;
+  }
+
+  .rn-btn {
+    padding: 0 10px;
+  }
+
+  .rn-card {
+    padding: 14px 13px 12px;
+    border-radius: 16px;
+  }
+
+  .rn-card-title {
+    font-size: 16px;
+  }
+
+  .rn-pad-btn {
+    min-height: 52px;
+  }
+
+  .rn-tip {
+    font-size: 10.5px;
+  }
+}
+
+@media (max-width: 359px) {
+  .rn-hud {
+    gap: 5px;
+  }
+
+  .rn-stat {
+    padding: 6px 7px;
+  }
+
+  .rn-stat b {
+    font-size: 16px;
+  }
+
+  .rn-level {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+  }
+}
+
+@media (max-height: 700px) {
+  .rn-crossy-stage {
+    height: clamp(290px, 46vh, 420px);
+  }
+
+  .rn-sling-stage {
+    height: clamp(270px, 40vh, 380px);
+  }
+
+  .rn-pad-btn {
+    min-height: 50px;
+  }
+}
+
+@media (max-height: 640px) {
+  .rn-sling-stage {
+    height: clamp(260px, 38vh, 340px);
+  }
+
+  .rn-crossy-stage {
+    height: clamp(280px, 42vh, 380px);
+  }
+
+  .rn-card {
+    gap: 5px;
+    padding: 12px;
+  }
+
+  .rn-card-emoji {
+    font-size: 22px;
+  }
+}
+
+/* 横屏手机：舞台压矮一些，保证整页不用横向滚动。 */
+@media (orientation: landscape) and (max-height: 560px) {
+  .rn-crossy-stage {
+    height: 300px;
+  }
+
+  .rn-sling-stage {
+    height: 280px;
+  }
+
+  .rn-game {
+    max-width: 640px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rn-game *,
+  .rn-game *::before,
+  .rn-game *::after {
+    transition-duration: 1ms !important;
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

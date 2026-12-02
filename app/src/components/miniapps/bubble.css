@@ -1,0 +1,850 @@
+/* ============================================================
+   泡泡龙 · Bubble Shooter
+   Canvas 负责棋盘、泡泡高光、瞄准虚线和消除动画；
+   外框沿用小程序统一的 HUD / 按钮语言。所有类名以 bubble- 开头。
+   深浅主题各有一套画布配色，颜色从 .bubble-game 的自定义属性读取。
+   ============================================================ */
+
+.bubble-game {
+  --bubble-bg-top: #f8fcff;
+  --bubble-bg-bottom: #e4edff;
+  --bubble-glow: rgba(110, 167, 255, 0.22);
+  --bubble-grid: rgba(53, 91, 148, 0.09);
+  --bubble-ink: #24314d;
+  --bubble-line: rgba(49, 76, 123, 0.16);
+  --bubble-danger: rgba(232, 83, 105, 0.72);
+  --bubble-launcher: rgba(255, 255, 255, 0.78);
+  --bubble-launcher-rim: rgba(45, 75, 130, 0.24);
+  --bubble-trail: rgba(59, 109, 200, 0.72);
+  --bubble-shadow: rgba(36, 66, 120, 0.22);
+  --bubble-overlay-bg: rgba(238, 246, 255, 0.68);
+  --bubble-card-bg: rgba(255, 255, 255, 0.94);
+
+  width: 100%;
+  max-width: 480px;
+  min-width: 0;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--ink);
+  padding-bottom: calc(2px + env(safe-area-inset-bottom, 0px));
+}
+
+/* ---------- 工具条 ---------- */
+
+.bubble-game .bubble-toolbar {
+  margin-bottom: 0;
+  gap: 8px;
+}
+
+.bubble-brand {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.bubble-eyebrow {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: 0.18em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.bubble-title {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 680;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.bubble-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+.bubble-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 13px;
+  border: 1px solid transparent;
+  border-radius: var(--r-pill);
+  background: var(--fill-1);
+  color: var(--ink-soft);
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease),
+    opacity var(--dur-fast) var(--ease);
+}
+
+.bubble-action:hover:not(:disabled) {
+  background: var(--fill-2);
+}
+
+.bubble-action:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.bubble-action:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.bubble-action:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+/* ---------- 数据条 ---------- */
+
+.bubble-hud {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1.08fr)
+    minmax(0, 0.98fr)
+    minmax(0, 1.02fr)
+    minmax(0, 1.12fr);
+  gap: 7px;
+  min-width: 0;
+}
+
+.bubble-stat,
+.bubble-next-card {
+  min-width: 0;
+  padding: 6px 9px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: var(--fill-1);
+}
+
+.bubble-stat {
+  display: grid;
+  gap: 1px;
+}
+
+.bubble-stat small,
+.bubble-next-card small {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.bubble-stat b {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 680;
+  line-height: 1.16;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.bubble-stat-score b {
+  color: var(--blue);
+}
+
+.bubble-stat-meta b {
+  font-size: 15px;
+  letter-spacing: -0.02em;
+}
+
+.bubble-next-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  overflow: hidden;
+}
+
+.bubble-next-card small {
+  padding-right: 1px;
+}
+
+.bubble-next {
+  position: relative;
+  flex: 0 0 auto;
+  display: grid;
+  width: clamp(19px, 5.4vw, 28px);
+  aspect-ratio: 1;
+  place-items: center;
+}
+
+.bubble-next-dot {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 30% 26%,
+    #ffffff 0%,
+    #ffffff 5%,
+    var(--bubble-dot-light) 18%,
+    var(--bubble-dot) 56%,
+    var(--bubble-dot-dark) 100%
+  );
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.6),
+    0 2px 7px var(--bubble-dot-glow);
+  animation: bubble-bob 3.2s ease-in-out infinite;
+}
+
+/* ---------- 棋盘 ---------- */
+
+.bubble-stage {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 16 / 21;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--bubble-bg-bottom);
+  box-shadow:
+    0 18px 40px -24px var(--bubble-shadow),
+    inset 0 0 0 1px var(--bubble-line);
+  outline: none;
+  touch-action: none;
+  cursor: crosshair;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.bubble-stage:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+
+.bubble-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.bubble-combo {
+  position: absolute;
+  z-index: 2;
+  top: 12px;
+  right: 12px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(24, 32, 52, 0.64);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  box-shadow: 0 6px 18px rgba(10, 20, 50, 0.22);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+  animation: bubble-combo-in 0.32s var(--ease) both;
+}
+
+/* ---------- 开始 / 暂停 / 结算浮层 ---------- */
+
+.bubble-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: clamp(12px, 4%, 24px);
+  background:
+    radial-gradient(
+      circle at 50% 24%,
+      rgba(255, 255, 255, 0.2),
+      transparent 58%
+    ),
+    var(--bubble-overlay-bg);
+  -webkit-backdrop-filter: blur(9px) saturate(125%);
+  backdrop-filter: blur(9px) saturate(125%);
+  touch-action: manipulation;
+  cursor: default;
+  animation: bubble-fade-in 0.22s ease both;
+}
+
+.bubble-overlay-card {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: min(100%, 300px);
+  margin: auto;
+  padding: 18px 18px 16px;
+  border: 1px solid var(--bubble-line);
+  border-radius: 22px;
+  background: var(--bubble-card-bg);
+  box-shadow:
+    0 26px 60px -26px rgba(10, 20, 50, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  text-align: center;
+  animation: bubble-card-in 0.28s var(--ease) both;
+}
+
+.bubble-overlay-art {
+  position: relative;
+  width: 80px;
+  height: 48px;
+  margin-bottom: 2px;
+}
+
+.bubble-orb {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 31% 27%,
+    #ffffff 0%,
+    #ffffff 4%,
+    var(--bubble-orb-light) 18%,
+    var(--bubble-orb) 56%,
+    var(--bubble-orb-dark) 100%
+  );
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.6),
+    0 4px 12px var(--bubble-orb-glow);
+}
+
+.bubble-orb-1 {
+  --bubble-orb: #ff5d73;
+  --bubble-orb-light: #ffc9d1;
+  --bubble-orb-dark: #cf3049;
+  --bubble-orb-glow: rgba(255, 93, 115, 0.42);
+  top: 9px;
+  left: 0;
+  animation: bubble-bob 3.4s ease-in-out infinite;
+}
+
+.bubble-orb-2 {
+  --bubble-orb: #5b8cff;
+  --bubble-orb-light: #c8d8ff;
+  --bubble-orb-dark: #315fc4;
+  --bubble-orb-glow: rgba(91, 140, 255, 0.42);
+  top: 0;
+  left: 24px;
+  animation: bubble-bob 3s ease-in-out 0.35s infinite;
+}
+
+.bubble-orb-3 {
+  --bubble-orb: #42d17f;
+  --bubble-orb-light: #bff5d4;
+  --bubble-orb-dark: #199154;
+  --bubble-orb-glow: rgba(66, 209, 127, 0.4);
+  right: 0;
+  bottom: 0;
+  animation: bubble-bob 3.7s ease-in-out 0.7s infinite;
+}
+
+.bubble-overlay-paused .bubble-orb {
+  animation-play-state: paused;
+}
+
+.bubble-overlay-over .bubble-orb {
+  opacity: 0.78;
+  filter: grayscale(0.3);
+}
+
+.bubble-overlay-heading {
+  display: grid;
+  gap: 2px;
+}
+
+.bubble-overlay-heading small {
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: 0.18em;
+}
+
+.bubble-overlay-heading b {
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: -0.035em;
+}
+
+.bubble-overlay-copy {
+  max-width: 250px;
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.65;
+}
+
+.bubble-overlay-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+  margin-top: 2px;
+}
+
+.bubble-overlay-stats > span {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  padding: 7px 4px;
+  border-radius: 11px;
+  background: var(--fill-1);
+}
+
+.bubble-overlay-stats small {
+  color: var(--muted);
+  font-size: 9.5px;
+  line-height: 1.3;
+}
+
+.bubble-overlay-stats b {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 680;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.bubble-new-record {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ffd257, #ff9f2e);
+  color: #5a3000;
+  font-size: 10px;
+  font-weight: 750;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+  box-shadow: 0 4px 12px rgba(255, 159, 46, 0.35);
+  animation: bubble-badge-pop 0.5s var(--ease) both;
+}
+
+.bubble-overlay-best {
+  margin: 0;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+
+.bubble-overlay-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 3px;
+}
+
+.bubble-primary {
+  display: inline-flex;
+  flex: 1 1 150px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 46px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: linear-gradient(135deg, var(--blue), var(--accent-2));
+  color: #ffffff;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 8px 20px -10px rgba(37, 99, 235, 0.7);
+  transition:
+    transform var(--dur-fast) var(--ease),
+    filter var(--dur-fast) var(--ease);
+}
+
+.bubble-primary:hover {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+}
+
+.bubble-primary:active {
+  transform: scale(0.985);
+}
+
+.bubble-primary:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+
+/* ---------- 底部提示 ---------- */
+
+.bubble-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-width: 0;
+  padding: 0 3px;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
+.bubble-foot-info {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.bubble-foot-info b {
+  color: var(--ink-soft);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.bubble-hint {
+  min-width: 0;
+  color: var(--muted-2);
+}
+
+.bubble-hint-touch {
+  display: none;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .bubble-hint-desktop {
+    display: none;
+  }
+
+  .bubble-hint-touch {
+    display: inline;
+  }
+}
+
+/* ---------- 深色主题 ---------- */
+
+:root[data-appearance="dark"] .bubble-game {
+  --bubble-bg-top: #182338;
+  --bubble-bg-bottom: #0b1120;
+  --bubble-glow: rgba(80, 142, 255, 0.2);
+  --bubble-grid: rgba(188, 214, 255, 0.09);
+  --bubble-ink: #edf3ff;
+  --bubble-line: rgba(196, 219, 255, 0.16);
+  --bubble-danger: rgba(255, 122, 143, 0.82);
+  --bubble-launcher: rgba(255, 255, 255, 0.12);
+  --bubble-launcher-rim: rgba(198, 222, 255, 0.3);
+  --bubble-trail: rgba(166, 205, 255, 0.78);
+  --bubble-shadow: rgba(0, 0, 0, 0.55);
+  --bubble-overlay-bg: rgba(7, 12, 24, 0.6);
+  --bubble-card-bg: rgba(24, 32, 52, 0.94);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-appearance="light"]) .bubble-game {
+    --bubble-bg-top: #182338;
+    --bubble-bg-bottom: #0b1120;
+    --bubble-glow: rgba(80, 142, 255, 0.2);
+    --bubble-grid: rgba(188, 214, 255, 0.09);
+    --bubble-ink: #edf3ff;
+    --bubble-line: rgba(196, 219, 255, 0.16);
+    --bubble-danger: rgba(255, 122, 143, 0.82);
+    --bubble-launcher: rgba(255, 255, 255, 0.12);
+    --bubble-launcher-rim: rgba(198, 222, 255, 0.3);
+    --bubble-trail: rgba(166, 205, 255, 0.78);
+    --bubble-shadow: rgba(0, 0, 0, 0.55);
+    --bubble-overlay-bg: rgba(7, 12, 24, 0.6);
+    --bubble-card-bg: rgba(24, 32, 52, 0.94);
+  }
+}
+
+:root[data-appearance="dark"] .bubble-overlay-card {
+  box-shadow:
+    0 26px 60px -26px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-appearance="light"]) .bubble-overlay-card {
+    box-shadow:
+      0 26px 60px -26px rgba(0, 0, 0, 0.72),
+      inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  }
+}
+
+/* ---------- 响应式 ---------- */
+
+@media (max-width: 420px) {
+  .bubble-game {
+    gap: 8px;
+  }
+
+  .bubble-hud {
+    gap: 6px;
+  }
+
+  .bubble-stat {
+    padding: 6px 8px;
+  }
+
+  .bubble-next-card {
+    padding: 6px 7px;
+  }
+
+  .bubble-stat b {
+    font-size: 17px;
+  }
+
+  .bubble-stat-meta b {
+    font-size: 14px;
+  }
+
+  .bubble-overlay-card {
+    padding: 16px 14px 14px;
+  }
+}
+
+@media (max-width: 350px) {
+  .bubble-action {
+    padding: 0 10px;
+    font-size: 11px;
+  }
+
+  .bubble-stat b {
+    font-size: 15px;
+  }
+
+  .bubble-stat-meta b {
+    font-size: 13px;
+  }
+
+  .bubble-next-card small {
+    font-size: 8.5px;
+  }
+
+  .bubble-overlay-copy {
+    font-size: 11px;
+  }
+}
+
+/* 横屏短屏：棋盘在左，工具条 / 数据 / 提示在右，避免把发射器压到屏幕外。 */
+@media (orientation: landscape) and (max-height: 640px) {
+  .bubble-game {
+    display: grid;
+    grid-template-areas:
+      "stage toolbar"
+      "stage hud"
+      "stage foot";
+    grid-template-columns: auto minmax(188px, 230px);
+    grid-template-rows: auto auto 1fr;
+    align-items: start;
+    justify-content: center;
+    column-gap: 14px;
+    row-gap: 8px;
+    max-width: 760px;
+  }
+
+  .bubble-toolbar {
+    grid-area: toolbar;
+    flex-wrap: nowrap;
+    margin-bottom: 0;
+  }
+
+  .bubble-brand .bubble-eyebrow {
+    display: none;
+  }
+
+  .bubble-title {
+    font-size: 14px;
+  }
+
+  .bubble-toolbar-actions {
+    gap: 5px;
+  }
+
+  .bubble-action {
+    min-height: 44px;
+    padding: 0 10px;
+    font-size: 11px;
+  }
+
+  .bubble-hud {
+    grid-area: hud;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .bubble-next {
+    width: 22px;
+  }
+
+  .bubble-stage {
+    grid-area: stage;
+    width: auto;
+    height: clamp(210px, calc(100dvh - 148px), 460px);
+    aspect-ratio: 16 / 21;
+    justify-self: end;
+    align-self: start;
+    border-radius: 14px;
+  }
+
+  .bubble-foot {
+    grid-area: foot;
+    display: grid;
+    gap: 4px;
+    align-self: start;
+    padding: 0;
+    font-size: 9.5px;
+  }
+
+  .bubble-overlay {
+    align-items: flex-start;
+    padding: 10px;
+  }
+
+  .bubble-overlay-card {
+    gap: 6px;
+    width: 100%;
+    padding: 12px;
+  }
+
+  .bubble-overlay-art,
+  .bubble-overlay-copy {
+    display: none;
+  }
+
+  .bubble-overlay-heading b {
+    font-size: 17px;
+  }
+
+  .bubble-overlay-stats {
+    gap: 4px;
+  }
+
+  .bubble-overlay-stats b {
+    font-size: 14px;
+  }
+
+  .bubble-overlay-best {
+    font-size: 9.5px;
+  }
+
+  .bubble-primary {
+    min-height: 44px;
+    padding: 0 12px;
+    font-size: 12px;
+  }
+}
+
+/* ---------- 动效 ---------- */
+
+@keyframes bubble-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes bubble-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes bubble-combo-in {
+  from {
+    opacity: 0;
+    transform: scale(0.82) translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes bubble-badge-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  62% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes bubble-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bubble-overlay,
+  .bubble-overlay-card,
+  .bubble-combo,
+  .bubble-new-record,
+  .bubble-next-dot,
+  .bubble-orb {
+    animation: none;
+  }
+
+  .bubble-action,
+  .bubble-primary {
+    transition: none;
+  }
+}

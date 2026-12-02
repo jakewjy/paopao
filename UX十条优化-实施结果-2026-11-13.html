@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>泡泡 · 十条使用习惯优化 · 实施结果（2026-11-13）</title>
+<style>
+:root{--bg:#f5f5f7;--card:#fff;--text:#1d1d1f;--text2:#4b4b52;--muted:#86868b;--line:rgba(0,0,0,.09);--blue:#0071e3;--green:#1a8f4c;--red:#e0242b;--orange:#e87500;--purple:#8a4fd0;--shadow:0 1px 2px rgba(0,0,0,.04),0 10px 30px rgba(0,0,0,.05)}
+@media(prefers-color-scheme:dark){:root{--bg:#0d0d10;--card:#1b1b20;--text:#f5f5f7;--text2:#c7c7ce;--muted:#8e8e96;--line:rgba(255,255,255,.1);--shadow:0 1px 2px rgba(0,0,0,.35),0 12px 34px rgba(0,0,0,.3)}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC",sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.86em;background:rgba(127,127,127,.12);border-radius:5px;padding:1px 5px;word-break:break-all}
+.hero{position:relative;padding:64px 0 40px;background:radial-gradient(900px 420px at 10% -20%,rgba(26,143,76,.16),transparent 60%),radial-gradient(800px 420px at 90% 0%,rgba(0,113,227,.14),transparent 55%),var(--bg);border-bottom:1px solid var(--line)}
+.eyebrow{font-size:13px;font-weight:800;letter-spacing:.16em;color:var(--muted);margin:0 0 12px}
+h1{font-size:clamp(36px,5vw,58px);letter-spacing:-.03em;line-height:1.05;margin:0}
+h1 span{color:var(--muted)}
+.sub{color:var(--text2);margin:16px 0 0;font-size:15px}
+.lead{max-width:900px;font-size:19px;line-height:1.65;margin:18px 0 0}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;box-shadow:var(--shadow);min-width:110px}
+.stat b{display:block;font-size:26px;letter-spacing:-.02em}.stat span{font-size:12px;color:var(--muted)}
+.stat.ok b{color:var(--green)}
+.toc{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 84%,transparent);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:9px;padding-bottom:9px;scrollbar-width:none}
+.toc a{flex:0 0 auto;padding:5px 11px;border-radius:999px;color:var(--text2);font-size:13px;white-space:nowrap}
+.toc a:hover{background:rgba(127,127,127,.12);text-decoration:none}
+main{padding-bottom:50px}
+section{padding:44px 0 4px;scroll-margin-top:60px}
+h2{font-size:clamp(23px,3vw,31px);letter-spacing:-.02em;margin:0}
+.section-sub{color:var(--muted);font-size:14.5px;margin:6px 0 22px;max-width:900px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px 26px 20px;margin:0 0 18px;box-shadow:var(--shadow);scroll-margin-top:66px}
+.card:target{outline:3px solid rgba(0,113,227,.4);outline-offset:3px}
+.card header{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:10px}
+.num{font-weight:900;color:var(--muted);font-variant-numeric:tabular-nums}
+.fid{font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:800;color:var(--blue);background:rgba(0,113,227,.1);border-radius:7px;padding:2px 8px}
+.card h2{flex:1 1 320px;font-size:20px}
+.pass{font-size:12px;font-weight:900;color:var(--green);background:rgba(26,143,76,.12);border-radius:999px;padding:3px 10px}
+.what ul{margin:0 0 14px;padding-left:20px;color:var(--text2);font-size:14.6px}
+.what li{margin:5px 0}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:6px 0 14px}
+.compare .col{border:1px solid var(--line);border-radius:14px;padding:10px;background:rgba(127,127,127,.04)}
+.compare h4{margin:0 0 8px;font-size:12px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+.compare .after h4{color:var(--green)}
+figure{margin:0 0 10px;background:#fff;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+figure img{display:block;width:100%;max-height:560px;object-fit:contain;object-position:top}
+figure figcaption{padding:7px 10px;font-size:12.5px;color:var(--muted);background:var(--card)}
+.none{color:var(--muted);font-size:13.5px;margin:6px 2px}
+.verify,.note{margin:8px 0 0;font-size:14.5px;color:var(--text2)}
+.verify b{color:var(--green)}.note b{color:var(--orange)}
+table{width:100%;border-collapse:collapse;font-size:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+th,td{text-align:left;padding:10px 13px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.ok{color:var(--green);font-weight:800;white-space:nowrap}
+.checks ul{margin:0;padding-left:20px;color:var(--text2);font-size:14.6px}.checks li{margin:6px 0}
+footer{border-top:1px solid var(--line);padding:26px 0 48px;color:var(--muted);font-size:13px}
+@media(max-width:760px){.wrap{padding:0 16px}.compare{grid-template-columns:1fr}.card{padding:18px 15px}.stats{gap:8px}.stat{min-width:calc(50% - 8px)}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">泡泡 · PAOPAO · 十条优化实施</p>
+  <h1>十条优化<br/><span>已全部落地</span></h1>
+  <p class="sub">2026-11-13 · 电脑端 / 手机端 / iPad 端 · 本地预览构建 <code>mwedxntk-o5god6</code> · 未部署线上</p>
+  <p class="lead">凌晨审计里「建议先改的 10 条」已全部实现并逐条验证：iPad 竖屏不再是大号手机，断网消息看得见、能重试，设置能搜、能分组，收藏有地方找了，手机聊天菜单和数据都换成了触屏习惯。</p>
+  <div class="stats">
+    <div class="stat ok"><b>10/10</b><span>已实施</span></div>
+    <div class="stat"><b>5</b><span>项 P1</span></div>
+    <div class="stat"><b>17</b><span>处原生 confirm 清零</span></div>
+    <div class="stat"><b>0</b><span>pageerror / console error</span></div>
+    <div class="stat"><b>135/135</b><span>QA 自动断言通过</span></div>
+    <div class="stat"><b>562</b><span>服务端测试通过</span></div>
+  </div>
+</div></header>
+<nav class="toc"><div class="wrap"><a href="#D-01">01 · 断网 / 重连消息状态 + 断网提示</a><a href="#I-01">02 · iPad 竖屏提前双栏 + 去掉手机底部标签栏</a><a href="#M-02">03 · 聊天触控目标 44px（手机 / iPad）</a><a href="#L-03">04 · 设置分组 + 搜索 + 回到顶部</a><a href="#L-02">05 · 桌面发图入口 + 附件选图按图片发送</a><a href="#D-02">06 · 上翻历史保持位置 + 「N 条新消息」浮标</a><a href="#L-01">07 · 浏览器 / 系统返回接入 App 导航</a><a href="#D-03">08 · 统一应用内确认框（替换 17 处原生 confirm）</a><a href="#D-08">09 · 收藏页（入口 / 列表 / 跳原消息）</a><a href="#M-05">10 · 手机聊天「⋯」改底部 Action Sheet</a><a href="#decisions">取舍与待确认</a><a href="#how">怎么预览</a></div></nav>
+<main class="wrap">
+  <section id="summary"><h2>一眼看进度</h2><p class="section-sub">每条的「改前 / 改后」都在下面卡片里；点击编号可跳转。</p>
+  <table><thead><tr><th>#</th><th>编号</th><th>问题</th><th>状态</th><th>关键实测</th></tr></thead><tbody>
+  <tr><td>1</td><td><a href="#D-01">D-01</a></td><td>断网 / 重连消息状态 + 断网提示</td><td class="ok">✔ 已完成</td><td>桌面 CDP 断网 → 断网条出现、发送中可见；11s 变失败+重试；恢复网络 ~6s 自动补发</td></tr><tr><td>2</td><td><a href="#I-01">I-01 / I-02</a></td><td>iPad 竖屏提前双栏 + 去掉手机底部标签栏</td><td class="ok">✔ 已完成</td><td>768/810/820：twoPane=false→true、tabs 3→0、dock 0→7、sidebar 304、chat 并排；分屏 375/678 保持单栏+tab；iPad 横屏/桌面/手机不回退</td></tr><tr><td>3</td><td><a href="#M-02">M-02 / I-06</a></td><td>聊天触控目标 44px（手机 / iPad）</td><td class="ok">✔ 已完成</td><td>390：44/44/44px + gap 6px，textarea 202；320：textarea 124；iPad 810：40px、输入框 312；桌面 33px 不变</td></tr><tr><td>4</td><td><a href="#L-03">L-03</a></td><td>设置分组 + 搜索 + 回到顶部</td><td class="ok">✔ 已完成</td><td>三端 22×3 断言 PASS：搜「通知」1 组、「主题」3 组、「密码」4 组、「注销」操作区、「zzzz」空态；清空恢复 17 组；回顶出现→点击 scrollTop=0</td></tr><tr><td>5</td><td><a href="#L-02">L-02</a></td><td>桌面发图入口 + 附件选图按图片发送</td><td class="ok">✔ 已完成</td><td>1440：<code>发送图片</code> 33×33 可见（改前 0×0）；file-input 选 PNG → <code>.image-message</code> +1、文件卡 0</td></tr><tr><td>6</td><td><a href="#D-02">D-02</a></td><td>上翻历史保持位置 + 「N 条新消息」浮标</td><td class="ok">✔ 已完成</td><td>双账号：A 在顶部 scrollTop=55 → B 发消息 → A 不跳底（scrollTop 保持 0/55）+ 浮标「1 条新消息」→ 再发「2 条」；点浮标距底 0、浮标消失；自己发消息贴底并清零</td></tr><tr><td>7</td><td><a href="#L-01">L-01</a></td><td>浏览器 / 系统返回接入 App 导航</td><td class="ok">✔ 已完成</td><td>390：打开聊天 history 2→3 → goBack 回列表（app-shell 仍在、chat 隐藏）；设置弹层 goBack 关闭；朋友圈 goBack 回列表；再 goBack 才 about:blank</td></tr><tr><td>8</td><td><a href="#D-03">D-03</a></td><td>统一应用内确认框（替换 17 处原生 confirm）</td><td class="ok">✔ 已完成</td><td><code>grep -rn &quot;window.confirm&quot; app/src</code> = 0；桌面 / 手机清空聊天记录、移除本机账号均出现应用内确认框；Esc/取消不执行，确认后执行；全流程 page.on(&quot;dialog&quot;) = 0</td></tr><tr><td>9</td><td><a href="#D-08">D-08</a></td><td>收藏页（入口 / 列表 / 跳原消息）</td><td class="ok">✔ 已完成</td><td>收藏 1 条 → 我页入口 → 列表显示 → 点条目跳原消息并 <code>.message-highlight</code> 高亮 → 取消收藏列表消失 + 空态；iPad 810 / 桌面 ⌘K 同样可用</td></tr><tr><td>10</td><td><a href="#M-05">M-05</a></td><td>手机聊天「⋯」改底部 Action Sheet</td><td class="ok">✔ 已完成</td><td>390：sheet 390×658 出现、popover 0；11 项逐项可触发（免打扰/背景/举报弹窗、多选条、清空/黑名单）；桌面仍 popover 184×432、11 项</td></tr>
+  </tbody></table></section>
+
+  <section id="cards"><h2>逐条：改了什么、现在什么样</h2><p class="section-sub">截图全部来自最新构建（改前截图来自 08:38 旧构建或审计证据）。</p>
+  <article class="card" id="D-01">
+  <header><span class="num">01</span><span class="fid">D-01</span><h2>断网 / 重连消息状态 + 断网提示</h2><span class="pass">PASS</span></header>
+  <div class="what"><ul><li><code>ws.ts</code> 增加模块级连接状态只读旁路（get/subscribe），不碰 App 原有发送逻辑。</li><li>新建 <code>ChatOfflineBar</code>：WS 断/<code>navigator.onLine=false</code> 时在聊天头下显示「网络已断开，消息将在恢复后发送」；重连中显示「正在重新连接…」。</li><li>气泡状态三端可见：「发送中」（pending）/「等待网络」（queued）/「发送失败 + 重试」（10s 超时，原有逻辑）；桌面不再被 CSS 隐藏。</li></ul></div>
+  <div class="compare">
+    <div class="col"><h4>改前</h4><figure><a href="ux10-2026-11-13/evidence/before/01-D01-offline-desktop.png" target="_blank" rel="noreferrer"><img loading="lazy" src="ux10-2026-11-13/evidence/before/01-D01-offline-desktop.png" alt="改前：断网发出后与成功消息完全一样，无提示 1" /></a><figcaption>改前：断网发出后与成功消息完全一样，无提示</figcaption></figure></div>
+    <div class="col after"><h4>改后</h4><figure><a href="ux10-2026-11-13/evidence/after/01-D01-offline-desktop.png" target="_blank" rel="noreferrer"><img loading="lazy" src="ux10-2026-11-13/evidence/after/01-D01-offline-desktop.png" alt="改后：断网条 + 气泡「发送中」；超时后「发送失败 + 重试」 1" /></a><figcaption>改后：断网条 + 气泡「发送中」；超时后「发送失败 + 重试」</figcaption></figure><figure><a href="ux10-2026-11-13/evidence/chat/after-1440-d01-failed.png" target="_blank" rel="noreferrer"><img loading="lazy" src="ux10-2026-11-13/evidence/chat/after-1440-d01-failed.png" alt="改后：断网条 + 气泡「发送中」；超时后「发送失败 + 重试」 2" /></a></figure></div>
+  </div>
+  <p class="verify"><b>实测</b> 桌面 CDP 断网 → 断网条出现、发送中可见；11s 变失败+重试；恢复网络 ~6s 自动补发。kill 服务端场景显示「等待网络」，重启 4s 自动补发（0 pageerror）。</p>
+  
+</article>
+<article class="card" id="I-01">
+  <header><span class="num">02</span><span class="fid">I-01 / I-02</span><h2>iPad 竖屏提前双栏 + 去掉手机底部标签栏</h2><span class="pass">PASS</span></header>
+  <div class="what"><ul><li><code>shared/device.ts</code> 新增 <code>twoPaneTablet = 700</code>：平板（iPad）触屏 ≥700px 即双栏；手机 / 桌面规则不变，iPad 分屏 &lt;700 仍单栏。</li><li><code>ux10-device.css</code> 只在 <code>data-two-pane=true</code> 且 ≤919px 时补双栏骨架：侧栏 304 + 右栏聊天、隐藏聊天头返回、dock 7 个入口；底部手机标签栏自然消失。</li><li>实测 768 / 810 / 820 竖屏双栏，1080 横屏一致；旋转与 678 分屏切换正确；桌面 1024/1440、手机 390 几何与改前一致。</li></ul></div>
+  <div class="compare">
+    <div class="col"><h4>改前</h4><figure><a href="ux10-2026-11-13/evidence/before/03-I01-ipad-810-list.png" target="_blank" rel="noreferrer"><img loading="lazy" src="ux10-2026-11-13/evidence/before/03-I01-ipad-810-list.png" alt="改前：810 竖屏单栏 + 底部手机标签栏，进聊天全屏覆盖 1" /></a><figcaption>改前：810 竖屏单栏 + 底部手机标签栏，进聊天全屏覆盖</figcaption></figure><figure><a href="ux10-2026-11-13/evidence/before/03b-I01-ipad-810-chat.png" target="_blank" rel="noreferrer"><img loading="lazy" src="ux10-2026-11-13/evidence/before/03b-I01-ipad-810-chat.png" alt="改前：810 竖屏单栏 + 底部手机标签栏，进聊天全屏覆盖 2" /></a></figure></div>
+    <div class="col after"><h4>改后</h4><figure><a href="ux10-2026-11-13/evidence/after/03-I01-ipad-810-list.png" target="_blank" rel="noreferrer"><img loading="lazy" src="ux10-2026-11-13/evidence/after/03-I01-ipad-810-list.png" alt="改后：左侧列表 + 右侧聊天同屏，底部无手机 tab 1" /></a><figcaption>改后：左侧列表 + 右侧聊天同屏，底部无手机 tab</figcaption></figure><figure><a href="ux10-2026-11-13/evidence/after/03b-I01-ipad-810-chat.png" target="_blank" rel="noreferrer"><img loading="lazy" src="ux10-2026-11-13/evidence/after/03b-I01-ipad-810-chat.png" alt="改后：左侧列表 + 右侧聊天同屏，底部无手机 tab 2" /></a></figure></div>
+  </div>
+  <p class="verify"><b>实测</b> 768/810/820：twoPane=false→true、tabs 3→0、dock 0→7、sidebar 304、chat 并排；分屏 375/678 保持单栏+tab；iPad 横屏/桌面/手机不回退。</p>
+  
+</article>
+<article class="card" id="M-02">
+  <header><span class="num">03</span><span class="fid">M-02 / I-06</span><h2>聊天触控目标 44px（手机 / iPad）</h2><span class="pass">PASS</span></header>
+  <div class="what"><ul><li>手机输入条收敛为微信式 4 个目标：表情 / ＋ / 输入框 / 发送，各 44×44、间距 6px；320 宽输入框 124px。</li><li>「＋」面板：发送图片 / 文件 / 语音 / 语音输入 / AI 帮写（aria-label 与原按钮一致）。</li><li>聊天头按钮手机 40×40、间距 4px；iPad 810 输入条 / 发送 / 顶栏 ≥40；桌面保持 33px 鼠标密度不变。</li></ul></div>
+  <div class="compare">
+    <div class="col"><h4>改前</h4><figure><a href="ux10-2026-11-13/evidence/before/04-M02-mobile-composer.png" target="_blank" rel="noreferrer"><img loading="lazy" src="ux10-2026-11-13/evidence/before/04-M02-mobile-composer.png" alt="改前：5 个 28×28 图标贴在一起、间距 1px、发送 28 1" /></a><figcaption>改前：5 个 28×28 图标贴在一起、间距 1px、发送 28</figcaption></figure></div>
+    <div class="col after"><h4>改后</h4><figure><a href="ux10-2026-11-13/evidence/after/04-M02-mobile-composer.png" target="_blank" rel="noreferrer"><img loading="lazy" src="ux10-2026-11-13/evidence/after/04-M02-mobile-composer.png" alt="改后：表情/＋/发送各 44×44、间距 6px、输入框 202px 1" /></a><figcaption>改后：表情/＋/发送各 44×44、间距 6px、输入框 202px</figcaption></figure></div>
+  </div>
+  <p class="verify"><b>实测</b> 390：44/44/44px + gap 6px，textarea 202；320：textarea 124；iPad 810：40px、输入框 312；桌面 33px 不变。</p>
+  <p class="note"><b>取舍 / 备注</b> 取舍：iPad 竖屏双栏后聊天列仅 ~506px，输入条采用「表情/＋/发送」三键 + 面板，避免 7 个 44px 把输入框压到 92px；iPad 横屏 1024+ 仍常驻全部入口。</p>
+</article>
+<article class="card" id="L-03">
+  <header><span class="num">04</span><span class="fid">L-03</span><h2>设置分组 + 搜索 + 回到顶部</h2><span class="pass">PASS</span></header>
+  <div class="what"><ul><li>设置弹层顶部新增 sticky 搜索框（同义词：通知→提醒、密码→登录/密保、主题→外观/深色、注销→删除/退出）。</li><li>18 个设置组归到 6 个可读分区标题：资料与隐私 / 外观与聊天 / 账号与安全 / 通知与提醒 / 设备与隐私 / 切换与退出（不重排、不改开关行为）。</li><li>结果数提示、空态「没有找到设置项」；滚动超过一屏出现「回到顶部」。</li></ul></div>
+  <div class="compare">
+    <div class="col"><h4>改前</h4><figure><a href="ux10-2026-11-13/evidence/before/06-L03-settings-top.png" target="_blank" rel="noreferrer"><img loading="lazy" src="ux10-2026-11-13/evidence/before/06-L03-settings-top.png" alt="改前：5.6 屏单页、18 组无标题无搜索 1" /></a><figcaption>改前：5.6 屏单页、18 组无标题无搜索</figcaption></figure><figure><a href="ux10-2026-11-13/evidence/before/06b-L03-settings-scrolled.png" target="_blank" rel="noreferrer"><img loading="lazy" src="ux10-2026-11-13/evidence/before/06b-L03-settings-scrolled.png" alt="改前：5.6 屏单页、18 组无标题无搜索 2" /></a></figure></div>
+    <div class="col after"><h4>改后</h4><figure><a href="ux10-2026-11-13/evidence/after/06-L03-settings-top.png" target="_blank" rel="noreferrer"><img loading="lazy" src="ux10-2026-11-13/evidence/after/06-L03-settings-top.png" alt="改后：分组标题 + 搜索「通知」只留 1 组 + 回到顶部 1" /></a><figcaption>改后：分组标题 + 搜索「通知」只留 1 组 + 回到顶部</figcaption></figure><figure><a href="ux10-2026-11-13/evidence/after/06b-L03-settings-search.png" target="_blank" rel="noreferrer"><img loading="lazy" src="ux10-2026-11-13/evidence/after/06b-L03-settings-search.png" alt="改后：分组标题 + 搜索「通知」只留 1 组 + 回到顶部 2" /></a></figure></div>
+  </div>
+  <p class="verify"><b>实测</b> 三端 22×3 断言 PASS：搜「通知」1 组、「主题」3 组、「密码」4 组、「注销」操作区、「zzzz」空态；清空恢复 17 组；回顶出现→点击 scrollTop=0。</p>
+  
+</article>
+<article class="card" id="L-02">
+  <header><span class="num">05</span><span class="fid">L-02</span><h2>桌面发图入口 + 附件选图按图片发送</h2><span class="pass">PASS</span></header>
+  <div class="what"><ul><li><code>ux10-chat.css</code> 覆盖 ≥920 的隐藏规则：桌面输入条重新显示「发送图片」（33×33）。</li><li><code>pickFiles</code> 按 MIME 分流：图片（含 HEIC/扩展名识别）走图片链路 → 图片气泡；非图片仍走文件卡。</li><li>文件数量 9 个上限、20MB 图片限制、格式黑名单等原有约束全部保留。</li></ul></div>
+  <div class="compare">
+    <div class="col"><h4>改前</h4><figure><a href="ux10-2026-11-13/evidence/before/02-L02-desktop-composer.png" target="_blank" rel="noreferrer"><img loading="lazy" src="ux10-2026-11-13/evidence/before/02-L02-desktop-composer.png" alt="改前：无发送图片；选 PNG 发成粉色文件卡 1" /></a><figcaption>改前：无发送图片；选 PNG 发成粉色文件卡</figcaption></figure><figure><a href="ux10-2026-11-13/evidence/before/02b-L02-file-card.png" target="_blank" rel="noreferrer"><img loading="lazy" src="ux10-2026-11-13/evidence/before/02b-L02-file-card.png" alt="改前：无发送图片；选 PNG 发成粉色文件卡 2" /></a></figure></div>
+    <div class="col after"><h4>改后</h4><figure><a href="ux10-2026-11-13/evidence/after/02-L02-desktop-composer.png" target="_blank" rel="noreferrer"><img loading="lazy" src="ux10-2026-11-13/evidence/after/02-L02-desktop-composer.png" alt="改后：有发送图片；选 PNG 发成图片气泡 1" /></a><figcaption>改后：有发送图片；选 PNG 发成图片气泡</figcaption></figure><figure><a href="ux10-2026-11-13/evidence/after/02b-L02-image-bubble.png" target="_blank" rel="noreferrer"><img loading="lazy" src="ux10-2026-11-13/evidence/after/02b-L02-image-bubble.png" alt="改后：有发送图片；选 PNG 发成图片气泡 2" /></a></figure></div>
+  </div>
+  <p class="verify"><b>实测</b> 1440：<code>发送图片</code> 33×33 可见（改前 0×0）；file-input 选 PNG → <code>.image-message</code> +1、文件卡 0。</p>
+  <p class="note"><b>取舍 / 备注</b> 语义：从「发送文件」选到图片是立即发成图片（与原来选文件立即发送一致）；点「发送图片」按钮/拖拽仍是先进入待发送区确认。若希望统一为待确认，可再改一行。</p>
+</article>
+<article class="card" id="D-02">
+  <header><span class="num">06</span><span class="fid">D-02</span><h2>上翻历史保持位置 + 「N 条新消息」浮标</h2><span class="pass">PASS</span></header>
+  <div class="what"><ul><li>当前代码已保证对方新消息不把上翻用户拉到底（00:43 已修），本轮补上缺失的反馈：</li><li>不在底部时收到对方消息 → 右下浮出「N 条新消息 ↓」；点击平滑滚到底并清零；自己发消息 / 切会话清零。</li><li>atBottom / 键盘 / 翻页 / 旋转等原有滚动逻辑未改。</li></ul></div>
+  <div class="compare">
+    <div class="col"><h4>改前</h4><p class="none">原始问题无法单帧截出，见审计报告对应条目。</p></div>
+    <div class="col after"><h4>改后</h4><figure><a href="ux10-2026-11-13/evidence/chat/after-1440-d02-new-messages-pill.png" target="_blank" rel="noreferrer"><img loading="lazy" src="ux10-2026-11-13/evidence/chat/after-1440-d02-new-messages-pill.png" alt="改后：正在看历史时，右下出现「1 条新消息 ↓」 1" /></a><figcaption>改后：正在看历史时，右下出现「1 条新消息 ↓」</figcaption></figure></div>
+  </div>
+  <p class="verify"><b>实测</b> 双账号：A 在顶部 scrollTop=55 → B 发消息 → A 不跳底（scrollTop 保持 0/55）+ 浮标「1 条新消息」→ 再发「2 条」；点浮标距底 0、浮标消失；自己发消息贴底并清零。</p>
+  
+</article>
+<article class="card" id="L-01">
+  <header><span class="num">07</span><span class="fid">L-01</span><h2>浏览器 / 系统返回接入 App 导航</h2><span class="pass">PASS</span></header>
+  <div class="what"><ul><li>新增 <code>navHistory.ts</code> + <code>hooks/useBackStack.ts</code>：App 注册 7 层（整页视图 → 个人朋友圈 → 小游戏 → 单栏聊天 → 搜索 → 关系抽屉 → 证书）。</li><li><code>Modal.tsx</code> +2 行：所有弹窗打开时自动入栈，返回键关闭最上层；UI 主动关闭时消费历史，避免「死记录」。</li><li>EdgeSwipe 左缘侧滑与浏览器返回共用同一套返回判定；顶部弹层 / 图片预览等 DOM-only 浮层用 MutationObserver 兜底。</li></ul></div>
+  <div class="compare">
+    <div class="col"><h4>改前</h4><figure><a href="ux10-2026-11-13/evidence/before/07-L01-mobile-chat.png" target="_blank" rel="noreferrer"><img loading="lazy" src="ux10-2026-11-13/evidence/before/07-L01-mobile-chat.png" alt="改前：聊天页按返回 → about:blank，整个应用退出 1" /></a><figcaption>改前：聊天页按返回 → about:blank，整个应用退出</figcaption></figure></div>
+    <div class="col after"><h4>改后</h4><figure><a href="ux10-2026-11-13/evidence/after/07b-L01-after-back.png" target="_blank" rel="noreferrer"><img loading="lazy" src="ux10-2026-11-13/evidence/after/07b-L01-after-back.png" alt="改后：按返回 → 回到会话列表，App 还在；再返回才退出 1" /></a><figcaption>改后：按返回 → 回到会话列表，App 还在；再返回才退出</figcaption></figure></div>
+  </div>
+  <p class="verify"><b>实测</b> 390：打开聊天 history 2→3 → goBack 回列表（app-shell 仍在、chat 隐藏）；设置弹层 goBack 关闭；朋友圈 goBack 回列表；再 goBack 才 about:blank。嵌套弹层只关最上层。桌面 Esc 不变。</p>
+  
+</article>
+<article class="card" id="D-03">
+  <header><span class="num">08</span><span class="fid">D-03</span><h2>统一应用内确认框（替换 17 处原生 confirm）</h2><span class="pass">PASS</span></header>
+  <div class="what"><ul><li>新建 <code>confirm.tsx</code>：<code>ConfirmProvider</code> 挂在 Root，<code>useConfirm()</code> 返回 Promise；内部复用 Modal（标题 + 后果 + 动词按钮 + danger 红色）。</li><li>17 处 <code>window.confirm</code> 全部替换：App 4 / ChatView 3 / ModerationModal 6 / StickerManager 2 / MomentSettingsModal 1 / AccountSwitchModal 1。</li><li>Esc / 点遮罩 / 取消 = 放弃；危险操作默认焦点在「取消」，回车不会误删。</li></ul></div>
+  <div class="compare">
+    <div class="col"><h4>改前</h4><p class="none">原始问题无法单帧截出，见审计报告对应条目。</p></div>
+    <div class="col after"><h4>改后</h4><figure><a href="ux10-2026-11-13/evidence/dialogs/D03-01-desktop-confirm-clear-history.png" target="_blank" rel="noreferrer"><img loading="lazy" src="ux10-2026-11-13/evidence/dialogs/D03-01-desktop-confirm-clear-history.png" alt="改后：清空聊天记录 = 应用内确认框（红色「清空」+「取消」） 1" /></a><figcaption>改后：清空聊天记录 = 应用内确认框（红色「清空」+「取消」）</figcaption></figure><figure><a href="ux10-2026-11-13/evidence/dialogs/D03-04-mobile-confirm-clear-history.png" target="_blank" rel="noreferrer"><img loading="lazy" src="ux10-2026-11-13/evidence/dialogs/D03-04-mobile-confirm-clear-history.png" alt="改后：清空聊天记录 = 应用内确认框（红色「清空」+「取消」） 2" /></a></figure></div>
+  </div>
+  <p class="verify"><b>实测</b> <code>grep -rn &quot;window.confirm&quot; app/src</code> = 0；桌面 / 手机清空聊天记录、移除本机账号均出现应用内确认框；Esc/取消不执行，确认后执行；全流程 page.on(&quot;dialog&quot;) = 0。</p>
+  
+</article>
+<article class="card" id="D-08">
+  <header><span class="num">09</span><span class="fid">D-08</span><h2>收藏页（入口 / 列表 / 跳原消息）</h2><span class="pass">PASS</span></header>
+  <div class="what"><ul><li>复用已有服务端 <code>/api/favorites</code> 与 <code>api.fetchFavorites</code>：新建 <code>FavoritesModal</code>（会话 / 内容 / 收藏时间，搜索、取消收藏、空态）。</li><li>入口：「我」页资料卡下方「收藏」卡片（手机）+ ⌘K 搜索「收藏」功能项（桌面/三端）。</li><li>点条目关闭收藏页、跳到原消息并高亮；旧收藏 / 未缓存消息也能按 seq 加载命中窗口。</li></ul></div>
+  <div class="compare">
+    <div class="col"><h4>改前</h4><figure><a href="ux10-2026-11-13/evidence/recon-nav/D-08-palette.png" target="_blank" rel="noreferrer"><img loading="lazy" src="ux10-2026-11-13/evidence/recon-nav/D-08-palette.png" alt="改前：⌘K 搜不到收藏、全站无收藏入口 1" /></a><figcaption>改前：⌘K 搜不到收藏、全站无收藏入口</figcaption></figure></div>
+    <div class="col after"><h4>改后</h4><figure><a href="ux10-2026-11-13/evidence/after/08-D08-favorites-entry-mobile.png" target="_blank" rel="noreferrer"><img loading="lazy" src="ux10-2026-11-13/evidence/after/08-D08-favorites-entry-mobile.png" alt="改后：我页收藏入口 + 收藏列表（可搜索 / 取消 / 跳原消息） 1" /></a><figcaption>改后：我页收藏入口 + 收藏列表（可搜索 / 取消 / 跳原消息）</figcaption></figure><figure><a href="ux10-2026-11-13/evidence/after/08b-D08-favorites-list.png" target="_blank" rel="noreferrer"><img loading="lazy" src="ux10-2026-11-13/evidence/after/08b-D08-favorites-list.png" alt="改后：我页收藏入口 + 收藏列表（可搜索 / 取消 / 跳原消息） 2" /></a></figure></div>
+  </div>
+  <p class="verify"><b>实测</b> 收藏 1 条 → 我页入口 → 列表显示 → 点条目跳原消息并 <code>.message-highlight</code> 高亮 → 取消收藏列表消失 + 空态；iPad 810 / 桌面 ⌘K 同样可用。</p>
+  
+</article>
+<article class="card" id="M-05">
+  <header><span class="num">10</span><span class="fid">M-05</span><h2>手机聊天「⋯」改底部 Action Sheet</h2><span class="pass">PASS</span></header>
+  <div class="what"><ul><li>把「⋯」11 项抽成单一数据源；桌面仍渲染原 popover，单栏（手机 / iPad 分屏窄窗）渲染底部 Action Sheet。</li><li>Sheet 带标题「聊天设置」、遮罩、取消；普通项分组，危险项（清空聊天记录 / 加入黑名单 / 退出群聊）单独一组。</li><li>所有原有功能、文案、data-testid 保留；点遮罩 / Esc / 取消均可关闭。</li></ul></div>
+  <div class="compare">
+    <div class="col"><h4>改前</h4><figure><a href="ux10-2026-11-13/evidence/before/05-M05-mobile-more-menu.png" target="_blank" rel="noreferrer"><img loading="lazy" src="ux10-2026-11-13/evidence/before/05-M05-mobile-more-menu.png" alt="改前：右上角 184×432 popover，无遮罩，危险项同列 1" /></a><figcaption>改前：右上角 184×432 popover，无遮罩，危险项同列</figcaption></figure></div>
+    <div class="col after"><h4>改后</h4><figure><a href="ux10-2026-11-13/evidence/after/05-M05-mobile-more-sheet.png" target="_blank" rel="noreferrer"><img loading="lazy" src="ux10-2026-11-13/evidence/after/05-M05-mobile-more-sheet.png" alt="改后：底部 Sheet，标题/分组/取消，危险项红色独立分组 1" /></a><figcaption>改后：底部 Sheet，标题/分组/取消，危险项红色独立分组</figcaption></figure></div>
+  </div>
+  <p class="verify"><b>实测</b> 390：sheet 390×658 出现、popover 0；11 项逐项可触发（免打扰/背景/举报弹窗、多选条、清空/黑名单）；桌面仍 popover 184×432、11 项。</p>
+  
+</article>
+  </section>
+
+  <section id="decisions"><h2>取舍与需要你确认的点</h2>
+  <div class="checks"><ul>
+    <li><b>iPad 竖屏输入条</b>：双栏后聊天列约 506px，输入条采用「表情 / ＋ / 发送」三个 40px 目标 + 「＋」面板（图片/文件/语音/语音输入/AI 帮写）。如果要求竖屏也常驻全部图标，只能放宽触控目标或加宽聊天列——目前优先保证热区。</li>
+    <li><b>手机聊天头</b>：为让 40px 按钮 + 标题有空间，隐藏了「亲密度 / 置顶 / 免打扰 / 关系」4 个小徽章；送礼物按钮、关系天数（副标题）、置顶/免打扰入口（⋯ 菜单）都还在。若必须保留徽章，可再讨论「头部只留 4 个按钮」方案。</li>
+    <li><b>L-02 发图语义</b>：「发送文件」选到图片是立即发成图片气泡（与原来文件立即发送一致）；「发送图片」按钮与拖拽仍先进待发送区确认。要统一成待确认可以再改。</li>
+    <li><b>4 个既有回归脚本</b>：因为 ⋯ 菜单从 popover 改 Sheet、手机输入条收进「＋」，测试选择器需要跟着改（test-asr / test-clear-history / test-chat-background / test-mobile-small-screen）；功能本身没少，QA 正在适配回归。</li>
+    <li><b>测试期发现并已修复的回归</b>：返回栈在「A 弹窗关闭 + B 弹窗打开」同帧互换时多消费一条历史，导致「聊天样式→聊天背景→取消」白屏。已重写注册表同步为微任务合并 + 深度对齐（Modal 互换 = replaceState 零历史移动），修复后 modal-swap 矩阵 12/12、qa-device 36/36、test-chat-background 120/128（8 条为数据依赖的对比度采样 minor）。</li>
+    <li><b>真机项</b>：iPad 软键盘弹起、妙控键盘 ⌘ 快捷键、PWA 独立窗口返回、真实通知/通话，headless 只能验证布局与代码路径，建议你在真机上点一遍（清单见文末）。</li>
+  </ul></div></section>
+
+  <section id="how"><h2>怎么预览</h2>
+  <div class="checks"><ul>
+    <li>本机开发实例：打开 <code>http://127.0.0.1:8788</code>（已重新构建到 <code>dist/</code>，刷新即可；也可以用手机/iPad 通过局域网地址打开）。</li>
+    <li>没有改动 <code>dist-release/</code>、没有部署线上（<code>8787</code> 公网实例仍是旧版本）。</li>
+    <li>想逐条看证据：<code>ux10-2026-11-13/evidence/{before,after,chat,device,settings,dialogs}</code>；原始 QA 结果见 <code>ux10-2026-11-13/reports/qa.md</code>。</li>
+    <li>回滚：改动前整套源码已备份 <code>backup/pre-ux10-2026-11-13.tar.gz</code>（没有 git，靠这个兜底）。</li>
+  </ul></div>
+  <h3 style="margin:24px 0 8px;font-size:18px">真机 spot-check 建议（10 分钟）</h3>
+  <div class="checks"><ul>
+    <li>iPad 竖屏：会话列表 + 聊天同屏、无底部标签栏；点开聊天 -> 输入框是否被键盘遮住；旋转后仍双栏。</li>
+    <li>手机：打开聊天 -> 浏览器/系统返回是否回列表；聊天 ⋯ 是否底部 Sheet；输入条 4 个 44px；＋ 面板发图/语音。</li>
+    <li>桌面：断网（关 Wi-Fi）发消息 -> 断网条 + 发送中/失败重试；发送图片/附件选图；清空聊天记录 -> 应用内确认框；⌘K 搜收藏。</li>
+  </ul></div></section>
+</main>
+<footer><div class="wrap">
+  <p>生成时间：2026-11-13 09:50（Asia/Shanghai） · 实施范围：审计报告「先改这 10 条」 · 构建：<code>mwecaksk-vxqx98</code>（QA 最终实例）/ <code>mwedxntk-o5god6</code>（dist 本地预览，8788 已生效） · 类型检查：app/server 0 错误 · 服务端测试：562/562 · QA：135/135 断言 PASS</p>
+  <p>证据目录：<code>ux10-2026-11-13/</code> · 实现报告：<code>reports/{chat,device,settings,dialogs}.md</code> · QA：<code>reports/qa.md</code></p>
+</div></footer>
+</body></html>

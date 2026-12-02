@@ -1,0 +1,891 @@
+/* ============================================================
+   聊天背景面板 ChatBackgroundModal
+   ------------------------------------------------------------
+   沿用 apple.css 的 Modal 骨架（.xl 的宽度来自 chatStyle.css），
+   内容改成两栏：
+     左：作用范围分段 + 实时预览 + 当前背景 + 「把这套背景用到所有聊天」
+     右：跟随主题 + 8 张预置壁纸 + 从相册选择（4:3 卡片网格）
+   缩略图 / 预览的壁纸画法由 chatBackground.css 负责（wallpaper-engine）：
+     `.cb-wall[data-chatbg]`、`.cb-wall-theme`、`.cb-wall-image`、
+     `.cb-preview[data-chatbg]` + `.cb-preview-bubble.other/.own`。
+   本文件只管几何 / 排版 / 交互态；深色壁纸下的气泡底色与字色由
+   chatBackground.css 用 --cb-pv-* 变量覆盖，这里写的是浅色默认值。
+   ============================================================ */
+
+/* ---------------- 两栏布局 ---------------- */
+
+.cb-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 336px) minmax(0, 1fr);
+  gap: 22px;
+  /* 右栏拉满与左栏同高，底部的说明卡贴着面板底部，避免右侧下方空一大块。 */
+  align-items: stretch;
+}
+
+.cb-side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  align-self: start;
+  position: sticky;
+  top: 0;
+}
+
+.cb-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  height: 100%;
+}
+
+.cb-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* 让右栏内容撑满整列：卡片在上、说明贴底（与左栏的按钮行对齐） */
+.cb-controls > .cb-group {
+  height: 100%;
+}
+
+.cb-group h3 {
+  margin: 0;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--muted-2);
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.cb-group h3 small {
+  font-size: 9.5px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  color: var(--muted-3, var(--muted-2));
+}
+
+/* ---------------- 作用范围分段 ---------------- */
+
+.cb-scope {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 10px;
+  background: var(--fill-1);
+}
+
+.cb-scope-item {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: default;
+  transition:
+    background var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
+}
+
+.cb-scope-item:hover {
+  color: var(--ink-soft);
+}
+
+.cb-scope-item.is-on {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.08),
+    0 0 0 0.5px var(--line);
+}
+
+/* ---------------- 实时预览 ---------------- */
+
+.cb-side-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 1px 2px 0;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--muted-2);
+}
+
+.cb-live {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.cb-preview {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 320px;
+  min-width: 0;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  overflow: hidden;
+  background-color: var(--surface);
+  background-image: var(--theme-wall, none);
+  background-size: cover;
+  background-position: center;
+  box-shadow: var(--shadow-xs);
+  isolation: isolate;
+
+  /* 预览自有配色：浅色壁纸 / 主题 / 图片用「白玻璃 + 深字」，
+     任何壁纸上都有足够对比度；深色预置由下面的 [data-chatbg] 规则切深玻璃。
+     气泡的底色 + 字色写成 --cb-pv-* 变量，chatBackground.css 可以在
+     `.cb-preview[data-chatbg=…]` 上覆盖，避免两边抢选择器。 */
+  --pv-ink: #1d1d1f;
+  --pv-ink-soft: rgba(29, 29, 31, 0.56);
+  --pv-glass: rgba(255, 255, 255, 0.66);
+  --pv-field: rgba(255, 255, 255, 0.82);
+  --pv-line: rgba(0, 0, 0, 0.08);
+}
+
+/* 毛玻璃皮肤：聊天的背景是玻璃墙，预览也用同一套墙，别糊成一块白 */
+:root[data-skin="glass"] .cb-preview:not([data-chatbg]) {
+  background-color: transparent;
+  background-image: var(--g-wall, none);
+}
+
+/* 固定深色壁纸：预览的头部 / 输入条跟着换成深玻璃 + 浅字 */
+.cb-preview[data-chatbg="dusk"],
+.cb-preview[data-chatbg="night"],
+.cb-preview[data-chatbg="aurora"] {
+  --pv-ink: #f5f5f7;
+  --pv-ink-soft: rgba(235, 235, 245, 0.6);
+  --pv-glass: rgba(24, 25, 28, 0.44);
+  --pv-field: rgba(255, 255, 255, 0.12);
+  --pv-line: rgba(255, 255, 255, 0.12);
+}
+
+/* 深色外观（手动深色或跟随系统深色）：预览整体也用深玻璃 + 浅字，
+   和真实聊天区一致。固定深色壁纸在浅色外观下仍走上面那组深色值。 */
+:root[data-appearance="dark"] .cb-preview {
+  --pv-ink: #f5f5f7;
+  --pv-ink-soft: rgba(235, 235, 245, 0.6);
+  --pv-glass: rgba(28, 28, 32, 0.46);
+  --pv-field: rgba(255, 255, 255, 0.12);
+  --pv-line: rgba(255, 255, 255, 0.12);
+  /* 对方气泡也跟真实聊天的深色气泡一致（自己的气泡保持蓝色） */
+  --cb-pv-other-bg: rgba(38, 38, 42, 0.9);
+  --cb-pv-other-ink: #f2f2f7;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-appearance="light"]) .cb-preview {
+    --pv-ink: #f5f5f7;
+    --pv-ink-soft: rgba(235, 235, 245, 0.6);
+    --pv-glass: rgba(28, 28, 32, 0.46);
+    --pv-field: rgba(255, 255, 255, 0.12);
+    --pv-line: rgba(255, 255, 255, 0.12);
+    --cb-pv-other-bg: rgba(38, 38, 42, 0.9);
+    --cb-pv-other-ink: #f2f2f7;
+  }
+}
+
+/* 预览里的模拟聊天头 */
+.cb-pv-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 11px;
+  background: var(--pv-glass);
+  border-bottom: 1px solid var(--pv-line);
+  color: var(--pv-ink);
+  -webkit-backdrop-filter: blur(14px) saturate(120%);
+  backdrop-filter: blur(14px) saturate(120%);
+}
+
+.cb-pv-avatar {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--pv-ink);
+  background: color-mix(in srgb, var(--pv-ink) 13%, transparent);
+  box-shadow: inset 0 0 0 1px var(--pv-line);
+}
+
+.cb-pv-name {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--pv-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cb-pv-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 10px 12px 12px;
+  overflow: hidden;
+}
+
+/* 日期 pill：证明深色壁纸上的日期也看得清 */
+.cb-preview-day {
+  align-self: center;
+  margin: 0 0 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--pv-line);
+  background: var(--pv-glass);
+  color: var(--pv-ink);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.cb-pv-row {
+  display: flex;
+  min-width: 0;
+}
+
+.cb-pv-row.own {
+  justify-content: flex-end;
+}
+
+.cb-preview-bubble {
+  max-width: 82%;
+  padding: 6px 9px;
+  border-radius: 12px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  letter-spacing: 0.005em;
+  text-align: left;
+  overflow-wrap: anywhere;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.07),
+    0 0 0 1px rgba(0, 0, 0, 0.03);
+}
+
+.cb-preview-bubble.other {
+  background: var(--cb-pv-other-bg, rgba(255, 255, 255, 0.94));
+  color: var(--cb-pv-other-ink, #1d1d1f);
+  border-bottom-left-radius: 5px;
+}
+
+.cb-preview-bubble.own {
+  background: var(--cb-pv-own-bg, #2563eb);
+  color: var(--cb-pv-own-ink, #ffffff);
+  border-bottom-right-radius: 5px;
+}
+
+.cb-preview-meta {
+  display: inline-block;
+  margin-left: 5px;
+  font-size: 8.5px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  opacity: 0.66;
+  transform: translateY(-0.5px);
+}
+
+/* 预览里的模拟输入条 */
+.cb-pv-composer {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 10px 9px;
+  background: var(--pv-glass);
+  border-top: 1px solid var(--pv-line);
+  -webkit-backdrop-filter: blur(14px) saturate(120%);
+  backdrop-filter: blur(14px) saturate(120%);
+}
+
+.cb-pv-field {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: var(--pv-field);
+  border: 1px solid var(--pv-line);
+  color: var(--pv-ink-soft);
+  font-size: 9.5px;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cb-pv-send {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: #2563eb;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
+}
+
+/* ---------------- 当前值 / 一键应用 ---------------- */
+
+.cb-current {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  padding: 1px 2px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.cb-current-kicker {
+  flex: 0 0 auto;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--muted-2);
+}
+
+.cb-current-value {
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cb-current-extra {
+  margin-left: auto;
+  flex: 0 0 auto;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--fill-1);
+  font-size: 9.5px;
+  color: var(--muted-2);
+  white-space: nowrap;
+}
+
+.cb-apply {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px dashed color-mix(in srgb, var(--accent) 38%, var(--line));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 5%, transparent);
+  color: var(--accent);
+  font-family: var(--font);
+  font-size: 11.5px;
+  font-weight: 550;
+  letter-spacing: 0.01em;
+  cursor: default;
+  transition:
+    background var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
+}
+
+.cb-apply:hover {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 58%, var(--line));
+}
+
+.cb-apply:active {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.cb-apply svg {
+  flex: 0 0 auto;
+}
+
+.cb-apply span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------------- 背景卡片网格 ---------------- */
+
+.cb-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.cb-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+  min-width: 0;
+  padding: 4px 4px 6px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--surface);
+  color: var(--muted);
+  font-family: var(--font);
+  text-align: center;
+  cursor: default;
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
+}
+
+.cb-card:hover:not(:disabled) {
+  border-color: var(--line-strong);
+}
+
+.cb-card.is-on {
+  border-color: color-mix(in srgb, var(--accent) 62%, transparent);
+  background: color-mix(in srgb, var(--accent) 6%, var(--surface));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.cb-card:disabled {
+  opacity: 0.72;
+}
+
+.cb-card:focus-visible,
+.cb-scope-item:focus-visible,
+.cb-apply:focus-visible,
+.cb-foot button:focus-visible,
+.bs-bg-open:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 72%, transparent);
+  outline-offset: 2px;
+}
+
+/* 缩略图容器：4:3、圆角、裁切。壁纸本身由 chatBackground.css 画。 */
+.cb-card .cb-wall {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 9px;
+  overflow: hidden;
+  background-size: cover;
+  background-position: center;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.07);
+  color: var(--muted-2);
+}
+
+.cb-card-label {
+  min-width: 0;
+  padding: 0 1px;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cb-card.is-on .cb-card-label {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* 深色预置的小标签（放缩略图左上角，手机上没有 hover 也一眼能看出来） */
+.cb-card-tag {
+  position: absolute;
+  top: 9px;
+  left: 9px;
+  padding: 2.5px 4.5px;
+  border-radius: 4.5px;
+  background: rgba(0, 0, 0, 0.34);
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 7.5px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+}
+
+/* 选中态：右上角打勾 */
+.cb-check {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: var(--accent);
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.32),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.28);
+  pointer-events: none;
+}
+
+.cb-card-upload .cb-wall {
+  background-color: var(--fill-1);
+}
+
+.cb-card-upload .cb-wall svg {
+  color: var(--muted-2);
+}
+
+/* 上传处理中：盖一层磨砂 + 转圈 */
+.cb-upload-busy {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--surface) 52%, transparent);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+
+.cb-upload-busy::after {
+  content: "";
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--ink) 20%, transparent);
+  border-top-color: var(--accent);
+  animation: cb-spin 720ms linear infinite;
+}
+
+@keyframes cb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* 网格下方的情景说明 */
+.cb-hint {
+  margin: 0;
+  padding: 9px 11px;
+  border-radius: 11px;
+  background: var(--fill-1);
+  font-size: 10.5px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+/* 右栏底部：作用范围说明紧跟卡片，聊天页入口提示贴底（两栏高度自然对齐） */
+.cb-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1 1 auto;
+}
+
+/* 右栏底部说明卡：告诉用户聊天页里也有入口 */
+.cb-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: auto;
+  padding: 10px 11px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+.cb-tip p {
+  margin: 0;
+  font-size: 10.5px;
+  line-height: 1.55;
+}
+
+.cb-tip-icon {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  background: var(--fill-2);
+  color: var(--muted-2);
+}
+
+/* ---------------- 底栏 ---------------- */
+
+.cb-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.cb-foot-hint {
+  margin-right: auto;
+  margin-left: 4px;
+  font-size: 10.5px;
+  color: var(--muted-2);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cb-foot .primary-btn,
+.cb-foot .ghost-btn {
+  min-height: 32px;
+  padding: 0 14px;
+  font-size: 12.5px;
+  border-radius: var(--r-sm);
+  flex: 0 0 auto;
+}
+
+.cb-foot-reset {
+  color: var(--muted-2);
+  border-color: transparent;
+  background: transparent;
+}
+
+.cb-foot-done {
+  min-width: 76px;
+}
+
+/* ============================================================
+   ChatStyleModal 里的「聊天背景」入口行（HTML 在 ChatStyleModal.tsx）
+   .bs-bg-open / .bs-bg-open-thumb / .bs-bg-open-text
+   ============================================================ */
+
+.bs-bg-open {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 8px 10px 8px 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font);
+  text-align: left;
+  cursor: default;
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
+}
+
+.bs-bg-open:hover {
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-xs);
+}
+
+.bs-bg-open:active {
+  background: var(--fill-1);
+}
+
+.bs-bg-open-thumb {
+  width: 46px;
+  height: 46px;
+  flex: 0 0 auto;
+  border-radius: 9px;
+  aspect-ratio: auto;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+.bs-bg-open-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.bs-bg-open-text b {
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bs-bg-open-text small {
+  font-size: 10.5px;
+  line-height: 1.35;
+  color: var(--muted-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bs-bg-open > svg {
+  flex: 0 0 auto;
+  color: var(--muted-2);
+}
+
+.bs-bg-open:hover > svg {
+  color: var(--muted);
+}
+
+/* ---------------- 窄屏：单列（xl 面板在 980 以下会变窄，卡片挤不下 5 列） ---------------- */
+
+@media (max-width: 979px) {
+  .cb-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .cb-side {
+    position: static;
+  }
+
+  .cb-preview {
+    height: 236px;
+  }
+}
+
+/* ---------------- 手机：底部抽屉单列 + 3 列卡片 ---------------- */
+
+@media (max-width: 520px) {
+  /* 手机头部：标题区右侧留出关闭按钮的空间，副标题不再贴到按钮下面。
+     同时组件里把副标题换成一行短文案（见 ChatBackgroundModal.tsx）。 */
+  .modal-card:has([data-testid="chat-background-modal"]) .modal-head > div {
+    padding-right: 56px;
+  }
+
+  .cb-layout {
+    gap: 14px;
+  }
+
+  .cb-side {
+    gap: 9px;
+  }
+
+  .cb-preview {
+    height: 238px;
+    border-radius: 14px;
+  }
+
+  .cb-pv-head {
+    padding: 8px 10px;
+  }
+
+  .cb-pv-body {
+    padding: 8px 10px 10px;
+    gap: 5px;
+  }
+
+  .cb-pv-composer {
+    padding: 7px 9px 8px;
+  }
+
+  .cb-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .cb-card-label {
+    font-size: 11px;
+  }
+
+  .cb-hint {
+    font-size: 10px;
+  }
+
+  .cb-foot {
+    gap: 6px;
+  }
+
+  .cb-foot-hint {
+    display: none;
+  }
+
+  .cb-foot .primary-btn,
+  .cb-foot .ghost-btn {
+    padding: 0 12px;
+    font-size: 12px;
+  }
+
+  .cb-foot-reset {
+    margin-right: auto;
+    padding: 0 8px 0 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cb-upload-busy::after {
+    animation-duration: 2.4s;
+  }
+}
+
+
+/* ============================================================
+   设置 → 主题：最高优先级的「聊天背景」入口行
+   ============================================================ */
+
+.settings-chat-background-settings-row {
+  align-items: center;
+}
+
+.settings-chatbg-thumb {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  border-radius: 10px;
+  background-size: cover;
+  background-position: center;
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.08),
+    0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+@media (max-width: 919px) {
+  .settings-chatbg-thumb {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+  }
+}

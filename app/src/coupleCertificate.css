@@ -1,0 +1,540 @@
+/* ============================================================
+   coupleCertificate.css · 情侣证书 / 恋爱天数卡
+   ------------------------------------------------------------
+   三块内容，互不影响：
+   1. 关系面板入口卡（.cert-entry-card，RelationshipPanel 里）
+   2. 绑定成功页入口卡（.onboarding-certificate-card，OnboardingInvite 里）
+   3. 证书弹层（.cert-overlay / .cert-dialog / canvas 预览 / 底部操作）
+
+   颜色全部走 theme.css 的语义 token（--surface / --ink / --muted / --line /
+   --fill-*），深色、毛玻璃、8 套主题自动适配；只有证书强调色是运行时行内
+   --cert-accent / --cert-accent-2（来自关系主题）。
+   加载位置见 main.tsx：排在主题 / 设备 / 收口层之后，所以这里不需要 !important。
+   ============================================================ */
+
+/* ============================================================
+   1. 关系面板入口卡
+   ------------------------------------------------------------
+   .panel-card / .panel-card-title / .panel-icon / .ghost-btn.full 都是
+   relationship.css 已有的类，这里只加「证书入口」自己的强调，不重写卡片基线。
+   ============================================================ */
+
+.cert-entry-card {
+  background:
+    radial-gradient(
+      circle at 12% 0%,
+      color-mix(in srgb, var(--couple, #d6355c) 9%, transparent) 0,
+      transparent 52%
+    ),
+    var(--surface, #ffffff);
+  border: 1px solid
+    color-mix(in srgb, var(--couple, #d6355c) 16%, var(--line, #e8e0d5));
+}
+
+.cert-entry-card .ghost-btn {
+  margin-top: 10px;
+  color: color-mix(in srgb, var(--couple, #d6355c) 78%, var(--ink, #1f2a44));
+  border-color: color-mix(in srgb, var(--couple, #d6355c) 24%, var(--line, #e8e0d5));
+  background: color-mix(in srgb, var(--surface, #ffffff) 86%, transparent);
+}
+
+.cert-entry-card .ghost-btn svg {
+  color: var(--couple, #d6355c);
+}
+
+.cert-entry-card .ghost-btn:hover {
+  background: color-mix(in srgb, var(--couple, #d6355c) 8%, var(--surface, #ffffff));
+  border-color: color-mix(in srgb, var(--couple, #d6355c) 38%, var(--line, #e8e0d5));
+}
+
+/* ============================================================
+   2. 绑定成功页入口卡
+   ------------------------------------------------------------
+   位置在「绑定奖励」之后、主 CTA 之前：淡玫瑰底 + 次级按钮，
+   有存在感但不能比「进入你们的空间」更抢眼。
+   ============================================================ */
+
+.onboarding-certificate-card {
+  margin-top: 12px;
+  background:
+    radial-gradient(
+      circle at 8% 0%,
+      color-mix(in srgb, var(--couple, #d6355c) 10%, transparent) 0,
+      transparent 56%
+    ),
+    var(--surface, #ffffff);
+  border-color: color-mix(in srgb, var(--couple, #d6355c) 16%, var(--line, #e8e0d5));
+}
+
+.onboarding-certificate-note {
+  margin: 0;
+  padding: 0 14px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--muted, #7c766f);
+}
+
+.onboarding-certificate-card .onboarding-btn {
+  width: calc(100% - 28px);
+  margin: 12px 14px 14px;
+  min-height: 44px;
+  border: 1px solid
+    color-mix(in srgb, var(--couple, #d6355c) 26%, var(--line, #e8e0d5));
+  background: color-mix(in srgb, var(--surface, #ffffff) 92%, transparent);
+  color: color-mix(in srgb, var(--couple, #d6355c) 74%, var(--ink, #1d1d1f));
+  font-size: 14px;
+}
+
+.onboarding-certificate-card .onboarding-btn svg {
+  color: var(--couple, #d6355c);
+}
+
+.onboarding-certificate-card .onboarding-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--couple, #d6355c) 8%, var(--surface, #ffffff));
+  border-color: color-mix(in srgb, var(--couple, #d6355c) 40%, var(--line, #e8e0d5));
+}
+
+@media (max-width: 560px) {
+  .onboarding-certificate-note {
+    padding: 0 12px;
+  }
+
+  .onboarding-certificate-card .onboarding-btn {
+    width: calc(100% - 24px);
+    margin: 10px 12px 12px;
+  }
+}
+
+/* ============================================================
+   3. 证书弹层
+   ============================================================ */
+
+.cert-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 98; /* 高于 onboarding（97），低于全局 toast（100） */
+  display: grid;
+  place-items: center;
+  padding: max(14px, env(safe-area-inset-top))
+    max(14px, env(safe-area-inset-right))
+    max(14px, env(safe-area-inset-bottom))
+    max(14px, env(safe-area-inset-left));
+  overflow-y: auto;
+  background: var(--material-overlay, rgba(24, 32, 50, 0.42));
+  -webkit-backdrop-filter: blur(10px) saturate(120%);
+  backdrop-filter: blur(10px) saturate(120%);
+  animation: cert-overlay-in 180ms var(--ease, cubic-bezier(0.32, 0.72, 0, 1));
+}
+
+@keyframes cert-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.cert-dialog {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(640px, 100%);
+  max-height: 92dvh;
+  padding: 18px 20px 16px;
+  overflow: hidden;
+  background: var(--surface, #ffffff);
+  border: 1px solid
+    color-mix(in srgb, var(--cert-accent, #d23662) 18%, var(--line, rgba(60, 60, 67, 0.12)));
+  border-radius: var(--r-2xl, 26px);
+  box-shadow: var(--shadow-lg, 0 30px 80px rgba(15, 23, 42, 0.3));
+  animation: cert-dialog-in 220ms var(--ease, cubic-bezier(0.32, 0.72, 0, 1));
+}
+
+@keyframes cert-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ---- 头部 ---- */
+
+.cert-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex: 0 0 auto;
+}
+
+.cert-head-copy {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.cert-head-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--cert-accent, #d23662) 12%, transparent);
+  color: var(--cert-accent, #d23662);
+}
+
+.cert-head-text {
+  min-width: 0;
+}
+
+.cert-head-text h2 {
+  margin: 0;
+  font-family: var(--serif, inherit);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--ink, #1d1d1f);
+}
+
+.cert-head-text p {
+  margin: 3px 0 0;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--muted-2, #8e8e93);
+}
+
+.cert-close {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--fill-1, rgba(120, 120, 128, 0.08));
+  color: var(--muted, #6e6e73);
+  transition:
+    background var(--dur-fast, 140ms) var(--ease, ease),
+    color var(--dur-fast, 140ms) var(--ease, ease);
+}
+
+.cert-close:hover {
+  background: var(--fill-2, rgba(120, 120, 128, 0.12));
+  color: var(--ink, #1d1d1f);
+}
+
+/* ---- tab ---- */
+
+.cert-tabs {
+  display: flex;
+  gap: 4px;
+  flex: 0 0 auto;
+  margin: 14px 0 12px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--fill-1, rgba(120, 120, 128, 0.08));
+}
+
+.cert-tab {
+  flex: 1 1 0;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted, #6e6e73);
+  white-space: nowrap;
+  transition:
+    background var(--dur-fast, 140ms) var(--ease, ease),
+    color var(--dur-fast, 140ms) var(--ease, ease),
+    box-shadow var(--dur-fast, 140ms) var(--ease, ease);
+}
+
+.cert-tab:hover {
+  color: var(--ink, #1d1d1f);
+}
+
+.cert-tab[data-active="true"] {
+  /* 选中态用「强调色 + 表面色」调和，深色下也是柔和玫瑰底，不会和弹层底色混成一片。 */
+  background: color-mix(
+    in srgb,
+    var(--cert-accent, #d23662) 13%,
+    var(--surface, #ffffff)
+  );
+  color: color-mix(in srgb, var(--cert-accent, #d23662) 72%, var(--ink, #1d1d1f));
+  font-weight: 600;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--cert-accent, #d23662) 22%, transparent),
+    var(--shadow-xs, 0 1px 2px rgba(16, 24, 40, 0.06));
+}
+
+/* ---- Canvas 预览 ---- */
+
+.cert-preview {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-height: 0;
+}
+
+.cert-canvas {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 46dvh; /* 移动端 */
+  border-radius: 10px;
+  filter: drop-shadow(0 14px 30px rgba(58, 42, 42, 0.18));
+}
+
+@media (min-width: 721px) {
+  .cert-canvas {
+    max-height: 52dvh; /* 桌面 */
+  }
+}
+
+.cert-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  font-size: 11.5px;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  color: var(--muted, #6e6e73);
+  font-variant-numeric: tabular-nums;
+}
+
+.cert-meta-dot {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--line-strong, rgba(60, 60, 67, 0.2));
+}
+
+.cert-retry {
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: var(--fill-1, rgba(120, 120, 128, 0.08));
+  color: var(--muted, #6e6e73);
+  font-size: 12.5px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.cert-retry:hover {
+  background: var(--fill-2, rgba(120, 120, 128, 0.12));
+}
+
+/* ---- 隐私说明 ---- */
+
+.cert-privacy {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  flex: 0 0 auto;
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--fill-1, rgba(120, 120, 128, 0.08));
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--muted, #6e6e73);
+}
+
+.cert-privacy svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+  color: color-mix(in srgb, var(--cert-accent, #d23662) 62%, var(--muted, #6e6e73));
+}
+
+/* ---- 底部操作 ---- */
+
+.cert-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  flex: 0 0 auto;
+  margin-top: 12px;
+}
+
+.cert-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 590;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  transition:
+    background var(--dur-fast, 140ms) var(--ease, ease),
+    border-color var(--dur-fast, 140ms) var(--ease, ease),
+    transform var(--dur-fast, 140ms) var(--ease, ease),
+    opacity var(--dur-fast, 140ms) linear;
+}
+
+.cert-btn:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.cert-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.cert-btn-ghost {
+  border: 1px solid var(--line, rgba(60, 60, 67, 0.12));
+  background: var(--fill-1, rgba(120, 120, 128, 0.08));
+  color: var(--ink, #1d1d1f);
+}
+
+.cert-btn-ghost:hover:not(:disabled) {
+  background: var(--fill-2, rgba(120, 120, 128, 0.12));
+}
+
+.cert-btn-primary {
+  border: 0;
+  background: linear-gradient(
+    135deg,
+    var(--cert-accent, #d23662),
+    var(--cert-accent-2, #ef6c93)
+  );
+  color: #fff;
+  box-shadow: 0 8px 20px
+    color-mix(in srgb, var(--cert-accent, #d23662) 26%, transparent);
+}
+
+.cert-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.04);
+}
+
+.cert-btn:focus-visible,
+.cert-close:focus-visible,
+.cert-tab:focus-visible,
+.cert-retry:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--cert-accent, #d23662) 62%, transparent);
+  outline-offset: 2px;
+}
+
+/* ---- 本地兜底 toast（App 传了 onNotice 时不渲染） ---- */
+
+.cert-notice {
+  position: absolute;
+  left: 50%;
+  bottom: 82px;
+  transform: translateX(-50%);
+  max-width: calc(100% - 40px);
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: rgba(28, 34, 48, 0.92);
+  color: #fff;
+  font-size: 12.5px;
+  line-height: 1.4;
+  text-align: center;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.28);
+  pointer-events: none;
+}
+
+/* ---- 深色 / 毛玻璃 / 小屏 / 减少动效 ---- */
+
+:root[data-resolved-appearance="dark"] .cert-canvas,
+:root[data-appearance="dark"] .cert-canvas {
+  filter: drop-shadow(0 14px 30px rgba(0, 0, 0, 0.5));
+}
+
+/* 毛玻璃皮肤：surface 是半透明的，给弹层补一层自己的磨砂，文字才不发灰。 */
+:root[data-skin="glass"] .cert-dialog {
+  background: var(--surface, rgba(255, 255, 255, 0.6));
+  -webkit-backdrop-filter: blur(30px) saturate(170%);
+  backdrop-filter: blur(30px) saturate(170%);
+  box-shadow:
+    var(--shadow-lg, 0 30px 80px rgba(15, 23, 42, 0.3)),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+@media (max-width: 560px) {
+  .cert-overlay {
+    padding: max(10px, env(safe-area-inset-top))
+      max(10px, env(safe-area-inset-right))
+      max(10px, env(safe-area-inset-bottom))
+      max(10px, env(safe-area-inset-left));
+  }
+
+  .cert-dialog {
+    padding: 14px 14px 12px;
+    border-radius: var(--r-xl, 20px);
+  }
+
+  .cert-head-text h2 {
+    font-size: 16px;
+  }
+
+  .cert-head-text p {
+    font-size: 11px;
+  }
+
+  .cert-head-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+  }
+
+  .cert-tabs {
+    margin: 12px 0 10px;
+  }
+
+  .cert-canvas {
+    border-radius: 8px;
+  }
+
+  .cert-actions {
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .cert-btn {
+    min-height: 42px;
+    padding: 0 10px;
+    font-size: 13.5px;
+    border-radius: 11px;
+  }
+}
+
+/* 极窄屏（≤340px）：两个按钮仍并排，缩字距而不是换行。 */
+@media (max-width: 340px) {
+  .cert-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cert-overlay,
+  .cert-dialog {
+    animation: none;
+  }
+
+  .cert-close,
+  .cert-tab,
+  .cert-btn,
+  .cert-retry {
+    transition: none;
+  }
+
+  .cert-btn:active:not(:disabled) {
+    transform: none;
+  }
+}

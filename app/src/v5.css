@@ -1,0 +1,1656 @@
+/* ============================================================
+   泡泡 · 2026-11-30 收口层（桌面 + 网页共用）
+   ------------------------------------------------------------
+   1. 默认主题只留纯白 / 纯黑 + 中性灰，不跟暖纸/渐变混；
+   2. 桌面 D 栏：单行纯图标，标签 hover 由 title 提供；
+   3. 刷新按钮：只转圈，不写说明；
+   4. 邀请卡 / 设置页的「少说教」由组件和各自 CSS 负责。
+   只作用于默认主题（:not([data-skin])），玻璃/纸感/极夜等皮肤保持原样。
+   加载顺序：main.tsx 最后（覆盖 dark.css / native.css / dock.css）。
+   ============================================================ */
+
+/* ---------- 1. 默认主题 token：更接近纯色 ---------- */
+
+:root:not([data-skin]) {
+  --rn-accent: #0071e3;
+  --rn-accent-ink: #005bb5;
+  --rn-bubble-in: #e9e9eb;
+  --rn-rail: #f5f5f7;
+  --rn-selected: rgba(0, 113, 227, 0.07);
+  --rn-rose: #d6336c;
+  --couple: #d6336c;
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]),
+:root[data-appearance="dark"]:not([data-skin]) {
+  --ink: #f5f5f7;
+  --ink-soft: #d1d1d6;
+  --muted: #98989d;
+  --muted-2: #8e8e93;
+  --paper: #000000;
+  --surface: #111113;
+  --surface-2: #0a0a0b;
+  --cream: #1c1c1e;
+  --line: rgba(255, 255, 255, 0.12);
+  --line-strong: rgba(255, 255, 255, 0.2);
+  --hairline: rgba(255, 255, 255, 0.09);
+  --rn-accent: #0a84ff;
+  --rn-accent-ink: #4aa3ff;
+  --rn-bubble-in: #26262a;
+  --rn-rail: #000000;
+  --rn-selected: rgba(10, 132, 255, 0.12);
+  --rn-rose: #ff375f;
+  --couple: #ff375f;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-appearance="light"]):not([data-skin]) {
+    --ink: #f5f5f7;
+    --ink-soft: #d1d1d6;
+    --muted: #98989d;
+    --muted-2: #8e8e93;
+    --paper: #000000;
+    --surface: #111113;
+    --surface-2: #0a0a0b;
+    --cream: #1c1c1e;
+    --line: rgba(255, 255, 255, 0.12);
+    --line-strong: rgba(255, 255, 255, 0.2);
+    --hairline: rgba(255, 255, 255, 0.09);
+    --rn-accent: #0a84ff;
+    --rn-accent-ink: #4aa3ff;
+    --rn-bubble-in: #26262a;
+    --rn-rail: #000000;
+    --rn-selected: rgba(10, 132, 255, 0.12);
+    --rn-rose: #ff375f;
+    --couple: #ff375f;
+  }
+}
+
+/* ---------- 2. 默认主题：纯白 / 纯黑表面 ----------
+   注意：这里的 .chat / .chat-head / .composer* 实色背景都必须带
+   `:not([data-chatbg])`。聊天背景面板把用户选的壁纸写在 .chat 上，
+   如果这里无条件上纯黑 / 纯白背景（尤其带 !important），用户选了背景也看不见。
+   2026-11-30「夜色选完还是黑的」就是这层把 chatBackground.css 盖掉了。 */
+
+:root:not([data-skin]) body,
+:root:not([data-skin]) #root,
+:root:not([data-skin]) .app-shell {
+  background: #ffffff;
+}
+
+:root:not([data-skin]) #root .chat:not([data-chatbg]),
+:root:not([data-skin]) #root .chat.empty-chat:not([data-chatbg]) {
+  background: #ffffff;
+  background-image: none;
+}
+
+:root:not([data-skin]) #root .sidebar {
+  background: #f5f5f7;
+  background-image: none;
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) body,
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root,
+:root[data-resolved-appearance="dark"]:not([data-skin]) .app-shell,
+:root[data-appearance="dark"]:not([data-skin]) body,
+:root[data-appearance="dark"]:not([data-skin]) #root,
+:root[data-appearance="dark"]:not([data-skin]) .app-shell {
+  background: #000000 !important;
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .chat:not([data-chatbg]),
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .chat.empty-chat:not([data-chatbg]),
+:root[data-appearance="dark"]:not([data-skin]) #root .chat:not([data-chatbg]),
+:root[data-appearance="dark"]:not([data-skin]) #root .chat.empty-chat:not([data-chatbg]) {
+  background: #000000 !important;
+  background-image: none !important;
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .sidebar,
+:root[data-appearance="dark"]:not([data-skin]) #root .sidebar {
+  background: #000000 !important;
+  background-image: none !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.06) !important;
+  box-shadow: none !important;
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .chat:not([data-chatbg]) .composer-wrap,
+:root[data-appearance="dark"]:not([data-skin]) #root .chat:not([data-chatbg]) .composer-wrap {
+  background: #000000 !important;
+  background-image: none !important;
+  border-color: rgba(255, 255, 255, 0.07) !important;
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .chat:not([data-chatbg]) .composer,
+:root[data-appearance="dark"]:not([data-skin]) #root .chat:not([data-chatbg]) .composer {
+  background: #111113 !important;
+  background-image: none !important;
+  border-color: rgba(255, 255, 255, 0.07) !important;
+}
+
+/* ---------- 3. 桌面 D 栏：单行纯图标 ---------- */
+
+@media (min-width: 920px) {
+  #root .sidebar-foot.sidebar-dock {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 2px !important;
+    padding: 6px 4px 8px !important;
+  }
+
+  #root .sidebar-dock > button {
+    flex: 1 1 0 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    height: 48px !important;
+    flex-direction: row !important;
+    gap: 0 !important;
+    border-radius: 10px !important;
+  }
+
+  #root .sidebar-dock .discover-label,
+  #root .sidebar-dock .me-meta {
+    display: none !important;
+  }
+
+  #root .sidebar-dock > button > .discover-icon,
+  #root .sidebar-dock > button > .dock-icon,
+  #root .sidebar-dock > button > .mood-entry-emoji,
+  #root .sidebar-dock > button > .friends-mood-entry-emoji {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 10px !important;
+  }
+
+  #root .sidebar-dock .me-button.dock-me .avatar {
+    width: 26px !important;
+    height: 26px !important;
+    border-radius: 50% !important;
+  }
+
+  #root .sidebar-dock > button.active {
+    background: var(--surface) !important;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06) !important;
+  }
+}
+
+/* ---------- 4. 刷新：只转圈，不写说明 ---------- */
+
+#root .chat-refresh-btn.is-refreshing svg {
+  animation: v5-spin 720ms linear infinite;
+}
+
+#root .chat-refresh-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+@keyframes v5-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* D 栏：单色图标 + 34px 白色/深灰选中底座，不再用彩色品类底座 */
+@media (min-width: 920px) {
+  #root .sidebar-dock > button {
+    position: relative;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  #root .sidebar-dock > button::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    transform: translate(-50%, -50%);
+    background: transparent;
+    transition: background 130ms ease;
+    pointer-events: none;
+  }
+
+  #root .sidebar-dock > button:hover::before {
+    background: var(--fill-1);
+  }
+
+  #root .sidebar-dock > button.active::before {
+    background: var(--surface);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  }
+
+  #root .sidebar-dock > button > .discover-icon,
+  #root .sidebar-dock > button > .dock-icon,
+  #root .sidebar-dock > button > .mood-entry-emoji,
+  #root .sidebar-dock > button > .friends-mood-entry-emoji {
+    position: relative;
+    z-index: 1;
+    background: transparent !important;
+    color: var(--muted-2) !important;
+    box-shadow: none !important;
+  }
+
+  #root .sidebar-dock > button.active > .discover-icon,
+  #root .sidebar-dock > button.active > .dock-icon {
+    color: var(--accent) !important;
+  }
+
+  #root .sidebar-dock > button.has-care > .dock-icon {
+    color: var(--accent) !important;
+  }
+}
+
+/* 默认主题：对方气泡改成 Apple Messages 的实色灰，不用暖白 + 描边 */
+:root:not([data-skin]):not([data-bskin]) #root .chat .message-row.other .message-bubble:not(.media-bubble) {
+  background: #e9e9eb !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]):not([data-bskin]) #root .chat .message-row.other .message-bubble:not(.media-bubble),
+:root[data-appearance="dark"]:not([data-skin]):not([data-bskin]) #root .chat .message-row.other .message-bubble:not(.media-bubble) {
+  background: #26262a !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-appearance="light"]):not([data-skin]):not([data-bskin]) #root .chat .message-row.other .message-bubble:not(.media-bubble) {
+    background: #26262a !important;
+  }
+}
+
+/* 文件传输助手：限制/格式收进「支持格式与限制」，默认只留拖拽 + 选择 */
+.file-transfer-card .ft-details {
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0.001;
+  transition: max-height 220ms var(--ease, ease), opacity 160ms ease;
+}
+
+.file-transfer-card .ft-details.open {
+  max-height: 900px;
+  opacity: 1;
+}
+
+.file-transfer-card .ft-toggle {
+  margin-top: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.file-transfer-card .ft-toggle:hover {
+  color: var(--ink);
+}
+
+/* ============================================================
+   2026-11-30 第二轮 · 深色不再是死黑，边界用低对比 hairline
+   ------------------------------------------------------------
+   深色层次：窗口 #0A0A0C < 侧栏 #0F0F12 / 聊天 #0B0B0E
+             < 卡片 / 输入 #16161A < 选中 #1B1B20 < 浮层 #222227
+   浅色层次：窗口 #FFF < 侧栏 #F7F7F9 < 卡片 #FFF < 选中 #FFF + 软阴影
+   ============================================================ */
+
+/* ---------- 浅色：把暖色描边 / 暖阴影换掉 ---------- */
+
+:root:not([data-skin]) {
+  --line: rgba(0, 0, 0, 0.06);
+  --line-strong: rgba(0, 0, 0, 0.1);
+  --hairline: rgba(0, 0, 0, 0.05);
+  --fill-1: rgba(0, 0, 0, 0.035);
+  --fill-2: rgba(0, 0, 0, 0.055);
+  --fill-3: rgba(0, 0, 0, 0.08);
+  --rn-bubble-in: #ececef;
+  --rn-rail: #f7f7f9;
+}
+
+:root:not([data-skin]) #root .sidebar {
+  background: #f7f7f9;
+  border-right: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+/* 聊天头部不再在这里写死纯白 / 纯黑：统一交给 chatHeaderTheme.css
+   （默认主题 token + 8 套皮肤的 --ch-bg / --ch-wall-*）。
+   之前这里给头像条单独铺一层实色，壁纸模式下又叠 80% 白高光，
+   深色下就变成用户截图里那条灰蒙蒙的渐变。 */
+
+:root:not([data-skin]) #root .chat:not([data-chatbg]) .composer-wrap {
+  background: #ffffff;
+  background-image: none;
+}
+
+:root:not([data-skin]) #root .chat:not([data-chatbg]) .composer {
+  background: #ffffff;
+  border-color: rgba(0, 0, 0, 0.08);
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+:root:not([data-skin]) #root .chat:not([data-chatbg]) .composer:focus-within {
+  border-color: rgba(0, 113, 227, 0.32);
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.05),
+    0 0 0 3px rgba(0, 113, 227, 0.08);
+}
+
+:root:not([data-skin]) #root .conversation:hover {
+  background: rgba(0, 0, 0, 0.03);
+}
+
+:root:not([data-skin]) #root .conversation.active {
+  background: #ffffff;
+  border-color: rgba(0, 0, 0, 0.05);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+:root:not([data-skin]) #root .conversation.pinned {
+  background: rgba(0, 0, 0, 0.025);
+}
+
+:root:not([data-skin]) #root .conversation.pinned:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+:root:not([data-skin]) #root .invite-partner-card {
+  border-color: rgba(0, 0, 0, 0.06);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+/* ---------- 深色：层次 + 柔和边界 ---------- */
+
+:root[data-resolved-appearance="dark"]:not([data-skin]),
+:root[data-appearance="dark"]:not([data-skin]) {
+  --ink: #f5f5f7;
+  --ink-soft: #d6d6db;
+  --muted: #a0a0a6;
+  --muted-2: #7e7e85;
+  --paper: #0a0a0c;
+  --surface: #16161a;
+  --surface-2: #1b1b20;
+  --cream: #1b1b20;
+  --line: rgba(255, 255, 255, 0.07);
+  --line-strong: rgba(255, 255, 255, 0.12);
+  --hairline: rgba(255, 255, 255, 0.055);
+  --fill-1: rgba(255, 255, 255, 0.045);
+  --fill-2: rgba(255, 255, 255, 0.07);
+  --fill-3: rgba(255, 255, 255, 0.1);
+  --rn-accent: #0a84ff;
+  --rn-accent-ink: #66b3ff;
+  --rn-bubble-in: #26262a;
+  --rn-rail: #0f0f12;
+  --rn-selected: rgba(10, 132, 255, 0.12);
+  --rn-rose: #ff375f;
+  --couple: #ff375f;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-appearance="light"]):not([data-skin]) {
+    --ink: #f5f5f7;
+    --ink-soft: #d6d6db;
+    --muted: #a0a0a6;
+    --muted-2: #7e7e85;
+    --paper: #0a0a0c;
+    --surface: #16161a;
+    --surface-2: #1b1b20;
+    --cream: #1b1b20;
+    --line: rgba(255, 255, 255, 0.07);
+    --line-strong: rgba(255, 255, 255, 0.12);
+    --hairline: rgba(255, 255, 255, 0.055);
+    --fill-1: rgba(255, 255, 255, 0.045);
+    --fill-2: rgba(255, 255, 255, 0.07);
+    --fill-3: rgba(255, 255, 255, 0.1);
+    --rn-accent: #0a84ff;
+    --rn-accent-ink: #66b3ff;
+    --rn-bubble-in: #26262a;
+    --rn-rail: #0f0f12;
+    --rn-selected: rgba(10, 132, 255, 0.12);
+    --rn-rose: #ff375f;
+    --couple: #ff375f;
+  }
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) body,
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root,
+:root[data-resolved-appearance="dark"]:not([data-skin]) .app-shell,
+:root[data-appearance="dark"]:not([data-skin]) body,
+:root[data-appearance="dark"]:not([data-skin]) #root,
+:root[data-appearance="dark"]:not([data-skin]) .app-shell {
+  background: #0a0a0c !important;
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .sidebar,
+:root[data-appearance="dark"]:not([data-skin]) #root .sidebar {
+  background: #0f0f12 !important;
+  background-image: none !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.06) !important;
+  box-shadow:
+    inset -1px 0 0 rgba(255, 255, 255, 0.025),
+    0 0 0 1px rgba(0, 0, 0, 0.2) !important;
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .chat:not([data-chatbg]),
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .chat.empty-chat:not([data-chatbg]),
+:root[data-appearance="dark"]:not([data-skin]) #root .chat:not([data-chatbg]),
+:root[data-appearance="dark"]:not([data-skin]) #root .chat.empty-chat:not([data-chatbg]) {
+  background: #0b0b0e !important;
+  background-image: none !important;
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .chat:not([data-chatbg]) .composer-wrap,
+:root[data-appearance="dark"]:not([data-skin]) #root .chat:not([data-chatbg]) .composer-wrap {
+  background: #0b0b0e !important;
+  background-image: none !important;
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .chat:not([data-chatbg]) .composer,
+:root[data-appearance="dark"]:not([data-skin]) #root .chat:not([data-chatbg]) .composer {
+  background: #141418 !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .composer:focus-within,
+:root[data-appearance="dark"]:not([data-skin]) #root .composer:focus-within {
+  border-color: rgba(10, 132, 255, 0.42) !important;
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.35),
+    0 0 0 3px rgba(10, 132, 255, 0.12) !important;
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .conversation:hover,
+:root[data-appearance="dark"]:not([data-skin]) #root .conversation:hover {
+  background: rgba(255, 255, 255, 0.045);
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .conversation.active,
+:root[data-appearance="dark"]:not([data-skin]) #root .conversation.active {
+  background: #1b1b20;
+  border-color: rgba(255, 255, 255, 0.055);
+  box-shadow:
+    0 2px 10px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.035);
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .conversation.pinned,
+:root[data-appearance="dark"]:not([data-skin]) #root .conversation.pinned {
+  background: rgba(255, 255, 255, 0.035);
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .search-box,
+:root[data-appearance="dark"]:not([data-skin]) #root .search-box {
+  background: #17171b;
+  border-color: rgba(255, 255, 255, 0.055);
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .invite-partner-card,
+:root[data-appearance="dark"]:not([data-skin]) #root .invite-partner-card {
+  border-color: rgba(255, 255, 255, 0.06);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .sidebar-foot,
+:root[data-appearance="dark"]:not([data-skin]) #root .sidebar-foot {
+  border-top-color: rgba(255, 255, 255, 0.055);
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .sidebar-dock > button.active::before,
+:root[data-appearance="dark"]:not([data-skin]) #root .sidebar-dock > button.active::before {
+  background: #1e1e23;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.045);
+}
+
+/* 暖色残留：搜索框 / 金币胶囊 / 底栏分隔 / 输入条 */
+:root:not([data-skin]) #root .search-box {
+  background: rgba(0, 0, 0, 0.035) !important;
+  border-color: transparent !important;
+}
+
+:root:not([data-skin]) #root .search-box:hover {
+  background: rgba(0, 0, 0, 0.055) !important;
+  border-color: rgba(0, 0, 0, 0.05) !important;
+}
+
+:root:not([data-skin]) #root .search-box kbd {
+  background: #ffffff;
+  border-color: rgba(0, 0, 0, 0.06);
+}
+
+:root:not([data-skin]) #root .sidebar-foot {
+  border-top-color: rgba(0, 0, 0, 0.05) !important;
+}
+
+:root:not([data-skin]) #root .coin-pill.sidebar-coin {
+  background: #ffffff !important;
+  border: 1px solid rgba(0, 0, 0, 0.05) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+:root:not([data-skin]) #root .me-button:hover {
+  background: rgba(0, 0, 0, 0.03) !important;
+}
+
+:root:not([data-skin]) #root .chat:not([data-chatbg]) .composer {
+  background: #ffffff !important;
+}
+
+:root:not([data-skin]) #root .chat:not([data-chatbg]) .composer-wrap {
+  background: #ffffff !important;
+  background-image: none !important;
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .search-box,
+:root[data-appearance="dark"]:not([data-skin]) #root .search-box {
+  background: #17171b !important;
+  border-color: rgba(255, 255, 255, 0.055) !important;
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .search-box:hover,
+:root[data-appearance="dark"]:not([data-skin]) #root .search-box:hover {
+  background: #1b1b20 !important;
+  border-color: rgba(255, 255, 255, 0.09) !important;
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .search-box kbd,
+:root[data-appearance="dark"]:not([data-skin]) #root .search-box kbd {
+  background: #1b1b20;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .coin-pill.sidebar-coin,
+:root[data-appearance="dark"]:not([data-skin]) #root .coin-pill.sidebar-coin {
+  background: #17171b !important;
+  border: 1px solid rgba(255, 255, 255, 0.055) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .me-button:hover,
+:root[data-appearance="dark"]:not([data-skin]) #root .me-button:hover {
+  background: rgba(255, 255, 255, 0.045) !important;
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .sidebar-foot,
+:root[data-appearance="dark"]:not([data-skin]) #root .sidebar-foot {
+  border-top-color: rgba(255, 255, 255, 0.055) !important;
+}
+
+/* ============================================================
+   2026-11-30 第三轮 · 少一点线，多一点留白
+   ------------------------------------------------------------
+   原则：能用底色 / 间距 / 软阴影分开的，不再画线；
+   必须画的线只保留 1px、低透明度 hairline；去掉每行一个盒子。
+   ============================================================ */
+
+/* 主界面：侧栏与聊天之间不再画硬分割线，只靠底色差 */
+:root:not([data-skin]) #root .sidebar {
+  border-right: 0 !important;
+  box-shadow: none !important;
+}
+
+:root:not([data-skin]) #root .sidebar-foot {
+  border-top-color: rgba(0, 0, 0, 0.04) !important;
+}
+
+:root:not([data-skin]) #root .composer {
+  border-color: transparent !important;
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.05),
+    0 0 0 1px rgba(0, 0, 0, 0.035),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+}
+
+:root:not([data-skin]) #root .composer:focus-within {
+  border-color: rgba(0, 113, 227, 0.3) !important;
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.05),
+    0 0 0 3px rgba(0, 113, 227, 0.08) !important;
+}
+
+:root:not([data-skin]) #root .invite-partner-card {
+  border-color: transparent !important;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.035),
+    0 8px 20px rgba(0, 0, 0, 0.035) !important;
+}
+
+:root:not([data-skin]) #root .conversation.active {
+  border-color: transparent !important;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.035),
+    0 6px 16px rgba(0, 0, 0, 0.045) !important;
+}
+
+:root:not([data-skin]) #root .search-box {
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* 设置：去掉每组一个盒子，只留行间 hairline */
+:root:not([data-skin]) #root .modal-body .settings-group {
+  margin-top: 2px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+
+:root:not([data-skin]) #root .modal-body .settings-row {
+  padding: 12px 2px;
+  border-bottom: 1px solid var(--line);
+}
+
+:root:not([data-skin]) #root .modal-body .settings-row:last-child {
+  border-bottom: 0;
+}
+
+:root:not([data-skin]) #root .settings-icon {
+  background: rgba(0, 0, 0, 0.045);
+  color: var(--muted);
+}
+
+:root:not([data-skin]) #root .settings-profile {
+  border-color: transparent;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.035),
+    0 6px 18px rgba(0, 0, 0, 0.04);
+}
+
+:root:not([data-skin]) #root .settings-edit {
+  border-color: transparent;
+  background: rgba(0, 0, 0, 0.025);
+}
+
+:root:not([data-skin]) #root .settings-password-form {
+  border-style: solid;
+  border-color: var(--line);
+  background: rgba(0, 0, 0, 0.02);
+}
+
+:root:not([data-skin]) #root .friends-mood-empty {
+  border-style: solid;
+  border-color: var(--line);
+  background: rgba(0, 0, 0, 0.02);
+}
+
+/* 输入 focus：从硬蓝框换成柔光环 */
+:root:not([data-skin]) #root .modal-body input:focus,
+:root:not([data-skin]) #root .modal-body textarea:focus,
+:root:not([data-skin]) #root .modal-body .input-shell:focus-within {
+  outline: none !important;
+  border-color: transparent !important;
+  box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.08) !important;
+}
+
+/* 主按钮去渐变：只留纯色 */
+:root:not([data-skin]) #root .primary-btn {
+  background-image: none !important;
+}
+
+:root:not([data-skin]) #root .love-lock .primary-btn {
+  background: var(--couple) !important;
+}
+
+/* 朋友圈 / 附近：卡片去硬边，列表行用 hairline */
+:root:not([data-skin]) #root .moment-card {
+  border-color: transparent !important;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.03),
+    0 8px 24px rgba(0, 0, 0, 0.04) !important;
+}
+
+:root:not([data-skin]) #root .nearby-location-card,
+:root:not([data-skin]) #root .nearby-list {
+  border-color: transparent !important;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.03),
+    0 8px 24px rgba(0, 0, 0, 0.04) !important;
+}
+
+:root:not([data-skin]) #root .nearby-person {
+  border-bottom-color: var(--line) !important;
+}
+
+:root:not([data-skin]) #root .nearby-person:last-child {
+  border-bottom: 0 !important;
+}
+
+/* 深色同样去硬边，保留柔和层次 */
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .sidebar,
+:root[data-appearance="dark"]:not([data-skin]) #root .sidebar {
+  border-right: 0 !important;
+  box-shadow: none !important;
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .sidebar-foot,
+:root[data-appearance="dark"]:not([data-skin]) #root .sidebar-foot {
+  border-top-color: rgba(255, 255, 255, 0.045) !important;
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .composer,
+:root[data-appearance="dark"]:not([data-skin]) #root .composer {
+  border-color: transparent !important;
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.35),
+    0 0 0 1px rgba(255, 255, 255, 0.025),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .invite-partner-card,
+:root[data-appearance="dark"]:not([data-skin]) #root .invite-partner-card {
+  border-color: transparent !important;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.25),
+    0 8px 20px rgba(0, 0, 0, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.03) !important;
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .conversation.active,
+:root[data-appearance="dark"]:not([data-skin]) #root .conversation.active {
+  border-color: transparent !important;
+  box-shadow:
+    0 2px 10px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.035) !important;
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .modal-body .settings-group,
+:root[data-appearance="dark"]:not([data-skin]) #root .modal-body .settings-group {
+  background: transparent;
+  border: 0;
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .modal-body .settings-row,
+:root[data-appearance="dark"]:not([data-skin]) #root .modal-body .settings-row {
+  border-bottom-color: var(--line);
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .settings-icon,
+:root[data-appearance="dark"]:not([data-skin]) #root .settings-icon {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .settings-profile,
+:root[data-appearance="dark"]:not([data-skin]) #root .settings-profile {
+  border-color: transparent;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .moment-card,
+:root[data-appearance="dark"]:not([data-skin]) #root .moment-card,
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .nearby-location-card,
+:root[data-appearance="dark"]:not([data-skin]) #root .nearby-location-card,
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .nearby-list,
+:root[data-appearance="dark"]:not([data-skin]) #root .nearby-list {
+  border-color: transparent !important;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.25),
+    0 8px 24px rgba(0, 0, 0, 0.2) !important;
+}
+
+/* ============================================================
+   2026-11-30 第四轮 · 把 familiar 的暖灰 token 也换成中性
+   ------------------------------------------------------------
+   familiar.css 在 v5 之前定义了 --fam-*（#f8f6f2 / #ece9e3 / #f1eee8），
+   选中的会话、金币胶囊、底部搜索会透出米色。这里统一改成中性。
+   ============================================================ */
+
+:root:not([data-skin]) {
+  --fam-side: #f7f7f9;
+  --fam-bg: #f5f5f7;
+  --fam-surface: #ffffff;
+  --fam-surface-2: #f2f2f5;
+  --fam-ink: #1d1d1f;
+  --fam-ink-2: #3a3a3c;
+  --fam-muted: #6e6e73;
+  --fam-muted-2: #8e8e93;
+  --fam-line: rgba(0, 0, 0, 0.06);
+  --fam-line-soft: rgba(0, 0, 0, 0.045);
+  --fam-selected: #ffffff;
+  --fam-hover: rgba(0, 0, 0, 0.035);
+  --fam-brand: #0071e3;
+  --fam-brand-soft: rgba(0, 113, 227, 0.08);
+  --fam-rose: #d6336c;
+  --fam-bubble-in: #ececef;
+  --fam-bubble-in-ink: #1d1d1f;
+  --fam-bubble-out: #0071e3;
+  --fam-bubble-out-ink: #ffffff;
+  --fam-shadow-bubble: 0 1px 2px rgba(0, 0, 0, 0.03);
+  --fam-shadow-sent: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]),
+:root[data-appearance="dark"]:not([data-skin]) {
+  --fam-side: #0f0f12;
+  --fam-bg: #0a0a0c;
+  --fam-surface: #16161a;
+  --fam-surface-2: #1b1b20;
+  --fam-ink: #f5f5f7;
+  --fam-ink-2: #d6d6db;
+  --fam-muted: #a0a0a6;
+  --fam-muted-2: #7e7e85;
+  --fam-line: rgba(255, 255, 255, 0.07);
+  --fam-line-soft: rgba(255, 255, 255, 0.05);
+  --fam-selected: #1b1b20;
+  --fam-hover: rgba(255, 255, 255, 0.045);
+  --fam-brand: #0a84ff;
+  --fam-brand-text: #66b3ff;
+  --fam-brand-soft: rgba(10, 132, 255, 0.12);
+  --fam-rose: #ff375f;
+  --fam-bubble-in: #26262a;
+  --fam-bubble-in-ink: #f5f5f7;
+  --fam-bubble-out: #0a6cff;
+  --fam-bubble-out-ink: #ffffff;
+  --fam-shadow-bubble: 0 1px 2px rgba(0, 0, 0, 0.2);
+  --fam-shadow-sent: 0 1px 2px rgba(0, 0, 0, 0.24);
+}
+
+/* 头像统一正圆（familiar 把会话头像改成了 7px 圆角方块） */
+:root:not([data-skin]) #root .conversation .avatar,
+:root:not([data-skin]) #root .rail-conversation .avatar,
+:root:not([data-skin]) #root .chat-head .avatar,
+:root:not([data-skin]) #root .message-row .avatar,
+:root:not([data-skin]) #root .message-row .ai-user-avatar,
+:root:not([data-skin]) #root .conversation .ai-user-avatar,
+:root:not([data-skin]) #root .assistant-avatar,
+:root:not([data-skin]) #root .nearby-person .avatar,
+:root:not([data-skin]) #root .nearby-person .ai-user-avatar {
+  border-radius: 50% !important;
+}
+
+/* ============================================================
+   2026-11-30 第五轮 · 焦点线、虚线、说明文字与最后一圈硬边
+   ============================================================ */
+
+/* 设置搜索：吸顶条只留极淡的阴影，输入框 focus 用柔光环 */
+#root .settings-search-wrap {
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.035) !important;
+}
+
+#root .settings-search:focus,
+#root .mood-note-input:focus {
+  border-color: rgba(0, 113, 227, 0.32) !important;
+  box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.075) !important;
+}
+
+/* 设置行：有按钮的行动行不再常驻说明；保留状态/当前值行 */
+:root:not([data-skin]) #root .modal-body .settings-row:has(button) small {
+  display: none !important;
+}
+
+/* 设置页头像 */
+:root:not([data-skin]) #root .settings-profile .avatar,
+:root:not([data-skin]) #root .settings-row .avatar {
+  border-radius: 50% !important;
+}
+
+/* 心情：去掉虚线日历、硬 outline 和底部说明墙 */
+#root .mood-history-day.empty {
+  border-style: solid !important;
+  border-color: var(--line) !important;
+  background: var(--fill-1) !important;
+}
+
+#root .mood-history-day.today {
+  outline: 0 !important;
+  box-shadow: 0 0 0 1.5px rgba(0, 113, 227, 0.45) !important;
+}
+
+#root .mood-hint {
+  display: none !important;
+}
+
+#root .mood-empty small {
+  display: none !important;
+}
+
+/* 恋爱空间锁定页：去掉硬边卡片、图标径向渐变和按钮渐变 */
+:root:not([data-skin]) #root .love-lock {
+  border-color: transparent !important;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.03),
+    0 10px 30px rgba(0, 0, 0, 0.04) !important;
+}
+
+#root .love-lock-icon {
+  background: var(--couple-soft) !important;
+}
+
+#root .love-lock .primary-btn {
+  background: var(--couple) !important;
+  background-image: none !important;
+}
+
+/* 附近的人：行分隔更淡 */
+:root:not([data-skin]) #root .nearby-person {
+  border-bottom-color: rgba(0, 0, 0, 0.04) !important;
+}
+
+/* 深色对应 */
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .settings-search-wrap,
+:root[data-appearance="dark"]:not([data-skin]) #root .settings-search-wrap {
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .settings-search:focus,
+:root[data-appearance="dark"]:not([data-skin]) #root .settings-search:focus,
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .mood-note-input:focus,
+:root[data-appearance="dark"]:not([data-skin]) #root .mood-note-input:focus {
+  border-color: rgba(10, 132, 255, 0.42) !important;
+  box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.12) !important;
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .nearby-person,
+:root[data-appearance="dark"]:not([data-skin]) #root .nearby-person {
+  border-bottom-color: rgba(255, 255, 255, 0.04) !important;
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .love-lock,
+:root[data-appearance="dark"]:not([data-skin]) #root .love-lock {
+  border-color: transparent !important;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.25),
+    0 10px 30px rgba(0, 0, 0, 0.2) !important;
+}
+
+/* 搜索面板：不要 2px 蓝描边，改成极淡的内描边 */
+#root .palette-search:has(.palette-input:focus-visible) {
+  outline: 0 !important;
+  box-shadow: inset 0 0 0 1px rgba(0, 113, 227, 0.16) !important;
+}
+
+#root .palette-card {
+  border-color: transparent !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.16) !important;
+}
+
+/* 设置 / 心情输入 focus：只留柔光环，不要硬蓝线 */
+#root .settings-search:focus,
+#root .mood-note-input:focus {
+  border-color: transparent !important;
+  box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.1) !important;
+  background: var(--surface) !important;
+}
+
+/* 联系人列表头像也统一正圆 */
+:root:not([data-skin]) #root .contact-row .avatar,
+:root:not([data-skin]) #root .contact-row .ai-user-avatar,
+:root:not([data-skin]) #root .contact-row .assistant-avatar {
+  border-radius: 50% !important;
+}
+
+/* 弹层边界统一：去掉硬描边，用软阴影 */
+#root .modal-card {
+  border-color: transparent !important;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.14) !important;
+}
+
+/* 深色对应 */
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .settings-search:focus,
+:root[data-appearance="dark"]:not([data-skin]) #root .settings-search:focus,
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .mood-note-input:focus,
+:root[data-appearance="dark"]:not([data-skin]) #root .mood-note-input:focus {
+  box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.16) !important;
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .palette-search:has(.palette-input:focus-visible),
+:root[data-appearance="dark"]:not([data-skin]) #root .palette-search:has(.palette-input:focus-visible) {
+  box-shadow: inset 0 0 0 1px rgba(10, 132, 255, 0.25) !important;
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .modal-card,
+:root[data-appearance="dark"]:not([data-skin]) #root .modal-card {
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5) !important;
+}
+
+/* 用更高优先级压掉「所有 input focus」的蓝描边（设置搜索 / 心情配文） */
+#root .modal-body input.settings-search:focus,
+#root .modal-body input.mood-note-input:focus {
+  border-color: transparent !important;
+  box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.1) !important;
+  background: var(--surface) !important;
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .modal-body input.settings-search:focus,
+:root[data-appearance="dark"]:not([data-skin]) #root .modal-body input.settings-search:focus,
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .modal-body input.mood-note-input:focus,
+:root[data-appearance="dark"]:not([data-skin]) #root .modal-body input.mood-note-input:focus {
+  box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.16) !important;
+}
+
+/* 主按钮：去渐变后补回纯色底，避免深色下变成灰块 */
+#root .primary-btn {
+  background-color: var(--blue) !important;
+  color: #ffffff !important;
+}
+
+#root .love-lock .primary-btn {
+  background-color: var(--couple) !important;
+}
+
+/* 文件传输卡片：去硬边，内部说明线更淡 */
+#root .file-transfer-card {
+  border-color: transparent !important;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.03),
+    0 10px 28px rgba(0, 0, 0, 0.04) !important;
+}
+
+#root .file-transfer-card .ft-foot {
+  border-top-color: rgba(0, 0, 0, 0.04) !important;
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .file-transfer-card,
+:root[data-appearance="dark"]:not([data-skin]) #root .file-transfer-card {
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.25),
+    0 10px 28px rgba(0, 0, 0, 0.2) !important;
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .file-transfer-card .ft-foot,
+:root[data-appearance="dark"]:not([data-skin]) #root .file-transfer-card .ft-foot {
+  border-top-color: rgba(255, 255, 255, 0.045) !important;
+}
+
+/* 情侣聊天的「我」气泡统一回到系统蓝：玫瑰只留给心形/关系 chip。
+   注意只限情侣模式：兄弟 / 闺蜜 / 家人 / 自建关系的「专属配色」要落到气泡上，
+   写成 .chat.is-relationship 会把所有关系模式一起刷蓝（2026-11-30 回归）。 */
+:root:not([data-skin]) #root .chat.is-relationship[data-mode="couple"] {
+  --chat-own-bubble: var(--rn-accent) !important;
+  --chat-own-bubble-ink: #ffffff !important;
+  --chat-own-bubble-border: transparent !important;
+}
+
+/* 情侣关系环也跟着头像走正圆，不要变成圆角方框 */
+#root .avatar-ring::after {
+  border-radius: 50% !important;
+}
+
+/* 礼物弹窗里的虚线空态：改成柔和实线 + 浅填充 */
+#root .gift-empty,
+#root .gift-pick-hint,
+#root .gift-history-empty,
+#root .gift-side-error {
+  border-style: solid !important;
+  border-color: var(--line) !important;
+  background: var(--fill-1) !important;
+}
+
+/* 右栏关系面板：虚线/彩边换成中性 hairline，头像正圆 */
+#root .couple-panel {
+  border-left: 0 !important;
+  box-shadow:
+    -1px 0 0 rgba(0, 0, 0, 0.04),
+    -14px 0 36px rgba(0, 0, 0, 0.035) !important;
+}
+
+#root .relationship-handover-section {
+  border-top-style: solid !important;
+  border-top-color: var(--line) !important;
+}
+
+#root .relationship-handover-code-block,
+#root .relationship-panel .invite-box,
+#root .relationship-panel .mode-add-card,
+#root .relationship-panel .mode-card.occupied {
+  border-style: solid !important;
+  border-color: var(--line) !important;
+  background: var(--fill-1) !important;
+}
+
+#root .couple-panel .couple-avatars .avatar,
+#root .couple-panel .couple-avatar-me .avatar {
+  border-radius: 50% !important;
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .couple-panel,
+:root[data-appearance="dark"]:not([data-skin]) #root .couple-panel {
+  box-shadow:
+    -1px 0 0 rgba(255, 255, 255, 0.045),
+    -14px 0 36px rgba(0, 0, 0, 0.28) !important;
+}
+
+/* 右栏的证书 / 承接卡：去掉虚线和彩色描边 */
+#root .relationship-panel .panel-card,
+#root .relationship-panel .cert-entry-card {
+  border-style: solid !important;
+  border-color: var(--line) !important;
+  background: var(--surface) !important;
+  box-shadow: none !important;
+}
+
+#root .relationship-panel .cert-entry-card {
+  background: var(--fill-1) !important;
+}
+
+/* ============================================================
+   2026-11-30 第六轮 · 闪耀层（只加光，不改底色）
+   ------------------------------------------------------------
+   - 背景：极淡的蓝/玫瑰环境光，不改变纯白/近黑底
+   - 卡片 / 输入：顶部一道 specular 高光 + 轻光晕
+   - 主按钮：纯色渐变 + 光晕 + hover 扫光
+   - D 栏选中 / 未读 / 头像 / 情侣 chip：小范围光晕
+   ============================================================ */
+
+:root:not([data-skin]) {
+  --shine-top: rgba(255, 255, 255, 0.78);
+  --shine-blue: rgba(0, 113, 227, 0.24);
+  --shine-rose: rgba(214, 51, 108, 0.22);
+  --shine-card: 0 1px 2px rgba(0, 0, 0, 0.03), 0 12px 34px rgba(0, 0, 0, 0.055);
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]),
+:root[data-appearance="dark"]:not([data-skin]) {
+  --shine-top: rgba(255, 255, 255, 0.06);
+  --shine-blue: rgba(10, 132, 255, 0.38);
+  --shine-rose: rgba(255, 55, 95, 0.3);
+  --shine-card: 0 1px 2px rgba(0, 0, 0, 0.26), 0 16px 40px rgba(0, 0, 0, 0.28);
+}
+
+/* ---------- 环境光 ---------- */
+
+:root:not([data-skin]) #root .chat:not([data-chatbg]),
+:root:not([data-skin]) #root .chat.empty-chat:not([data-chatbg]) {
+  background-image:
+    radial-gradient(70% 45% at 16% 0%, rgba(0, 113, 227, 0.055), transparent 66%),
+    radial-gradient(55% 42% at 92% 100%, rgba(214, 51, 108, 0.04), transparent 72%) !important;
+  background-color: #ffffff !important;
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .chat:not([data-chatbg]),
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .chat.empty-chat:not([data-chatbg]),
+:root[data-appearance="dark"]:not([data-skin]) #root .chat:not([data-chatbg]),
+:root[data-appearance="dark"]:not([data-skin]) #root .chat.empty-chat:not([data-chatbg]) {
+  background-image:
+    radial-gradient(70% 45% at 16% 0%, rgba(10, 132, 255, 0.1), transparent 66%),
+    radial-gradient(55% 42% at 92% 100%, rgba(255, 55, 95, 0.055), transparent 72%) !important;
+  background-color: #0b0b0e !important;
+}
+
+:root:not([data-skin]) #root .sidebar {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.6), transparent 22%) !important;
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .sidebar,
+:root[data-appearance="dark"]:not([data-skin]) #root .sidebar {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.035), transparent 22%) !important;
+}
+
+/* ---------- 卡片 / 输入 / 邀请卡：顶部高光 ---------- */
+
+/* 顶栏的顶部高光移到 chatHeaderTheme.css 的 --ch-image，
+   不再用 80% 白渐变：那层高光在深色 / 壁纸下会把昵称压成灰底白字。 */
+
+:root:not([data-skin]) #root .composer {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0)) !important;
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.06),
+    0 0 0 1px rgba(0, 0, 0, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+}
+
+:root:not([data-skin]) #root .invite-partner-card,
+:root:not([data-skin]) #root .file-transfer-card,
+:root:not([data-skin]) #root .settings-profile,
+:root:not([data-skin]) #root .moment-card {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0)) !important;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.03),
+    0 12px 32px rgba(0, 0, 0, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .composer,
+:root[data-appearance="dark"]:not([data-skin]) #root .composer {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0)) !important;
+  box-shadow:
+    0 12px 34px rgba(0, 0, 0, 0.4),
+    0 0 0 1px rgba(255, 255, 255, 0.035),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .invite-partner-card,
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .file-transfer-card,
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .settings-profile,
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .moment-card,
+:root[data-appearance="dark"]:not([data-skin]) #root .invite-partner-card,
+:root[data-appearance="dark"]:not([data-skin]) #root .file-transfer-card,
+:root[data-appearance="dark"]:not([data-skin]) #root .settings-profile,
+:root[data-appearance="dark"]:not([data-skin]) #root .moment-card {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0)) !important;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.25),
+    0 16px 38px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+}
+
+/* ---------- 主按钮：纯色渐变 + 光晕 + 扫光 ---------- */
+
+#root .primary-btn {
+  position: relative;
+  overflow: hidden;
+  background-image: linear-gradient(180deg, #2f9bff 0%, #0071e3 52%, #0062cc 100%) !important;
+  background-color: #0071e3 !important;
+  box-shadow:
+    0 8px 22px var(--shine-blue),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    0 0 0 1px rgba(0, 113, 227, 0.14) !important;
+}
+
+#root .primary-btn::after {
+  content: "";
+  position: absolute;
+  top: -60%;
+  left: -45%;
+  width: 35%;
+  height: 220%;
+  transform: rotate(22deg) translateX(-120%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.34),
+    transparent
+  );
+  pointer-events: none;
+  transition: transform 520ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+#root .primary-btn:hover::after {
+  transform: rotate(22deg) translateX(460%);
+}
+
+#root .love-lock .primary-btn {
+  background-image: linear-gradient(180deg, #ff5b7f 0%, #d6336c 55%, #c22a5c 100%) !important;
+  background-color: #d6336c !important;
+  box-shadow:
+    0 8px 22px var(--shine-rose),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 0 0 1px rgba(214, 51, 108, 0.12) !important;
+}
+
+#root .invite-partner-card .invite-partner-cta {
+  background-image: linear-gradient(180deg, #e84a7d 0%, #d6336c 55%, #c22a5c 100%) !important;
+  box-shadow:
+    0 4px 12px var(--shine-rose),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+}
+
+#root .composer .send-btn:not(:disabled) {
+  background-image: linear-gradient(180deg, #2f9bff, #0071e3) !important;
+  box-shadow:
+    0 6px 16px var(--shine-blue),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+}
+
+/* ---------- 小范围光晕 ---------- */
+
+#root .sidebar-dock > button.active::before {
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.06),
+    0 0 0 1px rgba(0, 113, 227, 0.1),
+    0 6px 18px var(--shine-blue) !important;
+}
+
+#root .sidebar-dock > button.active > .discover-icon,
+#root .sidebar-dock > button.active > .dock-icon {
+  filter: drop-shadow(0 0 7px rgba(0, 113, 227, 0.55));
+}
+
+#root .unread-badge {
+  box-shadow:
+    0 0 0 3px rgba(0, 113, 227, 0.12),
+    0 2px 8px rgba(0, 113, 227, 0.35) !important;
+}
+
+#root .couple-chip {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--couple) 10%, transparent),
+    0 2px 8px color-mix(in srgb, var(--couple) 12%, transparent) !important;
+}
+
+#root .chat-head .avatar,
+#root .conversation.active .avatar {
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.55),
+    0 4px 12px rgba(0, 0, 0, 0.08) !important;
+}
+
+#root .brand-mark,
+#root .logo-mark {
+  filter: drop-shadow(0 4px 10px rgba(0, 113, 227, 0.22));
+}
+
+#root .chat-refresh-btn.is-refreshing svg {
+  filter: drop-shadow(0 0 6px rgba(0, 113, 227, 0.6));
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .unread-badge,
+:root[data-appearance="dark"]:not([data-skin]) #root .unread-badge {
+  box-shadow:
+    0 0 0 3px rgba(10, 132, 255, 0.2),
+    0 2px 10px rgba(10, 132, 255, 0.45) !important;
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .chat-head .avatar,
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .conversation.active .avatar,
+:root[data-appearance="dark"]:not([data-skin]) #root .chat-head .avatar,
+:root[data-appearance="dark"]:not([data-skin]) #root .conversation.active .avatar {
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.08),
+    0 4px 14px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* ============================================================
+   2026-11-30 第七轮 · 更明显的极光 + 呼吸光晕
+   ============================================================ */
+
+/* 聊天区极光：蓝 / 玫瑰 / 淡紫，一点点漂移 */
+:root:not([data-skin]) #root .chat:not([data-chatbg]),
+:root:not([data-skin]) #root .chat.empty-chat:not([data-chatbg]) {
+  background-image:
+    radial-gradient(60% 42% at 14% 0%, rgba(0, 113, 227, 0.11), transparent 64%),
+    radial-gradient(55% 45% at 92% 100%, rgba(214, 51, 108, 0.08), transparent 70%),
+    radial-gradient(42% 36% at 64% 18%, rgba(120, 80, 255, 0.045), transparent 72%) !important;
+  background-size: 130% 130% !important;
+  animation: v5-aurora 16s ease-in-out infinite alternate;
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .chat:not([data-chatbg]),
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .chat.empty-chat:not([data-chatbg]),
+:root[data-appearance="dark"]:not([data-skin]) #root .chat:not([data-chatbg]),
+:root[data-appearance="dark"]:not([data-skin]) #root .chat.empty-chat:not([data-chatbg]) {
+  background-image:
+    radial-gradient(60% 42% at 14% 0%, rgba(10, 132, 255, 0.2), transparent 64%),
+    radial-gradient(55% 45% at 92% 100%, rgba(255, 55, 95, 0.1), transparent 70%),
+    radial-gradient(42% 36% at 64% 18%, rgba(120, 80, 255, 0.1), transparent 72%) !important;
+  background-size: 130% 130% !important;
+  animation: v5-aurora 16s ease-in-out infinite alternate;
+}
+
+@keyframes v5-aurora {
+  0% {
+    background-position: 0% 0%, 100% 100%, 50% 0%;
+  }
+  100% {
+    background-position: 6% 4%, 94% 96%, 56% 6%;
+  }
+}
+
+/* 主按钮：呼吸光晕 + 周期性扫光 */
+#root .primary-btn {
+  animation: v5-btn-breath 4.8s ease-in-out infinite;
+}
+
+#root .primary-btn::after {
+  animation: v5-btn-sheen 6.5s cubic-bezier(0.2, 0.7, 0.2, 1) infinite;
+}
+
+@keyframes v5-btn-breath {
+  0%, 100% {
+    box-shadow:
+      0 8px 22px rgba(0, 113, 227, 0.24),
+      inset 0 1px 0 rgba(255, 255, 255, 0.42),
+      0 0 0 1px rgba(0, 113, 227, 0.12);
+  }
+  50% {
+    box-shadow:
+      0 10px 30px rgba(0, 113, 227, 0.42),
+      inset 0 1px 0 rgba(255, 255, 255, 0.5),
+      0 0 0 1px rgba(0, 113, 227, 0.22),
+      0 0 22px rgba(0, 113, 227, 0.22);
+  }
+}
+
+@keyframes v5-btn-sheen {
+  0%, 55% {
+    transform: rotate(22deg) translateX(-140%);
+  }
+  78%, 100% {
+    transform: rotate(22deg) translateX(480%);
+  }
+}
+
+#root .love-lock .primary-btn {
+  animation: v5-btn-breath-rose 4.8s ease-in-out infinite;
+}
+
+@keyframes v5-btn-breath-rose {
+  0%, 100% {
+    box-shadow:
+      0 8px 22px rgba(214, 51, 108, 0.22),
+      inset 0 1px 0 rgba(255, 255, 255, 0.4),
+      0 0 0 1px rgba(214, 51, 108, 0.12);
+  }
+  50% {
+    box-shadow:
+      0 10px 30px rgba(214, 51, 108, 0.4),
+      inset 0 1px 0 rgba(255, 255, 255, 0.45),
+      0 0 0 1px rgba(214, 51, 108, 0.2),
+      0 0 22px rgba(214, 51, 108, 0.22);
+  }
+}
+
+/* 未读角标：呼吸 */
+#root .unread-badge {
+  animation: v5-badge-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes v5-badge-pulse {
+  0%, 100% {
+    box-shadow:
+      0 0 0 3px rgba(0, 113, 227, 0.12),
+      0 2px 8px rgba(0, 113, 227, 0.35);
+  }
+  50% {
+    box-shadow:
+      0 0 0 5px rgba(0, 113, 227, 0.08),
+      0 0 16px rgba(0, 113, 227, 0.5);
+  }
+}
+
+/* 自己气泡：轻微渐变 + 内高光 + 蓝色光晕 */
+:root:not([data-skin]):not([data-bskin]) #root .chat .message-row.own .message-bubble,
+:root:not([data-skin]) #root .chat.is-couple .message-row.own .message-bubble {
+  background-image: linear-gradient(180deg, #3aa0ff 0%, #0071e3 62%, #0064d0 100%) !important;
+  box-shadow:
+    0 4px 16px rgba(0, 113, 227, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .chat .message-row.own .message-bubble,
+:root[data-appearance="dark"]:not([data-skin]) #root .chat .message-row.own .message-bubble {
+  background-image: linear-gradient(180deg, #4aa8ff 0%, #0a84ff 62%, #0a6cff 100%) !important;
+  box-shadow:
+    0 4px 18px rgba(10, 132, 255, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+}
+
+/* 选中会话 / D 栏选中：更明显的蓝色光 */
+:root:not([data-skin]) #root .conversation.active {
+  box-shadow:
+    0 0 0 1px rgba(0, 113, 227, 0.08),
+    0 8px 22px rgba(0, 113, 227, 0.09),
+    0 1px 2px rgba(0, 0, 0, 0.03) !important;
+}
+
+#root .sidebar-dock > button.active::before {
+  animation: v5-dock-glow 3.2s ease-in-out infinite;
+}
+
+@keyframes v5-dock-glow {
+  0%, 100% {
+    box-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.06),
+      0 0 0 1px rgba(0, 113, 227, 0.1),
+      0 4px 14px rgba(0, 113, 227, 0.18);
+  }
+  50% {
+    box-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.06),
+      0 0 0 1px rgba(0, 113, 227, 0.18),
+      0 6px 22px rgba(0, 113, 227, 0.38);
+  }
+}
+
+/* 品牌 mark 的呼吸光 */
+#root .brand-mark,
+#root .logo-mark {
+  animation: v5-logo-glow 5s ease-in-out infinite;
+}
+
+@keyframes v5-logo-glow {
+  0%, 100% {
+    filter: drop-shadow(0 4px 10px rgba(0, 113, 227, 0.2));
+  }
+  50% {
+    filter: drop-shadow(0 4px 16px rgba(0, 113, 227, 0.45));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root #root .chat:not([data-chatbg]),
+  :root #root .chat.empty-chat:not([data-chatbg]),
+  #root .primary-btn,
+  #root .primary-btn::after,
+  #root .unread-badge,
+  #root .sidebar-dock > button.active::before,
+  #root .brand-mark,
+  #root .logo-mark {
+    animation: none !important;
+  }
+}
+
+/* ============================================================
+   2026-11-30 第八轮 · 再亮一档：极光加强、边缘光、按钮星点
+   ============================================================ */
+
+:root:not([data-skin]) #root .chat:not([data-chatbg]),
+:root:not([data-skin]) #root .chat.empty-chat:not([data-chatbg]) {
+  background-image:
+    radial-gradient(circle at 22% 26%, rgba(0, 113, 227, 0.1) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 71% 18%, rgba(214, 51, 108, 0.08) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 82% 72%, rgba(0, 113, 227, 0.07) 0 1px, transparent 1.5px),
+    radial-gradient(60% 42% at 14% 0%, rgba(0, 113, 227, 0.15), transparent 64%),
+    radial-gradient(55% 45% at 92% 100%, rgba(214, 51, 108, 0.1), transparent 70%),
+    radial-gradient(42% 36% at 64% 18%, rgba(120, 80, 255, 0.06), transparent 72%) !important;
+}
+
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .chat:not([data-chatbg]),
+:root[data-resolved-appearance="dark"]:not([data-skin]) #root .chat.empty-chat:not([data-chatbg]),
+:root[data-appearance="dark"]:not([data-skin]) #root .chat:not([data-chatbg]),
+:root[data-appearance="dark"]:not([data-skin]) #root .chat.empty-chat:not([data-chatbg]) {
+  background-image:
+    radial-gradient(circle at 22% 26%, rgba(255, 255, 255, 0.22) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 71% 18%, rgba(255, 255, 255, 0.16) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 82% 72%, rgba(255, 255, 255, 0.12) 0 1px, transparent 1.5px),
+    radial-gradient(60% 42% at 14% 0%, rgba(10, 132, 255, 0.26), transparent 64%),
+    radial-gradient(55% 45% at 92% 100%, rgba(255, 55, 95, 0.13), transparent 70%),
+    radial-gradient(42% 36% at 64% 18%, rgba(120, 80, 255, 0.14), transparent 72%) !important;
+}
+
+/* 侧栏：一条很细的流光（顶栏的签名线由各主题在 chatHeaderTheme.css 里给） */
+:root:not([data-skin]) #root .sidebar-head::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(0, 113, 227, 0.16),
+    transparent
+  );
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+:root:not([data-skin]) #root .sidebar-head,
+:root:not([data-skin]) #root .chat-head {
+  position: relative;
+}
+
+/* 卡片边缘：一道内高光 + 外圈很淡的光 */
+:root:not([data-skin]) #root .invite-partner-card,
+:root:not([data-skin]) #root .file-transfer-card,
+:root:not([data-skin]) #root .moment-card,
+:root:not([data-skin]) #root .settings-profile {
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.03),
+    0 12px 34px rgba(0, 0, 0, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 0 0 1px rgba(255, 255, 255, 0.4) !important;
+}
+
+/* 主按钮上的星点 */
+#root .primary-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 18% 28%, rgba(255, 255, 255, 0.9) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 72% 64%, rgba(255, 255, 255, 0.75) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 88% 24%, rgba(255, 255, 255, 0.6) 0 0.8px, transparent 1.2px);
+  opacity: 0.6;
+  pointer-events: none;
+  animation: v5-twinkle 3.6s ease-in-out infinite;
+}
+
+@keyframes v5-twinkle {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.85; }
+}
+
+/* 头像 / 邀请 / 未读的最后一圈光 */
+#root .invite-partner-card {
+  transition: box-shadow 180ms ease, transform 180ms ease;
+}
+
+#root .invite-partner-card:hover {
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.03),
+    0 14px 36px rgba(214, 51, 108, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+  transform: translateY(-1px);
+}
+
+#root .conversation.active .avatar {
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.7),
+    0 0 16px rgba(0, 113, 227, 0.22),
+    0 4px 12px rgba(0, 0, 0, 0.08) !important;
+}
+
+/* 减少动态偏好 */
+@media (prefers-reduced-motion: reduce) {
+  #root .primary-btn::before {
+    animation: none !important;
+  }
+}
+
+/* 特殊卡片不要吃「我」气泡的蓝色渐变 */
+#root .chat .message-row.own .message-bubble:has(.chat-record-card),
+#root .chat .message-row.own .message-bubble.card-forward {
+  background: var(--surface) !important;
+  background-image: none !important;
+  color: var(--ink) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04) !important;
+}
+
+#root .chat .message-row.own .message-bubble.media-bubble {
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}

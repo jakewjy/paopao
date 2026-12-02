@@ -1,0 +1,1061 @@
+/* ============================================================
+   国际跳棋 / 点格棋 · 双人棋盘小游戏
+   颜色 / 圆角 / 阴影 / 动效全部走 theme.css 的 token，深色自动生效。
+   棋盘本身保持实体木纹 / 纸面质感，浅色和深色下都不刺眼。
+   类名统一用 duo- 前缀，避免和其它棋盘游戏冲突。
+   ============================================================ */
+
+.duo-game {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* ---------- 顶部工具条 ---------- */
+
+.duo-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+  min-width: 0;
+}
+
+.duo-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--fill-2);
+  flex: 0 0 auto;
+}
+
+.duo-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
+}
+
+.duo-tab:hover {
+  color: var(--ink);
+}
+
+.duo-tab--active {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-xs);
+}
+
+.duo-chips {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--fill-1);
+  flex: 0 0 auto;
+}
+
+.duo-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 560;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
+}
+
+.duo-chip:hover {
+  color: var(--ink);
+}
+
+.duo-chip--active {
+  background: var(--blue-soft-2);
+  color: var(--blue);
+  font-weight: 650;
+}
+
+.duo-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  flex: 0 0 auto;
+}
+
+.duo-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 13px;
+  border: 1px solid var(--line-strong);
+  border-radius: 11px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
+}
+
+.duo-btn:hover:not(:disabled) {
+  background: var(--surface-2);
+  border-color: var(--muted-2);
+}
+
+.duo-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.duo-btn:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+
+.duo-btn--primary {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: #fff;
+}
+
+.duo-btn--primary:hover:not(:disabled) {
+  background: var(--blue-hover);
+  border-color: var(--blue-hover);
+}
+
+.duo-tab:focus-visible,
+.duo-chip:focus-visible,
+.duo-btn:focus-visible,
+.duo-sq:focus-visible,
+.duo-dots-line:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+/* ---------- 状态条 ---------- */
+
+.duo-status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+  border-radius: 14px;
+  background: var(--fill-1);
+  transition: background var(--dur) var(--ease);
+}
+
+.duo-status--over {
+  background:
+    linear-gradient(90deg, rgba(52, 199, 89, 0.16), transparent 72%),
+    var(--fill-1);
+  box-shadow: inset 3px 0 0 rgba(52, 199, 89, 0.6);
+}
+
+.duo-turn {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  border-radius: 13px;
+  font-size: 13px;
+  font-weight: 750;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
+.duo-turn--black {
+  background: radial-gradient(
+    circle at 34% 26%,
+    #7a6649 0%,
+    #3a2c1a 52%,
+    #170f07 100%
+  );
+  color: #ffe9b6;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 238, 196, 0.4),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.52),
+    inset 0 0 0 1px rgba(255, 236, 190, 0.18),
+    0 2px 5px rgba(28, 18, 4, 0.28);
+}
+
+.duo-turn--white {
+  background: radial-gradient(
+    circle at 34% 26%,
+    #fffef8 0%,
+    #f7ecd1 52%,
+    #dcc18b 100%
+  );
+  color: #4a2c0c;
+  box-shadow:
+    inset 0 1px 1px #ffffff,
+    inset 0 -2px 4px rgba(140, 100, 42, 0.35),
+    inset 0 0 0 1px rgba(120, 82, 36, 0.26),
+    0 2px 5px rgba(60, 38, 8, 0.16);
+}
+
+.duo-turn--over {
+  background: rgba(52, 199, 89, 0.14);
+  color: var(--green);
+  font-size: 15px;
+  box-shadow: inset 0 0 0 1px rgba(52, 199, 89, 0.32);
+}
+
+.duo-status-copy {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  flex: 1;
+}
+
+.duo-status-copy b {
+  font-size: 13.5px;
+  font-weight: 620;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.duo-status-copy small {
+  font-size: 10.5px;
+  color: var(--muted);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.duo-thinking {
+  padding: 3px 8px;
+  border-radius: var(--r-pill);
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+  animation: duo-pulse 1.4s ease-in-out infinite;
+}
+
+.duo-stat {
+  display: grid;
+  justify-items: end;
+  gap: 0;
+  flex: 0 0 auto;
+  font-size: 9.5px;
+  color: var(--muted);
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.duo-stat b {
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--ink-soft);
+}
+
+/* ---------- 点格棋比分条 ---------- */
+
+.duo-scorebar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+  border-radius: 14px;
+  background: var(--fill-1);
+}
+
+.duo-score {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.duo-score b {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.duo-score--right {
+  margin-left: auto;
+  justify-content: flex-end;
+}
+
+.duo-score-name {
+  font-size: 11.5px;
+}
+
+.duo-score-dot {
+  width: 11px;
+  height: 11px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+}
+
+.duo-score-dot--black {
+  background: radial-gradient(
+    circle at 34% 28%,
+    #6e5a44,
+    #2b1c10 60%,
+    #120b05
+  );
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.duo-score-dot--white {
+  background: radial-gradient(
+    circle at 34% 28%,
+    #fffdf5,
+    #f0e2c4 60%,
+    #cdb083
+  );
+  box-shadow: inset 0 0 0 1px rgba(90, 70, 40, 0.26);
+}
+
+.duo-score-mid {
+  flex: 1 1 auto;
+  min-width: 72px;
+  display: grid;
+  gap: 3px;
+}
+
+.duo-score-remaining {
+  font-size: 10px;
+  line-height: 1;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.duo-meter {
+  display: flex;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--fill-3);
+}
+
+.duo-meter-seg {
+  display: block;
+  height: 100%;
+  transition: width var(--dur) var(--ease);
+}
+
+.duo-meter-seg--black {
+  background: #2b2b2e;
+}
+
+.duo-meter-seg--white {
+  background: #f2e8d5;
+  box-shadow: inset 1px 0 0 rgba(90, 70, 40, 0.24);
+}
+
+/* ---------- 棋盘外框 ---------- */
+
+.duo-stage {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.duo-board-shell {
+  position: relative;
+  width: min(100%, 520px);
+  min-width: 0;
+}
+
+/* ---------- 国际跳棋 ---------- */
+
+.duo-checkers-frame {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px;
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 12% 0%, rgba(255, 255, 255, 0.42), transparent 44%),
+    linear-gradient(150deg, #efd9b4 0%, #d3ac78 48%, #a97c47 100%);
+  border: 1px solid rgba(82, 52, 20, 0.35);
+  box-shadow:
+    0 20px 44px rgba(56, 34, 10, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -2px 6px rgba(90, 58, 22, 0.25);
+}
+
+.duo-checkers-board {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-rows: repeat(8, minmax(0, 1fr));
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #f1e3c8;
+  box-shadow:
+    inset 0 2px 8px rgba(72, 44, 14, 0.28),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+  font-size: clamp(14px, 4.4vw, 24px);
+  touch-action: manipulation;
+}
+
+.duo-sq {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  font: inherit;
+}
+
+.duo-sq--light {
+  background: linear-gradient(160deg, #f7ecd8, #eddfc4);
+}
+
+.duo-sq--dark {
+  background: linear-gradient(160deg, #7b4a23, #5d3516);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background var(--dur-fast) var(--ease);
+}
+
+@media (hover: hover) {
+  .duo-sq--dark:hover {
+    background: linear-gradient(160deg, #86522a, #653a19);
+  }
+}
+
+.duo-sq--from::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+}
+
+.duo-sq--last {
+  box-shadow: inset 0 0 0 2px rgba(255, 214, 102, 0.8);
+}
+
+.duo-sq--captured::after {
+  content: "";
+  position: absolute;
+  inset: 6%;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 2px rgba(255, 99, 88, 0.55);
+  pointer-events: none;
+}
+
+.duo-sq--movable::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 2px rgba(94, 224, 210, 0.55);
+  pointer-events: none;
+}
+
+.duo-sq--sel::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 8px;
+  border: 2px solid #6fe0d1;
+  box-shadow: 0 0 0 2px rgba(48, 176, 199, 0.22);
+  pointer-events: none;
+}
+
+.duo-piece {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 74%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+.duo-piece::before {
+  content: "";
+  position: absolute;
+  inset: 15%;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.duo-piece--black {
+  background: radial-gradient(
+    circle at 34% 28%,
+    #6e5a44,
+    #2b1c10 55%,
+    #120b05
+  );
+  box-shadow:
+    inset 0 2px 2px rgba(255, 224, 170, 0.36),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.6),
+    0 0 0 1px rgba(255, 226, 178, 0.26),
+    0 3px 6px rgba(0, 0, 0, 0.35);
+}
+
+.duo-piece--black::before {
+  border: 1px solid rgba(255, 231, 186, 0.24);
+}
+
+.duo-piece--white {
+  background: radial-gradient(
+    circle at 34% 28%,
+    #fffdf5,
+    #f3e4c4 55%,
+    #cbb083
+  );
+  box-shadow:
+    inset 0 2px 2px #ffffff,
+    inset 0 -3px 6px rgba(120, 85, 40, 0.35),
+    0 0 0 1px rgba(90, 60, 20, 0.18),
+    0 3px 6px rgba(0, 0, 0, 0.22);
+}
+
+.duo-piece--white::before {
+  border: 1px solid rgba(122, 82, 35, 0.2);
+}
+
+.duo-sq--sel .duo-piece {
+  transform: scale(1.05);
+}
+
+.duo-piece-crown {
+  position: relative;
+  z-index: 1;
+  font-size: 0.66em;
+  font-weight: 700;
+  line-height: 1;
+  transform: translateY(-1px);
+}
+
+.duo-piece--black .duo-piece-crown {
+  color: #ffd166;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+}
+
+.duo-piece--white .duo-piece-crown {
+  color: #8a5a1c;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.duo-target-dot {
+  position: absolute;
+  z-index: 2;
+  width: 28%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #7fe3d6, #2aa79b);
+  box-shadow: 0 0 0 4px rgba(48, 176, 199, 0.2);
+  pointer-events: none;
+  animation: duo-pop 1.8s ease-in-out infinite;
+}
+
+.duo-target-ring {
+  position: absolute;
+  z-index: 2;
+  inset: 6%;
+  border-radius: 50%;
+  border: 2.5px solid #ff7a6e;
+  box-shadow: 0 0 0 4px rgba(255, 59, 48, 0.18);
+  pointer-events: none;
+  animation: duo-pop 1.4s ease-in-out infinite;
+}
+
+/* ---------- 点格棋 ---------- */
+
+.duo-dots-frame {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px;
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 0% 0%, rgba(48, 176, 199, 0.16), transparent 40%),
+    linear-gradient(160deg, #f1dfc0 0%, #dcc49b 52%, #c3a877 100%);
+  border: 1px solid rgba(86, 62, 30, 0.32);
+  box-shadow:
+    0 20px 44px rgba(48, 40, 24, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -2px 6px rgba(90, 66, 30, 0.22);
+}
+
+.duo-dots-board {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 14px;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(48, 176, 199, 0.1), transparent 46%),
+    linear-gradient(160deg, #fffdf8, #f6efe0);
+  box-shadow:
+    inset 0 0 0 1px rgba(90, 70, 40, 0.16),
+    inset 0 2px 10px rgba(90, 70, 40, 0.08);
+  touch-action: manipulation;
+}
+
+.duo-dots-field {
+  position: absolute;
+  inset: 3.6%;
+}
+
+.duo-dots-dot {
+  position: absolute;
+  z-index: 3;
+  width: clamp(7px, 1.6vmin, 10px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #6b5a40, #2e2517);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.duo-dots-box {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  pointer-events: none;
+  transition:
+    background var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
+}
+
+.duo-dots-box--black {
+  background: linear-gradient(150deg, #3a3a3f, #17171a);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 2px 6px rgba(0, 0, 0, 0.18);
+}
+
+.duo-dots-box--white {
+  background: linear-gradient(150deg, #fffdf7, #efe6d2);
+  box-shadow:
+    inset 0 0 0 1px rgba(90, 70, 40, 0.22),
+    0 2px 6px rgba(80, 60, 30, 0.12);
+}
+
+.duo-dots-box-label {
+  font-size: clamp(9px, 2vmin, 13px);
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  opacity: 0.7;
+}
+
+.duo-dots-box--black .duo-dots-box-label {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.duo-dots-box--white .duo-dots-box-label {
+  color: rgba(90, 60, 20, 0.68);
+}
+
+.duo-dots-line {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: transparent;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.duo-line-h {
+  height: 28px;
+  transform: translateY(-50%);
+}
+
+.duo-line-v {
+  width: 28px;
+  flex-direction: column;
+  transform: translateX(-50%);
+}
+
+.duo-dots-line i {
+  display: block;
+  border-radius: 999px;
+  background: rgba(90, 70, 40, 0.16);
+  transition:
+    background var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
+}
+
+.duo-line-h i {
+  width: 100%;
+  height: 6px;
+}
+
+.duo-line-v i {
+  width: 6px;
+  height: 100%;
+}
+
+@media (hover: hover) {
+  .duo-dots-line:not(:disabled):hover i {
+    background: var(--teal);
+    box-shadow: 0 0 0 3px rgba(48, 176, 199, 0.18);
+  }
+}
+
+.duo-dots-line:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.duo-dots-line.duo-line-drawn i {
+  background: #3a2e1c;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.duo-dots-line.duo-line-last i {
+  background: #0f9e93;
+  box-shadow: 0 0 0 3px rgba(48, 176, 199, 0.22);
+}
+
+/* ---------- 结束 overlay ---------- */
+
+.duo-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  border-radius: 22px;
+  background: rgba(12, 16, 24, 0.46);
+  -webkit-backdrop-filter: blur(8px) saturate(120%);
+  backdrop-filter: blur(8px) saturate(120%);
+  animation: duo-fade var(--dur) var(--ease);
+}
+
+.duo-overlay[hidden] {
+  display: none;
+}
+
+.duo-overlay-card {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: min(100%, 300px);
+  padding: 20px 18px 18px;
+  border-radius: 20px;
+  background: var(--material-thick);
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  box-shadow: var(--shadow-lg);
+  color: var(--ink);
+  text-align: center;
+  animation: duo-rise var(--dur) var(--ease);
+}
+
+.duo-overlay-icon {
+  font-size: 30px;
+  line-height: 1.1;
+}
+
+.duo-overlay-title {
+  font-size: 18px;
+  font-weight: 680;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+.duo-overlay-sub {
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.duo-overlay-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+/* ---------- 底部规则 ---------- */
+
+.duo-foot {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 12px 0 0;
+  font-size: 10.5px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.duo-foot svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+/* ---------- 动效 ---------- */
+
+@keyframes duo-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes duo-pop {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.12);
+  }
+}
+
+@keyframes duo-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes duo-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- 移动端 ---------- */
+
+@media (max-width: 640px) {
+  .duo-toolbar {
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .duo-tab {
+    padding: 0 12px;
+    font-size: 12.5px;
+  }
+
+  .duo-chip {
+    padding: 0 9px;
+    font-size: 11.5px;
+  }
+
+  .duo-btn {
+    padding: 0 10px;
+    font-size: 12px;
+  }
+
+  .duo-status {
+    gap: 7px;
+    padding: 7px 9px;
+    margin-bottom: 8px;
+  }
+
+  .duo-status-copy b {
+    font-size: 12.5px;
+  }
+
+  .duo-status-copy small {
+    font-size: 10px;
+  }
+
+  .duo-turn {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    font-size: 12px;
+  }
+
+  .duo-turn--over {
+    font-size: 13px;
+  }
+
+  .duo-stat {
+    font-size: 9px;
+  }
+
+  .duo-stat b {
+    font-size: 10px;
+  }
+
+  .duo-scorebar {
+    gap: 8px;
+    padding: 7px 9px;
+    margin-bottom: 8px;
+  }
+
+  .duo-score-mid {
+    order: 3;
+    flex-basis: 100%;
+  }
+
+  .duo-score b {
+    font-size: 15px;
+  }
+
+  .duo-score-name {
+    font-size: 11px;
+  }
+
+  .duo-checkers-frame {
+    padding: 6px;
+    border-radius: 18px;
+  }
+
+  .duo-checkers-board {
+    border-radius: 11px;
+    font-size: clamp(13px, 4.6vw, 20px);
+  }
+
+  .duo-dots-frame {
+    padding: 8px;
+    border-radius: 18px;
+  }
+
+  .duo-dots-board {
+    border-radius: 12px;
+  }
+
+  .duo-overlay {
+    border-radius: 18px;
+    padding: 12px;
+  }
+
+  .duo-overlay-card {
+    padding: 16px 14px 14px;
+  }
+
+  .duo-overlay-title {
+    font-size: 16px;
+  }
+
+  .duo-foot {
+    display: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .duo-stat {
+    font-size: 9px;
+  }
+
+  .duo-stat b {
+    font-size: 10px;
+  }
+
+  .duo-stat small {
+    display: none;
+  }
+
+  .duo-tab {
+    padding: 0 10px;
+  }
+
+  .duo-chip {
+    padding: 0 8px;
+  }
+
+  .duo-score-name {
+    font-size: 10.5px;
+  }
+}
+
+/* 短屏手机把棋盘按可用高度收一点，仍然保证棋子 / 线条热区够大。 */
+@media (max-width: 640px) and (max-height: 700px) {
+  .duo-board-shell {
+    width: min(100%, max(240px, calc(100dvh - 340px)));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .duo-target-dot,
+  .duo-target-ring,
+  .duo-thinking,
+  .duo-overlay,
+  .duo-overlay-card {
+    animation: none;
+  }
+
+  .duo-tab,
+  .duo-chip,
+  .duo-btn,
+  .duo-sq--dark,
+  .duo-piece,
+  .duo-dots-box,
+  .duo-dots-line i,
+  .duo-meter-seg,
+  .duo-status {
+    transition: none;
+  }
+}

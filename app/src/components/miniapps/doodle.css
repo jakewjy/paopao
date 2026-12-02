@@ -1,0 +1,718 @@
+/* ============================================================
+   跳跳兔 · Doodle Jump
+   画布颜色由根节点 CSS 变量控制，深浅主题各有一套高对比天空色；
+   界面其余部分全部复用 theme.css 的 token。
+   ============================================================ */
+
+:root {
+  --doodle-sky-top: #e3f6ff;
+  --doodle-sky-mid: #f3fbff;
+  --doodle-sky-bottom: #fff4df;
+  --doodle-sun: #ffd36e;
+  --doodle-star: #f5b82e;
+  --doodle-star-alpha: 0.42;
+  --doodle-cloud: #ffffff;
+  --doodle-cloud-shade: rgba(147, 196, 220, 0.34);
+  --doodle-cloud-alpha: 0.8;
+  --doodle-hill: #ccebd9;
+  --doodle-hill-deep: #a9dcc8;
+  --doodle-ground: #93d3ae;
+  --doodle-platform-edge: rgba(30, 52, 65, 0.24);
+  --doodle-primary: #16864a;
+  --doodle-primary-hover: #1a9a57;
+  --doodle-primary-deep: #0e6136;
+}
+
+:root[data-appearance="dark"] {
+  --doodle-sky-top: #0b1733;
+  --doodle-sky-mid: #132a4a;
+  --doodle-sky-bottom: #2b3f59;
+  --doodle-sun: #cfe2ff;
+  --doodle-star: #ffe39a;
+  --doodle-star-alpha: 0.9;
+  --doodle-cloud: #b8cdf5;
+  --doodle-cloud-shade: rgba(138, 171, 226, 0.2);
+  --doodle-cloud-alpha: 0.13;
+  --doodle-hill: #163a4c;
+  --doodle-hill-deep: #0f2b3b;
+  --doodle-ground: #113445;
+  --doodle-platform-edge: rgba(0, 0, 0, 0.36);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-appearance="light"]) {
+    --doodle-sky-top: #0b1733;
+    --doodle-sky-mid: #132a4a;
+    --doodle-sky-bottom: #2b3f59;
+    --doodle-sun: #cfe2ff;
+    --doodle-star: #ffe39a;
+    --doodle-star-alpha: 0.9;
+    --doodle-cloud: #b8cdf5;
+    --doodle-cloud-shade: rgba(138, 171, 226, 0.2);
+    --doodle-cloud-alpha: 0.13;
+    --doodle-hill: #163a4c;
+    --doodle-hill-deep: #0f2b3b;
+    --doodle-ground: #113445;
+    --doodle-platform-edge: rgba(0, 0, 0, 0.36);
+  }
+}
+
+/* ---------- 游戏外框 ---------- */
+
+.doodle-game {
+  --doodle-accent: var(--green, #34c759);
+  width: 100%;
+  max-width: 460px;
+  min-width: 0;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+}
+
+.doodle-game button {
+  font-family: var(--font);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.doodle-primary,
+.doodle-reset {
+  touch-action: manipulation;
+}
+
+.doodle-game button:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--doodle-accent) 64%, transparent);
+  outline-offset: 2px;
+}
+
+/* ---------- 顶部数据条 ---------- */
+
+.doodle-topbar {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  min-width: 0;
+}
+
+.doodle-hud {
+  display: flex;
+  align-items: stretch;
+  gap: 7px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.doodle-hud-item {
+  display: grid;
+  align-content: center;
+  gap: 0;
+  min-width: 76px;
+  padding: 5px 11px 6px;
+  border-radius: 13px;
+  border: 1px solid transparent;
+  background: var(--fill-1);
+}
+
+.doodle-hud-item small {
+  font-size: 9.5px;
+  line-height: 1.3;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.doodle-hud-item b {
+  min-width: 0;
+  font-size: 20px;
+  font-weight: 750;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.doodle-hud-score {
+  background: var(--fill-1);
+  background: color-mix(in srgb, var(--doodle-accent) 11%, var(--fill-1));
+}
+
+.doodle-hud-score b {
+  color: var(--green-ink);
+}
+
+.doodle-hud-best b {
+  color: var(--ink);
+}
+
+.doodle-mode {
+  align-self: center;
+  padding: 4px 9px;
+  border-radius: var(--r-pill);
+  background: var(--fill-1);
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.doodle-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.doodle-reset {
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: 11px;
+  border: 1px solid transparent;
+  background: var(--fill-1);
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
+}
+
+.doodle-reset:hover {
+  background: var(--fill-2);
+}
+
+.doodle-reset:active {
+  transform: translateY(1px);
+}
+
+/* ---------- 画布 ---------- */
+
+.doodle-stage {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+}
+
+.doodle-board {
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 460px);
+  height: clamp(390px, 68vh, 760px);
+  height: clamp(390px, 68dvh, 760px);
+  overflow: hidden;
+  border-radius: clamp(18px, 4vw, 28px);
+  border: 1px solid color-mix(in srgb, var(--doodle-accent) 26%, var(--line));
+  background: var(--doodle-sky-bottom);
+  box-shadow:
+    0 24px 55px -26px rgba(21, 68, 96, 0.6),
+    0 2px 0 rgba(255, 255, 255, 0.09) inset,
+    0 0 0 4px color-mix(in srgb, var(--doodle-accent) 5%, transparent);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  overscroll-behavior: contain;
+}
+
+.doodle-board::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 46px rgba(25, 61, 86, 0.13),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.doodle-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+/* ---------- 开始 / 结束遮罩 ---------- */
+
+.doodle-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 16px 18px;
+  overflow-y: auto;
+  text-align: center;
+  color: var(--ink);
+  background: var(--surface);
+  background:
+    radial-gradient(
+      120% 76% at 50% 0%,
+      color-mix(in srgb, var(--doodle-accent) 18%, transparent),
+      transparent 68%
+    ),
+    color-mix(in srgb, var(--surface) 82%, transparent);
+  -webkit-backdrop-filter: blur(7px) saturate(135%);
+  backdrop-filter: blur(7px) saturate(135%);
+  animation: doodle-overlay-in var(--dur) var(--ease-out) both;
+  overscroll-behavior: contain;
+}
+
+.doodle-overlay-over {
+  background: var(--surface);
+  background:
+    radial-gradient(
+      120% 76% at 50% 0%,
+      color-mix(in srgb, var(--orange, #ff9500) 15%, transparent),
+      transparent 68%
+    ),
+    color-mix(in srgb, var(--surface) 86%, transparent);
+}
+
+.doodle-overlay-mascot {
+  font-size: 34px;
+  line-height: 1;
+  filter: drop-shadow(0 5px 10px rgba(26, 60, 70, 0.18));
+  transform-origin: 50% 90%;
+  animation: doodle-mascot-bob 2.6s ease-in-out infinite;
+}
+
+.doodle-overlay-badge {
+  font-size: 9px;
+  line-height: 1.3;
+  font-weight: 750;
+  letter-spacing: 0.17em;
+  color: var(--green-ink);
+  text-transform: uppercase;
+}
+
+.doodle-overlay-title {
+  font-size: clamp(22px, 5.5vw, 30px);
+  font-weight: 780;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+}
+
+.doodle-overlay-copy {
+  max-width: 280px;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+.doodle-overlay-copy strong {
+  color: var(--ink);
+}
+
+.doodle-overlay-best {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 1px;
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  background: var(--fill-1);
+  color: var(--muted);
+  font-size: 10.5px;
+  letter-spacing: 0.01em;
+}
+
+.doodle-overlay-best strong {
+  color: var(--green-ink);
+  font-size: 12px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.doodle-over-score {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  margin-top: 1px;
+  color: var(--green-ink);
+}
+
+.doodle-over-score strong {
+  font-size: clamp(38px, 11vw, 54px);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.06em;
+  font-variant-numeric: tabular-nums;
+}
+
+.doodle-over-score small {
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--muted);
+}
+
+.doodle-overlay-newbest {
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--orange, #ff9500) 14%, var(--fill-1));
+  color: color-mix(in srgb, var(--orange, #ff9500) 76%, var(--ink));
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.doodle-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 172px;
+  min-height: 48px;
+  margin-top: 4px;
+  padding: 0 18px;
+  border-radius: var(--r-pill);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-color: color-mix(in srgb, #ffffff 20%, transparent);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.14), transparent 46%),
+    linear-gradient(135deg, var(--doodle-primary), var(--doodle-primary-deep));
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  box-shadow:
+    0 12px 24px -12px rgba(15, 104, 56, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  transition:
+    transform var(--dur-fast) var(--ease),
+    filter var(--dur-fast) var(--ease);
+}
+
+.doodle-primary:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.doodle-primary:active {
+  transform: translateY(0) scale(0.985);
+}
+
+.doodle-primary kbd {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.16);
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.doodle-overlay-tip {
+  max-width: 270px;
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* ---------- 左右触屏按钮 ---------- */
+
+.doodle-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: 8px;
+  padding-bottom: env(safe-area-inset-bottom);
+  touch-action: none;
+}
+
+.doodle-pad-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-width: 48px;
+  min-height: 58px;
+  padding: 5px 4px;
+  border: 1px solid color-mix(in srgb, var(--doodle-accent) 22%, var(--line));
+  border-radius: 16px;
+  background: var(--fill-1);
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--doodle-accent) 8%, var(--fill-1)),
+      var(--fill-1)
+    );
+  color: var(--ink);
+  box-shadow:
+    0 2px 0 rgba(16, 34, 40, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition:
+    background var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
+}
+
+/* 小程序通用按钮规则会把按钮设成 manipulation；这里提高优先级，
+   保证按住左右按钮时浏览器不会把触摸手势拿去滚动页面。 */
+.doodle-game .doodle-controls .doodle-pad-btn {
+  touch-action: none;
+}
+
+.doodle-pad-btn b {
+  font-size: 22px;
+  font-weight: 650;
+  line-height: 1;
+}
+
+.doodle-pad-btn small {
+  font-size: 10px;
+  line-height: 1.25;
+  color: var(--muted);
+}
+
+.doodle-pad-btn:hover:not(:disabled) {
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--doodle-accent) 15%, var(--fill-1)),
+      var(--fill-1)
+    );
+}
+
+.doodle-pad-btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.985);
+  background: color-mix(in srgb, var(--doodle-accent) 20%, var(--fill-1));
+}
+
+.doodle-pad-btn:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+
+.doodle-controls-mid {
+  display: grid;
+  place-content: center;
+  gap: 1px;
+  padding: 0 5px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 9.5px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.doodle-controls-mid small {
+  font-size: 8.5px;
+  color: var(--muted-2);
+}
+
+/* ---------- 底部提示 ---------- */
+
+.doodle-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  margin: 0 2px;
+  font-size: 10.5px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.doodle-hint-icon {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--doodle-accent) 14%, var(--fill-1));
+  color: var(--green-ink);
+  font-size: 10px;
+  font-weight: 750;
+}
+
+.doodle-hint kbd {
+  display: inline-block;
+  min-width: 16px;
+  padding: 0 4px;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  color: var(--ink-soft);
+  font-family: var(--font);
+  font-size: 9px;
+  line-height: 1.45;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* ---------- 动效 ---------- */
+
+@keyframes doodle-overlay-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.995);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes doodle-mascot-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(2deg);
+  }
+}
+
+/* ---------- 自适应 ---------- */
+
+@media (max-width: 919px) {
+  .doodle-game {
+    gap: 8px;
+  }
+
+  .doodle-board {
+    box-shadow:
+      0 18px 42px -24px rgba(21, 68, 96, 0.56),
+      0 2px 0 rgba(255, 255, 255, 0.08) inset,
+      0 0 0 3px color-mix(in srgb, var(--doodle-accent) 5%, transparent);
+  }
+
+  .doodle-mode {
+    display: none;
+  }
+
+  .doodle-hud-item {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .doodle-topbar-actions {
+    flex: 0 0 auto;
+  }
+}
+
+@media (max-width: 430px) {
+  .doodle-board {
+    width: min(100%, 460px);
+    height: clamp(360px, 66vh, 620px);
+    height: clamp(360px, 66dvh, 620px);
+    border-radius: 22px;
+  }
+
+  .doodle-hud-item {
+    min-width: 0;
+    padding-inline: 9px;
+  }
+
+  .doodle-hud-item b {
+    font-size: 18px;
+  }
+
+  .doodle-reset {
+    min-height: 36px;
+    padding-inline: 10px;
+    font-size: 11.5px;
+  }
+
+  .doodle-controls-mid {
+    font-size: 9px;
+    padding-inline: 1px;
+  }
+
+  .doodle-pad-btn {
+    min-height: 56px;
+    border-radius: 14px;
+  }
+
+  .doodle-pad-btn b {
+    font-size: 21px;
+  }
+
+  .doodle-overlay {
+    padding: 13px 14px;
+    gap: 4px;
+  }
+
+  .doodle-overlay-mascot {
+    font-size: 30px;
+  }
+
+  .doodle-overlay-title {
+    font-size: 24px;
+  }
+
+  .doodle-primary {
+    min-height: 48px;
+    min-width: 156px;
+  }
+}
+
+@media (max-height: 720px) {
+  .doodle-board {
+    height: clamp(350px, 63vh, 600px);
+    height: clamp(350px, 63dvh, 600px);
+  }
+
+  .doodle-hint {
+    font-size: 10px;
+  }
+
+  .doodle-overlay-mascot {
+    font-size: 28px;
+  }
+
+  .doodle-overlay-copy {
+    font-size: 11.5px;
+    line-height: 1.55;
+  }
+
+  .doodle-overlay-tip {
+    display: none;
+  }
+}
+
+@media (max-width: 350px) {
+  .doodle-reset {
+    padding-inline: 8px;
+  }
+
+  .doodle-controls-mid {
+    display: none;
+  }
+
+  .doodle-controls {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .doodle-overlay,
+  .doodle-overlay-mascot {
+    animation: none;
+  }
+
+  .doodle-primary,
+  .doodle-reset,
+  .doodle-pad-btn {
+    transition: none;
+  }
+}

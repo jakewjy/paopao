@@ -1,0 +1,1710 @@
+/* ============================================================
+   polish.css · 动效收敛层
+   motion.css 提供了「物理感」交互，但 Apple 设计规范要求
+   克制：不弹跳、不无限闪烁、不做纯装饰动画。
+   这一层只调运动参数，不改任何组件外观。
+   ============================================================ */
+
+/* 1. 去掉无限呼吸 / 旋转的装饰光效，保留静态描边 */
+.glow-module {
+  animation: none;
+}
+
+.glow-module::after {
+  animation: none;
+  opacity: 0.4;
+  transform: none;
+}
+
+/* 2. 倾斜面板只保留很轻的立体感，去掉反光 */
+.tilt-surface {
+  transition: transform 0.4s var(--ease);
+}
+
+.tilt-glare {
+  display: none;
+}
+
+/* 3. 列表入场：淡入 + 6px 位移，不越过终点 */
+@keyframes motion-stagger-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.conversation-list .conversation,
+.moments-feed .moment-card,
+.nearby-list .nearby-person {
+  animation: motion-stagger-rise 0.28s var(--ease) backwards;
+}
+
+/* 4. 数字滚动：一次到位，不回弹 */
+.rolling-strip {
+  transition: transform 0.42s var(--ease);
+}
+
+/* 5. 按钮按压：100ms 内缩到 0.97，松开回来 180ms */
+.primary-btn,
+.ghost-btn,
+.danger-btn,
+.icon-btn,
+.send-btn,
+.moments-publish,
+.moments-hero-write,
+.discover-link,
+.conversation,
+.theme-swatch,
+.nearby-action,
+.nearby-radius-chip,
+.mood-entry,
+.me-button,
+.demo-account,
+.search-box,
+.photo-lightbox-action {
+  transition:
+    transform 0.18s var(--ease),
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease,
+    box-shadow 0.2s ease,
+    opacity 0.16s ease;
+}
+
+.primary-btn:active:not(:disabled),
+.ghost-btn:active:not(:disabled),
+.danger-btn:active:not(:disabled),
+.icon-btn:active:not(:disabled),
+.send-btn:active:not(:disabled),
+.moments-publish:active:not(:disabled),
+.moments-hero-write:active:not(:disabled),
+.discover-link:active:not(:disabled),
+.conversation:active:not(:disabled),
+.theme-swatch:active:not(:disabled),
+.nearby-action:active:not(:disabled),
+.nearby-radius-chip:active:not(:disabled),
+.mood-entry:active:not(:disabled),
+.me-button:active:not(:disabled),
+.demo-account:active:not(:disabled),
+.search-box:active:not(:disabled),
+.photo-lightbox-action:active:not(:disabled) {
+  transform: scale(0.97);
+  transition-duration: 0.1s;
+}
+
+/* 6. 弹窗从触发点展开：240ms，不放大过头 */
+.modal-content-in,
+.modal-card {
+  animation-timing-function: var(--ease);
+}
+
+/* 7. 系统要求减少动态效果时，彻底停下 */
+@media (prefers-reduced-motion: reduce) {
+  .glow-module,
+  .glow-module::after,
+  .conversation-list .conversation,
+  .moments-feed .moment-card,
+  .nearby-list .nearby-person {
+    animation: none !important;
+  }
+
+  .tilt-surface,
+  .rolling-strip {
+    transition: none !important;
+  }
+}
+
+/* 手机端底部弹层的回弹同样收敛为 Apple 的标准缓动 */
+@media (max-width: 720px) {
+  .modal-card,
+  .modal-card.md,
+  .modal-card.lg {
+    transition: transform 0.3s var(--ease);
+  }
+}
+
+/* 情侣空间卡片：去掉旋转光带，只留一圈很淡的玫瑰描边 */
+.glow-module {
+  border: 1px solid color-mix(in srgb, var(--couple) 26%, transparent);
+  background: var(--surface);
+  box-shadow: none;
+}
+
+.glow-module::after {
+  display: none;
+}
+
+/* 情侣模式里的已读状态和强调色保持足够对比 */
+.chat.is-couple .message-status.read {
+  color: var(--couple);
+}
+
+/* ---------- 手机登录页 ---------- */
+
+@media (max-width: 919px) {
+  /* 手机上不再上下分成两段：品牌头图就在表单第一屏，页头的小标志反而重复。 */
+  .auth-brand {
+    display: none;
+  }
+
+  .auth-copy,
+  .auth-footnote {
+    display: none;
+  }
+
+  .auth-panel {
+    padding: calc(20px + env(safe-area-inset-top)) 12px 24px;
+    align-items: start;
+  }
+
+  .auth-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    max-width: 100%;
+    padding: 18px 16px 20px;
+    border-radius: 20px;
+  }
+
+  /* 品牌头图：手机比桌面略小，占位约等于被删掉的演示账号区块（一屏仍放得下表单）。 */
+  .auth-brandmark {
+    padding: 10px 0 18px;
+  }
+
+  .auth-brandmark-logo {
+    width: 54px;
+    height: 54px;
+  }
+
+  .auth-brandmark-name {
+    margin-top: 10px;
+    font-size: 21px;
+  }
+
+  .auth-brandmark-en {
+    margin-top: 4px;
+  }
+
+  .auth-brandmark-tag {
+    margin-top: 8px;
+    font-size: 12px;
+  }
+
+  .auth-card .eyebrow {
+    display: none;
+  }
+
+  .auth-card h2 {
+    font-size: 21px;
+    line-height: 1.25;
+    margin: 0 0 4px;
+  }
+
+  .auth-sub {
+    font-size: 12px;
+    line-height: 1.55;
+    margin-bottom: 12px;
+  }
+
+  /* 演示账号是这台演示版最主要的入口：放到表单前面，不要藏在第二屏。 */
+  .demo-block {
+    order: 1;
+    margin: 0 0 14px;
+    padding: 0 0 14px;
+    border-top: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .demo-tip {
+    display: none;
+  }
+
+  .auth-form {
+    order: 2;
+    gap: 11px;
+  }
+
+  .auth-form .field {
+    gap: 6px;
+  }
+
+  /* iOS 会对 font-size < 16px 的输入框自动放大页面，登录时最烦的就是这一下。 */
+  .input-shell input {
+    font-size: 16px;
+  }
+
+  .code-hint {
+    min-height: 36px;
+    padding: 8px 0 8px 10px;
+    font-size: 13px;
+  }
+
+  .auth-legal {
+    font-size: 10px;
+    margin-top: 12px;
+  }
+}
+
+/* ---------- 审核中心 · 用户统计 ---------- */
+
+.admin-stats {
+  display: grid;
+  gap: 12px;
+}
+
+.admin-stats-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--fill-1);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--blue) 12%, var(--fill-1)),
+    var(--fill-1)
+  );
+}
+
+.admin-stats-hero > div {
+  display: grid;
+  gap: 2px;
+}
+
+.admin-stats-hero span {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.admin-stats-hero b {
+  font-size: 34px;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.admin-stats-hero small {
+  font-size: 10.5px;
+  color: var(--muted-2);
+}
+
+.admin-stats-today {
+  text-align: right;
+}
+
+.admin-stats-today b {
+  font-size: 26px;
+  color: #34c759;
+}
+
+.admin-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.admin-stats-grid > div {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  background: var(--fill-1);
+}
+
+.admin-stats-grid span {
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.admin-stats-grid b {
+  font-size: 19px;
+  color: var(--ink);
+}
+
+.admin-stats-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  height: 112px;
+  padding: 10px 10px 6px;
+  border-radius: var(--r-md);
+  background: var(--fill-1);
+}
+
+.admin-stats-bar {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.admin-stats-bar i {
+  display: block;
+  width: 100%;
+  max-width: 20px;
+  min-height: 3px;
+  border-radius: 4px 4px 2px 2px;
+  background: var(--blue);
+  opacity: 0.82;
+}
+
+.admin-stats-bar small {
+  font-size: 8px;
+  color: var(--muted-2);
+  white-space: nowrap;
+}
+
+.admin-stats-recent {
+  padding: 4px 0;
+  border-radius: var(--r-md);
+  background: var(--fill-1);
+}
+
+.admin-stats-recent-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.admin-stats-user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  font-size: 12px;
+}
+
+.admin-stats-user + .admin-stats-user {
+  border-top: 1px solid var(--line);
+}
+
+.admin-stats-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.admin-stats-name {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.admin-stats-name i {
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-size: 9px;
+  font-style: normal;
+}
+
+.admin-stats-phone {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10.5px;
+}
+
+.admin-stats-time {
+  margin-left: auto;
+  color: var(--muted-2);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.admin-stats-online {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(52, 199, 89, 0.14);
+  color: #2a9d4b;
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.admin-stats-note {
+  margin: 0;
+  color: var(--muted-2);
+  font-size: 10px;
+}
+
+@media (max-width: 520px) {
+  .admin-stats,
+  .admin-stats-hero,
+  .admin-stats-grid,
+  .admin-stats-chart,
+  .admin-stats-recent {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .admin-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-stats-hero {
+    padding: 12px;
+  }
+
+  .admin-stats-hero b {
+    font-size: 28px;
+  }
+
+  .admin-stats-phone {
+    display: none;
+  }
+
+  /* 14 根柱子的日期标签在手机上放不下：缩小、隔一个显示一个。 */
+  .admin-stats-chart {
+    gap: 3px;
+    padding: 8px 6px 4px;
+    overflow: hidden;
+  }
+
+  .admin-stats-bar small {
+    font-size: 7px;
+  }
+
+  .admin-stats-bar:nth-child(even) small {
+    visibility: hidden;
+  }
+
+  .admin-stats-bar i {
+    max-width: 14px;
+  }
+
+  .moderation-topbar {
+    gap: 6px;
+  }
+
+  .moderation-tabs {
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .moderation-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .moderation-tabs button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+}
+
+/* ---------- 审核中心 · 用户管理 ---------- */
+
+.admin-users {
+  display: grid;
+  gap: 10px;
+}
+
+.admin-users-search {
+  display: flex;
+  gap: 8px;
+}
+
+.admin-users-search input {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.admin-users-search .primary-btn {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 12px;
+}
+
+/* 「最近加入 N 个 · 更新于 hh:mm:ss · 每 15 秒自动刷新」 */
+.admin-users-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  font-size: 11px;
+}
+
+.admin-users-meta span {
+  opacity: 0.7;
+}
+
+.admin-users-password {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid rgba(52, 199, 89, 0.4);
+  border-radius: var(--r-md);
+  background: rgba(52, 199, 89, 0.08);
+  color: var(--ink);
+  font-size: 12px;
+}
+
+.admin-users-password code {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--surface);
+  font-family: var(--mono);
+  font-size: 15px;
+  letter-spacing: 0.02em;
+  user-select: all;
+  word-break: break-all;
+}
+
+.admin-users-password-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.admin-users-password-actions .primary-btn,
+.admin-users-password-actions .ghost-btn {
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 11px;
+}
+
+.admin-users-password small {
+  color: var(--muted-2);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.admin-users-edit {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--fill-1);
+}
+
+.admin-users-edit b {
+  font-size: 12px;
+  color: var(--ink);
+}
+
+.admin-users-edit label {
+  display: grid;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+.admin-users-edit input,
+.admin-users-edit select {
+  min-height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.admin-users-edit-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.admin-users-list {
+  display: grid;
+  gap: 8px;
+}
+
+.admin-users-row {
+  display: flex;
+  /* 用户信息 + 9 个操作按钮：宽度不够时把按钮换到下一行，别把昵称/手机号挤成竖排。 */
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+
+.admin-users-avatar {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.admin-users-main {
+  /* 至少给昵称 / 手机号 / 状态留出可读宽度；不够时操作区换行。 */
+  flex: 1 1 180px;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.admin-users-main b {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  color: var(--ink);
+  font-size: 12.5px;
+}
+
+.admin-users-main small {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 10.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 封禁 / 禁言状态带到期时间和原因，允许换行，别被省略号吃掉。 */
+.admin-users-main small.admin-users-status {
+  overflow: visible;
+  line-height: 1.45;
+  white-space: normal;
+}
+
+.admin-users-tag {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--fill-2);
+  color: var(--muted);
+  font-size: 9px;
+  font-style: normal;
+  font-weight: 500;
+}
+
+.admin-users-tag.admin {
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+.admin-users-tag.online {
+  background: rgba(52, 199, 89, 0.14);
+  color: #2a9d4b;
+}
+
+.admin-users-tag.demo {
+  background: #fff4e5;
+  color: #a05a00;
+}
+
+/* 账号身份：真人 / 测试员（测试员不计入「加入人数」统计）。 */
+.admin-users-tag.real {
+  background: rgba(10, 132, 255, 0.1);
+  color: var(--blue);
+}
+
+.admin-users-tag.tester {
+  background: rgba(255, 159, 10, 0.16);
+  color: #a05a00;
+}
+
+:root[data-appearance="dark"] .admin-users-tag.tester {
+  background: rgba(255, 159, 10, 0.22);
+  color: var(--orange);
+}
+
+.admin-users-identity {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.admin-users-identity select {
+  height: 30px;
+  padding: 0 4px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 11px;
+}
+
+.admin-users-tag.disabled {
+  background: rgba(192, 57, 43, 0.12);
+  color: #c0392b;
+}
+
+.admin-users-tag.muted {
+  background: rgba(255, 149, 0, 0.16);
+  color: #a86600;
+}
+
+.admin-users-actions {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.admin-users-actions button {
+  min-height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 11px;
+}
+
+.admin-users-actions button:hover:not(:disabled) {
+  background: var(--fill-1);
+}
+
+.admin-users-actions button.danger {
+  border-color: rgba(192, 57, 43, 0.35);
+  color: #c0392b;
+}
+
+.admin-users-actions button:disabled {
+  opacity: 0.5;
+}
+
+@media (max-width: 520px) {
+  .admin-users-row {
+    flex-wrap: wrap;
+  }
+
+  .admin-users-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  /* 手机上输入框保持 16px，避免 iOS 聚焦自动放大。 */
+  .admin-users-search input,
+  .admin-users-edit input {
+    font-size: 16px;
+  }
+}
+
+/* ---------- 审核中心 · 用户统计可视化 ---------- */
+
+.admin-dash {
+  display: grid;
+  gap: 12px;
+}
+
+.admin-dash-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--fill-1);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--blue) 12%, var(--fill-1)),
+    var(--fill-1)
+  );
+}
+
+.admin-dash-hero-main {
+  display: grid;
+  gap: 2px;
+}
+
+.admin-dash-hero-main span,
+.admin-dash-hero-side span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.admin-dash-hero-main b {
+  color: var(--ink);
+  font-size: 34px;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.admin-dash-hero-main small,
+.admin-dash-hero-side small {
+  color: var(--muted-2);
+  font-size: 10px;
+}
+
+.admin-dash-hero-side {
+  display: flex;
+  gap: 20px;
+  text-align: right;
+}
+
+.admin-dash-hero-side > div {
+  display: grid;
+  gap: 1px;
+}
+
+.admin-dash-hero-side b {
+  color: var(--ink);
+  font-size: 20px;
+}
+
+.admin-dash-hero-side .positive,
+.admin-dash-hero-side small.positive {
+  color: #2a9d4b;
+}
+
+.admin-dash-hero-side small.negative {
+  color: #c0392b;
+}
+
+.admin-dash-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.admin-dash-kpis > div {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  background: var(--fill-1);
+}
+
+.admin-dash-kpis span {
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+.admin-dash-kpis b {
+  color: var(--ink);
+  font-size: 19px;
+}
+
+.admin-dash-kpis small {
+  color: var(--muted-2);
+  font-size: 9px;
+}
+
+.admin-dash-chart {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border-radius: var(--r-md);
+  background: var(--fill-1);
+}
+
+.admin-dash-chart-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.admin-dash-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.admin-dash-grid {
+  stroke: var(--line);
+  stroke-width: 1;
+  opacity: 0.8;
+}
+
+.admin-dash-axis {
+  fill: var(--muted-2);
+  font-family: var(--font);
+  font-size: 9px;
+}
+
+.admin-dash-split {
+  display: grid;
+  gap: 10px;
+}
+
+.admin-dash-compose {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-radius: var(--r-md);
+  background: var(--fill-1);
+}
+
+.admin-dash-compose-body {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.admin-dash-donut {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+}
+
+.admin-dash-donut > div {
+  display: grid;
+  place-items: center;
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.admin-dash-donut b {
+  color: var(--ink);
+  font-size: 18px;
+}
+
+.admin-dash-donut span {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.admin-dash-legend {
+  display: grid;
+  flex: 1;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.admin-dash-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.admin-dash-legend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+.admin-dash-legend b {
+  margin-left: auto;
+  color: var(--ink);
+  font-size: 12px;
+}
+
+.admin-dash-compose-note {
+  margin: 0;
+  color: var(--muted-2);
+  font-size: 10px;
+}
+
+.admin-dash-recent {
+  padding: 4px 0;
+  border-radius: var(--r-md);
+  background: var(--fill-1);
+}
+
+.admin-dash-recent .admin-dash-chart-head {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.admin-dash-recent-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 8px 12px 0;
+}
+
+.admin-dash-recent-tabs button {
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+.admin-dash-recent-tabs button b {
+  margin-left: 3px;
+  color: var(--ink);
+  font-size: 10.5px;
+}
+
+.admin-dash-recent-tabs button.active {
+  border-color: transparent;
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+.admin-dash-recent-tabs button.active b {
+  color: var(--blue);
+}
+
+.admin-dash-recent-empty {
+  padding: 10px 12px;
+}
+
+.admin-dash-user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  font-size: 12px;
+}
+
+.admin-dash-user + .admin-dash-user {
+  border-top: 1px solid var(--line);
+}
+
+.admin-dash-avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.admin-dash-name {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-dash-name i {
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-size: 9px;
+  font-style: normal;
+}
+
+.admin-dash-name i.tester {
+  background: rgba(255, 159, 10, 0.16);
+  color: #a05a00;
+}
+
+:root[data-appearance="dark"] .admin-dash-name i.tester {
+  background: rgba(255, 159, 10, 0.22);
+  color: var(--orange);
+}
+
+.admin-dash-phone {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10.5px;
+}
+
+.admin-dash-time {
+  margin-left: auto;
+  color: var(--muted-2);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.admin-dash-online {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(52, 199, 89, 0.14);
+  color: #2a9d4b;
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.admin-dash-note {
+  margin: 0;
+  color: var(--muted-2);
+  font-size: 10px;
+}
+
+@media (max-width: 520px) {
+  .admin-dash-hero {
+    padding: 12px;
+  }
+
+  .admin-dash-hero-main b {
+    font-size: 28px;
+  }
+
+  .admin-dash-hero-side {
+    gap: 12px;
+  }
+
+  .admin-dash-hero-side b {
+    font-size: 17px;
+  }
+
+  .admin-dash-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-dash-compose-body {
+    gap: 12px;
+  }
+
+  .admin-dash-donut {
+    width: 82px;
+    height: 82px;
+  }
+
+  .admin-dash-donut > div {
+    width: 60px;
+    height: 60px;
+  }
+
+  .admin-dash-phone {
+    display: none;
+  }
+}
+
+/* 「共 N 个账号 · 加载更多」 */
+.admin-users-more {
+  justify-self: center;
+  min-height: 34px;
+}
+
+/* ---------- 审核中心 · 群聊（只读） ---------- */
+
+.admin-groups {
+  display: grid;
+  gap: 10px;
+  min-height: 0;
+}
+
+.admin-groups-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--r-md);
+  background: rgba(10, 132, 255, 0.08);
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+
+.admin-groups-note svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+  color: var(--blue);
+}
+
+.admin-groups-list {
+  display: grid;
+  gap: 6px;
+  overflow-y: auto;
+}
+
+.admin-groups-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  text-align: left;
+  cursor: pointer;
+}
+
+.admin-groups-row:hover {
+  background: var(--fill-2);
+}
+
+.admin-groups-avatar,
+.admin-msg-avatar {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--blue);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.admin-groups-main {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.admin-groups-main b {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-groups-main small {
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+.admin-group-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-group-head .ghost-btn {
+  flex: 0 0 auto;
+}
+
+.admin-group-title {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.admin-group-title b {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-group-title small {
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+.admin-group-readonly {
+  flex: 0 0 auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--fill-2);
+  color: var(--muted);
+  font-size: 9.5px;
+}
+
+.admin-group-messages {
+  display: grid;
+  gap: 8px;
+  max-height: 46vh;
+  padding-right: 2px;
+  overflow-y: auto;
+}
+
+.admin-group-more {
+  justify-self: center;
+}
+
+.admin-msg {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.admin-msg.system .admin-msg-main p {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.admin-msg.recalled .admin-msg-main p {
+  color: var(--muted);
+}
+
+.admin-msg-avatar {
+  width: 26px;
+  height: 26px;
+  font-size: 11px;
+}
+
+.admin-msg-main {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+
+.admin-msg-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.admin-msg-meta b {
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.admin-msg-meta small {
+  color: var(--muted);
+  font-size: 9.5px;
+}
+
+.admin-msg-main p {
+  margin: 0;
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.admin-msg-system {
+  margin: 2px 0;
+  color: var(--muted);
+  font-size: 10.5px;
+  text-align: center;
+}
+
+/* 主按钮 + 危险色：红底要白字，否则和 apple.css 的 .danger-btn{color:var(--red)} 撞成红底红字 */
+.primary-btn.danger-btn {
+  border-color: transparent;
+  color: #fff;
+}
+
+/* 群聊详情：管理员加入群聊 */
+.admin-group-join {
+  flex: 0 0 auto;
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 11px;
+}
+
+.admin-groups-joined {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(52, 199, 89, 0.14);
+  color: #2a9d4b;
+  font-size: 9px;
+  font-style: normal;
+  font-weight: 500;
+}
+
+@media (max-width: 560px) {
+  .admin-group-head {
+    flex-wrap: wrap;
+  }
+
+  .admin-group-title {
+    flex: 1 1 100%;
+    order: -1;
+  }
+}
+
+/* ---------- 审核中心 · 节日调参 ---------- */
+
+.admin-festivals {
+  display: grid;
+  gap: 10px;
+}
+
+.admin-festivals-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--r-md);
+  background: rgba(10, 132, 255, 0.08);
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+
+.admin-festivals-note svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+  color: var(--blue);
+}
+
+.admin-festival-row {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+
+.admin-festival-row.active {
+  border-color: color-mix(in srgb, var(--blue) 34%, var(--line));
+}
+
+.admin-festival-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-festival-emoji {
+  flex: 0 0 auto;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.admin-festival-title {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.admin-festival-title b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+  font-size: 12.5px;
+}
+
+.admin-festival-title small {
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+.admin-festival-live,
+.admin-festival-tuned {
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-style: normal;
+  font-weight: 500;
+}
+
+.admin-festival-live {
+  background: rgba(52, 199, 89, 0.14);
+  color: #2a9d4b;
+}
+
+.admin-festival-tuned {
+  background: rgba(255, 159, 10, 0.16);
+  color: #a86600;
+}
+
+.admin-festival-total {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-festival-total.over {
+  color: #c0392b;
+  font-weight: 600;
+}
+
+.admin-festival-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-festival-fields label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.admin-festival-fields input {
+  width: 56px;
+  min-height: 30px;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+  text-align: center;
+}
+
+.admin-festival-error {
+  margin: 0;
+  color: #c0392b;
+  font-size: 10.5px;
+}
+
+.admin-festival-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-festival-default {
+  color: var(--muted);
+  font-size: 9.5px;
+}
+
+/* ==========================================================================
+   小互动 · 心情选中（设计契约 effects-v2 §E）
+   - .mood-option.selected：选择器打开时，当前心情弹一下（≤8% 过冲）+
+     左上角一颗小星光，320ms 内淡出；
+   - .mood-option.is-picked：点击新心情的瞬间（MoodPicker 只挂 class，
+     不参与受控逻辑），弹窗关闭前播完同一组动画；
+   - .mood-chip：心情标签挂上头像 / 会话 / 聊天头部时轻轻弹一下（220ms）；
+   - 缓动 / 时长 / 星光颜色全部引用 effects.css 的共享 token。
+   ========================================================================== */
+
+@keyframes fx-mood-select {
+  0% {
+    transform: scale(0.94);
+  }
+  55% {
+    transform: scale(1.055);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.mood-option.selected,
+.mood-option.is-picked {
+  animation: fx-mood-select var(--fx-med) var(--fx-spring);
+}
+
+@keyframes fx-mood-star {
+  0% {
+    opacity: 0;
+    transform: scale(0.3) rotate(-24deg);
+  }
+  26% {
+    opacity: 1;
+    transform: scale(1.18) rotate(0deg);
+  }
+  58% {
+    opacity: 0.95;
+    transform: scale(0.9) rotate(12deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.1) rotate(0deg);
+  }
+}
+
+/* 一颗小星光：白色柔光核 + 十字金芒，径向柔边不露生硬棱角。 */
+.mood-option.selected::after,
+.mood-option.is-picked::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: 9px;
+  width: 11px;
+  height: 11px;
+  opacity: 0;
+  pointer-events: none;
+  border-radius: 50%;
+  background:
+    linear-gradient(
+      0deg,
+      transparent 40%,
+      var(--fx-gold) 46% 54%,
+      transparent 60%
+    ),
+    linear-gradient(
+      90deg,
+      transparent 40%,
+      var(--fx-gold) 46% 54%,
+      transparent 60%
+    ),
+    radial-gradient(
+      circle at 50% 50%,
+      color-mix(in srgb, var(--fx-gold) 55%, transparent) 0 34%,
+      transparent 68%
+    ),
+    radial-gradient(
+      circle at 50% 50%,
+      rgba(255, 255, 255, 0.95) 0 24%,
+      transparent 50%
+    );
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--fx-gold) 70%, #fff));
+  animation: fx-mood-star var(--fx-med) var(--fx-spring);
+}
+
+@keyframes fx-mood-chip-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.72) translateY(2px);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.04) translateY(-0.5px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.mood-chip {
+  animation: fx-mood-chip-in var(--fx-fast) var(--fx-spring-soft);
+}
+
+/* 减少动态：只保留静态选中态 / 标签本体，星光不出现。 */
+@media (prefers-reduced-motion: reduce) {
+  .mood-option.selected,
+  .mood-option.is-picked,
+  .mood-option.selected::after,
+  .mood-option.is-picked::after,
+  .mood-chip {
+    animation: none;
+  }
+}

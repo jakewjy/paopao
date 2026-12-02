@@ -1,0 +1,865 @@
+{
+  "autoAnnounce": true,
+  "nextVersion": "0.9.48",
+  "lastSyncedAt": "2026-11-30T11:23:27.616Z",
+  "syncedSpecs": {
+    "APPLE_MESSAGES_SPEC.md": "2026-11-11T02:53:01.630Z",
+    "ASR_SPEC.md": "2026-11-11T02:53:01.630Z",
+    "AVATAR_PREVIEW_SPEC.md": "2026-11-11T02:53:01.630Z",
+    "CHAT_HISTORY_SPEC.md": "2026-11-11T02:53:01.630Z",
+    "CHAT_MUTE_SPEC.md": "2026-11-11T02:53:01.630Z",
+    "CHAT_TEXT_LIMIT_SPEC.md": "2026-11-11T02:53:01.630Z",
+    "DEVICE_ADAPTATION_SPEC.md": "2026-11-11T02:53:01.630Z",
+    "FILE_MESSAGES_SPEC.md": "2026-11-11T02:53:01.630Z",
+    "FILE_PREVIEW_SPEC.md": "2026-11-11T02:53:01.630Z",
+    "FIREWORKS_SPEC.md": "2026-11-11T02:53:01.630Z",
+    "FORGOT_PASSWORD_SPEC.md": "2026-11-11T02:53:01.630Z",
+    "FRIEND_MOMENTS_SPEC.md": "2026-11-11T02:53:01.630Z",
+    "MESSAGE_RECALL_SPEC.md": "2026-11-11T02:53:01.630Z",
+    "MESSAGE_RELIABILITY_SPEC.md": "2026-11-11T02:53:01.630Z",
+    "MINIAPPS_SPEC.md": "2026-11-11T03:01:08.420Z",
+    "MODERATION_SPEC.md": "2026-11-11T02:53:01.630Z",
+    "MOMENTS_SPEC.md": "2026-11-11T02:53:01.630Z",
+    "MOOD_SPEC.md": "2026-11-11T06:35:50.285Z",
+    "MOTION_SPEC.md": "2026-11-11T02:53:01.630Z",
+    "NEARBY_SPEC.md": "2026-11-11T02:53:01.630Z",
+    "PHOTO_DRAG_SPEC.md": "2026-11-11T02:53:01.630Z",
+    "REMARK_GROUPNAME_SPEC.md": "2026-11-11T02:53:01.630Z",
+    "SCREEN_SHARE_SPEC.md": "2026-11-11T02:53:01.630Z",
+    "STICKER_PACKS_SPEC.md": "2026-11-11T02:53:01.630Z",
+    "SECURITY_QUESTIONS_SPEC.md": "2026-11-11T03:01:08.396Z",
+    "FILE_TRANSFER_ASSISTANT_SPEC.md": "2026-11-30T10:12:06.628Z",
+    "FILE_DRAG_SPEC.md": "2026-11-11T03:01:08.415Z",
+    "MUSIC_SPEC.md": "2026-11-11T03:01:08.425Z",
+    "P1_FRONTEND_PLAN.md": "2026-11-11T03:01:08.429Z",
+    "GLASS_THEME_SPEC.md": "2026-11-11T03:13:05.481Z",
+    "LARGE_FILE_TRANSFER_SPEC.md": "2026-11-11T03:31:23.268Z",
+    "CHAT_PIN_SPEC.md": "2026-11-11T04:18:19.457Z",
+    "THEMES_SPEC.md": "2026-11-11T04:18:19.470Z",
+    "CHAT_STYLE_SPEC.md": "2026-11-11T04:44:54.616Z",
+    "KEYBOARD_SPEC.md": "2026-11-11T04:44:54.616Z",
+    "RELATIONSHIP_MODES_SPEC.md": "2026-11-11T06:35:50.285Z",
+    "AVATAR_DESIGN_SPEC.md": "2026-11-11T05:09:16.432Z",
+    "PWA_INSTALL_SPEC.md": "2026-11-11T05:09:16.434Z",
+    "PANEL_RESIZE_SPEC.md": "2026-11-11T05:15:33.724Z",
+    "CHAT_BACKGROUND_SPEC.md": "2026-11-11T05:32:31.007Z",
+    "APP_ICON_SPEC.md": "2026-11-11T06:16:51.277Z",
+    "AI_ASSISTANT_SPEC.md": "2026-11-11T06:58:24.067Z",
+    "SEARCH_SPEC.md": "2026-11-11T08:05:12.062Z",
+    "ACCOUNT_SWITCH_SPEC.md": "2026-11-11T08:25:45.879Z",
+    "CALL_ALERTS_SPEC.md": "2026-11-11T08:25:45.879Z",
+    "CLEAR_CHAT_HISTORY_SPEC.md": "2026-11-11T08:29:31.235Z",
+    "CALL_OFFLINE_SPEC.md": "2026-11-11T08:55:23.930Z",
+    "MESSAGE_SOUND_SPEC.md": "2026-11-11T09:09:58.062Z",
+    "SIDEBAR_UX_SPEC.md": "2026-11-11T09:24:20.444Z",
+    "CALL_LATENCY_SPEC.md": "2026-11-11T09:50:33.162Z",
+    "MOMENT_COMMENT_REPLY_SPEC.md": "2026-11-11T10:15:15.286Z",
+    "CHAT_RECORD_FORWARD_SPEC.md": "2026-11-11T10:54:38.210Z",
+    "AI_USER_ASSISTANT_SPEC.md": "2026-11-12T10:56:11.757Z",
+    "AI_PET_SPEC.md": "2026-11-13T04:28:15.915Z",
+    "LOVE_SPACE_SPEC.md": "2026-11-12T10:56:11.757Z",
+    "COUPLE_CERTIFICATE_SPEC.md": "2026-11-12T10:56:11.757Z",
+    "COIN_SPEC.md": "2026-11-12T10:56:11.757Z",
+    "RELATIONSHIP_HANDOVER_SPEC.md": "2026-11-12T10:56:11.757Z",
+    "BLOCK_SPEC.md": "2026-11-12T10:56:11.757Z",
+    "GIFT_INTIMACY_SPEC.md": "2026-11-12T13:15:30.378Z",
+    "GIFT_EFFECT_SPEC.md": "2026-11-13T04:28:15.915Z",
+    "POKE_SPEC.md": "2026-11-13T04:28:15.915Z",
+    "GIFT_COIN_TRANSFER_SPEC.md": "2026-11-30T10:12:06.628Z",
+    "BIRTHDAY_CAKE_SPEC.md": "2026-11-30T10:12:06.628Z",
+    "RECOVERY_CODE_SPEC.md": "2026-11-30T10:12:06.628Z"
+  },
+  "deferredSpecs": {
+    "NATIVE_DESKTOP_SPEC.md": "视觉收口，不发用户公告",
+    "DARK_MODE_SPEC.md": "视觉调整，不发用户公告",
+    "BRAND_IDENTITY_SPEC.md": "品牌形象设计提案，待确认后再分批落地与公告",
+    "MOMENT_LIKE_VISIBILITY_SPEC.md": "已并入「边界更清楚了：单向拉黑 + 朋友圈点赞只显示共同好友」公告",
+    "AI_ASSISTANT_HOUR_COIN_SPEC.md": "已并入「泡泡 AI 助手来了」公告",
+    "MINIAPP_HOUR_COIN_SPEC.md": "已并入「金币机制上线」公告",
+    "COIN_GIFT_SPEC.md": "已并入「金币机制上线」公告",
+    "AI_PET_SPEC.md": "已并入「小泡泡全新形象 v5」公告"
+  },
+  "entries": [
+    {
+      "slug": "clear-chat-history",
+      "title": "清空聊天记录：只清自己的视图",
+      "audience": "users",
+      "spec": "CLEAR_CHAT_HISTORY_SPEC.md",
+      "status": "published",
+      "items": [
+        "聊天页「⋯」菜单新增「清空聊天记录」，二次确认后这段会话在你的账号里清空，聊天页回到开场空态",
+        "列表预览和未读数一起清空；清空之后对方发来的新消息照常显示，旧的不会回来",
+        "只影响你自己：对方和其他群成员的聊天记录、未读、已读回执完全不变",
+        "同账号其他窗口 / 设备会同步清空；全局搜索也不再命中已清空的聊天记录"
+      ],
+      "evidence": [
+        "CLEAR_CHAT_HISTORY_SPEC.md:3 状态：已实现（2026-11-11）",
+        "server/src/db.ts:903 conversation_members.cleared_seq 水位；:5530 clearConversationHistory；getMessages/getMessagesAfter/searchMessages/getLastMessage/listConversations 统一按水位过滤",
+        "server/src/http.ts:4243 POST /api/conversations/:id/messages/clear（只广播给本人其他设备）",
+        "app/src/components/ChatView.tsx:2422 单聊「⋯」菜单「清空聊天记录」（data-testid=menu-clear-history）；:2513 群聊同入口",
+        "app/src/App.tsx:3253 handleClearHistory（确认 / 清本地缓存 / 更新列表 / 多端 clearedSeq 对比）",
+        "server/test/clear-history.test.ts 10 项；scripts/test-clear-history.mjs 110 项 Playwright；package.json:32 test:clear-history",
+        "APP_README.md:23；shots/clear-chat-history.png、shots/clear-chat-history-menu.png、shots/clear-chat-history-mobile.png"
+      ],
+      "version": "0.9.25",
+      "publishedAt": 1794385771232
+    },
+    {
+      "slug": "security-questions",
+      "title": "密保问题：忘记密码不用等管理员",
+      "audience": "users",
+      "spec": "SECURITY_QUESTIONS_SPEC.md",
+      "status": "published",
+      "items": [
+        "忘记密码页新增「密保问题」通道：填手机号、答对自己设的那套题，就能换一个新密码并直接登录",
+        "题目可以自己出（至少 1 道），也可以用系统预设题（至少 3 道），两种模式二选一、最多 5 道；答案不存明文，带失败次数和限流",
+        "原来的「手机号 + 验证码」通道保留，仍只对服务器本机开放；公网用户设好密保后就能自己找回密码，不用等管理员"
+      ],
+      "evidence": [
+        "SECURITY_QUESTIONS_SPEC.md:3 状态：已实现（2026-11-11）",
+        "server/src/securityQuestions.ts（题库/校验/哈希）；server/src/db.ts:671 user_security_questions 表",
+        "server/src/http.ts:1175 GET /api/auth/security/questions、:1253 POST /api/auth/security/reset、:1615/1630 GET/PUT /api/security-questions",
+        "server/test/api.test.ts:3203「security questions: 1 custom or 3 presets, then public self-service reset」、:3343 按手机号限流",
+        "app/src/components/AuthScreen.tsx:552 忘记密码的密保通道；SettingsModal.tsx 设置/修改密保",
+        "scripts/test-security-questions.mjs（Playwright）；APP_README.md:107"
+      ],
+      "version": "0.9.0",
+      "publishedAt": 1794366068392
+    },
+    {
+      "slug": "file-transfer-assistant",
+      "title": "文件传输助手：只属于自己的会话",
+      "audience": "users",
+      "spec": "FILE_TRANSFER_ASSISTANT_SPEC.md",
+      "status": "published",
+      "items": [
+        "会话列表最上方固定一个「文件传输助手」：只有自己一个人，可以给自己发文字、图片、语音、文件，换设备登录同一账号还能继续下载",
+        "聊天里常驻上传说明卡：单个文件最大 50MB、一次最多 9 个，列出文档 / 图片 / 音视频 / 压缩包 / 代码等支持格式，以及不支持的可执行文件",
+        "这个会话和文件只对自己可见，别的账号看不到也拿不到；老账号第一次打开会话列表会自动补上它"
+      ],
+      "evidence": [
+        "APP_README.md:10、:21、:135 已实现列表明确收录（README 10:54 版）",
+        "server/src/db.ts:1521 助手会话创建、:1617 老账号拉列表时补建、:1756 固定置顶；server/test/api.test.ts:195-202 kind=assistant 断言",
+        "app/src/components/FileTransferAssistant.tsx（头像 + 上传说明卡）、ChatView.tsx:2001 说明卡、:2015 空状态、Sidebar.tsx:173 置顶；shared/fileTransfer.ts 共享常量",
+        "server/test/api.test.ts 文件消息/助手用例；scripts/test-file-transfer-assistant.mjs（侧栏置顶 / 50MB·9 个·格式标注 / 多设备 / 超限 / 手机端）",
+        "注意：FILE_TRANSFER_ASSISTANT_SPEC.md:3 还写着「实现中」，与 README 已实现不一致；发布前建议把 spec 状态改成「已实现」，否则 sync-features 自动发现会跳过它"
+      ],
+      "version": "0.9.1",
+      "publishedAt": 1794366068406
+    },
+    {
+      "slug": "file-drag",
+      "title": "桌面文件拖进聊天窗就能发",
+      "audience": "users",
+      "spec": "FILE_DRAG_SPEC.md",
+      "status": "published",
+      "items": [
+        "把 PDF、Word / Excel / PPT、压缩包、视频、音频、代码等任意文件从桌面 / Finder / 资源管理器拖进聊天区，进入待发送区，确认后才上传发送",
+        "照片和文件可以混在一次拖拽里：照片进缩略图区、其它文件进文件列表，一个按钮统一确认；一次最多 9 个文件、单个不超过 50MB",
+        "拖到聊天区以外不再让浏览器直接打开文件把页面跳走；文件夹、可执行格式和 0 字节空文件会被拦下并提示"
+      ],
+      "evidence": [
+        "FILE_DRAG_SPEC.md:3 状态：已实现（2026-11-11）",
+        "app/src/components/ChatView.tsx:534 文件拖入待发送区、:996 整窗兜底、:1276 拖入文件校验、:1796 拖拽遮罩；PHOTO_DRAG_SPEC.md（10:52 更新）",
+        "scripts/test-file-drag.mjs（混合拖拽 / 待发送区确认 / 格式与大小拦截 / 聊天区外兜底）；APP_README.md:134"
+      ],
+      "version": "0.9.2",
+      "publishedAt": 1794366068413
+    },
+    {
+      "slug": "miniapps-competitive",
+      "title": "小程序竞技专区：4 个新游戏与好友等级",
+      "audience": "users",
+      "spec": "MINIAPPS_SPEC.md",
+      "status": "published",
+      "items": [
+        "小程序新增「竞技」分类，新上井字棋、四子棋、黑白棋、贪吃蛇 4 个游戏，加上原来的 6 个一共 10 个，点开就玩",
+        "井字棋 / 四子棋 / 黑白棋都支持人机、双人同屏和实时联机；贪吃蛇有悠闲 / 标准 / 极速 3 档速度和最高分",
+        "好友等级上线：首页、战绩卡和联机对局条会显示玩家等级；和好友一起玩会累积搭档等级，在线好友可以直接「邀战」",
+        "排行榜可切「全站 / 好友」；5 个棋类按联机胜场、贪吃蛇按最高分排名，展示我的名次和等级"
+      ],
+      "evidence": [
+        "APP_README.md:117「10 个小游戏」、:118 竞技分类、:119 好友等级、:120 好友榜、:123 排行榜、:124 棋类联机（README 10:54 版新增）",
+        "MINIAPPS_SPEC.md（10:53 版）：10 个游戏目录、竞技分类、好友等级/搭档等级、邀战与再战",
+        "shared/miniapps.ts:228-312 四个新游戏定义（tictactoe/connect4/reversi/snake，前三个 online:true）；shared/tictactoe.ts、connect4.ts、reversi.ts；server/src/miniGames.ts",
+        "app/src/components/miniapps/MiniAppsView.tsx:38-41 导入四个新游戏、:80-95 玩法入口；MiniLevelBadge.tsx、OnlineLobby.tsx",
+        "server/test/miniapps.test.ts:557+ 井字棋/四子棋/黑白棋联机与好友榜用例；server/test/game-rules.test.ts 规则用例；scripts/test-miniapps.mjs:149+ 新游戏回归",
+        "边界：游戏组件 10:54 仍在改、10:56 还在跑 mini-v2 截图回归——发布前请确认本轮开发会话已收尾"
+      ],
+      "version": "0.9.3",
+      "publishedAt": 1794366068417
+    },
+    {
+      "slug": "moment-music-card",
+      "title": "朋友圈可以插音乐卡片",
+      "audience": "users",
+      "spec": "MUSIC_SPEC.md",
+      "status": "published",
+      "items": [
+        "发朋友圈时可以搜歌并插入音乐卡片：渐变封面 + 歌名歌手 + 平台角标，点开是一个听歌面板",
+        "卡片只放歌名、歌手、专辑、时长这类信息，不存歌词和第三方封面；完整歌曲跳 QQ 音乐 / 网易云官方页面收听",
+        "站内播放的是程序合成的演示音源，用来演示播放器交互，不涉及第三方版权（以后可换成授权音源，前端不用改）"
+      ],
+      "evidence": [
+        "MUSIC_SPEC.md:3 状态：已实现（2026-11-11）",
+        "shared/music.ts；server/src/db.ts:452 music_songs 表、:5080 曲库种子；server/src/http.ts:2253 GET /api/music/songs；server/src/demoMusic.ts 合成音源",
+        "app/src/components/MusicPicker.tsx、MomentMusicCard.tsx、MomentComposer.tsx:24-25 插入音乐、MomentCard.tsx:358 卡片渲染；app/src/musicCover.ts",
+        "server/test/music.test.ts（10:53）与 scripts/test-music.mjs（10:54）刚落地；README 10:54 版还没有收录这条（文档待补）",
+        "边界：最后修改 10:52-10:54、截图回归尚未见产出——发布前请确认测试已跑过"
+      ],
+      "version": "0.9.4",
+      "publishedAt": 1794366068424
+    },
+    {
+      "slug": "internal-p1-frontend",
+      "title": "内部：P1 聊天前端接线进行中",
+      "audience": "internal",
+      "spec": "P1_FRONTEND_PLAN.md",
+      "status": "published",
+      "items": [
+        "已接：引用回复、表情回应、消息编辑、收藏、仅自己删除（消息菜单 / 气泡聚合 / 编辑弹层已可用）",
+        "未接：多选与转发、创建群投票、定时发送、消息搜索、草稿持久化、多标签页通知去重；这些目前只有接口没有界面入口",
+        "P1_FRONTEND_PLAN.md 是实施口径；全部接完并补回归后再发用户公告，本条仅管理员可见"
+      ],
+      "evidence": [
+        "app/src/components/ChatView.tsx:2513 引用、:2518 收藏、:2525 编辑、:2537 仅自己删除、:386 气泡回应聚合、:2552 编辑弹层",
+        "grep 证据：app/src/components 与 App.tsx 里 forwardMessage / createPoll / searchMessages / scheduleMessage / fetchFavorites 零调用；multitab.ts 未被 import；消息类型 poll 只有「[投票]」摘要（ChatView.tsx:160）",
+        "P1_FRONTEND_PLAN.md（10:29）Phase 1/2 划分；scripts/test-p1-ui.mjs（10:42）只覆盖 Phase 1",
+        "对照 FEATURE_VERIFICATION.md:5「P1 前端入口全部缺失」已过时：Phase 1 部分已接"
+      ],
+      "version": "0.9.5",
+      "publishedAt": 1794366068428
+    },
+    {
+      "slug": "internal-ui-polish",
+      "title": "内部：手机底部标签栏与主题皮肤开发中",
+      "audience": "internal",
+      "status": "published",
+      "items": [
+        "手机单栏改版：底部「消息 / 发现 / 我」标签栏已成形并有 Playwright 回归（scripts/test-mobile-nav.mjs），但还没有 spec、APP_README 未收录",
+        "设置页新增「主题：默认 / 毛玻璃」皮肤切换（app/src/theme.ts、components/ThemeControl.tsx、glass.css），刚加入、无文档和回归测试",
+        "两项都先不公告，等补齐设计文档 / README 后再由下一轮收录"
+      ],
+      "evidence": [
+        "app/src/components/Sidebar.tsx:58-63、:669 手机底部标签栏注释与渲染；app/src/device.css:414「9. 手机单栏底部标签栏」；scripts/test-mobile-nav.mjs（10:53）",
+        "app/src/theme.ts（data-skin=glass）、app/src/components/ThemeControl.tsx（10:52）、app/src/main.tsx 启动时 applyStoredTheme()；APP_README 10:54 版无这两项"
+      ],
+      "version": "0.9.6",
+      "publishedAt": 1794366068431
+    },
+    {
+      "slug": "glass_theme",
+      "audience": "users",
+      "title": "毛玻璃主题（Glassmorphism）",
+      "items": [
+        "登录后点侧栏底部的「账号与设置」打开设置弹窗（手机端在「我」页点设置）。",
+        "「外观」分组下方新增「主题」分组：标题「主题」，右侧一行两张预览卡片：",
+        "默认：纯色 Apple 界面；",
+        "毛玻璃：磨砂半透明 + 极光背景。",
+        "点卡片立即切换："
+      ],
+      "spec": "GLASS_THEME_SPEC.md",
+      "status": "published",
+      "version": "0.9.7",
+      "publishedAt": 1794366785478
+    },
+    {
+      "slug": "large-file-transfer",
+      "title": "大文件传输：单文件最高 200MB，分片断点续传",
+      "audience": "users",
+      "spec": "LARGE_FILE_TRANSFER_SPEC.md",
+      "status": "published",
+      "items": [
+        "聊天和文件传输助手现在可以发最大 200MB 的单个文件；超过 30MB 自动分片（5MB 一片），网络抖动只重传那一片，不用整包重来",
+        "公网也能传大文件：分片绕开 Cloudflare 单请求 100MB 限制；下载走 10 分钟签名链接 + Range，支持浏览器原生断点续传",
+        "手机上大文件不再整包进内存：超过 50MB 的卡片/预览点下载交给浏览器原生下载；单账号聊天媒体总量上限 5GB"
+      ],
+      "version": "0.9.8",
+      "publishedAt": 1794367883265
+    },
+    {
+      "slug": "conversation-pin",
+      "title": "会话置顶：把重要的聊天固定在最上面",
+      "audience": "users",
+      "spec": "CHAT_PIN_SPEC.md",
+      "status": "published",
+      "items": [
+        "单聊和群聊都能置顶：桌面右键或手机长按会话，点「置顶聊天」就固定到会话列表最上方；聊天页「⋯」菜单和会话设置弹窗里也能操作",
+        "置顶行有浅色底和名字旁的小图钉，聊天头部显示「置顶」；再操作一次即取消，置顶组内按最后一条消息时间排序，新消息照样会往上浮",
+        "置顶只对自己生效，对方和群成员无感；刷新、换设备登录、同账号多窗口都会实时同步；文件传输助手固定第一，不参与置顶"
+      ],
+      "evidence": [
+        "CHAT_PIN_SPEC.md:3 状态：已实现（2026-11-11）",
+        "server/src/db.ts setConversationPinned + listConversations 排序（助手 → 置顶组 → 普通组）；server/src/http.ts PATCH /api/conversations/:id/settings 接受 pinned",
+        "server/test/conversation-pin.test.ts（排序/群聊/账号隔离/助手 400/空 body 400/多端推送）",
+        "app/src/components/ConversationMenu.tsx（新，右键/长按浮层）、Sidebar.tsx、ChatView.tsx、ConversationSettingsModal.tsx、App.tsx、Icon.tsx、styles.css/apple.css",
+        "scripts/test-conversation-pin.mjs（Playwright：右键/长按/刷新/多端同步/手机 390px/深色与毛玻璃）"
+      ],
+      "version": "0.9.9",
+      "publishedAt": 1794370699455
+    },
+    {
+      "slug": "themes",
+      "audience": "users",
+      "title": "八套主题皮肤：纸感 / 极夜 / 樱花 / 薄荷 / 日落 / 黑白",
+      "items": [
+        "设置 → 主题从 2 套扩到 8 套：默认 / 毛玻璃 / 纸感 / 极夜 / 樱花 / 薄荷 / 日落 / 黑白，点一下即时生效",
+        "每套皮肤连圆角、阴影、字体气质一起换：纸感是暖纸 + 衬线大标题，极夜是深空星幕，黑白是锐利编辑风",
+        "浅色 / 深色各一版（极夜固定深色）；登录页、聊天、朋友圈、附近的人、提醒中心、小程序一起换肤，启动画面也不闪白",
+        "偏好保存在本机，刷新、重开桌面版都保留，随时可切回默认纯色界面",
+        "聊天顶栏也跟着主题换：毛玻璃 / 樱花是桌面端「上框」浮卡，纸感是信笺双线，极夜是星幕玻璃，薄荷 / 日落有签名线，黑白是 1px 硬边；深色聊天壁纸下自动深底浅字",
+        "低端机自动降级、减少动态效果与对比度都按默认主题同级标准处理"
+      ],
+      "spec": "THEMES_SPEC.md",
+      "status": "published",
+      "version": "0.9.10",
+      "publishedAt": 1794370699462,
+      "evidence": [
+        "THEMES_SPEC.md:4 实现时间：2026-11-11；app/src/themes.ts 注册表 THEMES / app/src/themes.css 6 套主题 token",
+        "app/src/components/ThemeControl.tsx 8 张预览卡（role=radio）、SettingsModal.tsx 主题分组、main.tsx 首屏 applyStoredTheme",
+        "app/src/chatHeaderTheme.css（8 套顶栏 token / 上框浮卡 / 签名线）+ CHAT_HEADER_THEME_SPEC.md",
+        "scripts/test-themes.mjs、scripts/test-chat-header-themes.mjs（Playwright 验收脚本）"
+      ]
+    },
+    {
+      "slug": "chat-style",
+      "title": "聊天样式：气泡可以换材质和颜色了",
+      "audience": "users",
+      "spec": "CHAT_STYLE_SPEC.md",
+      "status": "published",
+      "items": [
+        "聊天页右上角新增「画笔」入口：9 种拟物材质（糖霜果冻 / 白瓷 / 拉丝金属 / 小羊皮 / 霓虹玻璃 / 极光 / 贴纸 / 清透玻璃 / 琥珀）+ 经典气泡，点一下即时生效",
+        "颜色、圆角、流光、聊天背景都能自己调：「自动」色板在普通聊天用系统蓝，情侣聊天自动变成蓝→玫瑰双色",
+        "只改变你发出的气泡，对方看到的仍是默认样式；选择保存在本机，刷新和重开桌面版都保留，设置 →「聊天样式」也能进入"
+      ],
+      "version": "0.9.11",
+      "publishedAt": 1794372294610
+    },
+    {
+      "slug": "keyboard",
+      "audience": "users",
+      "title": "键盘交互（搜索面板 · 快捷键 · 分层 Esc）· 规格与实现记录",
+      "items": [
+        "不是「再加几个快捷键」，而是把键盘当成一套和鼠标并列的完整交互： 设计原则：不改变鼠标/触屏的任何行为；所有新增能力都要么是「键盘专属入口」， 要么是「原本就无效的键位」（例如空输入框的 ↑）。",
+        "手机 / 触屏上不展示键盘提示。",
+        "平台判断用 navigator.userAgentData.platform，回退 navigator.platform（桌面版 Electron 也适用）。"
+      ],
+      "spec": "KEYBOARD_SPEC.md",
+      "status": "published",
+      "version": "0.9.12",
+      "publishedAt": 1794372294615
+    },
+    {
+      "slug": "relationship-modes",
+      "title": "关系模式：情侣之外，兄弟 / 闺蜜 / 家人也来啦",
+      "audience": "users",
+      "spec": "RELATIONSHIP_MODES_SPEC.md",
+      "status": "published",
+      "items": [
+        "右侧面板升级成四种关系模式：情侣 / 兄弟 / 闺蜜 / 家人，各有专属名字、图标和三套配色",
+        "每种模式可以同时存在一段：一个人可以同时有情侣、兄弟、闺蜜和家人的关系空间，但同一个人之间只能有一段关系",
+        "邀请码带模式：生成兄弟 / 闺蜜 / 家人邀请码，对方输入后直接建立对应关系；模式绑定后不可改，想换先解除",
+        "天数、纪念日、已读回执都按模式区分：情侣「在一起 / 纪念日 / 已读默认开」，兄弟「并肩 / 结拜日 / 默认关」，闺蜜「相伴 / 相识日」、家人「同行 / 家庭日」",
+        "聊天头部、会话列表、发现页「关系空间」都会显示当前模式；手机、深色、毛玻璃一样适配，老情侣绑定数据自动变成情侣模式"
+      ],
+      "version": "0.9.13",
+      "publishedAt": 1794373756425
+    },
+    {
+      "slug": "avatar_design",
+      "audience": "users",
+      "title": "头像体系与文件传输助手 · 视觉改版说明",
+      "items": [
+        "旧实现对每个账号随机分配一个 Apple 系统色，白字直接压在饱和色上；在浅色/毛玻璃界面里： 改版方向：Restrained Native（Apple 原生从容）。",
+        "头像用「色纸底 + 同色系深字」的低饱和 monogram，"
+      ],
+      "spec": "AVATAR_DESIGN_SPEC.md",
+      "status": "published",
+      "version": "0.9.14",
+      "publishedAt": 1794373756431
+    },
+    {
+      "slug": "pwa_install",
+      "audience": "users",
+      "title": "安装到桌面 / 手机主屏幕（PWA）",
+      "items": [
+        "登录页和设置页都能把泡泡安装成桌面 / 主屏幕图标，不用去应用商店下载安装包",
+        "安卓装到手机桌面，Mac 装到程序坞和启动台，Windows 装到桌面，iPhone / iPad 装到主屏幕",
+        "Chrome / Edge 点一下直接弹系统安装框；Safari、iPhone、微信里会给出对应浏览器菜单的分步指引",
+        "装好后入口变成「已安装」，下次打开网页不会重复引导；删掉图标也不影响账号和聊天记录",
+        "装到桌面的泡泡是独立窗口，登录状态、消息和浏览器里完全一致"
+      ],
+      "spec": "PWA_INSTALL_SPEC.md",
+      "status": "published",
+      "version": "0.9.15",
+      "publishedAt": 1794373756433
+    },
+    {
+      "slug": "panel_resize",
+      "audience": "users",
+      "title": "左右两栏宽度调节（拖拽调宽）",
+      "items": [
+        "右侧关系面板 / 群信息栏、左侧会话列表不再被写死宽度：用户拖一下就能让聊天区更宽或更窄；",
+        "记住用户的选择，刷新、重开桌面版、换页面都保持；",
+        "不破坏现有折叠（窄条）能力：收起来仍然是 68px / 58px 窄条，展开恢复用户自己拖的宽度；",
+        "只在真正有双栏的桌面启用：手机上两栏都是整屏，没有“拖宽”的概念，不显示手柄；",
+        "可发现、可恢复、可键盘操作，而不是只有一个隐藏的鼠标热区。"
+      ],
+      "spec": "PANEL_RESIZE_SPEC.md",
+      "status": "published",
+      "version": "0.9.16",
+      "publishedAt": 1794374133721
+    },
+    {
+      "slug": "chat_background",
+      "audience": "users",
+      "title": "聊天背景个性化",
+      "items": [
+        "用户要求「聊天框背景应该也可以定制：不同人可以有不同聊天框， 也可以有聊天背景，也可以用同一个聊天背景……让用户可以自己设置」。",
+        "入口：   保证日期分隔、聊天头部、输入区、对方气泡、已读 banner 都清晰； 保存在 localStorage[\"paopao-chat-background\"]（和气泡样式一样是「本机偏好」）： {   \"global\": { \"…"
+      ],
+      "spec": "CHAT_BACKGROUND_SPEC.md",
+      "status": "published",
+      "version": "0.9.17",
+      "publishedAt": 1794375151002
+    },
+    {
+      "slug": "app_icon",
+      "audience": "users",
+      "title": "应用图标 · 心泡",
+      "items": [
+        "一份 1024×1024 的 SVG 源文件，生成「泡泡」在浏览器、手机主屏幕、安卓桌面、Windows 桌面、macOS 程序坞 / 启动台里显示的全部图标。",
+        "几何只有圆、弧、心三种，16px 仍能看出「气泡 + 心」；蓝和玫瑰都取自现有设计 token，不是新颜色。"
+      ],
+      "spec": "APP_ICON_SPEC.md",
+      "status": "published",
+      "version": "0.9.18",
+      "publishedAt": 1794377811266
+    },
+    {
+      "slug": "mood-pro",
+      "audience": "users",
+      "title": "心情 2.0：更多心情、心情配文与好友关心",
+      "items": [
+        "心情从 7 种扩到 20 种，按开心 / 平静 / 低落 / 烦躁分类筛选；原来的 7 种名字、emoji 和颜色都没变。",
+        "可以给心情加一句 30 字以内的配文，好友在会话列表、聊天头部和头像大图里都能看到；配文随心情一起在 12 小时后自动消失。",
+        "新增心情日历：最近 14 天每天的心情、连续记录天数和最常出现的心情，只有自己可见；取消心情不会清空历史。",
+        "新增好友心情面板：低落 / 烦躁的好友排在最前面，可以一键发一句关心（抱抱你、怎么啦等 4 句预设）；关系空间里也能给对方发个抱抱。"
+      ],
+      "spec": "MOOD_SPEC.md",
+      "status": "published",
+      "version": "0.9.19",
+      "publishedAt": 1794378950279
+    },
+    {
+      "slug": "custom_relationships",
+      "audience": "users",
+      "title": "关系模式 2.0：自定义关系 + 新配色 + 新图标",
+      "items": [
+        "四种内置关系换成新配色和新图标：情侣玫瑰红·两颗心 / 兄弟靛蓝·碰杯 / 闺蜜紫罗兰·双星 / 家人琥珀·房子加心；模式卡改成彩色图标章 + 轻渐变底，深色下文字更清楚。",
+        "「添加关系」可以自己起名字（1-6 字）、从 22 个图标里挑一个、从 12 个颜色里选一个，最多创建 6 种自定义关系。",
+        "自定义关系同样用邀请码绑定，双方看到同一套名字 / 图标 / 颜色；聊天气泡、会话 chip、关系面板都会跟着变；使用中不能改删，解绑后可以改名 / 换图标 / 换颜色 / 删除。"
+      ],
+      "spec": "RELATIONSHIP_MODES_SPEC.md",
+      "status": "published",
+      "version": "0.9.20",
+      "publishedAt": 1794378950284
+    },
+    {
+      "slug": "ai_assistant",
+      "audience": "users",
+      "title": "泡泡 · AI 接入（AI 帮写 + AI 自动回复）",
+      "items": [
+        "已接入真实模型（DeepSeek，OpenAI 兼容接口）。",
+        "密钥只存在本机服务端，不下发前端。",
+        "聊天输入条左侧多一个 ✦ 按钮，点开后是一层面板（停在输入框上方、占布局不遮消息）： 入口：聊天页「⋯」菜单 →「AI 自动回复」。"
+      ],
+      "spec": "AI_ASSISTANT_SPEC.md",
+      "status": "published",
+      "version": "0.9.21",
+      "publishedAt": 1794380304064
+    },
+    {
+      "slug": "global-search",
+      "audience": "users",
+      "title": "全局搜索：主页搜索栏能搜聊天记录了",
+      "items": [
+        "主页搜索框现在同时搜会话、好友、聊天记录和功能入口，输入一个词就能找到历史消息。",
+        "点聊天记录结果直接打开对应会话，目标消息自动滚到视野中央并高亮约 2 秒。",
+        "功能入口支持同义词：搜「主题」「深色」「密码」都能找到设置，搜「壁纸」找到聊天背景。",
+        "键盘 ↑↓ 选择、Enter 打开、Esc 关闭，输入法选词期间不会误触发；手机和深色主题同样可用。"
+      ],
+      "spec": "SEARCH_SPEC.md",
+      "status": "published",
+      "version": "0.9.22",
+      "publishedAt": 1794384312059
+    },
+    {
+      "slug": "account-switch",
+      "audience": "users",
+      "title": "多账号切换：登录过的账号一键切",
+      "items": [
+        "登录过的账号会留在这台设备的「最近登录」列表里（最多 6 个），登录页最上方点一下就能切过去，不用重新输密码。",
+        "「账号与设置 → 切换账号」可以切换、添加、移除账号，⌘K 搜索「切换账号」也能直接打开。",
+        "切换后会话、未读、朋友圈和通知角标都换成新账号的，不会串号；退出登录保留账号资料但下次要重新输密码。",
+        "登录页和切换弹窗会标出每个账号是「一键进入」还是「需密码」，过期会自动提示并预填手机号。"
+      ],
+      "spec": "ACCOUNT_SWITCH_SPEC.md",
+      "status": "published",
+      "version": "0.9.23",
+      "publishedAt": 1794385545868
+    },
+    {
+      "slug": "call_alerts",
+      "audience": "users",
+      "title": "通话铃声与后台来电提醒",
+      "items": [
+        "来电会响铃：1:1 语音 / 视频和被邀请的群语音 / 群视频都会响，铃声用 Web Audio 实时合成，不依赖任何音频文件",
+        "页面不在前台时也能接到：切到别的标签页、别的软件、窗口失焦，或桌面版窗口隐藏 / 最小化时，额外弹系统通知并闪烁标签页标题",
+        "点通知直接回到泡泡接听：浏览器聚焦页面，macOS 桌面版把窗口带到前台并打开对应会话，Dock 图标同时弹跳",
+        "同一账号只响一次：多个标签页用 Web Locks 选出主标签页，接听 / 拒接 / 挂断 / 超时后立即停铃并撤掉通知",
+        "「通话提醒」开关单独控制：默认开启，和「消息提醒」总开关互不影响，关掉消息提醒也不漏接电话"
+      ],
+      "spec": "CALL_ALERTS_SPEC.md",
+      "status": "published",
+      "version": "0.9.24",
+      "publishedAt": 1794385545877
+    },
+    {
+      "slug": "call-offline-answer",
+      "audience": "users",
+      "title": "打电话不用等对方在线：离线来电保留、上线补送 + Web Push",
+      "items": [
+        "给不在线的朋友打电话不再提示「暂时无法呼叫」：来电会保留一段时间，对方打开泡泡就能看到并接听。",
+        "对方在响铃期间打开 App 或断线重连后，会立刻收到刚才的来电，接听后照常通话，不用重新拨一次。",
+        "新增「离线来电提醒」：在设置里打开后，即使泡泡页面关了（浏览器还在），来电也会弹系统通知，点通知直接进泡泡接听。",
+        "没人接的呼叫会记为「未接听」留在聊天记录里，并支持一键回拨；对方全程离线时还会收到一条未接来电推送。",
+        "接通更快：登录后就提前准备好通话线路，第一次呼叫不用再等；群通话成员改为并行接上线，响铃更早。"
+      ],
+      "spec": "CALL_OFFLINE_SPEC.md",
+      "status": "published",
+      "version": "0.9.26",
+      "publishedAt": 1794387323927
+    },
+    {
+      "slug": "message_sound",
+      "audience": "users",
+      "title": "自定义新消息提示音",
+      "items": [
+        "新消息提示音可以换成自己本机上的声音：从手机 / 电脑选一段音频，加进「我的提示音」列表",
+        "音频只存在本机（IndexedDB），不上传服务器、不占账号空间，换设备不同步",
+        "选中自定义声音后，新消息到达时播放它；同一时刻系统通知保持安静，避免「自定义声音 + 系统提示音」双响",
+        "播放不了（自动播放被拦、文件被删、格式解不了）时退回系统提示音，不漏提醒",
+        "仍受「消息提醒」「提示音」开关和会话免打扰约束；「特别关心」照旧覆盖免打扰，只是改用自定义声音"
+      ],
+      "spec": "MESSAGE_SOUND_SPEC.md",
+      "status": "published",
+      "version": "0.9.27",
+      "publishedAt": 1794388198049
+    },
+    {
+      "slug": "sidebar_ux",
+      "audience": "users",
+      "title": "左侧栏改版 · 消息 / 联系人 + 紧凑快捷栏",
+      "items": [
+        "用户要求「最左侧的侧边栏优化一下，方便选择聊天人之类的，然后自己检查优化一下」。",
+        "旧提案的竖排做法就此作废。",
+        "置顶行不再整行灰底（避免和选中态抢亮度），只保留名字后的 pin 标记。"
+      ],
+      "spec": "SIDEBAR_UX_SPEC.md",
+      "status": "published",
+      "version": "0.9.28",
+      "publishedAt": 1794389060442
+    },
+    {
+      "slug": "call_latency",
+      "audience": "users",
+      "title": "通话接通更快：极速接通 + 跨网络实测",
+      "items": [
+        "换了「预协商 + 预连接」方案：响铃时就把接听要用的网络参数准备好，点接听后主叫约 0.07 秒就能听到对方（旧方案约 0.5 秒），跨网接通等待整体减少约 40%。",
+        "新增「极速接通」设置，默认开启；关闭后改为安全模式，响铃阶段不与对方交换网络地址。",
+        "主叫一按下呼叫就把来电和连接参数一起发出，不再等服务端回包才开始协商；旧版客户端会自动回退到原来的接听流程。",
+        "补了不同网络条件的对比测试：同一 Wi-Fi、跨城 160ms、跨境 400ms、弱网限速、TURN 中继，结果见 CALL_LATENCY_SPEC.md。",
+        "离线来电、群通话、共享屏幕、通话记录等原有功能保持不变。"
+      ],
+      "spec": "CALL_LATENCY_SPEC.md",
+      "status": "published",
+      "version": "0.9.29",
+      "publishedAt": 1794390633160
+    },
+    {
+      "slug": "moment-comment-reply",
+      "audience": "users",
+      "title": "朋友圈评论可以直接回复了",
+      "items": [
+        "每条评论旁多一个「回复」：点开后输入框变成「回复 苏晚：」，发出去显示「我 回复 苏晚：内容」，一眼看出谁在回谁。",
+        "被回复的人会实时收到「林一 回复了你的评论」提示，就算他不是动态作者也能收到。",
+        "点输入框上方的「回复 苏晚 ×」或按 Esc 就能改回普通评论，已经打好的字不会丢。",
+        "回复只有一层、按时间平铺；被回复的那条评论删掉后，回复仍然保留并显示在评论区。"
+      ],
+      "spec": "MOMENT_COMMENT_REPLY_SPEC.md",
+      "status": "published",
+      "version": "0.9.30",
+      "publishedAt": 1794392115285
+    },
+    {
+      "slug": "chat_record_forward",
+      "audience": "users",
+      "title": "泡泡 · 转聊天记录（合并转发）",
+      "items": [
+        "聊天页「⋯ → 多选消息」或长按消息「多选」进入多选，底部操作条新增「转聊天记录」。",
+        "点「转聊天记录」→ 选目标会话（单聊 / 群聊，最多 10 个）→ 每个目标会话收到一条「聊天记录」卡片。",
+        "卡片上直接能看到：标题（A和B的聊天记录 / 群名的聊天记录）、前 3 行预览（发送者：内容）、 共 N 条、查看全部；卡片下方是该记录的发送时间。",
+        "点卡片打开查看器：按天分组（今天 / 昨天 / X月X日），每条显示发送者头像 + 名字 + HH:MM 时间， 正文按类型渲染；图片可点开大图、文件可下载、语音可播放、表情正常显示。",
+        "会话列表预览显示 ［聊天记录］标题；系统通知、引用回复的摘要同样显示 [聊天记录]。"
+      ],
+      "spec": "CHAT_RECORD_FORWARD_SPEC.md",
+      "status": "published",
+      "version": "0.9.31",
+      "publishedAt": 1794394478206
+    },
+    {
+      "slug": "ai-user-assistant",
+      "audience": "users",
+      "title": "泡泡 AI 助手来了：会查消息、会写回复，用满 1 小时还有泡泡币",
+      "items": [
+        "侧栏「文件传输助手」上方多了一个「泡泡 AI 助手」，点开就能像跟好友聊天一样跟它说话；没配置 AI 密钥时入口自动隐藏。",
+        "它能帮你查自己的：未读消息、提醒、最近消息、联系人、群聊、心情、公告、资料、聊天记录搜索、附近人数和在线好友；回复像真人、少书面标点，也会模仿你本人的说话风格（明确要清单时才用 Markdown）。",
+        "普通用户每天可让 AI 回复 30 条、查询 10 条（查询也占一条聊天额度），管理员不限量；也可以接入自己的云 API 或本机小模型（额度翻倍，Key 只加密存服务端）。",
+        "额度用完会提示「今日 AI 额度已用完，明天 0 点重置」并锁住输入框；AI 只能看到你自己的数据，不会拉群、通话或绑定关系。",
+        "每天在 AI 助手单聊里累计用满 60 分钟，还能领 10 泡泡币（只有停在该会话且页面可见时计时，每天 1 次，多端不重复领）。"
+      ],
+      "spec": "AI_USER_ASSISTANT_SPEC.md",
+      "status": "published",
+      "version": "0.9.32",
+      "publishedAt": 1794480971434
+    },
+    {
+      "slug": "coin-mechanism",
+      "audience": "users",
+      "title": "金币机制上线：聊天、分享、用功能都能攒泡泡币",
+      "items": [
+        "侧栏和小程序首页多了「泡泡币」余额胶囊；第一次打开金币中心送 50 币见面礼，每天签到 +10，连续签到每天多 2 币（最多 +10）。",
+        "群聊活跃（每条 +2）、收到好友消息 5 分钟内回复（+3）、保持在线（每 10 分钟 +2）、发语音、发朋友圈（+8）、公开到广场额外（+4）、玩一局小程序（+3）都能赚币，每个来源都有每日上限。",
+        "记心情、用 AI 帮写、文件传输助手、打电话、设提醒、换主题也有小额奖励；在小程序里真实玩满 1 小时再 +10（每天最多 3 小时），金币中心能看任务进度、收支明细，多端实时同步。",
+        "金币可解锁小程序商店里 10 款单人游戏的永久游玩（39–59 币，其余所有游戏含联机 / 派对永远免费）；金币不能充值、转赠或提现，金币和 AI 宠物的名字都能自己改。",
+        "审核员可在审核中心「送币」给任意成员（1–9999 币/次，系统发放、不扣自己余额、备注 + 审计记录）；普通用户之间仍然不能互相送币。"
+      ],
+      "spec": "COIN_SPEC.md",
+      "status": "published",
+      "version": "0.9.33",
+      "publishedAt": 1794480971508
+    },
+    {
+      "slug": "ai-pet-v5-campus",
+      "audience": "users",
+      "title": "小泡泡全新形象 v5「蓝调校园」：会飘、会说话、还能选性别",
+      "items": [
+        "每个页面右下角都有原创 Q 版角色「小泡泡」：点它会冒出卡片——现在几点、谁找我、我的提醒、帮我回复；桌面端还会自己在页面里飘，可以拖到任意位置或藏起来。",
+        "全新 v5 形象按蓝发校园女生参考图从零重做：深海蓝分层大波浪 + 高髻发圈 + 碎刘海、奶油白衬衫 + 灰蓝百褶裙、蓝黄多层蝴蝶结；肩侧爱心气泡「心泡」是新的品牌识别。",
+        "点一下就会开口说话：可以直接说「现在几点了」「谁找我」「帮我回复」「我的提醒」，它会用语音回答、嘴巴跟着动；声音可在语音设置里换，识别完即丢、不保存录音。",
+        "宠物设置里可以选女生 / 男生两版形象，声音默认音色跟着性别换；两版都有 10 种表情、3 套皮肤、滑翔 / 口型 / 减少动效支持，刷新和换设备都记得。",
+        "有人给你发消息时它会冒气泡提醒（免打扰会话不打扰你），点气泡直接进会话；AI 正在回复时它会一起做思考表情，手机端自动不漫游、不挡输入框。"
+      ],
+      "spec": "AI_PET_SPEC.md",
+      "status": "published",
+      "version": "0.9.34",
+      "publishedAt": 1794480971579
+    },
+    {
+      "slug": "love-space",
+      "audience": "users",
+      "title": "恋爱空间上线：恋爱报告、情侣默契测试、纪念日海报、异地恋打卡",
+      "items": [
+        "恋爱报告：把我们聊过的天变成一份报告——总句数、活跃天数、最常聊的小时、Top 表情和回复速度都能看到",
+        "情侣默契测试：8 道题两个人分开答，双方都交卷才看得到默契分和逐题比对",
+        "纪念日海报：4 款模板一键生成 1080×1440 海报，保存图片或直接分享",
+        "异地恋打卡：每天一条心情，一起连续打卡天数、最近 30 天双人日历、两座城市的直线距离",
+        "入口：桌面左侧快捷栏「恋爱」、手机「发现 → 恋爱空间」、关系面板；只对已绑定情侣关系的两个人开放"
+      ],
+      "spec": "LOVE_SPACE_SPEC.md",
+      "status": "published",
+      "version": "0.9.35",
+      "publishedAt": 1794480971716
+    },
+    {
+      "slug": "couple-certificate",
+      "audience": "users",
+      "title": "情侣证书 / 恋爱天数卡上线",
+      "items": [
+        "绑定情侣成功那一刻，泡泡就为你们生成一张「情侣证书 / 恋爱天数卡」，横版证书和竖版天数卡随时切换。",
+        "证书上有你们的头像、名字、在一起第 N 天、绑定日期、纪念日、稳定编号和印章；天数每天自动更新。",
+        "点「保存图片」存成 PNG，或点「发给 TA」直接发进你们两个人的单聊；只有你们两个人能看到，不会公开到朋友圈或广场。",
+        "已经绑定的情侣随时可以在右侧「我们的空间 → 我们的情侣证书」重新打开、重新保存或再发一次。"
+      ],
+      "spec": "COUPLE_CERTIFICATE_SPEC.md",
+      "status": "published",
+      "version": "0.9.36",
+      "publishedAt": 1794480971791
+    },
+    {
+      "slug": "relationship-handover",
+      "title": "关系承接：解除情侣后回到正常模式，分手 / 结婚 / 换机都能把关系接回来",
+      "audience": "users",
+      "items": [
+        "解除情侣（或兄弟 / 闺蜜 / 家人）关系时先选原因：分手 / 结婚 / 换机 / 其他；双方回到正常模式继续当好友，聊天记录、文件、通话都在，已读回执立即关闭。",
+        "这段关系收进「关系档案」：在一起 N 天、起止日期、30 天倒计时；任一方可以提前删除，30 天后自动清除。",
+        "分手复合 / 换手机号：任一方生成一张 24 小时有效的「承接码」，对方输入后关系接回来，天数从原来继续，不用从第 1 天重来。",
+        "结婚：把情侣关系承接为家人模式（双方确认），在一起的天数和纪念日延续，情侣阶段收进关系档案。",
+        "换机：关系档案跟着账号走，同一账号在新设备登录自动恢复；换新账号时用承接码接回。"
+      ],
+      "spec": "RELATIONSHIP_HANDOVER_SPEC.md",
+      "status": "published",
+      "version": "0.9.37",
+      "publishedAt": 1794480971860
+    },
+    {
+      "slug": "social-boundaries",
+      "title": "边界更清楚了：单向拉黑 + 朋友圈点赞只显示共同好友",
+      "audience": "users",
+      "items": [
+        "拉黑改成微信式单向：你拉黑对方后，你仍然可以给 TA 发消息，对方不能再给你发；双方会话和历史都保留，随时可以解除拉黑。",
+        "被拉黑的一方输入框不锁定：可以输入、点发送，消息会变成一条红色失败气泡并说明「对方已将你拉黑」，不会真正发出、也不会投递对方。",
+        "朋友圈点赞名单只显示你自己和你的好友：陌生人和非好友的赞不出现（看自己的动态、管理员看任何动态仍显示全部）；拉黑 / 恢复好友关系立刻生效。",
+        "朋友圈、附近的人、打招呼、关系绑定仍然是双向屏蔽；拉黑会自动解除和这个人的全部关系绑定，解除拉黑后需要重新绑定。"
+      ],
+      "spec": "BLOCK_SPEC.md",
+      "status": "published",
+      "version": "0.9.38",
+      "publishedAt": 1794480971929
+    },
+    {
+      "slug": "friend-gifts-intimacy",
+      "audience": "users",
+      "title": "礼物与亲密度上线：给好友送礼物，把关系一点点养起来",
+      "items": [
+        "礼物中心上线：10 件礼物从 10 币的小雏菊到 1314 币的永恒之约，单聊右上角礼物按钮 / 亲密度徽章 / 搜索「送礼物」/ 会话菜单都能打开。",
+        "互相送礼物会积累亲密度：一对好友一个数、双向累计，7 个等级从「初识」到「灵魂之交」，聊天顶部随时看到等级和进度。",
+        "每对好友每天最多 +100 亲密度（北京时间 0 点重置）；送的礼物在聊天里变成礼物卡片，收礼方还会收到一条轻提醒。",
+        "礼物用泡泡币支付，不涉及真钱；收礼方不加币、礼物不能转赠 / 回收，心意只记在亲密度和礼物历史里。"
+      ],
+      "spec": "GIFT_INTIMACY_SPEC.md",
+      "status": "published",
+      "version": "0.9.39",
+      "publishedAt": 1794489330590
+    },
+    {
+      "slug": "gift-effects",
+      "audience": "users",
+      "title": "送礼特效上线：每件礼物都有自己的动画，越贵越华丽",
+      "items": [
+        "送出礼物时全屏播放这件礼物专属的特效：小雏菊是花瓣一片片绽开，烟花是城市上空连放三发，永恒之约是光柱、光环、钻戒与金色光点雨一起铺满整屏。",
+        "10 件礼物 10 套完全不同的设计，不共用动画：糖果蹦跳、热奶茶冒热气、玫瑰旋落、蛋糕点蜡烛、礼盒喷爱心、抱抱熊挥手、城堡升起……",
+        "价格越高越华丽：便宜的两秒轻巧收尾，贵的五秒满屏光效；礼物卡片右上角会标出档位（小惊喜 / 用心 / 盛大 / 史诗），挑之前就知道有多隆重。",
+        "送礼物弹窗里可以先「✦ 预览特效」再决定：不花币、不发请求；播出时点一下或按 Esc 就能跳过。"
+      ],
+      "spec": "GIFT_EFFECT_SPEC.md",
+      "status": "published",
+      "version": "0.9.40",
+      "publishedAt": 1794544095837
+    },
+    {
+      "slug": "pet-wardrobe-cosmetics",
+      "audience": "users",
+      "title": "泡泡衣橱上线：给小泡泡换装、配特效，还能自己设计",
+      "items": [
+        "泡泡衣橱来了：服装 / 头饰 / 面饰 / 背饰 / 特效 / 光环 六个槽位，点宠物小卡或设置里的「泡泡衣橱」就能打开。",
+        "首批 5 套服装、6 个头饰、2 个面饰、2 个背饰、6 种特效、3 种光环；用泡泡币购买后永久拥有，余额不足会提示还差多少。",
+        "「我的设计」可以自己挑已拥有装扮、给发色 / 服装 / 特效配色、随机搭配并命名保存，最多收藏 8 套，随时试穿 / 穿上。",
+        "穿搭配色和自定义设计按账号同步，换设备登录也在；只改外观，不影响表情、声音、漫游和点击操作。"
+      ],
+      "spec": "AI_PET_SPEC.md",
+      "status": "published",
+      "version": "0.9.41",
+      "publishedAt": 1794544095914
+    },
+    {
+      "slug": "poke",
+      "audience": "users",
+      "title": "拍一拍（双击好友 / 群成员头像）",
+      "items": [
+        "进入单聊后，双击好友头像触发「拍一拍」，模仿微信：",
+        "被双击的头像当场抖一下（横向抖动，减少动态效果时不动）；",
+        "聊天记录里出现一条居中灰色的系统式文案：“我” 拍了拍 “好友”（两个名字各自带中文引号）；",
+        "对方实时收到同一条消息：正在这个聊天里时看到文案 + 轻提示「“A” 拍了拍你」+ 手机震动（支持的设备）； 不在这个聊天里时应用已有的未读 / 系统通知链路，通知正文是「“A” 拍了拍你」；",
+        "会话列表最后一条摘要显示 [拍一拍]，未读数照常 +1，会话照常浮到最上面；"
+      ],
+      "spec": "POKE_SPEC.md",
+      "status": "published",
+      "version": "0.9.42",
+      "publishedAt": 1794544095998
+    },
+    {
+      "slug": "gift-coin-transfer",
+      "audience": "users",
+      "title": "送礼附赠泡泡币：给好友送礼物时，把泡泡币一起送到 TA 手里",
+      "items": [
+        "送礼物弹窗新增「附赠泡泡币」：选填 1–1314 币，留空就是普通送礼；弹窗里实时显示今天还能送多少、这次共需多少。",
+        "附赠的币从你的余额真实转到好友余额：收礼方金币中心马上到账，双方明细都显示「好友互赠」和方向说明。",
+        "每人每天送出 / 收到各上限 1314 泡泡币（北京时间 0 点重置）；礼物价照旧是系统消耗，附赠按 1:1 全额到账。",
+        "聊天礼物卡片和最近礼物会标出「附赠 520 泡泡币」，会话预览 / 通知摘要同步显示；不涉及真钱，不能充值 / 提现。"
+      ],
+      "spec": "GIFT_COIN_TRANSFER_SPEC.md",
+      "status": "published",
+      "version": "0.9.43",
+      "publishedAt": 1796033526474
+    },
+    {
+      "slug": "transfer-assistant-unlimited",
+      "audience": "users",
+      "title": "文件传输助手：单个文件不再设上限",
+      "items": [
+        "文件传输助手（只属于自己的会话）不再限制单个文件大小，能传多大只取决于服务器剩余磁盘空间；普通聊天仍是 200MB 上限。",
+        "超过 30MB 依然自动分片上传（5MB 一片），断网只重传失败的那一片；几个 GB 的文件也不会整包卡死内存。",
+        "送给助手的文件不再占用账号的 5GB 聊天配额，普通聊天空间不会被大文件挤掉；下载仍走短时签名链接 + Range，大文件可交给浏览器原生续传。",
+        "说明卡、聊天头部和回形针提示同步改为「单个文件 不限大小（只受服务器磁盘剩余空间限制）」。"
+      ],
+      "spec": "FILE_TRANSFER_ASSISTANT_SPEC.md",
+      "status": "published",
+      "version": "0.9.44",
+      "publishedAt": 1796033526555
+    },
+    {
+      "slug": "birthday_cake",
+      "audience": "users",
+      "title": "聊天框「氧惢生日快乐」生日特效",
+      "items": [
+        "已实现并发布上线（2026-11-30，构建 mx2prc6t-sr0q70）。",
+        "已重建 dist/、纳入回归测试，并通过 vps-push 推送到线上 paopao0515.com；含 Safari / WebKit 标题不显示的修复。",
+        "需求原话：「增加发送『小氧惢生日快乐』这条消息会在聊天框显示出 『小氧惢生日快乐』的特效，而且该特效有一个大大的生日蛋糕和周围分布着烟花的画面。"
+      ],
+      "spec": "BIRTHDAY_CAKE_SPEC.md",
+      "status": "published",
+      "version": "0.9.45",
+      "publishedAt": 1796033526625
+    },
+    {
+      "slug": "recovery_code",
+      "audience": "users",
+      "title": "一次性恢复码",
+      "items": [
+        "2026-11-11 上线「密保问题」后，注册时只是 toast 提示去设置，没有强制。",
+        "结果是老账号批量卡在「忘记密码」页：生产库 .data/paopao.db 里 57 个账号、 21 个已设密码、0 个设过密保。",
+        "公网用户点「忘记密码」只有两条路： 两条都走不通，只能等管理员在「审核中心 → 用户管理」里重置临时密码， 用户拿到的密码不是自己选的，管理员还要人工转发。"
+      ],
+      "spec": "RECOVERY_CODE_SPEC.md",
+      "status": "published",
+      "version": "0.9.46",
+      "publishedAt": 1796033526694
+    },
+    {
+      "slug": "effects-v2",
+      "audience": "users",
+      "title": "互动特效全面重做：更好看，也有了自己的声音",
+      "items": [
+        "拍一拍、送礼、烟花、生日蛋糕、节日飘落、贴纸、心情、宠物这些互动全部重新设计：柔光粒子 + 弹簧回弹，每个特效最多两种颜色。",
+        "气泡装扮上线「趴趴猫 / 趴趴橘猫」两种材质 + 8 款物件，流光改成对角软边扫光，新消息会弹簧弹入。",
+        "每个特效都配了实时合成的音效：拍一拍「啵」、送礼按档位递进、烟花「咻——砰」、生日会号角和长音垫底，不下载任何音频文件。",
+        "设置 → 消息提醒 → 提示音统一开关这些音效；系统「减少动态效果」或低性能设备会自动降级成静止版。"
+      ],
+      "status": "published",
+      "version": "0.9.47",
+      "publishedAt": 1796037807635
+    }
+  ]
+}

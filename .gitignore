@@ -1,0 +1,15 @@
+node_modules/
+.pnpm-store/
+.pnpm/
+.cache/
+.data/
+dist/
+.playwright-browsers/
+shots/
+*.log
+.DS_Store
+
+# 本地 TURN 凭证（不要提交）
+rtc.config.json
+dist-release/
+logs/

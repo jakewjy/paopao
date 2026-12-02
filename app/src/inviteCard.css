@@ -1,0 +1,247 @@
+/* ============================================================
+   会话列表顶部的「邀请另一半」卡片
+   ------------------------------------------------------------
+   没有绑定情侣关系时出现；指向 onboarding 首屏。点开后由
+   App 渲染 OnboardingInvite 全屏页。样式走 theme.css 语义 token，
+   浅色 / 深色 / 主题皮肤自动适配。
+
+   2026-11-13 紧凑化：用户反馈「这里改的不要太占空间」。
+   原来 34px 图标 + 两行副标题（「绑定后双方各得 15 泡泡币 +
+   限定主题」在窄侧栏里折成两行）把卡片撑到 76px，比一行会话还高。
+   现在图标 24px、副标题单行省略（不换行就不撑高），整张卡 ≈50px，
+   标题 /「邀请」按钮 / 文案全部保留。
+   ============================================================ */
+
+.invite-partner-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin: 4px 0 8px;
+  padding: 8px 9px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--couple-soft), var(--surface));
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
+}
+
+.invite-partner-card:hover {
+  border-color: color-mix(in srgb, var(--couple) 32%, var(--line));
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--couple-soft) 78%, var(--surface)),
+    var(--surface)
+  );
+}
+
+.invite-partner-card:active {
+  transform: scale(0.995);
+}
+
+.invite-partner-card:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--couple) 55%, transparent);
+  outline-offset: 2px;
+}
+
+.invite-partner-icon {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--couple-soft);
+  color: var(--couple);
+}
+
+.invite-partner-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.invite-partner-copy b {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 副标题固定单行：窄侧栏里宁可省略，也不要折成两行把卡片撑高。 */
+.invite-partner-copy small {
+  font-size: 10.5px;
+  line-height: 1.35;
+  color: var(--muted-2);
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.invite-partner-cta {
+  flex: none;
+  padding: 3px 7px;
+  border-radius: 8px;
+  background: var(--blue);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+/*
+ * 「邀请」按钮必须保持「蓝底白字」。familiar.css 的桌面收口层（≥920px）只把
+ * color 改成品牌色、没有同步改 background，会出现 #0a6de0 的字压在 #007aff 的
+ * 蓝底上（对比度约 1.1:1，基本看不见）。这里用更高优先级把字色锁回白色，
+ * 底色继续跟基础样式 / 主题的 var(--blue) 走，深浅色与主题皮肤都一致。
+ */
+.invite-partner-card .invite-partner-cta {
+  color: #fff;
+}
+
+@media (max-width: 560px) {
+  .invite-partner-card {
+    margin: 2px 0 8px;
+    padding: 8px 9px;
+    gap: 8px;
+  }
+}
+
+/* ============================================================
+   2026-11-30 · 少说教 + 可关闭
+   ------------------------------------------------------------
+   常驻的「绑定后双方各得 15 泡泡币 + 限定主题」是说明书，不是行动理由。
+   改成：双方 +15 的价值徽章 + 还差 1 人 的进度；右上角 × 可收起。
+   卡片本身是 div，主区域是 button，× 是独立 button（不嵌套）。
+   ============================================================ */
+#root .invite-partner-card,
+#root .invite-partner-card:hover {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin: 4px 0 8px;
+  padding: 8px 8px 8px 9px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  background-image: none;
+  color: var(--ink);
+  text-align: left;
+}
+
+#root .invite-partner-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+#root .invite-partner-main:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--couple) 55%, transparent);
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+
+#root .invite-partner-card .invite-partner-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--couple);
+}
+
+#root .invite-partner-card .invite-partner-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+#root .invite-partner-card .invite-partner-copy b {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#root .invite-partner-meta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+#root .invite-partner-benefit {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--fill-1);
+  color: var(--ink-soft);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+#root .invite-partner-progress {
+  flex: none;
+  color: var(--couple);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+#root .invite-partner-card .invite-partner-cta {
+  flex: none;
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: var(--couple);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+#root .invite-partner-close {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted-2);
+  cursor: pointer;
+}
+
+#root .invite-partner-close:hover {
+  background: var(--fill-1);
+  color: var(--ink);
+}

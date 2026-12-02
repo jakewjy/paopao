@@ -1,0 +1,585 @@
+/* ============================================================
+   聊天样式（气泡材质）· 设置面板
+   ------------------------------------------------------------
+   只服务 ChatStyleModal：xl 宽弹窗、预览、材质 / 颜色 / 圆角 /
+   光效 / 聊天背景选择。外面用的是 apple.css 的 Modal 骨架。
+   ============================================================ */
+
+/* modal 里最小的那一档：xl 只给聊天样式用 */
+.modal-card.xl {
+  width: min(980px, 100%);
+  max-height: min(880px, calc(100dvh - 40px));
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-card.xl .modal-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+}
+
+@media (max-width: 919px) {
+  .modal-card.xl {
+    width: 100%;
+    max-height: 92dvh;
+  }
+}
+
+/* ---------------- 布局 ---------------- */
+
+.bs-layout {
+  display: grid;
+  grid-template-columns: 328px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.bs-side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  position: sticky;
+  top: 0;
+}
+
+.bs-side-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--muted-2);
+}
+
+.bs-live {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.bs-preview {
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  padding: 18px 14px;
+  min-height: 322px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+}
+
+.bs-preview-chat {
+  display: flex;
+  flex-direction: column;
+}
+
+/* 换一只 / 换色板时，预览气泡弹一下（弹簧 token，见 effects.css） */
+.bs-preview .message-bubble.bubble-art {
+  animation: bs-preview-pop var(--fx-med) var(--fx-spring);
+  transform-origin: 100% 100%;
+}
+
+@keyframes bs-preview-pop {
+  0% {
+    transform: scale(0.93);
+    opacity: 0.45;
+  }
+  62% {
+    transform: scale(1.015);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+  }
+}
+
+
+
+.bs-side-hint {
+  margin: 0;
+  font-size: 10.5px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.bs-preview .message-row {
+  margin: 6px 0;
+  animation: none;
+}
+
+.bs-preview .message-row.other {
+  justify-content: flex-start;
+}
+
+.bs-preview .message-row.own {
+  justify-content: flex-end;
+}
+
+.bs-preview .message-stack {
+  max-width: 100%;
+}
+
+.bs-preview .message-bubble {
+  max-width: 242px;
+}
+
+.bs-preview .message-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 10.5px;
+  margin: 4px 2px 0;
+}
+
+/* 预览背景跟选中的聊天背景一致 */
+:root[data-chatbg="paper"] .bs-preview {
+  background-color: #faf7f2;
+  background-image: var(--noise),
+    radial-gradient(120% 90% at 50% -10%, #fffdfa 0%, #f7f2ea 58%, #f1eadf 100%);
+}
+:root[data-chatbg="mist"] .bs-preview {
+  background-color: #f1f4f8;
+  background-image: var(--noise),
+    radial-gradient(90% 70% at 22% 8%, rgba(190, 210, 255, 0.35), transparent 60%),
+    radial-gradient(80% 60% at 88% 92%, rgba(255, 205, 225, 0.3), transparent 62%),
+    linear-gradient(180deg, #f6f8fc, #eef2f7);
+}
+:root[data-chatbg="dusk"] .bs-preview {
+  --ink: #f5f5f7;
+  --ink-soft: #e5e5ea;
+  --muted: rgba(235, 235, 245, 0.62);
+  --muted-2: rgba(235, 235, 245, 0.44);
+  --line: rgba(255, 255, 255, 0.1);
+  --surface: #1c1c1f;
+  --surface-2: #26262a;
+  background-color: #101219;
+  background-image: var(--noise),
+    radial-gradient(90% 80% at 50% -18%, rgba(72, 96, 180, 0.35), transparent 62%),
+    radial-gradient(80% 60% at 86% 96%, rgba(180, 74, 95, 0.24), transparent 64%),
+    linear-gradient(180deg, #171b2a 0%, #12141d 58%, #0d0f16 100%);
+  color: var(--ink);
+}
+:root[data-chatbg="dusk"] .bs-preview .message-row.other .message-bubble {
+  background: #26262a;
+  color: #f2f2f7;
+}
+
+/* ---------------- 右侧控件 ---------------- */
+
+.bs-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.bs-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.bs-group h3 {
+  margin: 0;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--muted-2);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bs-shuffle {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 21px;
+  padding: 0 8px 0 6px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted-2);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  cursor: default;
+  transition:
+    color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease);
+}
+
+.bs-shuffle:hover {
+  color: var(--accent-ink);
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+}
+
+.bs-shuffle:active {
+  transform: scale(0.96);
+}
+
+.bs-group h3 small {
+  font-size: 9.5px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  color: var(--muted-3);
+}
+
+.bs-mats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+
+.bs-mat {
+  position: relative;
+  display: flex;
+  flex: 0 0 calc((100% - 16px) / 5);
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 4px 5px 5px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  cursor: default;
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
+}
+
+/* 每款材质的迷你样张：就是把真气泡按 1:0.6 缩下来画，
+   装饰（耳朵 / 眼睛 / 吸管 / 果酱）跟着真实气泡的规则一起缩放。 */
+.bs-mat-viz {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 44px;
+  padding: 12px 8px 2px;
+}
+
+.bs-mat-fill {
+  position: relative;
+  display: block;
+  width: 92%;
+  min-width: 0 !important;
+  height: 28px;
+  border: 1px solid transparent;
+  border-radius:
+    calc(var(--bsk-r) * 0.56) calc(var(--bsk-r) * 0.56)
+    calc(var(--bsk-r) * 0.2) calc(var(--bsk-r) * 0.56);
+  box-shadow: none;
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+/* 经典：跟主题强调色（不跟气泡色板），和聊天里真实效果一致 */
+.bs-mat-viz[data-skin="classic"] .bs-mat-fill {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 1px 2px rgba(0, 0, 0, 0.18);
+}
+
+.bs-mat b {
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .bs-mat:hover {
+    border-color: color-mix(in srgb, var(--accent) 26%, var(--line));
+  }
+
+  .bs-mat:hover .bs-mat-fill {
+    transform: translateY(-1.5px);
+  }
+}
+
+.bs-mat.is-on {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  background: color-mix(in srgb, var(--accent) 7%, var(--surface));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.bs-mat.is-on .bs-mat-fill {
+  animation: bs-mat-pop var(--fx-med) var(--fx-spring);
+}
+
+@keyframes bs-mat-pop {
+  0% {
+    transform: scale(0.9);
+  }
+  58% {
+    transform: scale(1.045);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+.bs-mat.is-on b {
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.bs-mat-check {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.bs-palettes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bs-pal {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.bs-pal.is-on {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 3.5px var(--accent),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+
+.bs-pal svg {
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.4));
+}
+
+.bs-pal-hint {
+  flex: 1;
+  min-width: 130px;
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--muted-3);
+  padding-left: 4px;
+}
+
+.bs-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.bs-seg {
+  display: flex;
+  gap: 6px;
+}
+
+.bs-seg-item {
+  flex: 1;
+  height: 30px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 10.5px;
+  cursor: default;
+}
+
+.bs-seg-item i {
+  width: 14px;
+  height: 14px;
+  display: block;
+  background: var(--fill-2);
+}
+
+.bs-seg-item .bs-seg-dot {
+  border-radius: 50%;
+}
+
+.bs-seg-item.is-on {
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+  background: color-mix(in srgb, var(--accent) 7%, var(--surface));
+  color: var(--accent-ink);
+  font-weight: 590;
+}
+
+.bs-seg-item.is-on i {
+  background: var(--accent);
+}
+
+.bs-bgs {
+  display: flex;
+  gap: 8px;
+}
+
+.bs-bg {
+  width: 74px;
+  padding: 3px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: default;
+}
+
+.bs-bg-thumb {
+  width: 100%;
+  height: 30px;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+}
+
+.bs-bg b {
+  font-size: 8.5px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.bs-bg.is-on {
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.bs-bg.is-on b {
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+/* ---------------- 底栏 ---------------- */
+
+.bs-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.bs-foot-hint {
+  margin-right: auto;
+  margin-left: 4px;
+  font-size: 10.5px;
+  color: var(--muted-2);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bs-foot .primary-btn,
+.bs-foot .ghost-btn {
+  min-height: 32px;
+  padding: 0 14px;
+  font-size: 12.5px;
+  border-radius: var(--r-sm);
+  flex: 0 0 auto;
+}
+
+.bs-reset {
+  color: var(--muted-2);
+  border-color: transparent;
+  background: transparent;
+}
+
+.bs-done {
+  min-width: 76px;
+}
+
+/* ---------------- 手机 / 窄屏 ---------------- */
+
+@media (max-width: 860px) {
+  .bs-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .bs-side {
+    position: static;
+  }
+
+  .bs-preview {
+    min-height: 208px;
+  }
+
+  .bs-preview .message-bubble {
+    max-width: 210px;
+  }
+
+  .bs-mat {
+    flex-basis: calc((100% - 8px) / 3);
+  }
+
+  .bs-foot-hint {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .bs-mat {
+    flex-basis: calc((100% - 8px) / 3);
+  }
+
+  .bs-pair {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .bs-bgs {
+    flex-wrap: wrap;
+  }
+
+  .bs-foot {
+    flex-wrap: wrap;
+  }
+
+  .bs-foot .bs-reset {
+    margin-right: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bs-preview .message-bubble.bubble-art,
+  .bs-mat.is-on .bs-mat-fill {
+    animation: none;
+  }
+}
+
+/* 低端机（data-perf=low）和主题层一样，关掉这些装饰性动画 */
+:root[data-perf="low"] .bs-preview .message-bubble.bubble-art,
+:root[data-perf="low"] .bs-mat.is-on .bs-mat-fill {
+  animation: none;
+}

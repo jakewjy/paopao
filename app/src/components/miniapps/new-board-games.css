@@ -1,0 +1,940 @@
+/* ============================================================
+   井字棋 / 四子棋 / 黑白棋 · 联机棋盘小游戏
+   颜色 / 圆角 / 阴影 / 动效全部走 theme.css 的 token，深色自动生效。
+   类名统一用 tt- / c4- / rv- 前缀，避免和 .gomoku / .chess 冲突。
+   ============================================================ */
+
+.tt-game,
+.c4-game,
+.rv-game {
+  min-width: 0;
+}
+
+.tt-toolbar-actions,
+.c4-toolbar-actions,
+.rv-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.tt-toolbar-buttons,
+.c4-toolbar-buttons,
+.rv-toolbar-buttons {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+/* ---------- 状态条 ---------- */
+
+.tt-status,
+.c4-status,
+.rv-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 9px 12px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  background: var(--fill-1);
+  transition: background var(--dur) var(--ease);
+}
+
+.tt-status.over,
+.c4-status.over,
+.rv-status.over {
+  background: color-mix(in srgb, var(--green) 10%, var(--fill-1));
+}
+
+.tt-status > div,
+.c4-status > div,
+.rv-status > div {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  flex: 1;
+}
+
+.tt-status b,
+.c4-status b,
+.rv-status b {
+  font-size: 13.5px;
+  font-weight: 620;
+}
+
+.tt-status small,
+.c4-status small,
+.rv-status small {
+  font-size: 10.5px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.tt-thinking,
+.c4-thinking,
+.rv-thinking {
+  padding: 3px 8px;
+  border-radius: var(--r-pill);
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+  animation: mini-pulse 1.4s infinite;
+}
+
+.tt-stat,
+.c4-stat,
+.rv-stat {
+  font-size: 10.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.tt-turn-indicator {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  font-size: 16px;
+  line-height: 1;
+}
+
+.tt-turn-indicator .tt-mark {
+  width: 62%;
+}
+
+.tt-turn-indicator.over {
+  background: color-mix(in srgb, var(--green) 14%, var(--surface));
+}
+
+.tt-turn-indicator .tt-mark.o {
+  width: 56%;
+}
+
+/* ---------- 井字棋 ---------- */
+
+.tt-stage,
+.c4-stage,
+.rv-stage {
+  display: grid;
+  place-items: center;
+}
+
+.tt-board-wrap {
+  width: min(100%, 420px);
+  padding: 12px;
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 100% 0%, var(--blue-soft), transparent 45%),
+    linear-gradient(155deg, var(--surface-2), var(--cream));
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+}
+
+.tt-board {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+.tt-cell {
+  --tt-mark-hole: var(--surface);
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 1px 2px rgba(16, 24, 40, 0.04);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
+}
+
+.tt-cell.open:hover {
+  background: var(--blue-soft);
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 0 0 1px var(--blue-soft-2, var(--line-strong)),
+    0 6px 14px rgba(16, 24, 40, 0.08);
+}
+
+.tt-cell.open:active {
+  transform: translateY(0) scale(0.985);
+}
+
+.tt-cell.filled {
+  cursor: default;
+}
+
+.tt-cell.last {
+  box-shadow:
+    inset 0 0 0 2px var(--blue),
+    0 4px 12px rgba(16, 24, 40, 0.08);
+}
+
+.tt-cell.win {
+  --tt-mark-hole: color-mix(in srgb, var(--green) 16%, var(--surface));
+  background: var(--tt-mark-hole);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--green) 55%, transparent);
+}
+
+.tt-cell:focus-visible,
+.c4-col:focus-visible,
+.rv-cell:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+/* 大 X / O：X 用墨色两道杠，O 是白色圆环。 */
+.tt-mark {
+  position: relative;
+  display: block;
+  width: 58%;
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+
+.tt-cell .tt-mark {
+  width: 62%;
+}
+
+.tt-mark.x::before,
+.tt-mark.x::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 100%;
+  height: 14%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--ink-soft), var(--ink));
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.18);
+}
+
+.tt-mark.x::before {
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.tt-mark.x::after {
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+.tt-mark.o {
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 34% 28%,
+    #ffffff 0 55%,
+    #f0f0f5 74%,
+    #d2d2da 100%
+  );
+  box-shadow:
+    inset 0 0 0 2px rgba(32, 32, 42, 0.38),
+    0 3px 8px rgba(20, 20, 24, 0.26);
+}
+
+/* 中间的洞跟格子同色，再压一圈内阴影，浅色下也能看出是圆环。 */
+.tt-mark.o i {
+  position: absolute;
+  inset: 20%;
+  border-radius: 50%;
+  background: var(--tt-mark-hole, var(--surface));
+  box-shadow: inset 0 2px 4px rgba(20, 20, 24, 0.42);
+}
+
+.tt-ghost {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0.26;
+  pointer-events: none;
+}
+
+.tt-ghost .tt-mark {
+  width: 62%;
+}
+
+.tt-win-line {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.tt-win-line line {
+  stroke: var(--green);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  filter: drop-shadow(0 2px 5px color-mix(in srgb, var(--green) 55%, transparent));
+  stroke-dasharray: 140;
+  stroke-dashoffset: 140;
+  animation: tt-draw 0.5s var(--ease) forwards;
+}
+
+@keyframes tt-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ---------- 四子棋 ---------- */
+
+.c4-board-wrap {
+  width: min(100%, 560px);
+  padding: 10px;
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 12% 0%, rgba(255, 255, 255, 0.22), transparent 42%),
+    linear-gradient(155deg, #3f72f6, #1b3ea6);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 22px 48px rgba(19, 45, 122, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.c4-board {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  width: 100%;
+  aspect-ratio: 7 / 6;
+}
+
+.c4-col {
+  display: grid;
+  grid-template-rows: repeat(6, minmax(0, 1fr));
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background var(--dur-fast) var(--ease);
+}
+
+.c4-col.hot {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), transparent 55%);
+}
+
+.c4-cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.c4-cell::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 78%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 32%, #0a1733, #142a5c 74%);
+  box-shadow:
+    inset 0 3px 8px rgba(0, 0, 0, 0.55),
+    inset 0 -2px 3px rgba(255, 255, 255, 0.1);
+}
+
+.c4-cell.win::before {
+  box-shadow:
+    inset 0 3px 8px rgba(0, 0, 0, 0.45),
+    0 0 0 2px rgba(255, 255, 255, 0.45);
+}
+
+.c4-disc {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 82%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+.c4-disc.red {
+  background: radial-gradient(circle at 34% 26%, #ff9b91, #ff3b30 55%, #b01209);
+  box-shadow:
+    inset 0 -3px 6px rgba(0, 0, 0, 0.3),
+    inset 0 2px 3px rgba(255, 255, 255, 0.45),
+    0 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+.c4-disc.yellow {
+  background: radial-gradient(circle at 34% 26%, #fff3a8, #ffd60a 55%, #cf9a00);
+  box-shadow:
+    inset 0 -3px 6px rgba(120, 78, 0, 0.28),
+    inset 0 2px 3px rgba(255, 255, 255, 0.55),
+    0 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+.c4-disc.ghost {
+  opacity: 0.34;
+  z-index: 2;
+}
+
+.c4-disc.drop {
+  animation: c4-drop 0.42s var(--ease-out);
+}
+
+.c4-disc.win {
+  animation: c4-win-pulse 1.15s var(--ease) infinite;
+}
+
+/* 最近落下的一颗：留一个细白圈，方便看清对手刚下在哪。 */
+.c4-cell.last .c4-disc:not(.win) {
+  outline: 2px solid rgba(255, 255, 255, 0.65);
+  outline-offset: -1px;
+}
+
+@keyframes c4-drop {
+  0% {
+    transform: translateY(-300%);
+    opacity: 0.55;
+  }
+  68% {
+    transform: translateY(4%);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@keyframes c4-win-pulse {
+  0%,
+  100% {
+    box-shadow:
+      inset 0 2px 3px rgba(255, 255, 255, 0.45),
+      0 0 0 2px rgba(255, 255, 255, 0.7),
+      0 0 12px rgba(255, 255, 255, 0.45);
+  }
+  50% {
+    box-shadow:
+      inset 0 2px 3px rgba(255, 255, 255, 0.45),
+      0 0 0 3px rgba(255, 255, 255, 0.95),
+      0 0 22px rgba(255, 255, 255, 0.8);
+  }
+}
+
+.c4-win-line {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.c4-win-line line {
+  stroke: #fff8d6;
+  stroke-width: 0.13;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.65));
+  stroke-dasharray: 20;
+  stroke-dashoffset: 20;
+  animation: c4-draw 0.5s var(--ease) forwards;
+}
+
+@keyframes c4-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.c4-turn-disc,
+.rv-turn-disc {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.c4-turn-disc.red {
+  background: radial-gradient(circle at 34% 28%, #ff9b91, #ff3b30 58%, #b01209);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.14),
+    0 2px 5px rgba(0, 0, 0, 0.22);
+}
+
+.c4-turn-disc.yellow {
+  background: radial-gradient(circle at 34% 28%, #fff3a8, #ffd60a 58%, #cf9a00);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.14),
+    0 2px 5px rgba(0, 0, 0, 0.22);
+}
+
+.c4-turn-disc.over,
+.rv-turn-disc.over {
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+/* ---------- 黑白棋 ---------- */
+
+.rv-scoreboard {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  background: var(--fill-1);
+  font-size: 11.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.rv-score {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.rv-score i {
+  display: block;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+}
+
+.rv-score.black i {
+  background: radial-gradient(circle at 34% 28%, #5d5d60, #0c0c0e 72%);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
+}
+
+.rv-score.white i {
+  background: radial-gradient(circle at 34% 28%, #fff, #dcdce2 74%);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.16);
+}
+
+.rv-meter {
+  flex: 1;
+  min-width: 60px;
+  height: 6px;
+  border-radius: var(--r-pill);
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.rv-meter i {
+  display: block;
+  height: 100%;
+  border-radius: var(--r-pill);
+  background: linear-gradient(90deg, var(--ink-soft), var(--ink));
+  transition: width var(--dur) var(--ease);
+}
+
+.rv-turn-note {
+  font-size: 10.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.rv-board-wrap {
+  width: min(100%, 520px);
+  padding: 10px;
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 12% 0%, rgba(255, 255, 255, 0.16), transparent 42%),
+    linear-gradient(155deg, #2f9469, #0f5238);
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  box-shadow:
+    0 22px 48px rgba(9, 50, 34, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.rv-board {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 3px;
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+.rv-cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: rgba(4, 40, 28, 0.16);
+  color: inherit;
+  font: inherit;
+  cursor: default;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
+}
+
+.rv-cell.legal {
+  cursor: pointer;
+}
+
+.rv-cell.legal:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.rv-cell.last {
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 2px rgba(255, 214, 10, 0.9);
+}
+
+.rv-cell.will-flip {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.rv-disc {
+  position: relative;
+  display: block;
+  width: 84%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+.rv-disc.black {
+  background: radial-gradient(circle at 34% 28%, #5d5d60, #0c0c0e 72%);
+  box-shadow:
+    inset 0 -2px 4px rgba(0, 0, 0, 0.5),
+    inset 0 1px 2px rgba(255, 255, 255, 0.28),
+    0 2px 4px rgba(0, 0, 0, 0.35);
+}
+
+.rv-disc.white {
+  background: radial-gradient(circle at 34% 28%, #ffffff, #dcdce2 74%);
+  box-shadow:
+    inset 0 -2px 4px rgba(120, 120, 130, 0.35),
+    inset 0 1px 2px rgba(255, 255, 255, 0.8),
+    0 2px 4px rgba(0, 0, 0, 0.28);
+}
+
+.rv-disc.ghost {
+  opacity: 0.36;
+  pointer-events: none;
+}
+
+.rv-disc.flip {
+  animation: rv-flip 0.44s var(--ease);
+}
+
+.rv-disc.placed {
+  animation: rv-place 0.32s var(--ease-out);
+}
+
+@keyframes rv-flip {
+  0% {
+    transform: rotateY(-172deg) scale(0.92);
+  }
+  62% {
+    transform: rotateY(10deg) scale(1.04);
+  }
+  100% {
+    transform: rotateY(0) scale(1);
+  }
+}
+
+@keyframes rv-place {
+  0% {
+    transform: scale(0.55);
+    opacity: 0.6;
+  }
+  70% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.rv-legal-dot {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 26%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.45));
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
+  animation: rv-hint 1.8s var(--ease) infinite;
+  pointer-events: none;
+}
+
+.rv-cell:hover .rv-legal-dot {
+  opacity: 0;
+}
+
+.rv-flip-ring {
+  position: absolute;
+  inset: 4%;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.55);
+  pointer-events: none;
+}
+
+@keyframes rv-hint {
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.08);
+  }
+}
+
+/* ---------- 结算条 ---------- */
+
+.tt-result,
+.c4-result,
+.rv-result {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  animation: mini-result-in 0.32s var(--ease);
+}
+
+.tt-result-icon,
+.c4-result-icon,
+.rv-result-icon {
+  font-size: 24px;
+  line-height: 1;
+}
+
+.tt-result > div,
+.c4-result > div,
+.rv-result > div {
+  display: grid;
+  gap: 1px;
+  flex: 1;
+  min-width: 0;
+}
+
+.tt-result b,
+.c4-result b,
+.rv-result b {
+  font-size: 13.5px;
+  font-weight: 620;
+}
+
+.tt-result small,
+.c4-result small,
+.rv-result small {
+  font-size: 10.5px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+/* ---------- 玩法提示 ---------- */
+
+.tt-foot,
+.c4-foot,
+.rv-foot {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  margin: 12px 2px 0;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.tt-foot svg,
+.c4-foot svg,
+.rv-foot svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+/* ---------- 移动端 ---------- */
+
+@media (max-width: 640px) {
+  .tt-toolbar-actions,
+  .c4-toolbar-actions,
+  .rv-toolbar-actions {
+    width: 100%;
+    justify-content: flex-end;
+    gap: 4px;
+  }
+
+  .tt-toolbar-buttons,
+  .c4-toolbar-buttons,
+  .rv-toolbar-buttons {
+    gap: 4px;
+  }
+
+  .tt-status,
+  .c4-status,
+  .rv-status {
+    padding: 7px 9px;
+    gap: 7px;
+    margin-bottom: 8px;
+  }
+
+  .tt-status b,
+  .c4-status b,
+  .rv-status b {
+    font-size: 12.5px;
+  }
+
+  .tt-stat,
+  .c4-stat,
+  .rv-stat {
+    display: none;
+  }
+
+  .tt-turn-indicator {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+  }
+
+  .c4-turn-disc,
+  .rv-turn-disc {
+    width: 26px;
+    height: 26px;
+    font-size: 13px;
+  }
+
+  .tt-board-wrap {
+    width: 100%;
+    padding: 8px;
+    border-radius: 18px;
+  }
+
+  .tt-board {
+    gap: 6px;
+  }
+
+  .tt-cell {
+    border-radius: 12px;
+  }
+
+  .c4-board-wrap {
+    width: 100%;
+    padding: 6px;
+    border-radius: 16px;
+  }
+
+  .rv-board-wrap {
+    width: 100%;
+    padding: 6px;
+    border-radius: 16px;
+  }
+
+  .rv-board {
+    gap: 2px;
+  }
+
+  .rv-scoreboard {
+    flex-wrap: wrap;
+    gap: 7px;
+    padding: 7px 9px;
+    margin-bottom: 8px;
+  }
+
+  .rv-meter {
+    min-width: 48px;
+  }
+
+  .tt-result,
+  .c4-result,
+  .rv-result {
+    gap: 8px;
+    padding: 10px 11px;
+  }
+
+  .tt-result-icon,
+  .c4-result-icon,
+  .rv-result-icon {
+    font-size: 20px;
+  }
+
+  .tt-result .ghost-btn,
+  .c4-result .ghost-btn,
+  .rv-result .ghost-btn {
+    flex: 0 0 auto;
+  }
+}
+
+@media (max-width: 380px) {
+  .tt-status small,
+  .c4-status small,
+  .rv-status small {
+    font-size: 10px;
+  }
+
+  .rv-turn-note {
+    display: none;
+  }
+}
+
+/* 3×3 棋盘需要清晰的网格线；白色卡片在浅色背景上容易糊成一片。 */
+.tt-board {
+  gap: 3px;
+  padding: 3px;
+  border-radius: 18px;
+  background: var(--line-strong);
+}
+
+.tt-cell {
+  border-radius: 11px;
+  box-shadow: none;
+}
+
+.tt-cell.open:hover {
+  box-shadow: inset 0 0 0 1px var(--blue-soft-2, var(--line-strong));
+}

@@ -1,0 +1,1421 @@
+/* ============================================================
+   谁是卧底 · 夜色身份牌
+   类名统一 undercover- 前缀，颜色尽量走 theme.css token；
+   私密词卡固定深紫夜色，平民用暖金、卧底用玫瑰粉区分。
+   手机单栏：词卡 → 阶段 → 玩家 → 描述区；
+   桌面双栏：牌桌 / 描述区（右侧 sticky）。
+   ============================================================ */
+
+.undercover-game {
+  --uc-violet: #8b6bff;
+  --uc-violet-soft: #b9a4ff;
+  --uc-warm: #ffb35c;
+  --uc-civilian: #ffc15e;
+  --uc-undercover: #ff6f9c;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  color: var(--ink);
+  container: undercover / inline-size;
+  padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+  padding-bottom: max(4px, env(safe-area-inset-bottom));
+  -webkit-tap-highlight-color: transparent;
+}
+
+.undercover-game-lobby {
+  container-type: normal;
+}
+
+/* ---------- 公开信息条 ---------- */
+
+.undercover-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+  padding: 1px 2px;
+}
+
+.undercover-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: var(--r-pill);
+  background: var(--fill-1);
+  color: var(--ink-soft);
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.undercover-meta-item svg {
+  color: var(--uc-warm);
+}
+
+.undercover-meta-item b {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink);
+}
+
+.undercover-meta-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  font-size: 9px;
+  color: var(--muted-2);
+  white-space: nowrap;
+}
+
+.undercover-meta-note svg {
+  color: var(--uc-violet);
+}
+
+/* ---------- 双栏骨架 ---------- */
+
+.undercover-layout,
+.undercover-main,
+.undercover-side {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.undercover-side {
+  align-self: start;
+  min-width: 0;
+}
+
+/* ---------- 私密词卡 ---------- */
+
+.undercover-word {
+  --uc-role: var(--uc-warm);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  gap: 11px;
+  min-width: 0;
+  padding: 16px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background:
+    radial-gradient(
+      125% 95% at 94% -16%,
+      color-mix(in srgb, var(--uc-role) 38%, transparent),
+      transparent 56%
+    ),
+    radial-gradient(
+      85% 85% at -10% 112%,
+      rgba(124, 92, 255, 0.32),
+      transparent 64%
+    ),
+    linear-gradient(152deg, #211a3d 0%, #17122c 54%, #100c20 100%);
+  color: #f7f3ff;
+  box-shadow:
+    0 18px 38px rgba(15, 10, 36, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+
+.undercover-word::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -96px;
+  right: -58px;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 38% 38%,
+    color-mix(in srgb, var(--uc-role) 42%, transparent),
+    transparent 68%
+  );
+  pointer-events: none;
+  animation: undercover-drift 9s ease-in-out infinite alternate;
+}
+
+.undercover-word::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(
+    116deg,
+    transparent 32%,
+    rgba(255, 255, 255, 0.055) 47%,
+    transparent 63%
+  );
+  pointer-events: none;
+}
+
+.undercover-word-civilian {
+  --uc-role: var(--uc-civilian);
+}
+
+.undercover-word-undercover {
+  --uc-role: var(--uc-undercover);
+}
+
+.undercover-word-unknown {
+  --uc-role: var(--uc-violet-soft);
+}
+
+.undercover-word.is-dead {
+  filter: saturate(0.7);
+}
+
+.undercover-word-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.undercover-word-privacy {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: rgba(247, 243, 255, 0.72);
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+}
+
+.undercover-word-privacy svg {
+  color: var(--uc-role);
+}
+
+.undercover-word-round {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  color: rgba(247, 243, 255, 0.55);
+  white-space: nowrap;
+}
+
+.undercover-word-body {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 13px 10px 15px;
+  border-radius: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.065),
+    rgba(255, 255, 255, 0.018)
+  );
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  text-align: center;
+}
+
+.undercover-word-role {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  border: 1px solid
+    color-mix(in srgb, var(--uc-role) 42%, rgba(255, 255, 255, 0.12));
+  background: color-mix(in srgb, var(--uc-role) 17%, transparent);
+  color: var(--uc-role);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.undercover-word-role::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 9px currentColor;
+}
+
+.undercover-word-text {
+  max-width: 100%;
+  margin: 1px 0 0;
+  color: #fff;
+  font-size: clamp(34px, 9vw, 58px);
+  font-weight: 750;
+  line-height: 1.08;
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+  text-shadow: 0 3px 26px
+    color-mix(in srgb, var(--uc-role) 42%, transparent);
+}
+
+.undercover-word-caption {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: rgba(247, 243, 255, 0.56);
+}
+
+.undercover-word-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  font-size: 10px;
+  line-height: 1.65;
+  color: rgba(247, 243, 255, 0.62);
+}
+
+.undercover-word-foot > span {
+  flex: 1 1 170px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.undercover-word-foot em {
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.11);
+  color: #fff;
+  font-size: 9px;
+  font-style: normal;
+  white-space: nowrap;
+}
+
+/* ---------- 阶段面板 / 玩家面板 ---------- */
+
+.undercover-phase,
+.undercover-players {
+  --uc-phase: var(--uc-violet);
+  position: relative;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 13px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(
+      125% 100% at 100% 0%,
+      color-mix(in srgb, var(--uc-violet) 7%, transparent),
+      transparent 54%
+    ),
+    var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+
+.undercover-phase::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 16px;
+  right: 16px;
+  height: 2px;
+  border-radius: 0 0 3px 3px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--uc-phase) 70%, transparent),
+    transparent
+  );
+  pointer-events: none;
+}
+
+.undercover-phase-describe {
+  --uc-phase: var(--uc-violet);
+}
+
+.undercover-phase-vote {
+  --uc-phase: var(--uc-undercover);
+}
+
+.undercover-phase-ended {
+  --uc-phase: var(--green);
+}
+
+.undercover-section-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.undercover-section-head > div {
+  min-width: 0;
+}
+
+.undercover-section-head .eyebrow {
+  font-size: 8.5px;
+  letter-spacing: 0.15em;
+  color: color-mix(in srgb, var(--uc-phase, var(--uc-violet)) 55%, var(--muted));
+}
+
+.undercover-section-head h3 {
+  margin: 1px 0 0;
+  font-size: 14px;
+  line-height: 1.35;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+
+.undercover-public-note {
+  flex: 0 0 auto;
+  padding: 3px 8px;
+  border-radius: var(--r-pill);
+  background: var(--fill-1);
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.undercover-countdown {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+  min-height: 24px;
+  padding: 3px 9px;
+  border-radius: var(--r-pill);
+  background: var(--ink);
+  color: var(--surface);
+  font-family: var(--mono);
+  font-size: 10px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.undercover-countdown.is-urgent {
+  background: var(--red);
+  color: #fff;
+  animation: undercover-pulse 1s ease-in-out infinite;
+}
+
+.undercover-empty {
+  margin: 0;
+  padding: 7px 0;
+  font-size: 10px;
+  line-height: 1.65;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- 描述阶段 ---------- */
+
+.undercover-describe,
+.undercover-vote {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+}
+
+.undercover-phase-copy h4 {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.4;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.undercover-phase-copy p {
+  margin: 2px 0 0;
+  font-size: 10px;
+  line-height: 1.65;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.undercover-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  min-width: 0;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px dashed
+    color-mix(in srgb, var(--uc-warm) 34%, var(--line));
+  background:
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--uc-warm) 9%, transparent),
+      transparent 72%
+    ),
+    var(--fill-1);
+}
+
+.undercover-tip-icon {
+  display: grid;
+  place-items: center;
+  width: 31px;
+  height: 31px;
+  flex: 0 0 auto;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--uc-warm) 15%, transparent);
+  color: color-mix(in srgb, var(--uc-warm) 68%, var(--ink));
+}
+
+.undercover-tip > div {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.undercover-tip b {
+  font-size: 10.5px;
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.undercover-tip p {
+  margin: 0;
+  font-size: 9.5px;
+  line-height: 1.6;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.undercover-describe-foot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.undercover-describe-foot > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: var(--r-pill);
+  background: var(--fill-1);
+  color: var(--muted);
+  font-size: 9.5px;
+  line-height: 1.4;
+}
+
+.undercover-describe-foot svg {
+  color: var(--uc-violet);
+}
+
+.undercover-self-note {
+  margin: 0;
+  padding: 7px 9px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--uc-undercover) 8%, transparent);
+  color: color-mix(in srgb, var(--uc-undercover) 64%, var(--ink));
+  font-size: 9.5px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- 投票阶段 ---------- */
+
+.undercover-vote-progress {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.undercover-vote-progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 9.5px;
+  color: var(--muted);
+}
+
+.undercover-vote-progress-head > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.undercover-vote-progress-head svg {
+  color: var(--uc-undercover);
+}
+
+.undercover-vote-progress-head b {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink);
+}
+
+.undercover-progress {
+  position: relative;
+  height: 6px;
+  border-radius: var(--r-pill);
+  background: var(--fill-2);
+  overflow: hidden;
+}
+
+.undercover-progress i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--uc-violet), var(--uc-undercover));
+  transition: width 0.22s ease;
+}
+
+.undercover-selected-note,
+.undercover-vote-hint {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 7px 9px;
+  border-radius: 9px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.undercover-selected-note {
+  background: color-mix(in srgb, var(--uc-undercover) 10%, transparent);
+  color: color-mix(in srgb, var(--uc-undercover) 72%, var(--ink));
+}
+
+.undercover-vote-hint {
+  background: var(--fill-1);
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.undercover-selected-note svg,
+.undercover-vote-hint svg {
+  flex: 0 0 auto;
+}
+
+.undercover-selected-note b {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.undercover-vote-list {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.undercover-vote-target {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-width: 0;
+  min-height: 52px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    border-color 0.16s ease,
+    background 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+.undercover-vote-target:hover {
+  border-color: color-mix(
+    in srgb,
+    var(--uc-undercover) 42%,
+    var(--line)
+  );
+  background: var(--fill-1);
+}
+
+.undercover-vote-target.is-selected {
+  border-color: color-mix(
+    in srgb,
+    var(--uc-undercover) 66%,
+    var(--line)
+  );
+  background: color-mix(
+    in srgb,
+    var(--uc-undercover) 9%,
+    var(--surface)
+  );
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--uc-undercover) 30%, transparent);
+}
+
+.undercover-vote-target:focus-visible {
+  outline: 2px solid
+    color-mix(in srgb, var(--uc-undercover) 58%, transparent);
+  outline-offset: 2px;
+}
+
+.undercover-vote-target-main {
+  display: grid;
+  gap: 1px;
+  flex: 1;
+  min-width: 0;
+}
+
+.undercover-vote-target-main b {
+  font-size: 11.5px;
+  font-weight: 650;
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.undercover-vote-target-main small {
+  font-size: 9px;
+  line-height: 1.35;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.undercover-vote-target-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex: 0 0 auto;
+  min-height: 34px;
+  padding: 0 11px;
+  border-radius: var(--r-pill);
+  background: var(--fill-1);
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.undercover-vote-target.is-selected .undercover-vote-target-action {
+  background: color-mix(in srgb, var(--uc-undercover) 16%, transparent);
+  color: color-mix(in srgb, var(--uc-undercover) 78%, var(--ink));
+}
+
+.undercover-vote-note {
+  margin: 0;
+  font-size: 9px;
+  line-height: 1.6;
+  color: var(--muted-2);
+  overflow-wrap: anywhere;
+}
+
+.undercover-waiting {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px dashed var(--line);
+  background:
+    radial-gradient(
+      circle at 100% 0%,
+      color-mix(in srgb, var(--uc-violet) 9%, transparent),
+      transparent 55%
+    ),
+    var(--fill-1);
+}
+
+.undercover-waiting-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--uc-violet) 14%, transparent);
+  color: var(--uc-violet);
+}
+
+.undercover-waiting h4 {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  font-weight: 650;
+}
+
+.undercover-waiting p {
+  margin: 2px 0 0;
+  font-size: 10px;
+  line-height: 1.6;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- 玩家网格 ---------- */
+
+.undercover-player-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(146px, 1fr));
+  gap: 7px;
+  min-width: 0;
+}
+
+.undercover-player {
+  display: grid;
+  align-content: start;
+  gap: 7px;
+  min-width: 0;
+  padding: 9px;
+  border-radius: 13px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  transition:
+    border-color 0.16s ease,
+    background 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+.undercover-player.is-out {
+  background: var(--fill-1);
+}
+
+.undercover-player.is-me {
+  border-color: color-mix(in srgb, var(--uc-violet) 30%, var(--line));
+}
+
+.undercover-player.is-selected-target {
+  border-color: color-mix(
+    in srgb,
+    var(--uc-undercover) 62%,
+    var(--line)
+  );
+  background: color-mix(
+    in srgb,
+    var(--uc-undercover) 8%,
+    var(--surface)
+  );
+  box-shadow: 0 0 0 1px
+    color-mix(in srgb, var(--uc-undercover) 24%, transparent);
+}
+
+.undercover-player-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.undercover-player-name {
+  display: grid;
+  gap: 1px;
+  flex: 1;
+  min-width: 0;
+}
+
+.undercover-player-name b {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  font-size: 11.5px;
+  font-weight: 650;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.undercover-player-name b em {
+  flex: 0 0 auto;
+  padding: 1px 4px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--uc-violet) 16%, transparent);
+  color: color-mix(in srgb, var(--uc-violet) 72%, var(--ink));
+  font-size: 8px;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.undercover-player-name b svg {
+  flex: 0 0 auto;
+  color: var(--uc-warm);
+}
+
+.undercover-player-name small {
+  font-size: 9px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.undercover-player.is-out .undercover-player-name b {
+  color: var(--muted);
+}
+
+.undercover-player-tally {
+  flex: 0 0 auto;
+  padding: 2px 6px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--uc-undercover) 13%, transparent);
+  color: color-mix(in srgb, var(--uc-undercover) 72%, var(--ink));
+  font-family: var(--mono);
+  font-size: 8.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.undercover-player-vote {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+  padding-top: 6px;
+  border-top: 1px dashed var(--line);
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+.undercover-player-vote svg {
+  flex: 0 0 auto;
+  color: var(--uc-violet);
+}
+
+.undercover-player-vote > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.undercover-player.is-selected-target .undercover-player-vote {
+  color: color-mix(in srgb, var(--uc-undercover) 70%, var(--ink));
+}
+
+.undercover-player.is-selected-target .undercover-player-vote svg {
+  color: var(--uc-undercover);
+}
+
+.undercover-player-out {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  min-width: 0;
+  padding-top: 6px;
+  border-top: 1px dashed var(--line);
+}
+
+.undercover-player-word {
+  min-width: 0;
+  max-width: 100%;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--fill-1);
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.undercover-role-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  border-radius: var(--r-pill);
+  border: 1px solid transparent;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.undercover-role-chip.civilian {
+  background: color-mix(in srgb, var(--uc-civilian) 14%, transparent);
+  border-color: color-mix(in srgb, var(--uc-civilian) 30%, transparent);
+  color: color-mix(in srgb, var(--uc-civilian) 58%, var(--ink));
+}
+
+.undercover-role-chip.undercover {
+  background: color-mix(in srgb, var(--uc-undercover) 14%, transparent);
+  border-color: color-mix(in srgb, var(--uc-undercover) 32%, transparent);
+  color: color-mix(in srgb, var(--uc-undercover) 60%, var(--ink));
+}
+
+.undercover-player-legend {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  margin: 0;
+  color: var(--muted-2);
+  font-size: 9px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.undercover-player-legend svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: var(--uc-violet);
+}
+
+/* ---------- 结算 ---------- */
+
+.undercover-result {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.undercover-result-hero {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  min-width: 0;
+  padding: 12px;
+  border-radius: 13px;
+  border: 1px solid var(--line);
+  background: var(--fill-1);
+}
+
+.undercover-result.is-win .undercover-result-hero {
+  border-color: color-mix(in srgb, var(--green) 32%, var(--line));
+  background: color-mix(in srgb, var(--green) 8%, var(--surface));
+}
+
+.undercover-result.is-loss .undercover-result-hero {
+  border-color: color-mix(in srgb, var(--red) 24%, var(--line));
+  background: color-mix(in srgb, var(--red) 6%, var(--surface));
+}
+
+.undercover-result-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  border-radius: 13px;
+  background: var(--fill-2);
+  color: var(--muted);
+}
+
+.undercover-result.winner-civilians .undercover-result-icon {
+  background: color-mix(in srgb, var(--uc-civilian) 15%, transparent);
+  color: color-mix(in srgb, var(--uc-civilian) 68%, var(--ink));
+}
+
+.undercover-result.winner-undercover .undercover-result-icon {
+  background: color-mix(in srgb, var(--uc-undercover) 15%, transparent);
+  color: color-mix(in srgb, var(--uc-undercover) 70%, var(--ink));
+}
+
+.undercover-result-copy {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.undercover-result-copy .eyebrow {
+  font-size: 8.5px;
+  letter-spacing: 0.15em;
+  color: var(--muted-2);
+}
+
+.undercover-result-copy h3 {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.undercover-result-copy p {
+  margin: 2px 0 0;
+  font-size: 10px;
+  line-height: 1.55;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.undercover-reveal {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  padding-top: 9px;
+  border-top: 1px dashed var(--line);
+}
+
+.undercover-reveal-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.undercover-reveal-head b {
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.undercover-reveal-head small {
+  font-size: 8.5px;
+  color: var(--muted-2);
+}
+
+.undercover-reveal-list {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.undercover-reveal-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 6px 8px;
+  border-radius: 9px;
+  background: var(--fill-1);
+  font-size: 10px;
+}
+
+.undercover-reveal-row.is-me {
+  background: var(--blue-soft);
+}
+
+.undercover-reveal-row.is-undercover {
+  background: color-mix(in srgb, var(--uc-undercover) 6%, var(--fill-1));
+}
+
+.undercover-reveal-row.is-me.is-undercover {
+  background: color-mix(in srgb, var(--uc-undercover) 11%, var(--fill-1));
+}
+
+.undercover-reveal-name {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.undercover-reveal-name b {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10.5px;
+  font-weight: 650;
+}
+
+.undercover-reveal-name em {
+  flex: 0 0 auto;
+  padding: 1px 4px;
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 8px;
+  font-style: normal;
+  font-weight: 650;
+}
+
+.undercover-reveal-word {
+  flex: 0 1 auto;
+  max-width: 38%;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.undercover-reveal-state {
+  flex: 0 0 auto;
+  color: var(--muted-2);
+  font-family: var(--mono);
+  font-size: 8.5px;
+  white-space: nowrap;
+}
+
+.undercover-result-note {
+  margin: 0;
+  color: var(--muted-2);
+  font-size: 8.5px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- 描述区 ---------- */
+
+.undercover-side {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.undercover-chat {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+}
+
+.undercover-chat .party-chat {
+  border-color: color-mix(in srgb, var(--uc-violet) 16%, var(--line));
+  background:
+    radial-gradient(
+      120% 90% at 100% 0%,
+      color-mix(in srgb, var(--uc-violet) 6%, transparent),
+      transparent 55%
+    ),
+    var(--surface);
+}
+
+.undercover-chat .party-chat-list {
+  max-height: 240px;
+}
+
+.undercover-chat .party-chat-form input {
+  height: 44px;
+  font-size: 12.5px;
+}
+
+.undercover-chat .party-chat-form .primary-btn {
+  min-height: 44px;
+  padding-inline: 14px;
+  background: linear-gradient(135deg, var(--uc-violet), var(--uc-undercover));
+  color: #fff;
+}
+
+.undercover-chat .party-chat-form .primary-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, #7a5af0, #f25b8b);
+}
+
+.undercover-game .party-topbar .primary-btn {
+  background: linear-gradient(135deg, var(--uc-violet), var(--uc-undercover));
+  color: #fff;
+}
+
+.undercover-game .party-topbar .primary-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, #7a5af0, #f25b8b);
+}
+
+.undercover-chat-hint {
+  margin: 0;
+  padding: 7px 9px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--uc-violet) 6%, transparent);
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- 触屏按钮尺寸 ---------- */
+
+.undercover-game .party-topbar {
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+
+/* 房主结算时多出「再来一局」：给阶段标题留出最小宽度，
+   窄屏宁可让按钮换行，也不要把「本局结束」压成省略号。 */
+.undercover-game .party-topbar .party-topbar-phase {
+  flex: 1 1 120px;
+}
+
+.undercover-game .party-topbar .ghost-btn,
+.undercover-game .party-topbar .primary-btn,
+.undercover-game .party-lobby .ghost-btn,
+.undercover-game .party-lobby .primary-btn {
+  min-height: 44px;
+}
+
+.undercover-game .party-lobby .party-join-form input {
+  min-height: 44px;
+}
+
+/* ---------- 桌面双栏：描述区固定在右边 ---------- */
+
+@container undercover (min-width: 840px) {
+  .undercover-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+    align-items: start;
+  }
+
+  .undercover-side {
+    position: sticky;
+    top: calc(8px + env(safe-area-inset-top, 0px));
+  }
+
+  .undercover-chat .party-chat-list {
+    max-height: min(46vh, 430px);
+  }
+
+  .undercover-player-grid {
+    grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
+  }
+}
+
+/* 不支持容器查询的浏览器兜底：足够宽时才切双栏。 */
+@media (min-width: 1280px) {
+  .undercover-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+    align-items: start;
+  }
+
+  .undercover-side {
+    position: sticky;
+    top: calc(8px + env(safe-area-inset-top, 0px));
+  }
+
+  .undercover-chat .party-chat-list {
+    max-height: min(46vh, 430px);
+  }
+
+  .undercover-player-grid {
+    grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
+  }
+}
+
+/* ---------- 手机 / 短屏 ---------- */
+
+@media (max-width: 640px) {
+  .undercover-game {
+    gap: 8px;
+  }
+
+  .undercover-layout,
+  .undercover-main,
+  .undercover-side {
+    gap: 8px;
+  }
+
+  .undercover-meta-note {
+    margin-left: 0;
+    flex: 1 1 100%;
+    white-space: normal;
+  }
+
+  /* 结算且房主在时，顶栏按钮较多：标题独占一行，按钮整体换到下一行。 */
+  .undercover-game .party-topbar:has(.primary-btn) .party-topbar-phase {
+    flex-basis: 100%;
+  }
+
+  .undercover-word {
+    gap: 9px;
+    padding: 13px;
+    border-radius: 17px;
+  }
+
+  .undercover-word-body {
+    padding: 10px 6px 12px;
+  }
+
+  .undercover-word-text {
+    font-size: clamp(32px, 12vw, 48px);
+  }
+
+  .undercover-phase,
+  .undercover-players {
+    padding: 11px;
+    border-radius: 14px;
+  }
+
+  .undercover-phase-copy p {
+    font-size: 10.5px;
+  }
+
+  .undercover-vote-target {
+    min-height: 56px;
+    padding: 9px 10px;
+  }
+
+  .undercover-vote-target-action {
+    min-height: 36px;
+  }
+
+  .undercover-player-grid {
+    grid-template-columns: repeat(auto-fit, minmax(142px, 1fr));
+    gap: 6px;
+  }
+
+  .undercover-player {
+    padding: 8px;
+  }
+
+  .undercover-chat .party-chat-list {
+    max-height: 230px;
+  }
+
+  .undercover-reveal-word {
+    max-width: 34%;
+  }
+}
+
+@media (max-width: 380px) {
+  .undercover-vote-target {
+    gap: 7px;
+  }
+
+  .undercover-vote-target-action {
+    padding-inline: 9px;
+  }
+}
+
+/* ---------- 动效 ---------- */
+
+@keyframes undercover-drift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate3d(-14px, 12px, 0) scale(1.08);
+    opacity: 1;
+  }
+}
+
+@keyframes undercover-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--red) 30%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--red) 0%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .undercover-word::before,
+  .undercover-countdown.is-urgent {
+    animation: none;
+  }
+
+  .undercover-vote-target,
+  .undercover-player,
+  .undercover-progress i {
+    transition: none;
+  }
+}

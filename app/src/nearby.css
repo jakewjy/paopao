@@ -1,0 +1,960 @@
+/* ---------- 附近的人 · Apple HIG ---------- */
+
+/*
+ * 只包含本页面的布局与外观；颜色 / 圆角 / 阴影 / 动效全部走 theme.css 的
+ * var(--…) token，深色模式自动生效。通用按钮、弹窗、输入框、开关仍由
+ * apple.css 提供，这里不做覆盖。
+ */
+
+.app-shell.nearby-open .chat,
+.app-shell.nearby-open .couple-panel {
+  display: none;
+}
+
+.nearby-view {
+  /* 浅色用白底滑块；深色下 fill-2 容器会变亮，滑块改用 fill-4 保持“抬起”的观感。 */
+  --seg-active-bg: var(--surface);
+
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  color: var(--ink);
+  background: var(--cream);
+}
+
+:root[data-appearance="dark"] .nearby-view {
+  --seg-active-bg: var(--fill-4);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-appearance="light"]) .nearby-view {
+    --seg-active-bg: var(--fill-4);
+  }
+}
+
+/* ---------- 顶部工具条：毛玻璃 ---------- */
+
+.nearby-head {
+  flex: 0 0 auto;
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--line);
+  background: var(--material-bar);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  backdrop-filter: blur(24px) saturate(140%);
+  z-index: 5;
+}
+
+.nearby-back {
+  display: inline-grid;
+}
+
+.nearby-head-title {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.nearby-head-title .eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.05em;
+}
+
+.nearby-head-title h1 {
+  font-family: var(--font);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.nearby-head-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.nearby-head-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: var(--r-pill);
+  background: var(--fill-1);
+  color: var(--muted);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.nearby-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 20px 22px 32px;
+  scroll-behavior: smooth;
+}
+
+.nearby-scroll > * {
+  width: min(680px, 100%);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.nearby-scroll > * + * {
+  margin-top: 14px;
+}
+
+/* ---------- 位置卡片 ---------- */
+
+.nearby-location-card {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+
+.nearby-location-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.nearby-location-pin {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-md);
+  color: var(--blue);
+  background: var(--blue-soft);
+}
+
+.nearby-location-main > div {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.nearby-location-main b {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nearby-location-main small {
+  font-size: 12px;
+  color: var(--muted-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nearby-location-main > button {
+  flex: 0 0 auto;
+}
+
+.nearby-radius-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--hairline);
+}
+
+.nearby-radius-label {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* 范围筛选：Apple 分段控件观感，class 独立，不动全局 .segmented */
+.nearby-radius-chips {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 9px;
+  background: var(--fill-2);
+}
+
+.nearby-radius-chip {
+  min-width: 48px;
+  min-height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  transition:
+    background var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
+}
+
+.nearby-radius-chip:hover {
+  color: var(--ink);
+}
+
+.nearby-radius-chip.active {
+  background: var(--seg-active-bg);
+  color: var(--ink);
+  font-weight: 590;
+  box-shadow: var(--shadow-xs);
+}
+
+.nearby-radius-chip:active {
+  transform: scale(0.98);
+}
+
+.nearby-count {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--muted-2);
+  white-space: nowrap;
+}
+
+/* ---------- 可见状态 ---------- */
+
+.nearby-visibility {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  transition:
+    background var(--dur) var(--ease),
+    border-color var(--dur) var(--ease);
+}
+
+.nearby-visibility.visible {
+  border-color: color-mix(in srgb, var(--green) 28%, var(--line));
+  background: color-mix(in srgb, var(--green) 5%, var(--surface));
+}
+
+.nearby-visibility-text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.nearby-visibility-text b {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.nearby-visibility-text small {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.nearby-visible-btn {
+  flex: 0 0 auto;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: var(--r-sm);
+  color: var(--blue);
+  background: var(--blue-soft);
+  font-size: 13px;
+  font-weight: 590;
+  letter-spacing: -0.01em;
+  transition:
+    background var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease),
+    opacity var(--dur-fast) linear;
+}
+
+.nearby-visible-btn:hover:not(:disabled) {
+  background: var(--blue-soft-2);
+}
+
+.nearby-visible-btn.on {
+  color: var(--ink-soft);
+  background: var(--fill-2);
+}
+
+.nearby-visible-btn.on:hover:not(:disabled) {
+  color: var(--red);
+  background: color-mix(in srgb, var(--red) 10%, var(--surface));
+}
+
+.nearby-visible-btn:disabled {
+  opacity: 0.55;
+}
+
+/* ---------- 用户列表：分组行 + hairline ---------- */
+
+.nearby-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.nearby-person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--hairline);
+  background: transparent;
+  transition: background var(--dur-fast) var(--ease);
+}
+
+.nearby-person:last-child {
+  border-bottom: 0;
+}
+
+.nearby-person:not(.nearby-skeleton):hover {
+  background: var(--fill-1);
+}
+
+.nearby-person .avatar {
+  width: 44px !important;
+  height: 44px !important;
+  font-size: 16px !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+.nearby-person-main {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.nearby-person-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.nearby-person-top b {
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nearby-friend-chip {
+  flex: 0 0 auto;
+  padding: 1px 6px;
+  border-radius: var(--r-pill);
+  background: var(--fill-2);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+}
+
+.nearby-demo-chip {
+  flex: 0 0 auto;
+  padding: 1px 6px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--orange, #ff9f0a) 14%, transparent);
+  color: color-mix(in srgb, var(--orange, #ff9f0a) 80%, var(--text));
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+}
+
+.nearby-person-top .mood-chip {
+  font-size: 11px;
+  padding: 2px 6px;
+  border-color: var(--line);
+  box-shadow: none;
+}
+
+.nearby-person-main p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nearby-person-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--muted-2);
+}
+
+.nearby-person-meta > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nearby-distance {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.nearby-action {
+  flex: 0 0 auto;
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 12px;
+  border-radius: var(--r-xs);
+  color: var(--blue);
+  background: var(--blue-soft);
+  font-size: 13px;
+  font-weight: 590;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transition:
+    background var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease),
+    opacity var(--dur-fast) linear;
+}
+
+.nearby-action:hover:not(:disabled) {
+  background: var(--blue-soft-2);
+}
+
+.nearby-action:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.nearby-action:disabled {
+  opacity: 0.55;
+}
+
+.nearby-action.friend {
+  color: var(--ink-soft);
+  background: var(--fill-1);
+}
+
+.nearby-action.friend:hover:not(:disabled) {
+  color: var(--ink);
+  background: var(--fill-2);
+}
+
+/* ---------- 空状态 / 错误 / 骨架 ---------- */
+
+.nearby-onboarding,
+.nearby-error {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 36px 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+
+.nearby-empty {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 38px 24px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.nearby-onboarding-icon,
+.nearby-empty-icon {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-lg);
+  color: var(--blue);
+  background: var(--blue-soft);
+}
+
+.nearby-onboarding h2 {
+  margin: 4px 0 0;
+  font-family: var(--font);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.nearby-onboarding p,
+.nearby-empty p,
+.nearby-error p {
+  margin: 0;
+  max-width: 400px;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+.nearby-onboarding small {
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--muted-2);
+}
+
+.nearby-onboarding-actions,
+.nearby-empty-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 6px;
+}
+
+.nearby-empty b,
+.nearby-error b {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.nearby-error {
+  border-color: color-mix(in srgb, var(--red) 22%, var(--line));
+  background: color-mix(in srgb, var(--red) 4%, var(--surface));
+}
+
+.nearby-error > svg {
+  color: var(--red);
+}
+
+.nearby-skeleton {
+  pointer-events: none;
+  align-items: flex-start;
+}
+
+.nearby-skeleton:hover {
+  background: transparent;
+}
+
+.nearby-skeleton .skeleton-avatar {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--fill-1);
+}
+
+.nearby-skeleton .nearby-person-main {
+  padding-top: 3px;
+}
+
+.nearby-skeleton .skeleton-line {
+  display: block;
+  height: 10px;
+  margin-bottom: 8px;
+  border-radius: 5px;
+  background: linear-gradient(
+    90deg,
+    var(--fill-1) 25%,
+    var(--fill-2) 50%,
+    var(--fill-1) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.6s var(--ease) infinite;
+}
+
+.nearby-skeleton .skeleton-line.short {
+  width: 24%;
+}
+
+.nearby-skeleton .skeleton-line.medium {
+  width: 62%;
+}
+
+.nearby-footnote {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 4px 0 0;
+  text-align: center;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--muted-2);
+}
+
+/* ---------- 选择位置弹窗 ---------- */
+
+.nearby-locate-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  text-align: left;
+  transition:
+    background var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    opacity var(--dur-fast) linear;
+}
+
+.nearby-locate-btn:hover:not(:disabled) {
+  background: var(--fill-1);
+  border-color: var(--line-strong);
+}
+
+.nearby-locate-btn:disabled {
+  opacity: 0.55;
+}
+
+.nearby-locate-icon {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-sm);
+  color: var(--blue);
+  background: var(--blue-soft);
+}
+
+.nearby-locate-btn > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.nearby-locate-btn b {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.nearby-locate-btn small {
+  font-size: 12px;
+  color: var(--muted-2);
+}
+
+.nearby-locate-btn > svg {
+  flex: 0 0 auto;
+  color: var(--muted-2);
+}
+
+.nearby-locate-error {
+  margin-top: 9px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--red) 20%, transparent);
+  border-radius: var(--r-sm);
+  background: color-mix(in srgb, var(--red) 8%, var(--surface));
+  color: var(--danger);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+/* 弹窗底色由全局 .modal-body 提供；这里只让分隔线文字盖住背后的 surface。 */
+.nearby-view .or-divider span {
+  background: var(--surface);
+}
+
+/* 城市 tab：中性分段容器 + 蓝色选中态 */
+.nearby-city-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 2px;
+  margin-bottom: 14px;
+  padding: 2px;
+  border-radius: var(--r-sm);
+  background: var(--fill-2);
+}
+
+.nearby-city-tab {
+  flex: 1;
+  min-width: 0;
+  min-height: 30px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    background var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
+}
+
+.nearby-city-tab:hover {
+  color: var(--ink);
+}
+
+.nearby-city-tab.active {
+  color: var(--blue);
+  background: var(--blue-soft);
+  font-weight: 590;
+}
+
+.nearby-city-caption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 2px 8px;
+}
+
+.nearby-city-caption b {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.nearby-city-caption small {
+  font-size: 12px;
+  color: var(--muted-2);
+}
+
+.nearby-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.nearby-preset {
+  position: relative;
+  display: grid;
+  gap: 3px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  text-align: left;
+  transition:
+    background var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    opacity var(--dur-fast) linear;
+}
+
+.nearby-preset:hover:not(:disabled) {
+  background: var(--fill-1);
+  border-color: var(--line-strong);
+}
+
+.nearby-preset:disabled {
+  opacity: 0.55;
+}
+
+.nearby-preset b {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.nearby-preset small {
+  font-size: 12px;
+  color: var(--muted-2);
+}
+
+.nearby-preset-busy {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  color: var(--blue);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* ---------- 响应式 ---------- */
+
+@media (max-width: 919px) {
+  .nearby-view {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+  }
+
+  .nearby-head {
+    min-height: 56px;
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  .nearby-head-title h1 {
+    font-size: 18px;
+  }
+
+  .nearby-head-hint {
+    display: none;
+  }
+
+  .nearby-scroll {
+    padding: 14px 12px calc(24px + env(safe-area-inset-bottom));
+  }
+
+  .nearby-scroll > * + * {
+    margin-top: 12px;
+  }
+
+  .nearby-location-card {
+    padding: 14px;
+  }
+
+  .nearby-location-pin {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--r-sm);
+  }
+
+  .nearby-location-main {
+    gap: 10px;
+  }
+
+  .nearby-location-main b {
+    font-size: 14px;
+  }
+
+  .nearby-radius-row {
+    gap: 8px;
+  }
+
+  .nearby-radius-label {
+    display: none;
+  }
+
+  .nearby-radius-chips {
+    flex: 1 1 100%;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .nearby-radius-chip {
+    min-width: 0;
+    padding: 0 4px;
+    font-size: 12px;
+  }
+
+  .nearby-count {
+    margin-left: 0;
+    width: 100%;
+    text-align: right;
+    font-size: 11px;
+  }
+
+  .nearby-visibility {
+    padding: 11px 12px;
+    gap: 10px;
+  }
+
+  .nearby-visibility-text b {
+    font-size: 13px;
+  }
+
+  .nearby-visibility-text small {
+    font-size: 11.5px;
+  }
+
+  .nearby-visible-btn {
+    padding: 0 10px;
+    font-size: 12px;
+  }
+
+  .nearby-person {
+    padding: 11px 12px;
+    gap: 10px;
+  }
+
+  .nearby-person .avatar {
+    width: 42px !important;
+    height: 42px !important;
+  }
+
+  .nearby-person-main p {
+    font-size: 12.5px;
+  }
+
+  .nearby-action {
+    min-height: 30px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+
+  .nearby-action svg {
+    display: none;
+  }
+
+  .nearby-onboarding,
+  .nearby-error {
+    padding: 28px 18px;
+  }
+
+  .nearby-onboarding h2 {
+    font-size: 20px;
+  }
+
+  .nearby-onboarding p,
+  .nearby-empty p,
+  .nearby-error p {
+    font-size: 12.5px;
+  }
+
+  .nearby-person-top .mood-chip {
+    display: none;
+  }
+
+  .nearby-footnote {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 560px) {
+  .nearby-head-title .eyebrow {
+    display: none;
+  }
+
+  .nearby-city-tab {
+    font-size: 12px;
+    padding: 0 4px;
+  }
+
+  .nearby-preset-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

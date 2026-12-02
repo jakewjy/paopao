@@ -1,0 +1,714 @@
+/* ============================================================
+   聊天背景（按人 / 所有聊天）· 壁纸视觉引擎
+   ------------------------------------------------------------
+   产品行为见 dsh-scratchpad/chat-background/DESIGN_CONTRACT.md：
+   - 8 张预置壁纸：浅色 5 张跟随外观（深色外观 / 跟随系统深色 / 极夜皮肤用加深版），
+     深色 3 张（暮色 / 夜色 / 极光）永远是深色并覆盖整套深色 token；
+   - 自定义图片走 --cb-wall-image + 随外观的 scrim，保证图片看得见、文字对比度 ≥4.5:1；
+   - 只改聊天区，不动气泡样式 / 主题皮肤 / 外观 / 关系模式配色 / 服务端数据。
+
+   生效范围由 ChatView 写在当前 `.chat` 元素上：
+     data-chatbg="mist|…|aurora" + --cb-wall-image（自定义图）
+   面板里的缩略图 `.cb-wall` 与预览 `.cb-preview` 复用同一套
+   `--cb-wall-base` / `--cb-wall-paint` 变量，所以三处画法天然一致。
+
+   ## 特异性（压过 glass.css / themes.css / bubble.css / apple.css）
+   主题层里最凶的 `.chat` 背景规则是：
+     `:root[data-perf="low"][data-skin="glass"][data-appearance="dark"] .chat` … (0,5,0)
+     `:root[data-skin="paper"]:not([data-appearance="light"]) .chat`   … (0,4,0)
+   纯 `html:root .chat[data-chatbg]`（(0,3,1)）是压不过它们的——契约里写的 (0,3,0)
+   只适用于普通主题规则。App 永远渲染在 `#root` 里，所以本文件统一用
+   `html:root #root:not([data-cb-guard]) …` 作为特异性锚点（(1,3,x) 起），诚实地表达「只在 App 内容层生效」，
+   同时稳压上面所有主题皮肤规则；深色外观 / 极夜的分支再在它前面加一层条件。
+
+   ## 可读性（契约 §3 / §5.11）
+   聊天区直接压在壁纸上的是日期、状态、头部副标题这几类「灰字」。浅色外观里
+   --muted-2 (#8e8e93) 压在白底上只有 ~2.9:1，所以这里统一把聊天区内的次要文字
+   改成 `color-mix(--ink 82%, --muted)` 一类以墨色为主的混色：浅色外观更黑、
+   深色外观更亮，自定义图最坏情况（纯白图 + 74% scrim / 纯黑图）也 ≥4.5:1。
+   ============================================================ */
+
+/* ============================================================
+   0. 壁纸画法引擎：预置壁纸在 .chat / .cb-wall / .cb-preview 三处共用
+   ------------------------------------------------------------
+   每个预置只声明两个变量：
+     --cb-wall-base  底色（壁纸的兜底色，同时是渐变的最底层）
+     --cb-wall-paint background-image（多层渐变 / 纹理）
+   `.cb-wall` / `.cb-preview` 的 --cb-wall-image 与这里互不影响（图片单独处理）。
+   ============================================================ */
+
+html:root #root:not([data-cb-guard]) :is(.chat, .cb-wall, .cb-preview)[data-chatbg]:not([data-chatbg="image"]) {
+  background-color: var(--cb-wall-base, var(--surface));
+  background-image: var(--cb-wall-paint, none);
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center;
+}
+
+/* ============================================================
+   1. 浅色预置（默认：浅色外观）
+   ------------------------------------------------------------
+   雾 / 暖沙 / 薄荷 / 樱粉：低饱和环境光 + 纸面底色，中心留白不抢字；
+   纸感：暖白纸面 + 横线纸纹 + 极淡网格，像信纸。
+   ============================================================ */
+
+/* 雾 · 冷雾蓝紫 */
+html:root #root:not([data-cb-guard]) :is(.chat, .cb-wall, .cb-preview)[data-chatbg="mist"] {
+  --cb-wall-base: #edf1f8;
+  --cb-wall-paint:
+    radial-gradient(120% 86% at 16% 4%, #d9e4ff 0%, rgba(217, 228, 255, 0) 62%),
+    radial-gradient(100% 76% at 90% 100%, #ffe1ec 0%, rgba(255, 225, 236, 0) 66%),
+    radial-gradient(58% 46% at 52% 44%, rgba(255, 255, 255, 0.66) 0%, rgba(255, 255, 255, 0) 72%),
+    linear-gradient(180deg, #f8fafd 0%, #e8edf6 100%);
+}
+
+/* 暖沙 · 奶油暖沙 */
+html:root #root:not([data-cb-guard]) :is(.chat, .cb-wall, .cb-preview)[data-chatbg="sand"] {
+  --cb-wall-base: #f8f1e6;
+  --cb-wall-paint:
+    radial-gradient(118% 82% at 84% 0%, #ffe7c3 0%, rgba(255, 231, 195, 0) 60%),
+    radial-gradient(96% 70% at 6% 100%, #f8e0c9 0%, rgba(248, 224, 201, 0) 64%),
+    radial-gradient(58% 46% at 46% 42%, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0) 72%),
+    linear-gradient(180deg, #fdf8f0 0%, #f2e5d3 100%);
+}
+
+/* 薄荷 · 鼠尾草绿雾 */
+html:root #root:not([data-cb-guard]) :is(.chat, .cb-wall, .cb-preview)[data-chatbg="mint"] {
+  --cb-wall-base: #eef5ef;
+  --cb-wall-paint:
+    radial-gradient(118% 82% at 86% 2%, #d6ead9 0%, rgba(214, 234, 217, 0) 62%),
+    radial-gradient(100% 72% at 4% 100%, #e4f2e6 0%, rgba(228, 242, 230, 0) 64%),
+    radial-gradient(58% 46% at 48% 42%, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0) 72%),
+    linear-gradient(180deg, #f9fcf9 0%, #ebf3ec 100%);
+}
+
+/* 樱粉 · 淡粉渐变 */
+html:root #root:not([data-cb-guard]) :is(.chat, .cb-wall, .cb-preview)[data-chatbg="blossom"] {
+  --cb-wall-base: #fcf3f6;
+  --cb-wall-paint:
+    radial-gradient(118% 84% at 90% 2%, #ffd9e7 0%, rgba(255, 217, 231, 0) 62%),
+    radial-gradient(100% 74% at 2% 100%, #f1e0ff 0%, rgba(241, 224, 255, 0) 66%),
+    radial-gradient(58% 46% at 50% 42%, rgba(255, 255, 255, 0.68) 0%, rgba(255, 255, 255, 0) 72%),
+    linear-gradient(180deg, #fffafb 0%, #f9edf2 100%);
+}
+
+/* 纸感 · 暖白信纸（横线纸纹 + 极淡网格） */
+html:root #root:not([data-cb-guard]) :is(.chat, .cb-wall, .cb-preview)[data-chatbg="paper"] {
+  --cb-wall-base: #faf6ee;
+  --cb-wall-paint:
+    repeating-linear-gradient(0deg, rgba(146, 120, 84, 0.055) 0 1px, rgba(146, 120, 84, 0) 1px 27px),
+    repeating-linear-gradient(90deg, rgba(146, 120, 84, 0.028) 0 1px, rgba(146, 120, 84, 0) 1px 27px),
+    radial-gradient(120% 90% at 50% -10%, #fffdf8 0%, #f8f2e7 56%, #f0e7d6 100%);
+}
+
+/* ============================================================
+   2. 浅色预置 · 深色外观的加深版
+   ------------------------------------------------------------
+   触发条件（与 appearance.ts / theme.ts 的写属性方式一一对应）：
+   - 手动深色：<html data-appearance="dark">
+   - 固定深色皮肤「极夜」：<html data-skin="midnight">（不管外观选了什么）
+   - 跟随系统且系统是深色：prefers-color-scheme: dark 且没有 data-appearance="light"
+   画法同一处：环境光换成低透明度的高饱和色，底色压到近黑，再留一点中心微光。
+   ============================================================ */
+
+:is(:root[data-appearance="dark"], :root[data-skin="midnight"]) #root:not([data-cb-guard])
+  :is(.chat, .cb-wall, .cb-preview)[data-chatbg="mist"] {
+  --cb-wall-base: #0f1219;
+  --cb-wall-paint:
+    radial-gradient(120% 86% at 16% 4%, rgba(96, 124, 204, 0.42) 0%, rgba(96, 124, 204, 0) 62%),
+    radial-gradient(100% 76% at 90% 100%, rgba(190, 94, 132, 0.3) 0%, rgba(190, 94, 132, 0) 66%),
+    radial-gradient(58% 46% at 52% 44%, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0) 72%),
+    linear-gradient(180deg, #151a25 0%, #0b0e15 100%);
+}
+
+:is(:root[data-appearance="dark"], :root[data-skin="midnight"]) #root:not([data-cb-guard])
+  :is(.chat, .cb-wall, .cb-preview)[data-chatbg="sand"] {
+  --cb-wall-base: #17120c;
+  --cb-wall-paint:
+    radial-gradient(118% 82% at 84% 0%, rgba(196, 136, 60, 0.36) 0%, rgba(196, 136, 60, 0) 60%),
+    radial-gradient(96% 70% at 6% 100%, rgba(148, 96, 50, 0.26) 0%, rgba(148, 96, 50, 0) 64%),
+    radial-gradient(58% 46% at 46% 42%, rgba(255, 236, 204, 0.035) 0%, rgba(255, 236, 204, 0) 72%),
+    linear-gradient(180deg, #1d1710 0%, #120e09 100%);
+}
+
+:is(:root[data-appearance="dark"], :root[data-skin="midnight"]) #root:not([data-cb-guard])
+  :is(.chat, .cb-wall, .cb-preview)[data-chatbg="mint"] {
+  --cb-wall-base: #0e1612;
+  --cb-wall-paint:
+    radial-gradient(118% 82% at 86% 2%, rgba(66, 136, 102, 0.36) 0%, rgba(66, 136, 102, 0) 62%),
+    radial-gradient(100% 72% at 4% 100%, rgba(74, 154, 124, 0.22) 0%, rgba(74, 154, 124, 0) 64%),
+    radial-gradient(58% 46% at 48% 42%, rgba(224, 255, 236, 0.035) 0%, rgba(224, 255, 236, 0) 72%),
+    linear-gradient(180deg, #131e18 0%, #0a120e 100%);
+}
+
+:is(:root[data-appearance="dark"], :root[data-skin="midnight"]) #root:not([data-cb-guard])
+  :is(.chat, .cb-wall, .cb-preview)[data-chatbg="blossom"] {
+  --cb-wall-base: #191016;
+  --cb-wall-paint:
+    radial-gradient(118% 84% at 90% 2%, rgba(204, 94, 134, 0.36) 0%, rgba(204, 94, 134, 0) 62%),
+    radial-gradient(100% 74% at 2% 100%, rgba(146, 92, 184, 0.26) 0%, rgba(146, 92, 184, 0) 66%),
+    radial-gradient(58% 46% at 50% 42%, rgba(255, 232, 244, 0.035) 0%, rgba(255, 232, 244, 0) 72%),
+    linear-gradient(180deg, #1e151c 0%, #120c11 100%);
+}
+
+:is(:root[data-appearance="dark"], :root[data-skin="midnight"]) #root:not([data-cb-guard])
+  :is(.chat, .cb-wall, .cb-preview)[data-chatbg="paper"] {
+  --cb-wall-base: #17130e;
+  --cb-wall-paint:
+    repeating-linear-gradient(0deg, rgba(255, 240, 214, 0.035) 0 1px, rgba(255, 240, 214, 0) 1px 27px),
+    repeating-linear-gradient(90deg, rgba(255, 240, 214, 0.02) 0 1px, rgba(255, 240, 214, 0) 1px 27px),
+    radial-gradient(120% 90% at 50% -10%, #1e1913 0%, #171310 56%, #100d0a 100%);
+}
+
+/* 跟随系统深色：同一套加深版（媒体查询不能和上面的属性条件合并，只能写第二份） */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-appearance="light"]) #root:not([data-cb-guard])
+    :is(.chat, .cb-wall, .cb-preview)[data-chatbg="mist"] {
+    --cb-wall-base: #0f1219;
+    --cb-wall-paint:
+      radial-gradient(120% 86% at 16% 4%, rgba(96, 124, 204, 0.42) 0%, rgba(96, 124, 204, 0) 62%),
+      radial-gradient(100% 76% at 90% 100%, rgba(190, 94, 132, 0.3) 0%, rgba(190, 94, 132, 0) 66%),
+      radial-gradient(58% 46% at 52% 44%, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0) 72%),
+      linear-gradient(180deg, #151a25 0%, #0b0e15 100%);
+  }
+
+  :root:not([data-appearance="light"]) #root:not([data-cb-guard])
+    :is(.chat, .cb-wall, .cb-preview)[data-chatbg="sand"] {
+    --cb-wall-base: #17120c;
+    --cb-wall-paint:
+      radial-gradient(118% 82% at 84% 0%, rgba(196, 136, 60, 0.36) 0%, rgba(196, 136, 60, 0) 60%),
+      radial-gradient(96% 70% at 6% 100%, rgba(148, 96, 50, 0.26) 0%, rgba(148, 96, 50, 0) 64%),
+      radial-gradient(58% 46% at 46% 42%, rgba(255, 236, 204, 0.035) 0%, rgba(255, 236, 204, 0) 72%),
+      linear-gradient(180deg, #1d1710 0%, #120e09 100%);
+  }
+
+  :root:not([data-appearance="light"]) #root:not([data-cb-guard])
+    :is(.chat, .cb-wall, .cb-preview)[data-chatbg="mint"] {
+    --cb-wall-base: #0e1612;
+    --cb-wall-paint:
+      radial-gradient(118% 82% at 86% 2%, rgba(66, 136, 102, 0.36) 0%, rgba(66, 136, 102, 0) 62%),
+      radial-gradient(100% 72% at 4% 100%, rgba(74, 154, 124, 0.22) 0%, rgba(74, 154, 124, 0) 64%),
+      radial-gradient(58% 46% at 48% 42%, rgba(224, 255, 236, 0.035) 0%, rgba(224, 255, 236, 0) 72%),
+      linear-gradient(180deg, #131e18 0%, #0a120e 100%);
+  }
+
+  :root:not([data-appearance="light"]) #root:not([data-cb-guard])
+    :is(.chat, .cb-wall, .cb-preview)[data-chatbg="blossom"] {
+    --cb-wall-base: #191016;
+    --cb-wall-paint:
+      radial-gradient(118% 84% at 90% 2%, rgba(204, 94, 134, 0.36) 0%, rgba(204, 94, 134, 0) 62%),
+      radial-gradient(100% 74% at 2% 100%, rgba(146, 92, 184, 0.26) 0%, rgba(146, 92, 184, 0) 66%),
+      radial-gradient(58% 46% at 50% 42%, rgba(255, 232, 244, 0.035) 0%, rgba(255, 232, 244, 0) 72%),
+      linear-gradient(180deg, #1e151c 0%, #120c11 100%);
+  }
+
+  :root:not([data-appearance="light"]) #root:not([data-cb-guard])
+    :is(.chat, .cb-wall, .cb-preview)[data-chatbg="paper"] {
+    --cb-wall-base: #17130e;
+    --cb-wall-paint:
+      repeating-linear-gradient(0deg, rgba(255, 240, 214, 0.035) 0 1px, rgba(255, 240, 214, 0) 1px 27px),
+      repeating-linear-gradient(90deg, rgba(255, 240, 214, 0.02) 0 1px, rgba(255, 240, 214, 0) 1px 27px),
+      radial-gradient(120% 90% at 50% -10%, #1e1913 0%, #171310 56%, #100d0a 100%);
+  }
+}
+
+/* ============================================================
+   3. 深色预置（暮色 / 夜色 / 极光）
+   ------------------------------------------------------------
+   不管外观是浅色还是深色、主题是什么，这三张永远保持深色；
+   同时（`#root` 作用域内）覆盖一整套深色 token，让日期分隔、头部、
+   输入区、对方气泡、系统消息全部换成浅色字，而不是深底黑字。
+   注意：不覆盖 --accent / --accent-2 —— 关系模式的强调色必须保留。
+   ============================================================ */
+
+/* 暮色 · 深蓝紫的黄昏 */
+html:root #root:not([data-cb-guard]) :is(.chat, .cb-wall, .cb-preview)[data-chatbg="dusk"] {
+  --cb-wall-base: #101219;
+  --cb-wall-paint:
+    radial-gradient(110% 86% at 50% -16%, rgba(84, 112, 210, 0.5) 0%, rgba(84, 112, 210, 0) 62%),
+    radial-gradient(86% 66% at 88% 100%, rgba(200, 82, 106, 0.34) 0%, rgba(200, 82, 106, 0) 66%),
+    radial-gradient(70% 52% at 12% 92%, rgba(96, 72, 164, 0.22) 0%, rgba(96, 72, 164, 0) 68%),
+    linear-gradient(180deg, #171b2a 0%, #12141d 56%, #0d0f16 100%);
+  /* 面板预览里的 mock 气泡（chatBackgroundModal.css 消费这 4 个变量） */
+  --cb-pv-other-bg: rgba(38, 38, 42, 0.9);
+  --cb-pv-other-ink: #f2f2f7;
+}
+
+/* 夜色 · 近黑星空 */
+html:root #root:not([data-cb-guard]) :is(.chat, .cb-wall, .cb-preview)[data-chatbg="night"] {
+  --cb-wall-base: #06070b;
+  --cb-wall-paint:
+    radial-gradient(1.6px 1.6px at 18% 21%, rgba(255, 255, 255, 0.78) 50%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(1.2px 1.2px at 72% 13%, rgba(255, 255, 255, 0.62) 50%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(1.4px 1.4px at 43% 58%, rgba(255, 255, 255, 0.5) 50%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(1px 1px at 86% 44%, rgba(255, 255, 255, 0.58) 50%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(1px 1px at 27% 84%, rgba(255, 255, 255, 0.46) 50%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(1.2px 1.2px at 62% 79%, rgba(255, 255, 255, 0.4) 50%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(75% 60% at 70% 10%, rgba(58, 80, 150, 0.26) 0%, rgba(58, 80, 150, 0) 64%),
+    radial-gradient(60% 55% at 16% 96%, rgba(96, 64, 160, 0.2) 0%, rgba(96, 64, 160, 0) 66%),
+    linear-gradient(180deg, #0b0e17 0%, #05060a 100%);
+  --cb-pv-other-bg: rgba(38, 38, 42, 0.9);
+  --cb-pv-other-ink: #f2f2f7;
+}
+
+/* 极光 · 深色极光渐变（绿 → 靛 → 玫瑰的斜向光带） */
+html:root #root:not([data-cb-guard]) :is(.chat, .cb-wall, .cb-preview)[data-chatbg="aurora"] {
+  --cb-wall-base: #070d14;
+  --cb-wall-paint:
+    linear-gradient(
+      112deg,
+      rgba(45, 212, 191, 0) 16%,
+      rgba(45, 212, 191, 0.16) 32%,
+      rgba(129, 140, 248, 0.12) 48%,
+      rgba(45, 212, 191, 0) 66%
+    ),
+    radial-gradient(92% 72% at 16% 0%, rgba(52, 211, 153, 0.36) 0%, rgba(52, 211, 153, 0) 62%),
+    radial-gradient(80% 66% at 74% 6%, rgba(129, 140, 248, 0.32) 0%, rgba(129, 140, 248, 0) 62%),
+    radial-gradient(70% 55% at 46% 46%, rgba(45, 212, 191, 0.14) 0%, rgba(45, 212, 191, 0) 66%),
+    radial-gradient(86% 62% at 88% 96%, rgba(236, 72, 153, 0.18) 0%, rgba(236, 72, 153, 0) 64%),
+    linear-gradient(180deg, #0a1220 0%, #070c14 58%, #05070c 100%);
+  --cb-pv-other-bg: rgba(38, 38, 42, 0.9);
+  --cb-pv-other-ink: #f2f2f7;
+}
+
+/* 深色预置：深色 token 覆盖（只对 .chat；缩略图 / 预览不需要 token） */
+html:root #root:not([data-cb-guard])
+  :is(
+    .chat[data-chatbg="dusk"],
+    .chat[data-chatbg="night"],
+    .chat[data-chatbg="aurora"]
+  ) {
+  --ink: #f5f5f7;
+  --ink-soft: #e5e5ea;
+  --muted: rgba(235, 235, 245, 0.74);
+  --muted-2: rgba(235, 235, 245, 0.64);
+  --line: rgba(255, 255, 255, 0.12);
+  --line-strong: rgba(255, 255, 255, 0.2);
+  --hairline: rgba(255, 255, 255, 0.1);
+  --surface: #1c1c1f;
+  --surface-2: #26262a;
+  --paper: #141418;
+  --cream: #16161a;
+  --fill-1: rgba(255, 255, 255, 0.06);
+  --fill-2: rgba(255, 255, 255, 0.1);
+  --fill-3: rgba(255, 255, 255, 0.16);
+  --fill-4: rgba(255, 255, 255, 0.24);
+  /* 聊天区里的菜单 / 表情面板 / 便签面板吃的是 material token，
+     不一起压深会出现「浅底浅字」的隐形菜单 */
+  --material-bar: rgba(28, 28, 32, 0.72);
+  --material-panel: rgba(28, 28, 32, 0.62);
+  --material-thick: rgba(28, 28, 32, 0.92);
+  --chat-bg: #101219;
+  color: var(--ink);
+}
+
+/* 深色预置：头部文字 / 图标也跟 --ink 走。
+   familiar / v5 给默认主题的昵称和按钮写死了 --fam-ink，浅色外观选暮色 /
+   夜色 / 极光时，顶栏底色已经压深、文字却还是深色，会「黑字压黑底」。 */
+html:root #root:not([data-cb-guard])
+  .chat:is([data-chatbg="dusk"], [data-chatbg="night"], [data-chatbg="aurora"])
+  > .chat-head,
+html:root #root:not([data-cb-guard])
+  .chat:is([data-chatbg="dusk"], [data-chatbg="night"], [data-chatbg="aurora"])
+  .chat-head
+  :is(.chat-name, .chat-sub, .icon-btn, .chat-actions button) {
+  color: var(--ink);
+}
+
+/* ============================================================
+   4. 自定义图片：--cb-wall-image + 按外观写死实色的 scrim
+   ------------------------------------------------------------
+   这里不能用 `color-mix(var(--surface)…)` 做 scrim：毛玻璃皮肤的 --surface 是
+   半透明白（深色外观下是 rgba(255,255,255,.08)），混出来等于「透明浅膜」，
+   亮图会把浅色字吃掉（verifier 实测对比度掉到 1.2:1）。所以按外观分三档写死实色：
+   - 浅色外观（含 paper / sakura / glass 浅色）：白色实色 scrim 56%→66%，
+     图片明显可见；文字是深色，最坏情况（纯黑图）底 ≈ #8f8f8f，深字仍 ≥4.5:1；
+   - 深色外观 / 极夜：深色实色 scrim 72%→80%，最坏情况（深色外观 + 纯白图）
+     底 ≈ #56585c，浅字 ≥4.5:1；
+   - 跟随系统深色：同深色档（媒体查询只能再写一份）。
+   同时把图片下的对方气泡 / 已读 banner 也换成实色，避免毛玻璃半透明叠加。
+   ============================================================ */
+
+html:root #root:not([data-cb-guard]) :is(.chat, .cb-wall, .cb-preview)[data-chatbg="image"] {
+  --cb-img-bubble-bg: rgba(255, 255, 255, 0.9);
+  --cb-img-banner-bg: rgba(255, 255, 255, 0.86);
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.56) 0%,
+      rgba(255, 255, 255, 0.58) 46%,
+      rgba(255, 255, 255, 0.66) 100%
+    ),
+    var(--cb-wall-image, none);
+  background-repeat: no-repeat, no-repeat;
+  background-size: cover, cover;
+  background-position: center, center;
+}
+
+/* 深色外观 / 固定深色皮肤「极夜」：实色深 scrim（不依赖 --surface） */
+:is(:root[data-appearance="dark"], :root[data-skin="midnight"]) #root:not([data-cb-guard])
+  :is(.chat, .cb-wall, .cb-preview)[data-chatbg="image"] {
+  --cb-img-bubble-bg: rgba(30, 32, 38, 0.93);
+  --cb-img-banner-bg: rgba(20, 22, 28, 0.88);
+  background-color: #12141a;
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(18, 20, 26, 0.72) 0%,
+      rgba(18, 20, 26, 0.74) 52%,
+      rgba(18, 20, 26, 0.8) 100%
+    ),
+    var(--cb-wall-image, none);
+}
+
+/* 跟随系统深色：同深色档 */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-appearance="light"]) #root:not([data-cb-guard])
+    :is(.chat, .cb-wall, .cb-preview)[data-chatbg="image"] {
+    --cb-img-bubble-bg: rgba(30, 32, 38, 0.93);
+    --cb-img-banner-bg: rgba(20, 22, 28, 0.88);
+    background-color: #12141a;
+    background-image:
+      linear-gradient(
+        180deg,
+        rgba(18, 20, 26, 0.72) 0%,
+        rgba(18, 20, 26, 0.74) 52%,
+        rgba(18, 20, 26, 0.8) 100%
+      ),
+      var(--cb-wall-image, none);
+  }
+}
+
+/* ============================================================
+   5. 聊天结构层：让壁纸真正透出来
+   ------------------------------------------------------------
+   这是旧版聊天背景在默认 / 纸感等皮肤下「不生效」的根因：
+   apple.css 给 `.message-scroll` 铺了一整层 var(--surface)，把壁纸吃掉。
+   这里统一透明，并且对 header / 输入区只做半透明 + blur，让壁纸连续。
+   ============================================================ */
+
+/* 消息滚动区透明：壁纸从头部一路铺到输入区 */
+html:root #root:not([data-cb-guard]) .chat[data-chatbg] .message-scroll {
+  background: transparent;
+}
+
+/* 聊天头部：用主题顶栏的 --ch-wall-* token（chatHeaderTheme.css 定义），
+   而不是统一的一层 78% surface + blur。这样樱花是粉、日落是暖光、纸感是
+   实纸面、黑白是硬边，壁纸下也不会被糊成一条灰带；缺 token 时保持旧观感。 */
+html:root #root:not([data-cb-guard]) .chat[data-chatbg] > .chat-head {
+  background-color: var(--ch-wall-bg, color-mix(in srgb, var(--surface) 78%, transparent));
+  background-image: var(--ch-wall-image, none);
+  border-bottom-color: var(--ch-wall-border, var(--line));
+  box-shadow: var(--ch-wall-shadow, none);
+  -webkit-backdrop-filter: var(
+    --ch-wall-blur,
+    blur(20px) saturate(150%)
+  );
+  backdrop-filter: var(--ch-wall-blur, blur(20px) saturate(150%));
+}
+
+/* 已读 banner：半透明底 + 强调色系文字（关系模式的 --accent 仍然保留色相） */
+html:root #root:not([data-cb-guard]) .chat[data-chatbg] > .read-banner {
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  border-bottom-color: var(--line);
+  color: color-mix(in srgb, var(--accent) 34%, var(--ink));
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+}
+
+/* 输入区：从透明过渡到半透明 surface，底部压住壁纸但还能透出一点 */
+html:root #root:not([data-cb-guard]) .chat[data-chatbg] > .composer-wrap {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--surface) 0%, transparent) 0%,
+    color-mix(in srgb, var(--surface) 70%, transparent) 38%,
+    color-mix(in srgb, var(--surface) 84%, transparent) 100%
+  );
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+}
+
+/* 输入框本体：半透明胶囊 + blur，而不是一块实色 */
+html:root #root:not([data-cb-guard]) .chat[data-chatbg] > .composer-wrap .composer {
+  background: color-mix(in srgb, var(--surface-2) 84%, transparent);
+  border-color: color-mix(in srgb, var(--line-strong) 80%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+/* 聊天区次要文字（日期 / 状态 / 副标题）改成以墨色为主：
+   浅色外观更黑、深色外观更亮，任何壁纸上都保持 ≥4.5:1。
+   注意只改 `.chat` 内部，不改全局 token。 */
+html:root #root:not([data-cb-guard]) .chat[data-chatbg] .chat-day,
+html:root #root:not([data-cb-guard]) .chat[data-chatbg] .date-separator,
+html:root #root:not([data-cb-guard]) .chat[data-chatbg] .message-status {
+  color: color-mix(in srgb, var(--ink) 82%, var(--muted));
+}
+
+html:root #root:not([data-cb-guard]) .chat[data-chatbg] .chat-head .chat-sub {
+  color: color-mix(in srgb, var(--ink) 80%, var(--muted));
+}
+
+/* 强调色文字（正在输入 / 已读状态）也往墨色里带一点，避免浅色壁纸上蓝字发灰 */
+html:root #root:not([data-cb-guard]) .chat[data-chatbg] .typing-text,
+html:root #root:not([data-cb-guard]) .chat[data-chatbg] .message-status.read {
+  color: color-mix(in srgb, var(--accent) 72%, var(--ink));
+}
+
+/* 毛玻璃皮肤在浅色外观下给日期胶囊铺了 rgba(255,255,255,.5)，
+   深色预置里会变成「白胶囊 + 浅字」——这里按壁纸的明暗重铺。 */
+html:root #root:not([data-cb-guard])
+  .chat:is([data-chatbg="dusk"], [data-chatbg="night"], [data-chatbg="aurora"])
+  .chat-day
+  span,
+html:root #root:not([data-cb-guard])
+  .chat:is([data-chatbg="dusk"], [data-chatbg="night"], [data-chatbg="aurora"])
+  .chat-day.assistant-empty
+  > span {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+/* 深色预置：对方气泡统一换成深灰气泡 + 浅色字（契约 §3.1 要求的显式覆盖）。
+   `:not(.media-bubble)` 是为了不把图片 / 文件气泡的透明底也涂掉。 */
+html:root #root:not([data-cb-guard])
+  .chat:is([data-chatbg="dusk"], [data-chatbg="night"], [data-chatbg="aurora"])
+  .message-row.other
+  .message-bubble:not(.media-bubble) {
+  background: #26262a;
+  color: #f2f2f7;
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: none;
+}
+
+/* 深色预置：聊天区里的浮层（⋯菜单 / 表情面板 / 贴纸面板 / 消息菜单）
+   跟着压深，否则 material token 还是浅色，会和白字打架。 */
+html:root #root:not([data-cb-guard])
+  .chat:is([data-chatbg="dusk"], [data-chatbg="night"], [data-chatbg="aurora"])
+  :is(.popover, .emoji-panel, .sticker-panel, .message-menu) {
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+/* ============================================================
+   5.6 自定义图片：文字 / 已读 banner / 对方气泡加固
+   ------------------------------------------------------------
+   必须写在第 5 节「通用聊天区规则」之后：通用规则用 `.chat[data-chatbg]`
+   （特异性同为 (1,4,1)）给日期 / 副标题 / banner 上色，图片这组更「实」的
+   规则要靠书写顺序压过它，否则图片最坏情况（纯白图 / 纯黑图）会退化成通用配色。
+   ============================================================ */
+
+/* 图片底明暗完全不可控：聊天区的次要文字改成「墨色占九成」，
+   浅色外观最坏（纯黑图上底 ≈ #8f8f8f）与深色外观最坏（纯白图上底 ≈ #56585c）
+   两种极端下，日期 / 副标题 / 状态 / 已读都 ≥4.5:1。 */
+html:root #root:not([data-cb-guard]) .chat[data-chatbg="image"] {
+  --muted: color-mix(in srgb, var(--ink) 88%, var(--muted));
+  --muted-2: color-mix(in srgb, var(--ink) 90%, var(--muted-2));
+}
+
+html:root #root:not([data-cb-guard]) .chat[data-chatbg="image"] .chat-day,
+html:root #root:not([data-cb-guard]) .chat[data-chatbg="image"] .date-separator,
+html:root #root:not([data-cb-guard]) .chat[data-chatbg="image"] .message-status {
+  color: color-mix(in srgb, var(--ink) 92%, var(--muted));
+}
+
+html:root #root:not([data-cb-guard]) .chat[data-chatbg="image"] .chat-head .chat-sub {
+  color: color-mix(in srgb, var(--ink) 92%, var(--muted));
+}
+
+/* 强调色文字（正在输入 / 已读状态）同样以墨色为主，只留一点色相 */
+html:root #root:not([data-cb-guard]) .chat[data-chatbg="image"] .message-status.read,
+html:root #root:not([data-cb-guard]) .chat[data-chatbg="image"] .typing-text {
+  color: color-mix(in srgb, var(--ink) 84%, var(--accent));
+}
+
+/* 图片下的已读 banner：实色底（按外观分档） + 多掺墨的强调色文字 */
+html:root #root:not([data-cb-guard]) .chat[data-chatbg="image"] > .read-banner {
+  background: var(--cb-img-banner-bg, rgba(255, 255, 255, 0.86));
+  color: color-mix(in srgb, var(--accent) 38%, var(--ink));
+}
+
+/* 图片下的对方气泡：实色 --cb-img-bubble-bg，避免毛玻璃深色把气泡变成
+   「浅字压中灰」（glass 的 --surface 半透明在这里同样不可靠） */
+html:root #root:not([data-cb-guard])
+  .chat[data-chatbg="image"]
+  .message-row.other
+  .message-bubble:not(.media-bubble) {
+  background: var(--cb-img-bubble-bg, rgba(255, 255, 255, 0.9));
+  border-color: color-mix(in srgb, var(--line-strong) 55%, transparent);
+  color: var(--ink);
+}
+
+/* ============================================================
+   6. 面板里的缩略图 / 预览画法（.cb-wall / .cb-preview）
+   ------------------------------------------------------------
+   壁纸本身由第 0~4 节按 data-chatbg 画好；这里只补：
+   - 跟随主题占位（.cb-wall-theme）：主题 surface 渐变 + 细网格/纸纹，不用纯色；
+   - 相册卡片（.cb-wall-image）：cover + 居中图标槽位；
+   - 「跟随主题」时的预览底色（.cb-preview 没有 data-chatbg）。
+   ============================================================ */
+
+html:root #root:not([data-cb-guard]) .cb-wall {
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* 「跟随主题」缩略图：当前主题的 surface 渐变 + 很淡的网格纸纹 */
+html:root #root:not([data-cb-guard]) .cb-wall.cb-wall-theme {
+  background-color: var(--surface);
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      color-mix(in srgb, var(--line-strong) 46%, transparent) 0 1px,
+      transparent 1px 15px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--line-strong) 34%, transparent) 0 1px,
+      transparent 1px 15px
+    ),
+    radial-gradient(
+      130% 100% at 50% 0%,
+      color-mix(in srgb, var(--surface-2) 70%, transparent) 0%,
+      var(--surface) 72%
+    );
+}
+
+/* 相册卡片：有图时行内 backgroundImage 会盖过这里的占位纹理；没图时是图标槽位 */
+html:root #root:not([data-cb-guard]) .cb-wall.cb-wall-image {
+  display: grid;
+  place-items: center;
+  background-color: color-mix(in srgb, var(--surface-2) 86%, var(--fill-2));
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  color: var(--muted-2);
+}
+
+html:root #root:not([data-cb-guard]) .cb-wall.cb-wall-image:not([style*="background-image"]) {
+  background-image: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--line) 70%, transparent) 0 7px,
+    transparent 7px 14px
+  );
+}
+
+/* 「跟随主题」时的预览：用主题 token 拼一层和聊天区同气质的底色 */
+html:root #root:not([data-cb-guard]) .cb-preview:not([data-chatbg]) {
+  background-color: var(--surface);
+  background-image:
+    radial-gradient(
+      130% 100% at 50% -10%,
+      color-mix(in srgb, var(--surface-2) 78%, transparent) 0%,
+      transparent 66%
+    ),
+    linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%);
+}
+
+/* ============================================================
+   7. 降级：低端机 / 不支持 backdrop-filter / 减少透明
+   ------------------------------------------------------------
+   壁纸本身是静态背景，不需要动画；只有 blur 在低端机上退化成
+   更高遮蔽度的半透明纯色（参考 bubble.css / glass.css 的做法）。
+   ============================================================ */
+
+:root[data-perf="low"] #root:not([data-cb-guard]) .chat[data-chatbg] > .chat-head,
+:root[data-perf="low"] #root:not([data-cb-guard]) .chat[data-chatbg] > .read-banner,
+:root[data-perf="low"] #root:not([data-cb-guard]) .chat[data-chatbg] > .composer-wrap,
+:root[data-perf="low"] #root:not([data-cb-guard]) .chat[data-chatbg] > .composer-wrap .composer {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:root[data-perf="low"] #root:not([data-cb-guard]) .chat[data-chatbg] > .chat-head {
+  background-color: var(--ch-wall-bg, color-mix(in srgb, var(--surface) 94%, transparent));
+  background-image: var(--ch-wall-image, none);
+}
+
+:root[data-perf="low"] #root:not([data-cb-guard]) .chat[data-chatbg] > .composer-wrap {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--surface) 62%, transparent) 0%,
+    color-mix(in srgb, var(--surface) 94%, transparent) 100%
+  );
+}
+
+:root[data-perf="low"] #root:not([data-cb-guard]) .chat[data-chatbg] > .composer-wrap .composer {
+  background: var(--surface-2);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html:root #root:not([data-cb-guard]) .chat[data-chatbg] > .chat-head,
+  html:root #root:not([data-cb-guard]) .chat[data-chatbg] > .read-banner,
+  html:root #root:not([data-cb-guard]) .chat[data-chatbg] > .composer-wrap,
+  html:root #root:not([data-cb-guard]) .chat[data-chatbg] > .composer-wrap .composer {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  html:root #root:not([data-cb-guard]) .chat[data-chatbg] > .chat-head {
+    background-color: var(--ch-wall-bg, color-mix(in srgb, var(--surface) 96%, transparent));
+    background-image: var(--ch-wall-image, none);
+  }
+
+  html:root #root:not([data-cb-guard]) .chat[data-chatbg] > .read-banner {
+    background: color-mix(in srgb, var(--surface) 96%, transparent);
+  }
+
+  html:root #root:not([data-cb-guard]) .chat[data-chatbg] > .composer-wrap {
+    background: var(--surface);
+  }
+
+  html:root #root:not([data-cb-guard]) .chat[data-chatbg] > .composer-wrap .composer {
+    background: var(--surface-2);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  html:root #root:not([data-cb-guard]) .chat[data-chatbg] > .chat-head,
+  html:root #root:not([data-cb-guard]) .chat[data-chatbg] > .read-banner,
+  html:root #root:not([data-cb-guard]) .chat[data-chatbg] > .composer-wrap,
+  html:root #root:not([data-cb-guard]) .chat[data-chatbg] > .composer-wrap .composer {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* ============================================================
+   8. 聊天头部入口按钮：有单独背景时的小红点
+   ============================================================ */
+
+.chat-actions [data-testid="chat-background-button"] {
+  position: relative;
+}
+
+.chat-actions [data-testid="chat-background-button"].has-custom::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--surface) 82%, transparent);
+}
+
+/* ============================================================
+   9. 手机 / 窄屏
+   ------------------------------------------------------------
+   壁纸本身自适应，不需要按断点重写；只处理头部入口按钮：
+   1179px 以下 .chat-actions 已经排满，入口收进「⋯」菜单
+   （菜单里有同功能项 [data-testid="menu-chat-background"]），
+   避免 .chat-head 内部横向溢出被 test-device 判失败。
+   ============================================================ */
+
+@media (max-width: 919px) {
+  .chat-actions [data-testid="chat-background-button"] {
+    display: none !important;
+  }
+}

@@ -1,0 +1,1112 @@
+/* ============================================================
+   泡泡小程序 · 纸牌接龙
+   Klondike / FreeCell / Spider 共用。全部类名以 sol- 开头，
+   颜色、圆角、阴影优先使用 theme.css 的 token。
+   ============================================================ */
+
+.sol-game {
+  --sol-card-w: clamp(44px, 7.2vw, 80px);
+  --sol-card-h: calc(var(--sol-card-w) * 1.42);
+  --sol-gap: clamp(5px, 0.9vw, 10px);
+  --sol-overlap: clamp(22px, 3vw, 32px);
+  --sol-overlap-down: clamp(11px, 1.6vw, 17px);
+  --sol-felt: #1b6449;
+  --sol-felt-deep: #0a3426;
+  --sol-gold: #ffd45c;
+  --sol-card-ink: #1c1c1e;
+  --sol-card-red: #c62f2f;
+
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  color: var(--ink);
+  font-family: var(--font);
+}
+
+.sol-freecell-game {
+  --sol-card-w: clamp(40px, 6.6vw, 76px);
+  --sol-card-h: calc(var(--sol-card-w) * 1.42);
+}
+
+.sol-spider-game {
+  --sol-card-w: clamp(38px, 7.2vw, 74px);
+  --sol-card-h: calc(var(--sol-card-w) * 1.42);
+  --sol-overlap: clamp(18px, 2.6vw, 28px);
+  --sol-overlap-down: clamp(9px, 1.4vw, 15px);
+}
+
+.sol-game *,
+.sol-game *::before,
+.sol-game *::after {
+  box-sizing: border-box;
+}
+
+/* ---------- 顶部工具条 ---------- */
+
+.sol-toolbar {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.sol-hud {
+  display: flex;
+  align-items: stretch;
+  gap: 5px;
+  flex: 1 1 330px;
+  min-width: 0;
+  flex-wrap: wrap;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+
+.sol-hud-item {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 62px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px 10px;
+  border-radius: 11px;
+  background: var(--fill-1);
+}
+
+.sol-hud-item small {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.sol-hud-item b {
+  color: var(--ink);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.sol-hud-mode b {
+  font-size: 13px;
+}
+
+.sol-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.sol-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: var(--shadow-xs);
+  transition:
+    background 0.15s ease,
+    transform 0.15s ease,
+    opacity 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.sol-btn:hover:not(:disabled) {
+  background: var(--surface-2);
+  transform: translateY(-1px);
+}
+
+.sol-btn:active:not(:disabled) {
+  transform: none;
+}
+
+.sol-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.sol-btn-primary {
+  border-color: transparent;
+  background: var(--ink);
+  color: var(--cream);
+}
+
+.sol-btn-primary:hover:not(:disabled) {
+  background: var(--ink-soft);
+}
+
+.sol-mode {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  background: var(--fill-1);
+}
+
+.sol-mode-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.sol-mode-btn:hover {
+  color: var(--ink-soft);
+}
+
+.sol-mode-btn.sol-active {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-xs);
+}
+
+.sol-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  background: var(--fill-1);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.sol-record {
+  display: flex;
+  align-items: baseline;
+  gap: 4px 14px;
+  flex-wrap: wrap;
+  margin: 0 3px 9px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.sol-record b {
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+
+.sol-record-note {
+  margin-left: auto;
+  color: var(--muted-2);
+}
+
+/* ---------- 牌桌 ---------- */
+
+.sol-board {
+  width: 100%;
+  min-width: 0;
+  padding: clamp(8px, 1.4vw, 16px);
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 20px;
+  background:
+    radial-gradient(120% 90% at 50% -12%, rgba(255, 255, 255, 0.15), transparent 58%),
+    radial-gradient(circle at 88% 112%, rgba(0, 0, 0, 0.24), transparent 52%),
+    linear-gradient(158deg, var(--sol-felt) 0%, var(--sol-felt-deep) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -18px 50px rgba(0, 0, 0, 0.22),
+    var(--shadow-sm);
+  color: #f4fff8;
+  scrollbar-color: rgba(255, 255, 255, 0.32) transparent;
+  scrollbar-width: thin;
+}
+
+.sol-board::-webkit-scrollbar {
+  height: 8px;
+}
+
+.sol-board::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sol-board::-webkit-scrollbar-thumb {
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.sol-board-inner {
+  display: flex;
+  width: -moz-max-content;
+  width: max-content;
+  min-width: 100%;
+  flex-direction: column;
+  gap: clamp(10px, 1.6vw, 18px);
+}
+
+/* 现代浏览器按牌桌容器宽度计算牌宽，桌面带侧栏时也能完整放下 7/8/10 列；
+   不支持容器查询的浏览器继续用上面的视口断点兜底。 */
+@supports (container-type: inline-size) {
+  .sol-board {
+    container-type: inline-size;
+  }
+
+  .sol-board-inner {
+    --sol-card-w: clamp(
+      41px,
+      calc((100cqw - 8px - 6 * var(--sol-gap)) / 7),
+      80px
+    );
+    --sol-card-h: calc(var(--sol-card-w) * 1.42);
+    --sol-overlap: clamp(16px, calc(var(--sol-card-w) * 0.34), 30px);
+    --sol-overlap-down: clamp(8px, calc(var(--sol-card-w) * 0.16), 15px);
+  }
+
+  .sol-freecell-game .sol-board-inner {
+    --sol-card-w: clamp(
+      35px,
+      calc((100cqw - 12px - 7 * var(--sol-gap)) / 8),
+      76px
+    );
+    --sol-card-h: calc(var(--sol-card-w) * 1.42);
+  }
+
+  .sol-spider-game .sol-board-inner {
+    --sol-card-w: clamp(
+      33px,
+      calc((100cqw - 8px - 9 * var(--sol-gap)) / 10),
+      68px
+    );
+    --sol-card-h: calc(var(--sol-card-w) * 1.42);
+  }
+}
+
+.sol-topline {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sol-pile-group {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sol-gap);
+}
+
+.sol-fc-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.sol-fc-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sol-group {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sol-gap);
+}
+
+.sol-group-label {
+  padding-left: 2px;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.sol-foundations {
+  gap: var(--sol-gap);
+}
+
+/* ---------- 空位 / 牌堆 / Foundation ---------- */
+
+.sol-slot {
+  position: relative;
+  display: grid;
+  width: var(--sol-card-w);
+  height: var(--sol-card-h);
+  flex: 0 0 auto;
+  place-items: center;
+  border: 2px dashed rgba(255, 255, 255, 0.28);
+  border-radius: calc(var(--sol-card-w) * 0.09);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.68);
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.sol-slot.sol-droppable {
+  border-color: rgba(255, 212, 92, 0.75);
+  background: rgba(255, 212, 92, 0.12);
+  box-shadow: 0 0 0 3px rgba(255, 212, 92, 0.14);
+}
+
+.sol-slot.sol-over {
+  border-color: var(--sol-gold);
+  background: rgba(255, 212, 92, 0.24);
+  box-shadow:
+    0 0 0 3px rgba(255, 212, 92, 0.32),
+    0 0 24px rgba(255, 212, 92, 0.2);
+}
+
+.sol-cell,
+.sol-foundation,
+.sol-column.sol-empty {
+  cursor: pointer;
+}
+
+.sol-stock {
+  overflow: hidden;
+  border-style: solid;
+  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(4, 18, 26, 0.32);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.sol-stock:focus-visible,
+.sol-cell:focus-visible,
+.sol-foundation:focus-visible,
+.sol-column:focus-visible {
+  outline: 2px solid var(--sol-gold);
+  outline-offset: 3px;
+}
+
+.sol-stock-recycle .sol-stock-empty-icon {
+  color: var(--sol-gold);
+}
+
+.sol-stock-disabled {
+  opacity: 0.55;
+}
+
+.sol-stock .sol-card {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.sol-stock-count {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  z-index: 4;
+  display: grid;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  place-items: center;
+  border-radius: 9px;
+  background: rgba(4, 10, 8, 0.78);
+  color: #fff;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.sol-stock-empty-icon {
+  font-size: calc(var(--sol-card-w) * 0.4);
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.sol-stock-caption {
+  align-self: center;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 10px;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.sol-stock-caption b {
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+.sol-waste {
+  border: 0;
+  background: transparent;
+}
+
+.sol-waste.sol-slot-empty {
+  border: 2px dashed rgba(255, 255, 255, 0.26);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.sol-slot-empty-text {
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+
+.sol-foundation-empty,
+.sol-cell-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.sol-slot-suit {
+  color: rgba(255, 255, 255, 0.78);
+  font-size: calc(var(--sol-card-w) * 0.34);
+  line-height: 1;
+}
+
+.sol-slot-label {
+  color: rgba(255, 255, 255, 0.45);
+  font-size: max(7px, calc(var(--sol-card-w) * 0.095));
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.sol-cell-plus {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: calc(var(--sol-card-w) * 0.3);
+  font-weight: 300;
+  line-height: 1;
+}
+
+/* ---------- 收牌区（Spider） ---------- */
+
+.sol-done-slot {
+  border-style: solid;
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.sol-done-slot.sol-done-complete {
+  border-color: rgba(255, 212, 92, 0.62);
+  background: linear-gradient(145deg, #fffef9 0%, #f4f0df 100%);
+  box-shadow:
+    0 0 0 2px rgba(255, 212, 92, 0.14),
+    0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.sol-done-face {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 0.95;
+}
+
+.sol-done-rank {
+  font-size: calc(var(--sol-card-w) * 0.32);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.sol-done-suit {
+  font-size: calc(var(--sol-card-w) * 0.27);
+  line-height: 1;
+}
+
+.sol-red-text {
+  color: var(--sol-card-red);
+}
+
+.sol-black-text {
+  color: var(--sol-card-ink);
+}
+
+.sol-done-empty {
+  color: rgba(255, 255, 255, 0.18);
+  font-size: calc(var(--sol-card-w) * 0.24);
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* ---------- 牌桌列 ---------- */
+
+.sol-tableau {
+  display: flex;
+  width: -moz-max-content;
+  width: max-content;
+  min-width: 100%;
+  align-items: flex-start;
+  gap: var(--sol-gap);
+}
+
+.sol-column {
+  position: relative;
+  width: var(--sol-card-w);
+  min-height: calc(var(--sol-card-h) + 8px);
+  flex: 0 0 var(--sol-card-w);
+  border-radius: calc(var(--sol-card-w) * 0.1);
+  transition:
+    background 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.sol-column.sol-empty {
+  min-height: var(--sol-card-h);
+  border: 2px dashed rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.sol-column.sol-droppable {
+  outline: 2px solid rgba(255, 212, 92, 0.45);
+  outline-offset: 3px;
+}
+
+.sol-column.sol-over {
+  outline-color: var(--sol-gold);
+  background: rgba(255, 212, 92, 0.1);
+  box-shadow: 0 0 26px rgba(255, 212, 92, 0.18);
+}
+
+.sol-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding-bottom: 2px;
+}
+
+.sol-stack > .sol-card {
+  --sol-push: var(--sol-overlap);
+}
+
+.sol-stack > .sol-card.sol-down {
+  --sol-push: var(--sol-overlap-down);
+}
+
+.sol-stack > .sol-card:not(:first-child) {
+  margin-top: calc(var(--sol-push) - var(--sol-card-h));
+}
+
+/* ---------- 牌面 ---------- */
+
+.sol-card {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: var(--sol-card-w);
+  height: var(--sol-card-h);
+  flex: 0 0 auto;
+  overflow: hidden;
+  border: 1px solid rgba(24, 24, 30, 0.2);
+  border-radius: calc(var(--sol-card-w) * 0.09);
+  background:
+    linear-gradient(145deg, #fffefb 0%, #f8f5eb 100%);
+  box-shadow:
+    0 1px 1px rgba(0, 0, 0, 0.2),
+    0 4px 10px rgba(0, 0, 0, 0.16);
+  color: var(--sol-card-ink);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    box-shadow 0.14s ease,
+    outline-color 0.14s ease,
+    transform 0.14s ease;
+}
+
+.sol-card::after {
+  position: absolute;
+  inset: 4%;
+  border: 1px solid rgba(24, 24, 30, 0.055);
+  border-radius: calc(var(--sol-card-w) * 0.06);
+  content: "";
+  pointer-events: none;
+}
+
+.sol-card.sol-red {
+  color: var(--sol-card-red);
+}
+
+.sol-card.sol-black {
+  color: var(--sol-card-ink);
+}
+
+.sol-card.sol-down {
+  border-color: rgba(255, 255, 255, 0.3);
+  background: #16294a;
+  color: #eaf2ff;
+  cursor: default;
+}
+
+.sol-card.sol-selected {
+  z-index: 60;
+  outline: 3px solid var(--sol-gold);
+  outline-offset: -2px;
+  box-shadow:
+    0 0 0 2px rgba(255, 212, 92, 0.32),
+    0 10px 22px rgba(0, 0, 0, 0.3);
+  transform: translateY(-2px);
+}
+
+.sol-card.sol-down.sol-selected {
+  transform: none;
+}
+
+.sol-card:focus-visible {
+  outline: 3px solid var(--sol-gold);
+  outline-offset: 1px;
+}
+
+.sol-card[draggable="true"] {
+  cursor: grab;
+}
+
+.sol-card[draggable="true"]:active {
+  cursor: grabbing;
+}
+
+.sol-card-corner {
+  position: absolute;
+  top: 5.5%;
+  left: 7%;
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 1px;
+  line-height: 0.95;
+}
+
+.sol-card-rank {
+  font-size: calc(var(--sol-card-w) * 0.265);
+  font-variant-numeric: tabular-nums;
+  font-weight: 780;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+}
+
+.sol-card-suit {
+  font-size: calc(var(--sol-card-w) * 0.2);
+  line-height: 1;
+}
+
+.sol-card-center {
+  position: absolute;
+  right: 9%;
+  bottom: 5%;
+  font-size: calc(var(--sol-card-w) * 0.4);
+  line-height: 1;
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+.sol-card-back {
+  position: absolute;
+  inset: 4.5%;
+  overflow: hidden;
+  border-radius: calc(var(--sol-card-w) * 0.06);
+  background:
+    repeating-linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.16) 0 1.5px,
+      transparent 1.5px 6px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.1) 0 1.5px,
+      transparent 1.5px 6px
+    ),
+    radial-gradient(circle at 28% 22%, rgba(255, 255, 255, 0.24), transparent 38%),
+    linear-gradient(145deg, #2a4f8d 0%, #14274a 100%);
+  box-shadow:
+    inset 0 0 0 2px rgba(240, 246, 255, 0.52),
+    inset 0 0 0 3px rgba(20, 39, 74, 0.7);
+}
+
+.sol-card-back::after {
+  position: absolute;
+  inset: 24%;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  border-radius: 50%;
+  content: "";
+}
+
+.sol-card .sol-card-back {
+  inset: 0;
+  border-radius: 0;
+}
+
+/* ---------- 提示 / 空态 ---------- */
+
+.sol-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  min-height: 18px;
+  margin: 9px 3px 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.sol-hint-dot {
+  width: 6px;
+  height: 6px;
+  flex: 0 0 auto;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 0 3px var(--blue-soft);
+}
+
+/* ---------- 胜利结算 ---------- */
+
+.sol-win {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  padding: 20px;
+  place-items: center;
+  overscroll-behavior: contain;
+  background: rgba(8, 15, 12, 0.64);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  animation: sol-fade-in 0.18s ease both;
+}
+
+.sol-win-card {
+  position: relative;
+  width: min(420px, 100%);
+  max-height: calc(100vh - 40px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 28px 24px 24px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background:
+    radial-gradient(120% 80% at 50% -12%, rgba(255, 212, 92, 0.26), transparent 56%),
+    var(--surface);
+  color: var(--ink);
+  text-align: center;
+  box-shadow: var(--shadow-lg);
+  animation: sol-pop-in 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+}
+
+.sol-win-badge {
+  position: relative;
+  margin-bottom: 6px;
+  font-size: 42px;
+  line-height: 1;
+  filter: drop-shadow(0 6px 14px rgba(255, 180, 0, 0.24));
+}
+
+.sol-win-card h2 {
+  position: relative;
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.sol-win-card p {
+  position: relative;
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.sol-win-stats {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  margin: 18px 0;
+}
+
+.sol-win-stat {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 8px;
+  border-radius: 14px;
+  background: var(--fill-1);
+}
+
+.sol-win-stat small {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.2;
+}
+
+.sol-win-stat b {
+  color: var(--ink);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 680;
+  line-height: 1.2;
+}
+
+.sol-win-actions {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  gap: 9px;
+}
+
+.sol-win-actions .sol-btn {
+  min-width: 132px;
+}
+
+@keyframes sol-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sol-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+
+/* 桌面游戏页右侧有排行榜栏，给 10 列的蜘蛛纸牌留出可读的牌宽。 */
+@media (min-width: 1081px) {
+  .sol-spider-game {
+    --sol-card-w: clamp(52px, 5vw, 64px);
+    --sol-card-h: calc(var(--sol-card-w) * 1.42);
+    --sol-gap: 8px;
+    --sol-overlap: clamp(20px, 2.4vw, 28px);
+    --sol-overlap-down: clamp(11px, 1.4vw, 15px);
+  }
+}
+
+/* ---------- 响应式 ---------- */
+
+@media (max-width: 760px) {
+  .sol-toolbar {
+    gap: 8px;
+  }
+
+  .sol-hud {
+    flex: 1 1 100%;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 14px;
+  }
+
+  .sol-hud-item {
+    min-width: 54px;
+    padding: 3px 8px;
+  }
+
+  .sol-hud-item b {
+    font-size: 15px;
+  }
+
+  .sol-hud-mode b {
+    font-size: 12px;
+  }
+
+  .sol-actions {
+    flex: 1 1 100%;
+  }
+
+  .sol-record {
+    margin-bottom: 8px;
+  }
+
+  .sol-board {
+    padding: 8px;
+    border-radius: 16px;
+  }
+
+  .sol-win-card {
+    padding: 24px 18px 20px;
+  }
+}
+
+@media (max-width: 560px) {
+  .sol-game {
+    --sol-card-w: clamp(41px, 10.9vw, 54px);
+    --sol-gap: 4px;
+    --sol-overlap: 20px;
+    --sol-overlap-down: 10px;
+  }
+
+  .sol-freecell-game {
+    --sol-card-w: clamp(36px, 9.2vw, 48px);
+    --sol-card-h: calc(var(--sol-card-w) * 1.42);
+  }
+
+  .sol-spider-game {
+    --sol-card-w: clamp(33px, 8.6vw, 44px);
+    --sol-card-h: calc(var(--sol-card-w) * 1.42);
+    --sol-overlap: 17px;
+    --sol-overlap-down: 9px;
+  }
+
+  .sol-done-slot {
+    width: calc(var(--sol-card-w) * 0.9);
+    height: calc(var(--sol-card-h) * 0.9);
+  }
+
+  .sol-board-inner {
+    gap: 10px;
+  }
+
+  .sol-topline {
+    gap: 8px;
+  }
+
+  .sol-fc-top {
+    gap: 10px;
+  }
+
+  .sol-mode {
+    flex: 1 1 auto;
+  }
+
+  .sol-mode-btn {
+    flex: 1 1 auto;
+    padding: 0 9px;
+  }
+
+  .sol-actions .sol-btn {
+    padding: 0 12px;
+  }
+
+  .sol-chip {
+    display: none;
+  }
+
+  .sol-record-note {
+    margin-left: 0;
+  }
+
+  .sol-stock-caption {
+    display: none;
+  }
+
+  .sol-hint {
+    font-size: 11.5px;
+  }
+}
+
+@media (max-width: 400px) {
+  .sol-hud-item {
+    min-width: 48px;
+    padding: 3px 7px;
+  }
+
+  .sol-hud-item small {
+    font-size: 9.5px;
+  }
+
+  .sol-hud-item b {
+    font-size: 14px;
+  }
+
+  .sol-actions {
+    gap: 6px;
+  }
+
+  .sol-btn {
+    padding: 0 12px;
+    font-size: 12.5px;
+  }
+
+  .sol-win-stats {
+    gap: 6px;
+  }
+
+  .sol-win-stat {
+    padding: 9px 5px;
+  }
+
+  .sol-win-stat b {
+    font-size: 14px;
+  }
+}
+
+@media (hover: none) {
+  .sol-btn:hover:not(:disabled),
+  .sol-card:hover {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sol-game *,
+  .sol-game *::before,
+  .sol-game *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

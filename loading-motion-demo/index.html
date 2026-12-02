@@ -1,0 +1,4059 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="light" />
+  <meta name="theme-color" content="#F1EDE4" />
+  <meta name="description" content="等待的形状：四种 App 加载动效的单页 Demo。骨架扫光、图片对焦、预载传送带与 AI 打字流。" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%231b1e19'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-style='italic' font-size='17' fill='%23d8f178'%3EL%3C/text%3E%3Ccircle cx='23' cy='9' r='2' fill='%23f36f50'/%3E%3C/svg%3E" />
+  <title>等待的形状 · 四种 App 加载动效</title>
+  <style>
+    /* =========================================================
+       0. Design tokens
+       - 无外部字体 / 图片 / JS 依赖
+       - 所有时长都可以在右侧时间控制台调整
+       ========================================================= */
+    :root {
+      --bg: #f1ede4;
+      --bg-deep: #e7e0d3;
+      --card: #fbf9f3;
+      --ink: #1b1e19;
+      --ink-soft: #44493f;
+      --ink-muted: #77796f;
+      --line: rgba(27, 30, 25, 0.13);
+      --line-strong: rgba(27, 30, 25, 0.22);
+      --lime: #d8f178;
+      --lime-soft: #e7f9ad;
+      --coral: #f36f50;
+      --dark: #151914;
+      --dark-2: #1d231c;
+      --ease-out: cubic-bezier(0.22, 0.78, 0.25, 1);
+      --ease-spring: cubic-bezier(0.18, 0.9, 0.24, 1.18);
+      --display: "Iowan Old Style", "Baskerville", "Songti SC", "STSong", "Noto Serif CJK SC", serif;
+      --sans: "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --mono: "SFMono-Regular", "Cascadia Mono", "Menlo", "Consolas", monospace;
+      --pad: clamp(18px, 4vw, 56px);
+      --focus-ms: 800ms;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 9% 3%, rgba(255, 255, 255, 0.9), transparent 33%),
+        radial-gradient(circle at 95% 26%, rgba(216, 241, 120, 0.18), transparent 30%),
+        var(--bg);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: hidden;
+    }
+
+    /* 细颗粒让暖纸底色不显得“数码平”，不使用任何外部纹理图片 */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      pointer-events: none;
+      opacity: 0.035;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.75'/%3E%3C/svg%3E");
+      background-size: 180px 180px;
+      mix-blend-mode: multiply;
+    }
+
+    ::selection { background: var(--lime); color: var(--ink); }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    button, input, [tabindex] { -webkit-tap-highlight-color: transparent; }
+    img, svg { display: block; }
+    [hidden] { display: none !important; }
+    :focus-visible {
+      outline: 2px solid var(--coral);
+      outline-offset: 3px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .noscript {
+      position: relative;
+      z-index: 99;
+      margin: 0;
+      padding: 10px var(--pad);
+      color: var(--ink);
+      background: var(--lime);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .mono {
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    /* =========================================================
+       1. Page frame
+       ========================================================= */
+    .topbar,
+    .hero,
+    .specimens,
+    .principles,
+    .prompts,
+    .footer {
+      width: min(1440px, 100%);
+      margin-inline: auto;
+      padding-inline: var(--pad);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 22px;
+      padding-block: 21px;
+      border-bottom: 1px solid var(--line);
+      animation: pageFade 0.7s var(--ease-out) both;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      width: 35px;
+      height: 35px;
+      display: grid;
+      place-items: center;
+      flex: none;
+      border-radius: 50%;
+      background: var(--ink);
+      color: var(--lime);
+      font-family: var(--display);
+      font-size: 19px;
+      font-style: italic;
+      line-height: 1;
+      position: relative;
+    }
+
+    .brand-mark::after {
+      content: "";
+      position: absolute;
+      width: 5px;
+      height: 5px;
+      right: 7px;
+      top: 7px;
+      border-radius: 50%;
+      background: var(--coral);
+    }
+
+    .brand-copy { display: grid; gap: 3px; }
+    .brand-copy strong { font-size: 13px; letter-spacing: 0.02em; }
+    .brand-copy span {
+      color: var(--ink-muted);
+      font-family: var(--mono);
+      font-size: 8px;
+      letter-spacing: 0.16em;
+    }
+
+    .topbar-side { display: flex; align-items: center; gap: 16px; }
+    .build-label {
+      color: var(--ink-muted);
+      font-family: var(--mono);
+      font-size: 8.5px;
+      letter-spacing: 0.11em;
+      white-space: nowrap;
+    }
+
+    .button {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 36px;
+      padding: 8px 14px;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1;
+      cursor: pointer;
+      transition: background 180ms ease, border-color 180ms ease, transform 180ms ease;
+    }
+
+    .button:hover { background: rgba(27, 30, 25, 0.055); border-color: rgba(27, 30, 25, 0.35); }
+    .button:active { transform: translateY(1px); }
+    .button__glyph { font-size: 14px; line-height: 0; display: inline-block; }
+    .button--dark { background: var(--ink); color: var(--card); border-color: var(--ink); }
+    .button--dark:hover { background: #333a2f; border-color: #333a2f; }
+    .button--lime { background: var(--lime); color: var(--ink); border-color: var(--lime); }
+    .button--lime:hover { background: var(--lime-soft); border-color: var(--lime-soft); }
+
+    /* =========================================================
+       2. Hero + timing console
+       ========================================================= */
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.32fr) minmax(330px, 0.68fr);
+      align-items: end;
+      gap: clamp(34px, 6vw, 92px);
+      padding-block: clamp(52px, 8vw, 104px) clamp(44px, 6vw, 70px);
+    }
+
+    .hero-copy { animation: riseIn 0.85s 0.05s var(--ease-out) both; }
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 9px;
+      color: var(--ink-muted);
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    .live-pip {
+      width: 7px;
+      height: 7px;
+      flex: none;
+      border-radius: 50%;
+      background: var(--coral);
+      box-shadow: 0 0 0 4px rgba(243, 111, 80, 0.12);
+      animation: pipPulse 2.2s ease-in-out infinite;
+    }
+
+    .eyebrow-index {
+      margin-left: 4px;
+      padding-left: 12px;
+      border-left: 1px solid var(--line-strong);
+    }
+
+    .hero h1 {
+      max-width: none;
+      margin: 18px 0 26px;
+      font-family: var(--display);
+      font-size: clamp(55px, 7vw, 104px);
+      font-weight: 500;
+      line-height: 0.99;
+      letter-spacing: -0.058em;
+    }
+
+    .nowrap { white-space: nowrap; }
+
+    .hl {
+      position: relative;
+      display: inline-block;
+      z-index: 0;
+      padding-inline: 0.03em;
+    }
+
+    .hl::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      left: -0.015em;
+      right: -0.03em;
+      bottom: 0.07em;
+      height: 0.23em;
+      border-radius: 2px 7px 3px 5px;
+      background: var(--lime);
+      transform: rotate(-1.4deg) skewX(-7deg);
+    }
+
+    .hero-lede {
+      max-width: 49ch;
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: clamp(14px, 1.2vw, 16.5px);
+      line-height: 1.85;
+      text-wrap: pretty;
+    }
+
+    .hero-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 28px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .hero-tags li {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--ink-soft);
+      background: rgba(255, 255, 255, 0.21);
+      font-family: var(--mono);
+      font-size: 8.5px;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    .hero-tags li::before {
+      content: "↳";
+      color: var(--coral);
+      font-size: 10px;
+    }
+
+    /* 右侧控制台 */
+    .console {
+      position: relative;
+      overflow: hidden;
+      align-self: end;
+      padding: 22px;
+      border-radius: 27px;
+      color: #f4f1e7;
+      background:
+        radial-gradient(circle at 100% 0%, rgba(216, 241, 120, 0.13), transparent 36%),
+        var(--dark);
+      box-shadow: 0 32px 70px -42px rgba(21, 25, 20, 0.8);
+      animation: riseIn 0.85s 0.15s var(--ease-out) both;
+    }
+
+    .console::after {
+      content: "";
+      position: absolute;
+      pointer-events: none;
+      width: 150px;
+      height: 150px;
+      right: -74px;
+      top: -88px;
+      border: 1px solid rgba(216, 241, 120, 0.18);
+      border-radius: 50%;
+    }
+
+    .console-head {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 15px;
+    }
+
+    .console-kicker {
+      margin: 0 0 5px;
+      color: var(--lime);
+      font-family: var(--mono);
+      font-size: 8px;
+      letter-spacing: 0.16em;
+    }
+
+    .console h2 {
+      margin: 0;
+      font-family: var(--display);
+      font-size: 23px;
+      font-weight: 500;
+      letter-spacing: -0.025em;
+    }
+
+    .console-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 3px;
+      padding: 5px 7px;
+      border: 1px solid rgba(216, 241, 120, 0.22);
+      border-radius: 999px;
+      color: var(--lime);
+      font-family: var(--mono);
+      font-size: 7.5px;
+      letter-spacing: 0.1em;
+      white-space: nowrap;
+    }
+
+    .console-live::before {
+      content: "";
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: pipPulse 1.7s ease-in-out infinite;
+    }
+
+    .control {
+      padding: 12px 0 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .control-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .control-head label {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.88);
+      cursor: pointer;
+    }
+
+    .control-head label small {
+      color: rgba(255, 255, 255, 0.28);
+      font-family: var(--mono);
+      font-size: 7px;
+      letter-spacing: 0.1em;
+      font-weight: 400;
+    }
+
+    .control-head output {
+      color: var(--lime);
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .range {
+      display: block;
+      width: 100%;
+      height: 18px;
+      margin: 4px 0 1px;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+      --fill: 50%;
+    }
+
+    .range::-webkit-slider-runnable-track {
+      height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(
+        90deg,
+        var(--lime) 0,
+        var(--lime) var(--fill),
+        rgba(255, 255, 255, 0.14) var(--fill),
+        rgba(255, 255, 255, 0.14) 100%
+      );
+    }
+
+    .range::-moz-range-track {
+      height: 2px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .range::-moz-range-progress {
+      height: 2px;
+      border-radius: 999px;
+      background: var(--lime);
+    }
+
+    .range::-webkit-slider-thumb {
+      appearance: none;
+      width: 11px;
+      height: 11px;
+      margin-top: -4.5px;
+      border: 2px solid var(--dark);
+      border-radius: 50%;
+      background: var(--lime);
+      box-shadow: 0 0 0 1px var(--lime);
+      transition: transform 150ms ease, box-shadow 150ms ease;
+    }
+
+    .range:hover::-webkit-slider-thumb { transform: scale(1.18); }
+    .range::-moz-range-thumb {
+      width: 9px;
+      height: 9px;
+      border: 2px solid var(--dark);
+      border-radius: 50%;
+      background: var(--lime);
+    }
+
+    .control-scale {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: rgba(255, 255, 255, 0.24);
+      font-family: var(--mono);
+      font-size: 7px;
+      letter-spacing: 0.04em;
+    }
+
+    .console-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      margin: 12px 0 0;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      color: rgba(255, 255, 255, 0.38);
+      font-size: 9.5px;
+      line-height: 1.6;
+    }
+
+    .console-note::before {
+      content: "✳";
+      color: var(--lime);
+      font-size: 10px;
+      line-height: 1.5;
+    }
+
+    /* =========================================================
+       3. Section headings + specimen cards
+       ========================================================= */
+    .specimens { padding-bottom: clamp(60px, 8vw, 96px); }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 26px;
+      padding-top: 21px;
+      padding-bottom: 25px;
+      border-top: 1px solid var(--line);
+    }
+
+    .section-head .mono { color: var(--ink-muted); margin: 0 0 7px; }
+    .section-head h2 {
+      margin: 0;
+      font-family: var(--display);
+      font-size: clamp(29px, 3.4vw, 45px);
+      font-weight: 500;
+      line-height: 1;
+      letter-spacing: -0.04em;
+    }
+
+    .section-head > p {
+      max-width: 36ch;
+      margin: 0 0 2px;
+      color: var(--ink-muted);
+      font-size: 12px;
+      line-height: 1.7;
+      text-align: right;
+      text-wrap: pretty;
+    }
+
+    .lab-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(14px, 1.55vw, 22px);
+      align-items: stretch;
+    }
+
+    .specimen {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      overflow: hidden;
+      padding: clamp(16px, 1.75vw, 23px);
+      border: 1px solid var(--line);
+      border-radius: 27px;
+      background: var(--card);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.8),
+        0 24px 50px -46px rgba(27, 30, 25, 0.55);
+      animation: riseIn 0.8s var(--ease-out) both;
+      animation-delay: var(--enter-delay, 0.2s);
+    }
+
+    .specimen-meta {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .specimen-number {
+      display: grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      flex: none;
+      border: 1px solid var(--line-strong);
+      border-radius: 50%;
+      color: var(--ink-soft);
+      font-family: var(--mono);
+      font-size: 9px;
+    }
+
+    .specimen-kind {
+      color: var(--ink-muted);
+      font-family: var(--mono);
+      font-size: 8px;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+    }
+
+    .state-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+      min-height: 25px;
+      padding: 4px 9px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 8px;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      transition: color 200ms ease, background 200ms ease, border-color 200ms ease;
+    }
+
+    .state-pill::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      flex: none;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .state-pill[data-tone="busy"] {
+      color: #84651f;
+      background: #f4eedb;
+      border-color: rgba(132, 101, 31, 0.1);
+    }
+
+    .state-pill[data-tone="busy"]::before { animation: statusPulse 1.2s ease-in-out infinite; }
+
+    .state-pill[data-tone="ready"] {
+      color: #4b641d;
+      background: #eaf4d8;
+      border-color: rgba(75, 100, 29, 0.1);
+    }
+
+    .state-pill[data-tone="error"] {
+      color: #9b3e25;
+      background: #ffe5dd;
+      border-color: rgba(155, 62, 37, 0.1);
+    }
+
+    .state-pill[data-tone="idle"] {
+      color: #71736a;
+      background: #efede6;
+      border-color: rgba(113, 115, 106, 0.08);
+    }
+
+    .specimen-heading { margin-top: 14px; }
+
+    .specimen h3 {
+      margin: 0;
+      font-family: var(--display);
+      font-size: clamp(25px, 2.4vw, 33px);
+      font-weight: 500;
+      line-height: 1.05;
+      letter-spacing: -0.035em;
+    }
+
+    .specimen-desc {
+      max-width: 50ch;
+      margin: 7px 0 0;
+      color: var(--ink-soft);
+      font-size: 12.5px;
+      line-height: 1.7;
+      text-wrap: pretty;
+    }
+
+    .stage {
+      position: relative;
+      flex: 0 0 auto;
+      height: 412px;
+      min-height: 412px;
+      margin-top: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(27, 30, 25, 0.08);
+      border-radius: 19px;
+      isolation: isolate;
+    }
+
+    .specimen-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 13px;
+    }
+
+    .timing-note {
+      color: var(--ink-muted);
+      font-family: var(--mono);
+      font-size: 8px;
+      line-height: 1.7;
+      letter-spacing: 0.015em;
+    }
+
+    .timing-note b {
+      color: var(--ink-soft);
+      font-weight: 500;
+    }
+
+    .specimen-actions { display: flex; align-items: center; gap: 6px; }
+
+    .mini-action {
+      appearance: none;
+      min-height: 31px;
+      padding: 7px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--ink-soft);
+      font-size: 9.5px;
+      line-height: 1;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 160ms ease, color 160ms ease, border-color 160ms ease, transform 160ms ease;
+    }
+
+    .mini-action:hover { background: rgba(27, 30, 25, 0.045); border-color: var(--line-strong); }
+    .mini-action:active { transform: translateY(1px); }
+    .mini-action--solid {
+      color: var(--card);
+      background: var(--ink);
+      border-color: var(--ink);
+    }
+    .mini-action--solid:hover { background: #343b2e; border-color: #343b2e; }
+
+    /* =========================================================
+       4. 01 — 骨架屏扫光
+       ========================================================= */
+    .stage--skeleton {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(12px, 1.8vw, 20px);
+      background-color: #e8e2d6;
+      background-image:
+        radial-gradient(circle at 80% 12%, rgba(255, 255, 255, 0.55), transparent 23%),
+        radial-gradient(rgba(27, 30, 25, 0.09) 0.7px, transparent 0.7px);
+      background-size: auto, 15px 15px;
+    }
+
+    .stage--skeleton::before {
+      content: "LOADING";
+      position: absolute;
+      left: 13px;
+      bottom: 11px;
+      color: rgba(27, 30, 25, 0.24);
+      font-family: var(--mono);
+      font-size: 7px;
+      letter-spacing: 0.2em;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+    }
+
+    .skeleton-app {
+      position: relative;
+      z-index: 1;
+      width: min(354px, 100%);
+      overflow: hidden;
+      border: 1px solid rgba(27, 30, 25, 0.1);
+      border-radius: 17px;
+      background: #fbfaf5;
+      box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.9) inset,
+        0 24px 44px -32px rgba(27, 30, 25, 0.5);
+    }
+
+    .app-bar {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      height: 37px;
+      padding: 0 13px;
+      border-bottom: 1px solid #ebe6dc;
+      color: var(--ink-soft);
+    }
+
+    .app-mark {
+      display: grid;
+      place-items: center;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: var(--ink);
+      color: var(--lime);
+      font-family: var(--display);
+      font-size: 9px;
+      font-style: italic;
+    }
+
+    .app-name {
+      font-family: var(--mono);
+      font-size: 7.5px;
+      letter-spacing: 0.13em;
+    }
+
+    .app-bar-time {
+      margin-left: auto;
+      color: #a09f95;
+      font-family: var(--mono);
+      font-size: 7px;
+    }
+
+    .sk-article { position: relative; }
+
+    .cover-block {
+      position: relative;
+      height: clamp(132px, 13vw, 155px);
+      overflow: hidden;
+    }
+
+    .cover-art {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      padding: 13px 15px;
+      color: #f5f0e6;
+      background:
+        radial-gradient(circle at 77% 29%, #f4d9a4 0 9%, transparent 9.2%),
+        radial-gradient(circle at 77% 29%, rgba(244, 217, 164, 0.19) 0 24%, transparent 37%),
+        linear-gradient(150deg, #233a33 0%, #2d4d43 48%, #a99f7d 100%);
+    }
+
+    .cover-art::before {
+      content: "";
+      position: absolute;
+      width: 135%;
+      height: 60%;
+      left: -16%;
+      bottom: -35%;
+      border-radius: 50%;
+      background: #172a24;
+      opacity: 0.7;
+      transform: rotate(-7deg);
+    }
+
+    .cover-art::after {
+      content: "";
+      position: absolute;
+      width: 95px;
+      height: 95px;
+      right: 38px;
+      top: 22px;
+      border: 1px solid rgba(245, 240, 230, 0.23);
+      border-radius: 50%;
+    }
+
+    .cover-meta {
+      position: relative;
+      z-index: 1;
+      display: block;
+      font-family: var(--mono);
+      font-size: 6.5px;
+      letter-spacing: 0.14em;
+      opacity: 0.7;
+    }
+
+    .cover-word {
+      position: absolute;
+      z-index: 1;
+      left: 15px;
+      bottom: 26px;
+      display: block;
+      font-family: var(--display);
+      font-size: clamp(29px, 3.1vw, 40px);
+      line-height: 0.84;
+      letter-spacing: -0.045em;
+    }
+
+    .cover-word em {
+      font-weight: 400;
+      color: #f2d9a6;
+    }
+
+    .cover-footer {
+      position: absolute;
+      z-index: 1;
+      left: 15px;
+      bottom: 10px;
+      color: rgba(245, 240, 230, 0.62);
+      font-family: var(--mono);
+      font-size: 6px;
+      letter-spacing: 0.14em;
+    }
+
+    .article-body {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px 14px 14px;
+    }
+
+    .reveal-block { position: relative; }
+    .cover-block { position: relative; }
+
+    .real-content {
+      position: relative;
+      z-index: 1;
+      transition:
+        opacity 0.5s var(--ease-out),
+        transform 0.56s var(--ease-out);
+      transition-delay: calc(90ms + var(--i, 0) * 70ms);
+    }
+
+    /* 封面本身需要绝对定位铺满；这里提高优先级，避免被 .real-content 覆盖 */
+    .cover-block > .real-content {
+      position: absolute;
+      inset: 0;
+    }
+
+    .sk-article[data-state="loading"] .real-content {
+      opacity: 0;
+      transform: translateY(10px);
+      transition-delay: 0ms;
+    }
+
+    .sk-article[data-state="revealing"] .real-content,
+    .sk-article[data-state="ready"] .real-content {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .sk-kicker {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: #6a7e69;
+      font-family: var(--mono);
+      font-size: 6.5px;
+      letter-spacing: 0.12em;
+    }
+
+    .sk-title {
+      margin: 0;
+      color: #1a1f19;
+      font-family: var(--display);
+      font-size: clamp(18px, 2vw, 22px);
+      font-weight: 500;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+    }
+
+    .sk-desc {
+      margin: 5px 0 0;
+      color: #6a6d63;
+      font-size: 9.5px;
+      line-height: 1.65;
+    }
+
+    .sk-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #73766c;
+      font-family: var(--mono);
+      font-size: 7px;
+      letter-spacing: 0.02em;
+    }
+
+    .sk-avatar {
+      display: grid;
+      place-items: center;
+      width: 19px;
+      height: 19px;
+      margin-right: 1px;
+      border-radius: 50%;
+      color: #f7f3e9;
+      background: linear-gradient(135deg, #bc775b, #5e7b67);
+      font-family: var(--display);
+      font-size: 9px;
+    }
+
+    .sk-meta-sep { color: #c5c2b8; }
+    .sk-arrow { margin-left: auto; color: #5d665a; font-size: 12px; }
+
+    /* 骨架层：和真实内容共用布局，数据到达时逐层退场 */
+    .bone-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      pointer-events: none;
+      opacity: 1;
+      transition:
+        opacity 0.38s ease,
+        transform 0.46s var(--ease-out);
+      transition-delay: calc(var(--i, 0) * 70ms);
+    }
+
+    .sk-article[data-state="revealing"] .bone-layer,
+    .sk-article[data-state="ready"] .bone-layer {
+      opacity: 0;
+      transform: translateY(-9px);
+    }
+
+    .bone {
+      position: relative;
+      display: block;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #dedbd1;
+    }
+
+    .bone::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.25) 30%,
+        rgba(255, 255, 255, 0.85) 50%,
+        rgba(255, 255, 255, 0.25) 70%,
+        transparent 100%
+      );
+      transform: translateX(-110%);
+      animation: boneSweep 1.75s linear infinite;
+    }
+
+    .sk-article[data-state="ready"] .bone::after,
+    .sk-article[data-state="error"] .bone::after { animation-play-state: paused; }
+
+    .bone-cover { width: 100%; height: 100%; border-radius: 0; background: #d8d4c9; }
+    .w-92 { width: 92px; height: 8px; }
+    .w-88 { width: 88%; }
+    .w-64 { width: 64%; }
+    .w-45 { width: 45%; }
+    .bone-stack {
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 7px;
+    }
+    .bone-line { height: 8px; }
+    .bone-title { height: 16px; }
+    .bone-meta { width: 84%; display: flex; align-items: center; gap: 7px; }
+    .bone-circle { width: 19px; height: 19px; border-radius: 50%; flex: none; }
+    .bone-meta-line { width: 44%; height: 7px; }
+    .bone-meta-line.short { width: 30%; }
+    .cover-bone-layer { z-index: 2; }
+
+    /* 失败浮层 */
+    .state-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 22px;
+      text-align: center;
+      background: rgba(242, 237, 226, 0.85);
+      -webkit-backdrop-filter: blur(12px) saturate(0.85);
+      backdrop-filter: blur(12px) saturate(0.85);
+      animation: softFade 260ms ease both;
+    }
+
+    .state-icon {
+      display: grid;
+      place-items: center;
+      width: 39px;
+      height: 39px;
+      margin-bottom: 11px;
+      border: 1px solid rgba(155, 62, 37, 0.16);
+      border-radius: 50%;
+      color: #9b3e25;
+      background: #ffe7df;
+    }
+
+    .state-icon svg { width: 17px; height: 17px; }
+    .state-overlay strong { font-family: var(--display); font-size: 20px; font-weight: 500; letter-spacing: -0.02em; }
+    .state-overlay p {
+      max-width: 25ch;
+      margin: 5px 0 13px;
+      color: var(--ink-soft);
+      font-size: 10.5px;
+      line-height: 1.65;
+    }
+
+    .stage--skeleton .state-overlay { inset: 13px; border-radius: 14px; }
+
+    /* =========================================================
+       5. 02 — 图片对焦
+       ========================================================= */
+    .stage--photo {
+      display: flex;
+      flex-direction: column;
+      padding: clamp(13px, 1.65vw, 18px);
+      color: #f7f3e9;
+      background:
+        radial-gradient(circle at 86% 6%, rgba(216, 241, 120, 0.14), transparent 27%),
+        #151a16;
+    }
+
+    .stage--photo::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      opacity: 0.14;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.48) 0.5px, transparent 0.5px);
+      background-size: 13px 13px;
+      mask-image: linear-gradient(150deg, black, transparent 60%);
+    }
+
+    .photo-topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: rgba(247, 243, 233, 0.5);
+      font-family: var(--mono);
+      font-size: 7.5px;
+      letter-spacing: 0.11em;
+    }
+
+    .focus-readout {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 7px;
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 999px;
+      color: rgba(247, 243, 233, 0.58);
+      transition: color 300ms ease, border-color 300ms ease;
+    }
+
+    .focus-readout::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      flex: none;
+      border-radius: 50%;
+      border: 1px solid currentColor;
+      box-shadow: 0 0 0 2px rgba(216, 241, 120, 0.04);
+    }
+
+    .focus-readout.is-focused {
+      color: var(--lime);
+      border-color: rgba(216, 241, 120, 0.3);
+    }
+
+    .focus-readout b { color: var(--lime); font-weight: 500; }
+
+    .photo-card {
+      display: flex;
+      flex: 1;
+      min-width: 0;
+      flex-direction: column;
+      justify-content: center;
+      gap: 11px;
+      margin: 10px 0 0;
+    }
+
+    .photo-frame {
+      position: relative;
+      height: clamp(194px, 17.5vw, 247px);
+      flex: none;
+      overflow: hidden;
+      border-radius: 14px;
+      background: #8f9e92;
+      isolation: isolate;
+    }
+
+    .photo-placeholder {
+      position: absolute;
+      inset: -18px;
+      z-index: 0;
+      background-color: #8f9e92;
+      background-image:
+        radial-gradient(circle at 67% 38%, #d9c49f 0, transparent 38%),
+        linear-gradient(140deg, #718b82, #b7b49f 60%, #50655c);
+      background-position: center;
+      background-size: cover;
+      filter: blur(20px) saturate(0.72);
+      transform: scale(1.04);
+      transition: opacity 0.7s ease;
+    }
+
+    .photo-img {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      filter: blur(12px) saturate(0.82);
+      transform: translateY(9px) scale(1.035);
+      transition:
+        opacity var(--focus-ms) var(--ease-out),
+        filter var(--focus-ms) var(--ease-out),
+        transform calc(var(--focus-ms) + 150ms) var(--ease-out);
+      will-change: opacity, filter, transform;
+    }
+
+    .photo-frame.is-loaded .photo-img {
+      opacity: 1;
+      filter: blur(0) saturate(1);
+      transform: translateY(0) scale(1);
+    }
+
+    .photo-frame.is-loaded .photo-placeholder { opacity: 0; }
+
+    .photo-vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        linear-gradient(180deg, rgba(12, 19, 15, 0.24), transparent 32%, transparent 63%, rgba(10, 18, 13, 0.48)),
+        radial-gradient(ellipse at center, transparent 55%, rgba(9, 16, 12, 0.2));
+    }
+
+    .photo-badge {
+      position: absolute;
+      z-index: 3;
+      left: 11px;
+      bottom: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      color: rgba(255, 255, 255, 0.8);
+      background: rgba(16, 26, 20, 0.35);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+      font-family: var(--mono);
+      font-size: 7px;
+      letter-spacing: 0.06em;
+      opacity: 0;
+      transform: translateY(7px);
+      transition: opacity 0.55s 0.22s ease, transform 0.55s 0.22s var(--ease-out);
+    }
+
+    .photo-badge::before {
+      content: "";
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--lime);
+      box-shadow: 0 0 0 3px rgba(216, 241, 120, 0.12);
+    }
+
+    .photo-frame.is-loaded .photo-badge { opacity: 1; transform: translateY(0); }
+
+    .photo-caption {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .photo-kicker {
+      display: block;
+      margin-bottom: 4px;
+      color: rgba(247, 243, 233, 0.4);
+      font-family: var(--mono);
+      font-size: 7px;
+      letter-spacing: 0.1em;
+    }
+
+    .photo-caption h4 {
+      margin: 0;
+      font-family: var(--display);
+      font-size: clamp(21px, 2.15vw, 29px);
+      font-weight: 500;
+      line-height: 1.04;
+      letter-spacing: -0.035em;
+    }
+
+    .photo-arrow {
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      flex: none;
+      margin-bottom: 2px;
+      border: 1px solid rgba(247, 243, 233, 0.2);
+      border-radius: 50%;
+      color: rgba(247, 243, 233, 0.72);
+      font-size: 12px;
+    }
+
+    .photo-footline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+      color: rgba(247, 243, 233, 0.34);
+      font-family: var(--mono);
+      font-size: 7px;
+      letter-spacing: 0.07em;
+    }
+
+    .focus-steps { display: inline-flex; align-items: center; gap: 5px; }
+    .focus-steps i { display: block; width: 13px; height: 1px; background: rgba(255, 255, 255, 0.18); }
+    .focus-steps .lit { background: var(--lime); }
+
+    .photo-failure {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 20px;
+      text-align: center;
+      color: #f7f3e9;
+      background: rgba(15, 21, 17, 0.78);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      animation: softFade 260ms ease both;
+    }
+
+    .photo-failure .state-icon {
+      margin: 0;
+      color: #ffd8cc;
+      background: rgba(243, 111, 80, 0.13);
+      border-color: rgba(243, 111, 80, 0.24);
+    }
+
+    .photo-failure strong {
+      font-family: var(--display);
+      font-size: 19px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+    }
+
+    .photo-failure p {
+      margin: 0 0 2px;
+      color: rgba(247, 243, 233, 0.6);
+      font-size: 10px;
+      line-height: 1.6;
+    }
+
+    .photo-failure .button {
+      border-color: rgba(255, 255, 255, 0.2);
+      color: #f7f3e9;
+    }
+
+    .photo-failure .button:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.34); }
+
+    /* =========================================================
+       6. 03 — 预载传送带
+       ========================================================= */
+    .stage--feed {
+      display: flex;
+      min-height: 386px;
+      padding: clamp(12px, 1.6vw, 17px);
+      background:
+        radial-gradient(circle at 95% 4%, rgba(255, 255, 255, 0.7), transparent 28%),
+        #e9e5dc;
+    }
+
+    .feed-shell {
+      position: relative;
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+      border: 1px solid rgba(27, 30, 25, 0.1);
+      border-radius: 16px;
+      background: #fbfaf6;
+      box-shadow: 0 16px 30px -28px rgba(27, 30, 25, 0.45);
+    }
+
+    .feed-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 15px 9px;
+    }
+
+    .feed-kicker {
+      display: block;
+      margin-bottom: 3px;
+      color: #7f8176;
+      font-family: var(--mono);
+      font-size: 6.5px;
+      letter-spacing: 0.13em;
+    }
+
+    .feed-head h4 {
+      margin: 0;
+      font-family: var(--display);
+      font-size: clamp(18px, 1.85vw, 22px);
+      font-weight: 500;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+    }
+
+    .feed-count {
+      display: flex;
+      align-items: baseline;
+      gap: 3px;
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .feed-count small {
+      color: #9a9a8e;
+      font-family: var(--mono);
+      font-size: 6px;
+      letter-spacing: 0.08em;
+    }
+
+    .feed-progress {
+      position: relative;
+      height: 2px;
+      margin: 1px 15px 5px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: #ece7de;
+    }
+
+    .feed-progress span {
+      display: block;
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--coral);
+      transition: width 120ms linear;
+    }
+
+    .feed-viewport {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: #d2cdc2 transparent;
+      padding: 0 5px 0 9px;
+      scroll-behavior: auto;
+    }
+
+    .feed-viewport:focus-visible { outline-offset: -3px; }
+    .feed-viewport::-webkit-scrollbar { width: 5px; }
+    .feed-viewport::-webkit-scrollbar-thumb { border-radius: 99px; background: #d3cec3; }
+    .feed-viewport::-webkit-scrollbar-track { background: transparent; }
+
+    .feed-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      padding: 8px 8px 8px 6px;
+      border-bottom: 1px dashed #e9e3d9;
+    }
+
+    .feed-item:last-child { border-bottom-color: transparent; }
+
+    .feed-item.is-new {
+      animation: feedIn 0.5s var(--ease-out) both;
+      animation-delay: var(--item-delay, 0ms);
+    }
+
+    .feed-thumb {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      flex: none;
+      overflow: hidden;
+      border: 1px solid rgba(27, 30, 25, 0.06);
+      border-radius: 10px;
+      color: #384434;
+      background: var(--thumb, #dce6ca);
+      font-family: var(--display);
+      font-size: 15px;
+      line-height: 1;
+    }
+
+    .feed-thumb::after {
+      content: "";
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      right: -11px;
+      bottom: -13px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    .feed-copy {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      min-width: 0;
+      gap: 3px;
+    }
+
+    .feed-copy strong {
+      overflow: hidden;
+      color: #31372f;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.35;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .feed-copy span {
+      overflow: hidden;
+      color: #96988e;
+      font-family: var(--mono);
+      font-size: 7px;
+      letter-spacing: 0.015em;
+      line-height: 1.45;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .feed-num {
+      align-self: flex-start;
+      margin-top: 2px;
+      color: #c2c0b5;
+      font-family: var(--mono);
+      font-size: 7px;
+    }
+
+    .dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .dots i {
+      display: block;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: dotBounce 1.25s ease-in-out infinite;
+    }
+
+    .dots i:nth-child(2) { animation-delay: 0.14s; }
+    .dots i:nth-child(3) { animation-delay: 0.28s; }
+
+    .feed-loader {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 51px;
+      padding: 11px;
+      color: #7d8074;
+      font-size: 9px;
+    }
+
+    .feed-loader .dots { color: var(--coral); }
+
+    .feed-end {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 55px;
+      padding: 11px;
+      color: #8c8d80;
+      font-size: 9px;
+      text-align: center;
+    }
+
+    .feed-end::before {
+      content: "";
+      width: 18px;
+      height: 1px;
+      background: #c8c5ba;
+    }
+
+    .feed-end span {
+      color: #b0afa4;
+      font-family: var(--mono);
+      font-size: 6.5px;
+      letter-spacing: 0.13em;
+    }
+
+    .feed-error {
+      margin: 8px 3px 11px;
+      padding: 12px;
+      border: 1px solid #f3d4c9;
+      border-radius: 10px;
+      background: #fff3ee;
+      text-align: center;
+    }
+
+    .feed-error strong {
+      display: block;
+      margin-bottom: 3px;
+      color: #8b3b26;
+      font-family: var(--display);
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .feed-error p {
+      margin: 0 0 8px;
+      color: #9b7669;
+      font-size: 8.5px;
+      line-height: 1.5;
+    }
+
+    .feed-error .mini-action { border-color: #eabfaf; color: #8b3b26; background: transparent; }
+    .feed-error .mini-action:hover { background: #ffe7de; }
+
+    .feed-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      border-top: 1px solid #eee8de;
+      color: #94958a;
+      font-family: var(--mono);
+      font-size: 6.5px;
+      letter-spacing: 0.015em;
+    }
+
+    .feed-bottom span:last-child {
+      color: #b1b0a5;
+      white-space: nowrap;
+    }
+
+    .feed-float {
+      position: absolute;
+      z-index: 5;
+      right: 11px;
+      bottom: 35px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 9px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      color: #f7f3e9;
+      background: rgba(29, 35, 28, 0.88);
+      box-shadow: 0 8px 20px -12px rgba(21, 25, 20, 0.7);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+      font-family: var(--mono);
+      font-size: 6.5px;
+      letter-spacing: 0.03em;
+      animation: softFade 180ms ease both;
+    }
+
+    .feed-float .dots { color: var(--lime); }
+
+    /* =========================================================
+       7. 04 — AI 流式回复
+       ========================================================= */
+    .stage--ai {
+      display: flex;
+      min-height: 386px;
+      padding: clamp(11px, 1.45vw, 15px);
+      color: #f5f1e7;
+      background:
+        radial-gradient(circle at 94% 8%, rgba(216, 241, 120, 0.13), transparent 28%),
+        #121612;
+    }
+
+    .ai-shell {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 16px;
+      background: linear-gradient(165deg, #1a211b 0%, #141a15 68%, #111611 100%);
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08) inset;
+    }
+
+    .ai-head {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.018);
+    }
+
+    .ai-avatar {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      flex: none;
+      border: 1px solid rgba(216, 241, 120, 0.38);
+      border-radius: 50%;
+      color: #1b2318;
+      background: radial-gradient(circle at 30% 18%, #f6ffd0, #c6df6d 68%, #9eba4b);
+      font-family: var(--display);
+      font-size: 14px;
+      font-style: italic;
+    }
+
+    .ai-avatar::after {
+      content: "";
+      position: absolute;
+      right: -1px;
+      bottom: 1px;
+      width: 6px;
+      height: 6px;
+      border: 1.5px solid #181e19;
+      border-radius: 50%;
+      background: var(--lime);
+    }
+
+    .ai-avatar.small {
+      width: 21px;
+      height: 21px;
+      border-width: 1px;
+      font-size: 10px;
+    }
+
+    .ai-avatar.small::after { display: none; }
+
+    .ai-identity { min-width: 0; }
+    .ai-identity strong {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    .ai-presence {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 2px;
+      color: rgba(255, 255, 255, 0.36);
+      font-family: var(--mono);
+      font-size: 6.5px;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+
+    .ai-presence::before {
+      content: "";
+      width: 3px;
+      height: 3px;
+      flex: none;
+      border-radius: 50%;
+      background: #9fb78c;
+    }
+
+    .ai-ctrl {
+      appearance: none;
+      min-height: 28px;
+      margin-left: auto;
+      padding: 6px 9px;
+      border: 1px solid rgba(216, 241, 120, 0.3);
+      border-radius: 999px;
+      color: var(--lime);
+      background: rgba(216, 241, 120, 0.07);
+      font-size: 8.5px;
+      line-height: 1;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 160ms ease, transform 160ms ease;
+    }
+
+    .ai-ctrl:hover { background: rgba(216, 241, 120, 0.14); }
+    .ai-ctrl:active { transform: translateY(1px); }
+
+    .ai-thread {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+      padding: 12px 12px 8px;
+    }
+
+    .ai-thread::-webkit-scrollbar { width: 4px; }
+    .ai-thread::-webkit-scrollbar-thumb { border-radius: 99px; background: rgba(255, 255, 255, 0.14); }
+    .ai-thread::-webkit-scrollbar-track { background: transparent; }
+
+    .ai-date {
+      align-self: center;
+      color: rgba(255, 255, 255, 0.24);
+      font-family: var(--mono);
+      font-size: 6.5px;
+      letter-spacing: 0.1em;
+    }
+
+    .ai-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      max-width: 94%;
+      animation: messageIn 0.34s var(--ease-out) both;
+    }
+
+    .ai-row.is-user {
+      align-self: flex-end;
+      justify-content: flex-end;
+      max-width: 88%;
+    }
+
+    .ai-bubble {
+      min-width: 0;
+      padding: 9px 11px;
+      border: 1px solid rgba(255, 255, 255, 0.075);
+      border-radius: 13px 13px 13px 3px;
+      color: #f0eee5;
+      background: #252c25;
+      font-size: 11px;
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+      box-shadow: 0 8px 18px -18px rgba(0, 0, 0, 0.8);
+    }
+
+    .ai-row.is-user .ai-bubble {
+      border-color: transparent;
+      border-radius: 13px 13px 3px 13px;
+      color: #1a2117;
+      background: var(--lime);
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .ai-bubble p { margin: 0; }
+    .ai-bubble p + p { margin-top: 3px; }
+
+    .ai-text {
+      display: inline;
+      white-space: pre-wrap;
+    }
+
+    .ai-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1.05em;
+      margin-left: 2px;
+      border-radius: 1px;
+      background: var(--lime);
+      vertical-align: -0.12em;
+      animation: cursorBlink 0.82s steps(1, end) infinite;
+    }
+
+    .ai-bubble.is-paused .ai-cursor { animation: none; opacity: 0.38; }
+    .ai-bubble.is-done .ai-cursor { display: none; }
+
+    .ai-thinking {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 17px;
+      color: rgba(247, 243, 233, 0.48);
+      font-family: var(--mono);
+      font-size: 7px;
+      letter-spacing: 0.03em;
+    }
+
+    .ai-thinking .dots { color: var(--lime); }
+    .ai-thinking .dots i { width: 5px; height: 5px; }
+
+    .ai-suggestion {
+      display: block;
+      width: 100%;
+      margin-top: 8px;
+      padding: 7px 8px;
+      border: 1px dashed rgba(216, 241, 120, 0.3);
+      border-radius: 8px;
+      color: var(--lime);
+      background: rgba(216, 241, 120, 0.055);
+      font-size: 8.5px;
+      line-height: 1.35;
+      text-align: left;
+      cursor: pointer;
+      transition: background 160ms ease, border-color 160ms ease;
+    }
+
+    .ai-suggestion:hover { background: rgba(216, 241, 120, 0.11); border-color: rgba(216, 241, 120, 0.48); }
+    .ai-suggestion:disabled { opacity: 0.42; cursor: default; }
+
+    .ai-composer {
+      display: flex;
+      gap: 7px;
+      padding: 8px 11px 5px;
+    }
+
+    .ai-input {
+      width: 100%;
+      min-width: 0;
+      height: 36px;
+      padding: 0 11px;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 10px;
+      outline: none;
+      color: #f7f3e9;
+      background: #202720;
+      font-size: 10.5px;
+      transition: border-color 180ms ease, box-shadow 180ms ease;
+    }
+
+    .ai-input::placeholder { color: rgba(255, 255, 255, 0.26); }
+    .ai-input:focus {
+      border-color: rgba(216, 241, 120, 0.52);
+      box-shadow: 0 0 0 3px rgba(216, 241, 120, 0.065);
+    }
+
+    .ai-send {
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      flex: none;
+      border: 0;
+      border-radius: 50%;
+      color: #1b2318;
+      background: var(--lime);
+      cursor: pointer;
+      transition: background 160ms ease, transform 160ms ease, opacity 160ms ease;
+    }
+
+    .ai-send:hover { background: var(--lime-soft); transform: translateY(-1px); }
+    .ai-send:active { transform: translateY(0); }
+    .ai-send:disabled { opacity: 0.28; cursor: not-allowed; transform: none; }
+    .ai-send svg { width: 15px; height: 15px; }
+
+    .ai-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 12px 8px;
+      color: rgba(255, 255, 255, 0.22);
+      font-family: var(--mono);
+      font-size: 6px;
+      letter-spacing: 0.06em;
+    }
+
+    .ai-foot span:last-child { color: rgba(216, 241, 120, 0.44); }
+
+    /* =========================================================
+       8. Principle strip + prompt panel
+       ========================================================= */
+    .principles {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0;
+      margin-bottom: clamp(62px, 8vw, 96px);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .principle {
+      display: flex;
+      gap: 12px;
+      padding: 21px clamp(0px, 1.8vw, 22px);
+      border-right: 1px solid var(--line);
+    }
+
+    .principle:first-child { padding-left: 0; }
+    .principle:last-child { border-right: 0; padding-right: 0; }
+    .principle-index {
+      color: var(--coral);
+      font-family: var(--mono);
+      font-size: 8px;
+      line-height: 1.8;
+    }
+
+    .principle strong {
+      display: block;
+      margin-bottom: 4px;
+      font-family: var(--display);
+      font-size: 18px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+    }
+
+    .principle p {
+      margin: 0;
+      color: var(--ink-muted);
+      font-size: 10px;
+      line-height: 1.65;
+    }
+
+    .prompts {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(260px, 0.7fr) minmax(0, 1.3fr);
+      gap: clamp(28px, 5vw, 72px);
+      overflow: hidden;
+      margin-bottom: clamp(50px, 6vw, 70px);
+      padding: clamp(24px, 3.5vw, 46px);
+      border-radius: 29px;
+      color: #f5f1e7;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(216, 241, 120, 0.16), transparent 28%),
+        linear-gradient(145deg, #181d17, #101510);
+    }
+
+    .prompts::after {
+      content: "04";
+      position: absolute;
+      right: 3%;
+      bottom: -22%;
+      color: rgba(255, 255, 255, 0.025);
+      font-family: var(--display);
+      font-size: 280px;
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .prompt-intro { position: relative; z-index: 1; align-self: start; }
+    .prompt-intro .mono { margin: 0 0 12px; color: var(--lime); }
+    .prompt-intro h2 {
+      max-width: 9ch;
+      margin: 0;
+      font-family: var(--display);
+      font-size: clamp(38px, 4.4vw, 58px);
+      font-weight: 500;
+      line-height: 0.98;
+      letter-spacing: -0.05em;
+    }
+
+    .prompt-intro p {
+      max-width: 35ch;
+      margin: 18px 0 23px;
+      color: rgba(245, 241, 231, 0.56);
+      font-size: 12px;
+      line-height: 1.8;
+    }
+
+    .prompt-intro-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .prompt-intro-actions .button { color: #f5f1e7; border-color: rgba(255, 255, 255, 0.22); }
+    .prompt-intro-actions .button:hover { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.4); }
+    .prompt-intro-actions .button--lime { color: var(--ink); border-color: var(--lime); }
+    .prompt-intro-actions .button--lime:hover { background: var(--lime-soft); border-color: var(--lime-soft); }
+    .prompt-intro-actions > span {
+      color: rgba(245, 241, 231, 0.3);
+      font-family: var(--mono);
+      font-size: 7px;
+      letter-spacing: 0.05em;
+    }
+
+    .prompt-list { position: relative; z-index: 1; }
+    .prompt-row {
+      display: grid;
+      grid-template-columns: 30px minmax(0, 1fr) auto;
+      gap: 11px;
+      align-items: start;
+      padding: 15px 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .prompt-row:last-child { border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
+    .prompt-index {
+      padding-top: 2px;
+      color: var(--lime);
+      font-family: var(--mono);
+      font-size: 8px;
+      letter-spacing: 0.05em;
+    }
+
+    .prompt-body h3 {
+      margin: 0 0 5px;
+      color: #f5f1e7;
+      font-family: var(--display);
+      font-size: 19px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+    }
+
+    .prompt-text {
+      max-width: 60ch;
+      margin: 0;
+      color: rgba(245, 241, 231, 0.56);
+      font-size: 11.5px;
+      line-height: 1.75;
+      text-wrap: pretty;
+    }
+
+    .copy-btn {
+      appearance: none;
+      min-height: 29px;
+      padding: 6px 9px;
+      border: 1px solid rgba(216, 241, 120, 0.22);
+      border-radius: 999px;
+      color: var(--lime);
+      background: transparent;
+      font-family: var(--mono);
+      font-size: 7px;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
+    }
+
+    .copy-btn:hover { background: rgba(216, 241, 120, 0.1); border-color: rgba(216, 241, 120, 0.45); }
+    .copy-btn.is-copied { color: var(--ink); background: var(--lime); border-color: var(--lime); }
+
+    /* =========================================================
+       9. Footer + toast + animations
+       ========================================================= */
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding-top: 20px;
+      padding-bottom: 32px;
+      border-top: 1px solid var(--line);
+      color: var(--ink-muted);
+      font-family: var(--mono);
+      font-size: 7px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+    }
+
+    .footer a {
+      color: var(--ink-soft);
+      text-decoration: none;
+      border-bottom: 1px solid var(--line-strong);
+      padding-bottom: 2px;
+      transition: color 160ms ease, border-color 160ms ease;
+    }
+
+    .footer a:hover { color: var(--ink); border-color: var(--coral); }
+
+    .toast {
+      position: fixed;
+      z-index: 100;
+      left: 50%;
+      bottom: 25px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      max-width: calc(100vw - 32px);
+      padding: 10px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      color: #f5f1e7;
+      background: rgba(21, 25, 20, 0.94);
+      box-shadow: 0 14px 36px -18px rgba(21, 25, 20, 0.8);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      font-size: 10.5px;
+      line-height: 1.2;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 12px);
+      transition: opacity 220ms ease, transform 220ms var(--ease-out);
+    }
+
+    .toast::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      flex: none;
+      border-radius: 50%;
+      background: var(--lime);
+    }
+
+    .toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+
+    @keyframes pageFade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes riseIn {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes softFade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes pipPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.48; transform: scale(0.78); }
+    }
+
+    @keyframes statusPulse {
+      0%, 100% { opacity: 0.45; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.1); }
+    }
+
+    @keyframes boneSweep {
+      from { transform: translateX(-110%); }
+      to { transform: translateX(110%); }
+    }
+
+    @keyframes dotBounce {
+      0%, 60%, 100% { opacity: 0.42; transform: translateY(0) scale(0.9); }
+      30% { opacity: 1; transform: translateY(-4px) scale(1); }
+    }
+
+    @keyframes feedIn {
+      from { opacity: 0; transform: translateY(13px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes messageIn {
+      from { opacity: 0; transform: translateY(7px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes cursorBlink {
+      0%, 46% { opacity: 1; }
+      47%, 100% { opacity: 0; }
+    }
+
+    /* =========================================================
+       10. Responsive
+       ========================================================= */
+    @media (max-width: 1120px) {
+      .hero { grid-template-columns: minmax(0, 1fr) minmax(310px, 0.72fr); gap: 38px; }
+      .hero h1 { font-size: clamp(54px, 7vw, 82px); }
+      .console { padding: 18px; }
+      .control { padding-block: 10px; }
+    }
+
+    @media (max-width: 920px) {
+      .hero {
+        grid-template-columns: 1fr;
+        align-items: start;
+        padding-top: clamp(42px, 8vw, 70px);
+      }
+      .hero h1 { max-width: none; font-size: clamp(55px, 11vw, 92px); }
+      .hero-lede { max-width: 58ch; }
+      .console { width: 100%; padding: 20px; }
+      .control-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 22px; }
+      .lab-grid { grid-template-columns: 1fr; }
+      .specimen { padding: clamp(16px, 3vw, 22px); }
+      .stage { height: 412px; min-height: 412px; }
+      .prompts { grid-template-columns: 1fr; gap: 30px; }
+      .prompt-intro h2 { max-width: 12ch; }
+      .prompt-intro p { max-width: 48ch; }
+    }
+
+    @media (max-width: 640px) {
+      :root { --pad: 16px; }
+      .topbar { padding-block: 16px; align-items: flex-start; }
+      .build-label { display: none; }
+      .topbar-side { gap: 0; }
+      .topbar .button { min-height: 33px; padding-inline: 11px; font-size: 10px; }
+      .brand-mark { width: 31px; height: 31px; font-size: 17px; }
+      .brand-copy strong { font-size: 12px; }
+      .brand-copy span { font-size: 7px; }
+      .hero { gap: 32px; padding-top: 38px; padding-bottom: 42px; }
+      .eyebrow { font-size: 7.5px; letter-spacing: 0.1em; }
+      .eyebrow-index { display: none; }
+      .hero h1 { margin-top: 15px; margin-bottom: 21px; font-size: clamp(42px, 12vw, 68px); line-height: 1; }
+      .hero-lede { font-size: 13px; line-height: 1.8; }
+      .hero-tags { margin-top: 22px; gap: 6px; }
+      .hero-tags li { padding: 6px 8px; font-size: 7.5px; }
+      .console { padding: 17px; border-radius: 22px; }
+      .console h2 { font-size: 21px; }
+      .control-grid { grid-template-columns: 1fr; }
+      .control { padding-block: 11px; }
+      .section-head { display: block; padding-top: 17px; padding-bottom: 19px; }
+      .section-head > p { max-width: none; margin-top: 10px; text-align: left; font-size: 10.5px; }
+      .specimen { border-radius: 22px; padding: 14px; }
+      .specimen h3 { font-size: 26px; }
+      .specimen-desc { font-size: 11.5px; line-height: 1.65; }
+      .stage { height: 380px; min-height: 380px; margin-top: 13px; border-radius: 15px; }
+      .specimen-foot { align-items: flex-start; padding-top: 12px; }
+      .timing-note { font-size: 7px; }
+      .specimen-actions { margin-left: auto; }
+      .mini-action { min-height: 29px; padding-inline: 9px; font-size: 8.5px; }
+      .stage--skeleton { padding: 10px; }
+      .skeleton-app { max-width: 322px; }
+      .photo-frame { height: 188px; }
+      .stage--photo { padding: 12px; }
+      .photo-caption h4 { font-size: 22px; }
+      .photo-topline { font-size: 6.5px; }
+      .photo-footline { margin-top: 8px; padding-top: 8px; font-size: 6px; }
+      .stage--feed { padding: 9px; }
+      .feed-head { padding: 11px 12px 8px; }
+      .feed-head h4 { font-size: 19px; }
+      .feed-progress { margin-inline: 12px; }
+      .feed-viewport { padding-left: 7px; }
+      .feed-item { padding: 8px 7px 8px 4px; }
+      .feed-thumb { width: 31px; height: 31px; border-radius: 9px; font-size: 14px; }
+      .feed-copy strong { font-size: 10.5px; }
+      .feed-bottom { padding-inline: 11px; font-size: 6px; }
+      .stage--ai { padding: 8px; }
+      .ai-head { padding: 9px 10px; }
+      .ai-thread { padding: 10px 9px 7px; }
+      .ai-composer { padding-inline: 8px; }
+      .ai-foot { padding-inline: 9px; }
+      .ai-bubble { font-size: 10px; padding: 8px 9px; }
+      .ai-row.is-user .ai-bubble { font-size: 10px; }
+      .principles { grid-template-columns: 1fr; margin-bottom: 52px; }
+      .principle, .principle:first-child, .principle:last-child {
+        padding: 15px 0;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .principle:last-child { border-bottom: 0; }
+      .principle strong { font-size: 17px; }
+      .prompts { margin-bottom: 45px; padding: 22px 18px; border-radius: 22px; }
+      .prompt-intro h2 { font-size: 38px; }
+      .prompt-intro p { margin: 14px 0 18px; font-size: 10px; }
+      .prompt-row { grid-template-columns: 24px minmax(0, 1fr) auto; gap: 8px; padding-block: 13px; }
+      .prompt-body h3 { font-size: 17px; }
+      .prompt-text { font-size: 10.5px; line-height: 1.72; }
+      .copy-btn { min-height: 27px; padding-inline: 8px; font-size: 6.5px; }
+      .footer { align-items: flex-start; flex-wrap: wrap; gap: 10px; font-size: 6px; padding-bottom: 24px; }
+    }
+
+    @media (max-width: 380px) {
+      .hero h1 { font-size: 43px; }
+      .topbar .button { padding-inline: 9px; }
+      .photo-frame { height: 170px; }
+      .stage { height: 366px; min-height: 366px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .bone::after { display: none; }
+      .dots i { opacity: 0.72; transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <noscript><p class="noscript">这是一页动效 Demo，启用 JavaScript 后才能播放完整交互。</p></noscript>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="等待的形状 · 回到顶部">
+      <span class="brand-mark" aria-hidden="true">L</span>
+      <span class="brand-copy">
+        <strong>等待的形状</strong>
+        <span>LOADING / MOTION LAB</span>
+      </span>
+    </a>
+    <div class="topbar-side">
+      <span class="build-label">04 PATTERNS · 0 DEPENDENCIES</span>
+      <button class="button" id="resetAll" type="button">
+        全部重播 <span class="button__glyph" aria-hidden="true">↻</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="hero-copy">
+        <div class="eyebrow">
+          <span class="live-pip" aria-hidden="true"></span>
+          Loading choreography
+          <span class="eyebrow-index">01—04</span>
+        </div>
+        <h1 id="heroTitle">别让等待，<br /><span class="nowrap">只剩一个<span class="hl">转圈</span>。</span></h1>
+        <p class="hero-lede">
+          四种更体面的等待方式。骨架、对焦、传送带与打字流——在内容抵达之前，先把节奏和情绪交给用户，而不是一块空白。
+        </p>
+        <ul class="hero-tags" aria-label="四种加载动效">
+          <li>Skeleton sweep</li>
+          <li>Focus pull</li>
+          <li>Conveyor preload</li>
+          <li>AI typewriter</li>
+        </ul>
+      </div>
+
+      <aside class="console" aria-labelledby="consoleTitle">
+        <div class="console-head">
+          <div>
+            <p class="console-kicker">TIMING CONSOLE / 时间控制台</p>
+            <h2 id="consoleTitle">调一下节奏。</h2>
+          </div>
+          <span class="console-live">LOCAL</span>
+        </div>
+
+        <div class="control-grid">
+          <div class="control">
+            <div class="control-head">
+              <label for="cfgSkeletonDelay">骨架数据延迟 <small>SKELETON</small></label>
+              <output id="cfgSkeletonDelayOut" for="cfgSkeletonDelay">1.6s</output>
+            </div>
+            <input class="range" id="cfgSkeletonDelay" type="range" min="400" max="3000" step="100" value="1600" aria-label="骨架数据延迟，最低 400 毫秒" />
+            <div class="control-scale"><span>0.4s 最低</span><span>3.0s</span></div>
+          </div>
+
+          <div class="control">
+            <div class="control-head">
+              <label for="cfgPhotoDelay">图片加载延迟 <small>IMAGE FETCH</small></label>
+              <output id="cfgPhotoDelayOut" for="cfgPhotoDelay">0.9s</output>
+            </div>
+            <input class="range" id="cfgPhotoDelay" type="range" min="300" max="2000" step="100" value="900" aria-label="图片加载延迟" />
+            <div class="control-scale"><span>0.3s</span><span>2.0s</span></div>
+          </div>
+
+          <div class="control">
+            <div class="control-head">
+              <label for="cfgFocus">对焦过渡 <small>FOCUS PULL</small></label>
+              <output id="cfgFocusOut" for="cfgFocus">800ms</output>
+            </div>
+            <input class="range" id="cfgFocus" type="range" min="400" max="1600" step="100" value="800" aria-label="图片对焦过渡时长" />
+            <div class="control-scale"><span>0.4s</span><span>1.6s</span></div>
+          </div>
+
+          <div class="control">
+            <div class="control-head">
+              <label for="cfgDebounce">预载防抖 <small>PRELOAD</small></label>
+              <output id="cfgDebounceOut" for="cfgDebounce">300ms</output>
+            </div>
+            <input class="range" id="cfgDebounce" type="range" min="300" max="800" step="50" value="300" aria-label="滚动预载防抖时长，最低 300 毫秒" />
+            <div class="control-scale"><span>0.3s 最低</span><span>0.8s</span></div>
+          </div>
+
+          <div class="control">
+            <div class="control-head">
+              <label for="cfgType">打字间隔 <small>STREAM</small></label>
+              <output id="cfgTypeOut" for="cfgType">28ms / 字</output>
+            </div>
+            <input class="range" id="cfgType" type="range" min="10" max="70" step="2" value="28" aria-label="AI 打字间隔" />
+            <div class="control-scale"><span>10ms</span><span>70ms</span></div>
+          </div>
+        </div>
+
+        <p class="console-note">拖动参数后，点对应卡片的重播按钮生效。骨架最短展示 400ms，滚动防抖最低 300ms。</p>
+      </aside>
+    </section>
+
+    <section class="specimens" id="specimens" aria-labelledby="specimensTitle">
+      <div class="section-head">
+        <div>
+          <p class="mono">SPECIMENS / 实时可玩</p>
+          <h2 id="specimensTitle">四种等待的节奏</h2>
+        </div>
+        <p>每一段都有开始、过程和结束。失败不是死胡同，动效也不该抢走内容的主位。</p>
+      </div>
+
+      <div class="lab-grid">
+        <!-- ===================================================
+             01. Skeleton
+             =================================================== -->
+        <article class="specimen" style="--enter-delay: 0.22s" aria-labelledby="skeletonTitle">
+          <div class="specimen-meta">
+            <span class="specimen-number" aria-hidden="true">01</span>
+            <span class="specimen-kind">Skeleton / 退潮式</span>
+            <span class="state-pill" id="skeletonPill" data-tone="busy" role="status" aria-live="polite">载入中</span>
+          </div>
+          <div class="specimen-heading">
+            <h3 id="skeletonTitle">骨架屏扫光</h3>
+            <p class="specimen-desc">先用同构灰色轮廓占住位置，再让一道浅光从左向右扫过；内容抵达后，骨架从上到下退场。</p>
+          </div>
+
+          <div class="stage stage--skeleton" aria-label="骨架屏加载演示">
+            <div class="skeleton-app">
+              <div class="app-bar" aria-hidden="true">
+                <span class="app-mark">M</span>
+                <span class="app-name">MARGIN / WEEKEND</span>
+                <span class="app-bar-time">07:24</span>
+              </div>
+
+              <article class="sk-article" id="skeletonArticle" data-state="loading" aria-busy="true">
+                <div class="cover-block reveal-block" style="--i: 0">
+                  <div class="cover-art real-content" aria-hidden="true">
+                    <span class="cover-meta">A FIELD GUIDE TO DOING LESS</span>
+                    <span class="cover-word">SLOW<br /><em>WEEKEND</em></span>
+                    <span class="cover-footer">VOL. 04 · 把周末调成静音</span>
+                  </div>
+                  <div class="bone-layer cover-bone-layer" aria-hidden="true">
+                    <span class="bone bone-cover"></span>
+                  </div>
+                </div>
+
+                <div class="article-body">
+                  <div class="reveal-block" style="--i: 1">
+                    <div class="sk-kicker real-content">
+                      <span>WEEKEND NOTE</span>
+                      <span>04 / 07</span>
+                    </div>
+                    <div class="bone-layer" aria-hidden="true">
+                      <span class="bone w-92"></span>
+                    </div>
+                  </div>
+
+                  <div class="reveal-block" style="--i: 2">
+                    <div class="real-content">
+                      <h4 class="sk-title">把周末调成静音</h4>
+                      <p class="sk-desc">不赶路，不打卡。留一点空白，给风、给光，也给自己。</p>
+                    </div>
+                    <div class="bone-layer bone-stack" aria-hidden="true">
+                      <span class="bone bone-line bone-title w-88"></span>
+                      <span class="bone bone-line w-64"></span>
+                    </div>
+                  </div>
+
+                  <div class="reveal-block" style="--i: 3">
+                    <div class="sk-meta real-content">
+                      <span class="sk-avatar">林</span>
+                      <span>林间来信</span>
+                      <span class="sk-meta-sep">·</span>
+                      <span>6 分钟阅读</span>
+                      <span class="sk-arrow" aria-hidden="true">↗</span>
+                    </div>
+                    <div class="bone-layer" aria-hidden="true">
+                      <span class="bone-meta">
+                        <span class="bone bone-circle"></span>
+                        <span class="bone bone-meta-line"></span>
+                        <span class="bone bone-meta-line short"></span>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <div class="state-overlay" id="skeletonFailure" hidden>
+              <span class="state-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                  <path d="M7 8a4 4 0 0 1 7.8-1.2A4.5 4.5 0 0 1 20 11c0 2.4-1.8 4-4.4 4H8a3.7 3.7 0 0 1-1-7.3Z" />
+                  <path d="m8.5 15.5 7-6" />
+                </svg>
+              </span>
+              <strong>内容在半路走丢了</strong>
+              <p>网络好像打了个盹。稍等片刻，再让它走一遍。</p>
+              <button class="button" id="skeletonRetry" type="button">重新加载</button>
+            </div>
+            <p class="sr-only" id="skeletonLive" aria-live="polite">正在加载内容。</p>
+          </div>
+
+          <div class="specimen-foot">
+            <div class="timing-note">延迟 <b id="skeletonDelayNote">1.6s</b> · 最低 400ms</div>
+            <div class="specimen-actions">
+              <button class="mini-action" id="skeletonFail" type="button">失败演示</button>
+              <button class="mini-action mini-action--solid" id="skeletonReplay" type="button">重播 ↻</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- ===================================================
+             02. Image focus
+             =================================================== -->
+        <article class="specimen" style="--enter-delay: 0.3s" aria-labelledby="photoTitle">
+          <div class="specimen-meta">
+            <span class="specimen-number" aria-hidden="true">02</span>
+            <span class="specimen-kind">Image / 对焦式</span>
+            <span class="state-pill" id="photoPill" data-tone="busy" role="status" aria-live="polite">对焦中</span>
+          </div>
+          <div class="specimen-heading">
+            <h3 id="photoTitle">图片模糊到清晰</h3>
+            <p class="specimen-desc">容器先拿主色和低清缩略图撑住比例；加载完成后 blur 从 12px 收束到 0，像镜头慢慢对焦。</p>
+          </div>
+
+          <div class="stage stage--photo" aria-label="图片对焦加载演示">
+            <div class="photo-topline">
+              <span>FIELD NOTES / 03</span>
+              <span class="focus-readout" id="focusReadout">FOCUS <b id="focusPx">12</b>PX</span>
+            </div>
+
+            <figure class="photo-card">
+              <div class="photo-frame" id="photoFrame" aria-busy="true">
+                <div class="photo-placeholder" id="photoPlaceholder" aria-hidden="true"></div>
+                <img class="photo-img" id="photoImg" width="1600" height="1000" alt="晨雾漫过山湖，松树的剪影浮在浅金色的水面之上" decoding="async" />
+                <div class="photo-vignette" aria-hidden="true"></div>
+                <span class="photo-badge">山雾正在退场</span>
+                <div class="photo-failure" id="photoFailure" hidden>
+                  <span class="state-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                      <path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h2l1.2 1.7h7.8A2.5 2.5 0 0 1 20 9.2v7.3a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5v-9Z" />
+                      <path d="M4.5 5.5 19.5 19" />
+                    </svg>
+                  </span>
+                  <strong>照片没能对上焦</strong>
+                  <p>信号有点弱，图片还留在半路。</p>
+                  <button class="button" id="photoRetry" type="button">重新加载</button>
+                </div>
+              </div>
+
+              <figcaption class="photo-caption">
+                <div>
+                  <span class="photo-kicker">06:42 AM · 千岛湖 · f/2.8</span>
+                  <h4>雾散之前，山先醒</h4>
+                </div>
+                <span class="photo-arrow" aria-hidden="true">↗</span>
+              </figcaption>
+            </figure>
+
+            <div class="photo-footline">
+              <span>主色占位 → LQIP 20px → 清晰</span>
+              <span class="focus-steps" aria-hidden="true"><i class="lit"></i><i class="lit"></i><i></i><i></i></span>
+            </div>
+            <p class="sr-only" id="photoLive" aria-live="polite">图片正在加载。</p>
+          </div>
+
+          <div class="specimen-foot">
+            <div class="timing-note">加载 <b id="photoDelayNote">0.9s</b> · 对焦 <b id="photoFocusNote">800ms</b></div>
+            <div class="specimen-actions">
+              <button class="mini-action" id="photoFail" type="button">失败演示</button>
+              <button class="mini-action mini-action--solid" id="photoReplay" type="button">重播 ↻</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- ===================================================
+             03. Infinite preload
+             =================================================== -->
+        <article class="specimen" style="--enter-delay: 0.38s" aria-labelledby="feedTitle">
+          <div class="specimen-meta">
+            <span class="specimen-number" aria-hidden="true">03</span>
+            <span class="specimen-kind">Feed / 传送带式</span>
+            <span class="state-pill" id="feedPill" data-tone="idle" role="status" aria-live="polite">可滚动</span>
+          </div>
+          <div class="specimen-heading">
+            <h3 id="feedTitle">滑到底加载更多</h3>
+            <p class="specimen-desc">距底部还有两个视口就开始预载；三个小点轻轻呼吸，新条目一条条接上，不打断当前阅读。</p>
+          </div>
+
+          <div class="stage stage--feed" aria-label="滚动加载更多演示">
+            <div class="feed-shell" id="feedShell">
+              <div class="feed-head">
+                <div>
+                  <span class="feed-kicker">NEARBY / SLOWLY UPDATED</span>
+                  <h4>附近，慢慢逛</h4>
+                </div>
+                <span class="feed-count"><strong id="feedCount">20</strong><small>PLACES</small></span>
+              </div>
+              <div class="feed-progress" aria-hidden="true"><span id="feedProgressBar"></span></div>
+
+              <div class="feed-viewport" id="feedViewport" tabindex="0" aria-label="可滚动的附近地点列表">
+                <div id="feedList" role="list"></div>
+                <div class="feed-loader" id="feedLoader" hidden>
+                  <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span>顺着传送带，接上更多</span>
+                </div>
+                <div class="feed-end" id="feedEnd" hidden>
+                  <span>END OF THE LINE</span>
+                  没有更多了，去别处走走。
+                </div>
+                <div class="feed-error" id="feedError" hidden>
+                  <strong>这一批没接上</strong>
+                  <p>网络慢了一拍。列表还在这里，可以再试一次。</p>
+                  <button class="mini-action" id="feedRetry" type="button">重新预载</button>
+                </div>
+              </div>
+
+              <div class="feed-bottom">
+                <span id="feedHint">向下滑动 · 距底部 2 屏自动预载</span>
+                <span>DEBOUNCE <b id="feedDebounceNote">300</b>MS</span>
+              </div>
+
+              <div class="feed-float" id="feedFloat" hidden>
+                <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span>提前预载中</span>
+              </div>
+            </div>
+            <p class="sr-only" id="feedLive" aria-live="polite">列表已加载 20 条。</p>
+          </div>
+
+          <div class="specimen-foot">
+            <div class="timing-note">防抖 <b id="feedDebounceFoot">300ms</b> · 触发线 2 屏 · 防重复</div>
+            <div class="specimen-actions">
+              <button class="mini-action" id="feedFail" type="button">失败演示</button>
+              <button class="mini-action mini-action--solid" id="feedReplay" type="button">重置 ↻</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- ===================================================
+             04. AI stream
+             =================================================== -->
+        <article class="specimen" style="--enter-delay: 0.46s" aria-labelledby="aiTitle">
+          <div class="specimen-meta">
+            <span class="specimen-number" aria-hidden="true">04</span>
+            <span class="specimen-kind">AI Chat / 打字流</span>
+            <span class="state-pill" id="aiPill" data-tone="idle" role="status" aria-live="polite">待发送</span>
+          </div>
+          <div class="specimen-heading">
+            <h3 id="aiTitle">AI 流式回复</h3>
+            <p class="specimen-desc">发送后立刻出现气泡和三点呼吸；回复逐字抵达、光标跟随，内容长高时自动滚到底部，也允许暂停和继续。</p>
+          </div>
+
+          <div class="stage stage--ai" aria-label="AI 流式回复演示">
+            <div class="ai-shell">
+              <div class="ai-head">
+                <span class="ai-avatar" aria-hidden="true">迟</span>
+                <div class="ai-identity">
+                  <strong>小迟</strong>
+                  <span class="ai-presence" id="aiPresence">在线，等你开口</span>
+                </div>
+                <button class="ai-ctrl" id="aiCtrl" type="button" hidden>停止</button>
+              </div>
+
+              <div class="ai-thread" id="aiThread" aria-label="与小迟的对话">
+                <span class="ai-date">今天 · 20:14</span>
+                <div class="ai-row">
+                  <span class="ai-avatar small" aria-hidden="true">迟</span>
+                  <div class="ai-bubble">
+                    <p>晚上好，我是小迟。</p>
+                    <p>今天不赶时间，想聊点什么？</p>
+                    <button class="ai-suggestion" type="button" data-ai-suggestion>帮我把今天调慢一点</button>
+                  </div>
+                </div>
+              </div>
+
+              <form class="ai-composer" id="aiForm">
+                <label class="sr-only" for="aiInput">给小迟发消息</label>
+                <input class="ai-input" id="aiInput" type="text" autocomplete="off" placeholder="说点什么，慢一点也可以…" />
+                <button class="ai-send" id="aiSend" type="submit" aria-label="发送消息">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 19V5" />
+                    <path d="m5.5 11.5 6.5-6.5 6.5 6.5" />
+                  </svg>
+                </button>
+              </form>
+              <div class="ai-foot">
+                <span>ENTER 发送</span>
+                <span id="aiFootNote">光标会跟着最后一个字</span>
+              </div>
+            </div>
+            <p class="sr-only" id="aiLive" aria-live="polite">等待发送消息。</p>
+          </div>
+
+          <div class="specimen-foot">
+            <div class="timing-note">字速 <b id="aiTypeNote">28ms / 字</b> · 自动跟随 · 可暂停</div>
+            <div class="specimen-actions">
+              <button class="mini-action" id="aiDemo" type="button">示例对话</button>
+              <button class="mini-action mini-action--solid" id="aiReplay" type="button">重置 ↻</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="principles" aria-label="动效原则">
+      <div class="principle">
+        <span class="principle-index">01</span>
+        <div>
+          <strong>等待要有形状。</strong>
+          <p>占位和真实内容同构，用户不会在数据抵达时重新学习页面。</p>
+        </div>
+      </div>
+      <div class="principle">
+        <span class="principle-index">02</span>
+        <div>
+          <strong>到达要有余韵。</strong>
+          <p>淡入、上移、错峰，都给眼睛一个“接住”的过程，而不是硬切。</p>
+        </div>
+      </div>
+      <div class="principle">
+        <span class="principle-index">03</span>
+        <div>
+          <strong>失败也要有出口。</strong>
+          <p>不无限转圈，不用一句“网络错误”结束关系；给一个可以点的重试。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="prompts" id="prompts" aria-labelledby="promptsTitle">
+      <div class="prompt-intro">
+        <p class="mono">COPY / READY TO SHIP</p>
+        <h2 id="promptsTitle">带走这四种节奏。</h2>
+        <p>四条精简提示词，可以直接粘进 AI 编程工具。若要指定技术栈，在最前面补一句“用 React + Tailwind / Vue 3 / 纯 HTML+CSS+JS 实现”即可。</p>
+        <div class="prompt-intro-actions">
+          <button class="button button--lime" id="copyAllPrompts" type="button">复制全部 4 条</button>
+          <span>纯文本 · 无依赖</span>
+        </div>
+      </div>
+
+      <div class="prompt-list">
+        <article class="prompt-row">
+          <span class="prompt-index" aria-hidden="true">01</span>
+          <div class="prompt-body">
+            <h3>骨架屏扫光</h3>
+            <p class="prompt-text" id="prompt-1">骨架屏扫光：做骨架屏，先显示内容轮廓加水平扫光；数据到后逐块淡出骨架、淡入内容，像退潮。</p>
+          </div>
+          <button class="copy-btn" type="button" data-copy-target="prompt-1" aria-label="复制第 1 条提示词">复制</button>
+        </article>
+
+        <article class="prompt-row">
+          <span class="prompt-index" aria-hidden="true">02</span>
+          <div class="prompt-body">
+            <h3>图片模糊到清晰</h3>
+            <p class="prompt-text" id="prompt-2">图片模糊到清晰：图片先同色模糊占位，加载后 blur 渐变为 0、淡入，像对焦，禁止突然弹出。</p>
+          </div>
+          <button class="copy-btn" type="button" data-copy-target="prompt-2" aria-label="复制第 2 条提示词">复制</button>
+        </article>
+
+        <article class="prompt-row">
+          <span class="prompt-index" aria-hidden="true">03</span>
+          <div class="prompt-body">
+            <h3>滑到底加载更多</h3>
+            <p class="prompt-text" id="prompt-3">滑到底加载更多：滚动到底部前预加载，显示跳动小点，新项逐个接上，像传送带，防重复请求。</p>
+          </div>
+          <button class="copy-btn" type="button" data-copy-target="prompt-3" aria-label="复制第 3 条提示词">复制</button>
+        </article>
+
+        <article class="prompt-row">
+          <span class="prompt-index" aria-hidden="true">04</span>
+          <div class="prompt-body">
+            <h3>AI 流式回复</h3>
+            <p class="prompt-text" id="prompt-4">AI 流式回复：发送后立即出气泡和呼吸小点，内容逐字打字流，自动滚到底，像真人打字。</p>
+          </div>
+          <button class="copy-btn" type="button" data-copy-target="prompt-4" aria-label="复制第 4 条提示词">复制</button>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>WAITING, WITH INTENT. / 等待也有意图。</span>
+    <span>PLAIN HTML · CSS · JS · NO EXTERNAL ASSETS</span>
+    <a href="#top">回到顶部 ↑</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* ===========================================================
+       Loading Motion Lab — vanilla JS
+       模块划分：
+       1. 公共工具 / 配置
+       2. 时间控制台
+       3. 骨架屏：同构骨架 + 扫光 + 逐块退场 + 失败重试
+       4. 图片：LQIP 占位 + blur 对焦 + 比例锁定 + 失败重试
+       5. 列表：2 屏提前预载 + 300ms 防抖 + 防重复 + 分批追加
+       6. AI：即时气泡 + 呼吸点 + 打字流 + 自动跟随 + 暂停/继续
+       7. 提示词复制 / 全局重播 / 初始化
+       =========================================================== */
+    (() => {
+      "use strict";
+
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+      const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+      const pad = (value) => String(value).padStart(2, "0");
+      const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+      /* ---------------------------------------------------------
+         1. 可变配置
+         所有真正影响节奏的值集中在这里，方便二次开发。
+         --------------------------------------------------------- */
+      const CONFIG = {
+        skeleton: {
+          minVisibleMs: 400, // 产品底线：骨架不能一闪而过
+          dataDelayMs: 1600,
+          blockStaggerMs: 70,
+          revealSafetyMs: 760
+        },
+        image: {
+          loadDelayMs: 900,
+          focusMs: 800
+        },
+        feed: {
+          debounceMs: 300,
+          networkMs: 900,
+          triggerViewports: 2,
+          batchSize: 3,
+          maxPages: 3,
+          seedCount: 20
+        },
+        ai: {
+          charMs: 28,
+          thinkMs: 560
+        }
+      };
+
+      function formatSeconds(ms) {
+        return `${(ms / 1000).toFixed(1)}s`;
+      }
+
+      function formatMs(ms) {
+        return `${Math.round(ms)}ms`;
+      }
+
+      let toastTimer = 0;
+      function showToast(message) {
+        const toast = $("#toast");
+        if (!toast) return;
+        window.clearTimeout(toastTimer);
+        toast.textContent = message;
+        toast.classList.add("is-visible");
+        toastTimer = window.setTimeout(() => {
+          toast.classList.remove("is-visible");
+        }, 2100);
+      }
+
+      function setPill(element, label, tone) {
+        if (!element) return;
+        element.textContent = label;
+        element.dataset.tone = tone;
+      }
+
+      /* ---------------------------------------------------------
+         2. 时间控制台
+         --------------------------------------------------------- */
+      const rangeBindings = [
+        {
+          input: $("#cfgSkeletonDelay"),
+          output: $("#cfgSkeletonDelayOut"),
+          apply: (value) => { CONFIG.skeleton.dataDelayMs = value; },
+          format: formatSeconds,
+          aria: (value) => `${formatSeconds(value)}，最低 400 毫秒`
+        },
+        {
+          input: $("#cfgPhotoDelay"),
+          output: $("#cfgPhotoDelayOut"),
+          apply: (value) => { CONFIG.image.loadDelayMs = value; },
+          format: formatSeconds,
+          aria: (value) => `${formatSeconds(value)}`
+        },
+        {
+          input: $("#cfgFocus"),
+          output: $("#cfgFocusOut"),
+          apply: (value) => {
+            CONFIG.image.focusMs = value;
+            document.documentElement.style.setProperty("--focus-ms", `${value}ms`);
+          },
+          format: formatMs,
+          aria: (value) => `${value} 毫秒`
+        },
+        {
+          input: $("#cfgDebounce"),
+          output: $("#cfgDebounceOut"),
+          apply: (value) => { CONFIG.feed.debounceMs = value; },
+          format: formatMs,
+          aria: (value) => `${value} 毫秒，最低 300 毫秒`
+        },
+        {
+          input: $("#cfgType"),
+          output: $("#cfgTypeOut"),
+          apply: (value) => { CONFIG.ai.charMs = value; },
+          format: (value) => `${value}ms / 字`,
+          aria: (value) => `每个字 ${value} 毫秒`
+        }
+      ];
+
+      function paintRange(input) {
+        if (!input) return;
+        const min = Number(input.min);
+        const max = Number(input.max);
+        const value = Number(input.value);
+        const percent = ((value - min) / (max - min)) * 100;
+        input.style.setProperty("--fill", `${percent}%`);
+      }
+
+      function syncControlNotes() {
+        $("#photoDelayNote").textContent = formatSeconds(CONFIG.image.loadDelayMs);
+        $("#photoFocusNote").textContent = formatMs(CONFIG.image.focusMs);
+        $("#feedDebounceNote").textContent = String(CONFIG.feed.debounceMs);
+        $("#feedDebounceFoot").textContent = formatMs(CONFIG.feed.debounceMs);
+        $("#skeletonDelayNote").textContent = formatSeconds(Math.max(CONFIG.skeleton.minVisibleMs, CONFIG.skeleton.dataDelayMs));
+        $("#aiTypeNote").textContent = `${CONFIG.ai.charMs}ms / 字`;
+      }
+
+      rangeBindings.forEach(({ input, output, apply, format, aria }) => {
+        if (!input) return;
+        const init = () => {
+          const value = Number(input.value);
+          apply(value);
+          output.textContent = format(value);
+          input.setAttribute("aria-valuetext", aria(value));
+          paintRange(input);
+        };
+
+        input.addEventListener("input", () => {
+          const value = Number(input.value);
+          apply(value);
+          output.textContent = format(value);
+          input.setAttribute("aria-valuetext", aria(value));
+          paintRange(input);
+          syncControlNotes();
+          if (input.id === "cfgFocus") {
+            $("#photoFocusNote").textContent = formatMs(value);
+          }
+        });
+
+        init();
+      });
+      document.documentElement.style.setProperty("--focus-ms", `${CONFIG.image.focusMs}ms`);
+      syncControlNotes();
+
+      /* ---------------------------------------------------------
+         3. 骨架屏
+         关键点：
+         - 骨架和真实内容共用容器与行高，切换时不产生布局跳动。
+         - data-delay 取 max(400ms, 用户配置)，先保证“看清骨架”。
+         - 骨架按 --i 从 0 到下逐块退场；内容按同样的顺序淡入。
+         --------------------------------------------------------- */
+      // 首屏自动演示的启动标记：卡片进入视口时才启动一次，
+      // 避免用户在首屏阅读标题时，下面的动效已经悄悄演完。
+      const demoStarted = { skeleton: false, photo: false };
+
+      const skeleton = {
+        article: $("#skeletonArticle"),
+        overlay: $("#skeletonFailure"),
+        pill: $("#skeletonPill"),
+        live: $("#skeletonLive"),
+        footerNote: $("#skeletonDelayNote"),
+        timer: 0,
+        finishTimer: 0,
+        generation: 0
+      };
+
+      function playSkeleton({ fail = false } = {}) {
+        if (!skeleton.article) return;
+        demoStarted.skeleton = true;
+        const generation = ++skeleton.generation;
+        window.clearTimeout(skeleton.timer);
+        window.clearTimeout(skeleton.finishTimer);
+        skeleton.overlay.hidden = true;
+        skeleton.article.dataset.state = "loading";
+        skeleton.article.setAttribute("aria-busy", "true");
+        skeleton.live.textContent = "正在加载内容摘要。";
+        setPill(skeleton.pill, "载入中", "busy");
+
+        const wait = Math.max(CONFIG.skeleton.minVisibleMs, CONFIG.skeleton.dataDelayMs);
+        skeleton.footerNote.textContent = formatSeconds(wait);
+
+        skeleton.timer = window.setTimeout(() => {
+          if (generation !== skeleton.generation) return;
+
+          if (fail) {
+            skeleton.article.dataset.state = "error";
+            skeleton.article.setAttribute("aria-busy", "false");
+            skeleton.overlay.hidden = false;
+            setPill(skeleton.pill, "加载失败", "error");
+            skeleton.live.textContent = "内容加载失败。可以重新加载。";
+            return;
+          }
+
+          skeleton.article.dataset.state = "revealing";
+          skeleton.live.textContent = "内容已抵达，正在从顶部向下显示。";
+          setPill(skeleton.pill, "内容抵达", "ready");
+
+          // 让最后一块也有完整的过渡时间，再把状态落到 ready
+          const revealTime = CONFIG.skeleton.revealSafetyMs + 3 * CONFIG.skeleton.blockStaggerMs;
+          skeleton.finishTimer = window.setTimeout(() => {
+            if (generation !== skeleton.generation) return;
+            skeleton.article.dataset.state = "ready";
+            skeleton.article.setAttribute("aria-busy", "false");
+            setPill(skeleton.pill, "已就绪", "ready");
+            skeleton.live.textContent = "内容加载完成。";
+          }, revealTime);
+        }, wait);
+      }
+
+      $("#skeletonReplay")?.addEventListener("click", () => playSkeleton({ fail: false }));
+      $("#skeletonFail")?.addEventListener("click", () => playSkeleton({ fail: true }));
+      $("#skeletonRetry")?.addEventListener("click", () => {
+        skeleton.overlay.hidden = true;
+        playSkeleton({ fail: false });
+      });
+
+      /* ---------------------------------------------------------
+         4. 图片：用内联 SVG 作为“照片”
+         不依赖外部资源，同时保留真实 <img> 的加载链路。
+         LQIP 是一枚 48×30 的静态轻量 SVG，预先写死在这里，
+         避免在运行时用 canvas 解码大图；无论缩略图是否可用，
+         容器都有主色渐变兜底，不会出现白屏或布局跳动。
+         --------------------------------------------------------- */
+      const PHOTO_SVG = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#6f8980"/>
+              <stop offset=".34" stop-color="#aebfb3"/>
+              <stop offset=".61" stop-color="#e6d4b8"/>
+              <stop offset=".76" stop-color="#efd8b7"/>
+              <stop offset="1" stop-color="#cfb996"/>
+            </linearGradient>
+            <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#c8c5ad"/>
+              <stop offset=".35" stop-color="#9aa697"/>
+              <stop offset=".7" stop-color="#586e61"/>
+              <stop offset="1" stop-color="#2e453d"/>
+            </linearGradient>
+            <linearGradient id="ridgeFat" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#73877b"/>
+              <stop offset="1" stop-color="#4e655b"/>
+            </linearGradient>
+            <linearGradient id="ridgeNear" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#3d564c"/>
+              <stop offset="1" stop-color="#243b33"/>
+            </linearGradient>
+            <radialGradient id="sunGlow" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="#ffe7bf" stop-opacity=".9"/>
+              <stop offset=".45" stop-color="#f7d9b0" stop-opacity=".42"/>
+              <stop offset="1" stop-color="#f7d9b0" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="mist" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#f8ead7" stop-opacity="0"/>
+              <stop offset=".4" stop-color="#f8ead7" stop-opacity=".48"/>
+              <stop offset=".7" stop-color="#f8ead7" stop-opacity=".16"/>
+              <stop offset="1" stop-color="#f8ead7" stop-opacity="0"/>
+            </linearGradient>
+            <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="16"/>
+            </filter>
+            <filter id="softer" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="40"/>
+            </filter>
+            <filter id="grain">
+              <feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" stitchTiles="stitch" seed="12"/>
+              <feColorMatrix type="saturate" values="0"/>
+              <feComponentTransfer>
+                <feFuncA type="linear" slope=".16"/>
+              </feComponentTransfer>
+            </filter>
+          </defs>
+          <rect width="1600" height="1000" fill="url(#sky)"/>
+          <circle cx="1110" cy="445" r="310" fill="url(#sunGlow)" filter="url(#softer)"/>
+          <circle cx="1110" cy="445" r="94" fill="#f9e4c4" opacity=".76" filter="url(#soft)"/>
+          <path d="M0 560 0 492 155 520 292 462 424 519 572 471 725 534 891 446 1036 523 1207 470 1361 530 1490 486 1600 516 1600 620 0 620Z" fill="#91a39a" opacity=".58" filter="url(#soft)"/>
+          <path d="M0 612 0 559 170 572 302 524 447 573 607 515 754 552 917 500 1081 568 1242 522 1398 575 1530 543 1600 559 1600 630 0 630Z" fill="url(#ridgeFat)" opacity=".88"/>
+          <path d="M0 648 0 604 155 610 297 576 478 613 661 578 801 600 954 559 1118 604 1276 570 1420 608 1600 586 1600 690 0 690Z" fill="url(#ridgeNear)" opacity=".72"/>
+          <rect x="0" y="612" width="1600" height="18" fill="url(#mist)" filter="url(#soft)"/>
+          <rect x="0" y="628" width="1600" height="372" fill="url(#water)"/>
+          <path d="M0 645 C280 635 500 652 760 642 C1020 632 1320 655 1600 638 L1600 670 C1300 686 1040 660 780 674 C510 688 260 668 0 681Z" fill="#d9d2bb" opacity=".18" filter="url(#soft)"/>
+          <path d="M1090 678 1098 854 1118 854 1107 678Z" fill="#d4b58f" opacity=".22" filter="url(#soft)"/>
+          <g fill="none" stroke="#f8ead5" stroke-linecap="round" opacity=".22">
+            <path d="M120 760 C400 744 620 770 890 752" stroke-width="3"/>
+            <path d="M260 805 C530 790 790 812 1120 790" stroke-width="2"/>
+            <path d="M720 852 C980 838 1210 859 1450 842" stroke-width="2.5"/>
+            <path d="M40 880 C260 868 450 892 680 879" stroke-width="2"/>
+          </g>
+          <g fill="#1f352d" opacity=".92">
+            <path d="M0 1000 0 708 58 722 97 678 138 713 170 695 207 746 247 737 286 786 326 774 365 835 396 835 428 1000Z"/>
+            <path d="M84 723c16-45 26-74 43-104 4 28 2 69-6 107Z" opacity=".8"/>
+            <path d="M135 707c18-38 28-64 43-87 3 25 0 56-8 92Z" opacity=".7"/>
+            <path d="M300 795c20-55 37-94 56-124 6 31 3 72-8 128Z" opacity=".75"/>
+          </g>
+          <g fill="#243c33">
+            <path d="M1278 1000 1278 724 1326 742 1360 700 1394 738 1433 713 1464 761 1514 748 1550 802 1600 782 1600 1000Z" opacity=".82"/>
+            <path d="M1368 681c8-54 20-93 39-132 7 37 4 84-5 128Z" opacity=".8"/>
+            <path d="M1464 704c12-42 23-71 36-91 4 25 2 57-4 91Z" opacity=".7"/>
+          </g>
+          <g filter="url(#soft)" opacity=".24">
+            <ellipse cx="950" cy="660" rx="340" ry="19" fill="#f7ead8"/>
+            <ellipse cx="370" cy="702" rx="380" ry="25" fill="#f7ead8"/>
+            <ellipse cx="1270" cy="690" rx="250" ry="18" fill="#f7ead8"/>
+          </g>
+          <g transform="translate(845 868)">
+            <path d="M0 24 82 24 66 36 19 36 6 28Z" fill="#172a24" opacity=".9"/>
+            <path d="m46 24 9-20 3 20" fill="none" stroke="#172a24" stroke-width="2" opacity=".8"/>
+            <path d="M-26 39 C0 35 72 35 106 40" fill="none" stroke="#1d332b" stroke-width="2" opacity=".28"/>
+          </g>
+          <g fill="none" stroke="#30463d" stroke-width="2" stroke-linecap="round" opacity=".45">
+            <path d="M660 392c9-7 16-7 25 0 8-7 16-7 24 0"/>
+            <path d="M710 362c6-5 12-5 18 0 6-5 12-5 18 0"/>
+            <path d="M748 412c5-4 10-4 15 0 5-4 10-4 15 0"/>
+          </g>
+          <rect width="1600" height="1000" filter="url(#grain)" opacity=".35"/>
+        </svg>`;
+
+      const PHOTO_URL = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(PHOTO_SVG)}`;
+
+      // 低质量占位（LQIP）：只保留构图和主色块，体积不到 1KB。
+      // 它是静态资源，不需要在首帧解码高清图，因此不会抢占主线程。
+      const PHOTO_LQIP_SVG = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="30" viewBox="0 0 48 30" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="lq-sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#69837a"/>
+              <stop offset=".55" stop-color="#c8c2aa"/>
+              <stop offset="1" stop-color="#a5ab98"/>
+            </linearGradient>
+            <linearGradient id="lq-hill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#6e8278"/>
+              <stop offset="1" stop-color="#3b5048"/>
+            </linearGradient>
+          </defs>
+          <rect width="48" height="30" fill="url(#lq-sky)"/>
+          <circle cx="33" cy="12.5" r="3.4" fill="#f5ddb6" opacity=".9"/>
+          <path d="M0 18.2 5.5 15 9 16.6 13.5 13.8 18 15.9 23 14 27.5 16.2 32 13.6 37 16 42 14.2 48 16.3V21H0Z" fill="url(#lq-hill)"/>
+          <rect y="19.5" width="48" height="10.5" fill="#556b5f"/>
+          <path d="M0 21H48M0 23.6H48M0 26.2H48" stroke="#c2bda6" stroke-width=".5" opacity=".2"/>
+          <path d="M0 30V20.2l3.6-1 2 4.8 2.1-2.6L9.4 30Z" fill="#1f342c"/>
+          <path d="M48 30V20.4l-3.2-.9-2 4.2-2.1-2.5L39 30Z" fill="#20362d"/>
+        </svg>`;
+      const PHOTO_LQIP_URL = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(PHOTO_LQIP_SVG)}`;
+
+      const photo = {
+        frame: $("#photoFrame"),
+        img: $("#photoImg"),
+        placeholder: $("#photoPlaceholder"),
+        failure: $("#photoFailure"),
+        pill: $("#photoPill"),
+        readout: $("#focusReadout"),
+        px: $("#focusPx"),
+        live: $("#photoLive"),
+        timer: 0,
+        finishTimer: 0,
+        raf: 0,
+        generation: 0
+      };
+
+      if (photo.placeholder) {
+        photo.placeholder.style.backgroundImage = `url("${PHOTO_LQIP_URL}")`;
+      }
+
+      function animateFocusReadout(generation) {
+        const duration = Math.max(120, CONFIG.image.focusMs);
+        const start = performance.now();
+        photo.readout.classList.remove("is-focused");
+        photo.px.textContent = "12";
+
+        const tick = (now) => {
+          if (generation !== photo.generation) return;
+          const progress = clamp((now - start) / duration, 0, 1);
+          // ease-out 的镜像：模糊值会更快地往 0 收
+          const eased = 1 - Math.pow(1 - progress, 2);
+          photo.px.textContent = String(Math.round(12 * (1 - eased)));
+          if (progress < 1) {
+            photo.raf = requestAnimationFrame(tick);
+          } else {
+            photo.px.textContent = "0";
+            photo.readout.classList.add("is-focused");
+            finishPhoto(generation);
+          }
+        };
+        photo.raf = requestAnimationFrame(tick);
+      }
+
+      function finishPhoto(generation) {
+        if (generation !== photo.generation) return;
+        photo.frame.setAttribute("aria-busy", "false");
+        setPill(photo.pill, "已清晰", "ready");
+        photo.live.textContent = "图片加载完成，已经清晰。";
+      }
+
+      function failPhoto(generation) {
+        if (generation !== photo.generation) return;
+        photo.frame.setAttribute("aria-busy", "false");
+        photo.failure.hidden = false;
+        setPill(photo.pill, "加载失败", "error");
+        photo.live.textContent = "图片加载失败。可以重新加载。";
+      }
+
+      function playPhoto({ fail = false } = {}) {
+        if (!photo.frame) return;
+        demoStarted.photo = true;
+        const generation = ++photo.generation;
+        window.clearTimeout(photo.timer);
+        window.clearTimeout(photo.finishTimer);
+        cancelAnimationFrame(photo.raf);
+
+        photo.frame.classList.remove("is-loaded");
+        photo.frame.setAttribute("aria-busy", "true");
+        photo.img.removeAttribute("src");
+        photo.failure.hidden = true;
+        photo.readout.classList.remove("is-focused");
+        photo.px.textContent = "12";
+        setPill(photo.pill, "对焦中", "busy");
+        photo.live.textContent = "图片正在加载，当前是模糊占位图。";
+
+        let imageReady = false;
+        const preloader = new Image();
+        preloader.onload = () => { imageReady = true; };
+        preloader.onerror = () => { imageReady = false; };
+        if (!fail) preloader.src = PHOTO_URL;
+
+        photo.timer = window.setTimeout(() => {
+          if (generation !== photo.generation) return;
+
+          if (fail || !imageReady) {
+            failPhoto(generation);
+            return;
+          }
+
+          // 真正把 src 放进 <img>，然后再进入对焦过渡
+          photo.img.src = PHOTO_URL;
+          const begin = () => {
+            if (generation !== photo.generation) return;
+            requestAnimationFrame(() => {
+              if (generation !== photo.generation) return;
+              photo.frame.classList.add("is-loaded");
+              setPill(photo.pill, "显影中", "busy");
+              photo.live.textContent = "图片开始显影。";
+              animateFocusReadout(generation);
+            });
+          };
+
+          if (photo.img.decode) {
+            photo.img.decode().then(begin).catch(begin);
+          } else {
+            begin();
+          }
+        }, Math.max(300, CONFIG.image.loadDelayMs));
+      }
+
+      $("#photoReplay")?.addEventListener("click", () => playPhoto({ fail: false }));
+      $("#photoFail")?.addEventListener("click", () => playPhoto({ fail: true }));
+      $("#photoRetry")?.addEventListener("click", () => {
+        photo.failure.hidden = true;
+        playPhoto({ fail: false });
+      });
+
+      /* ---------------------------------------------------------
+         5. 列表：2 屏提前预载 + 防抖 + 防重复
+         注意：
+         - 水位的阈值是“距底部还差 2 * clientHeight”。
+         - scroll 本身只更新视觉；真正请求滚动停止 300ms 后才发起。
+         - isLoading / error / ended 三个状态一起防重复。
+         --------------------------------------------------------- */
+      const FEED_ITEMS = [
+        { title: "北山街的梧桐影子", meta: "杭州 · 1.2 km · 慢慢走", glyph: "梧", thumb: "#dce4cb" },
+        { title: "转角的独立书店", meta: "西湖区 · 0.8 km · 可坐一下午", glyph: "书", thumb: "#e9d9c6" },
+        { title: "在湖边坐一会儿", meta: "北山街 · 0.4 km · 看水", glyph: "湖", thumb: "#c9dce2" },
+        { title: "肉桂卷和手冲", meta: "青芝坞 · 1.7 km · 11:00 开门", glyph: "卷", thumb: "#e8d4b8" },
+        { title: "不赶路的老巷子", meta: "拱墅区 · 2.1 km · 适合拐弯", glyph: "巷", thumb: "#d9d1c5" },
+        { title: "周末旧物市集", meta: "大兜路 · 2.4 km · 周六限时", glyph: "旧", thumb: "#d7ddc7" },
+        { title: "沿着运河骑车", meta: "运河边 · 3.0 km · 风很轻", glyph: "骑", thumb: "#c9d6c0" },
+        { title: "雨后的植物园", meta: "西湖区 · 4.2 km · 带伞", glyph: "植", thumb: "#cbdab7" },
+        { title: "一间有回声的房子", meta: "转塘 · 5.6 km · 展览中", glyph: "房", thumb: "#e2d2be" },
+        { title: "早班船与豆浆", meta: "钱塘江 · 6.1 km · 06:30", glyph: "船", thumb: "#d5dee2" },
+        { title: "半山腰的茶室", meta: "龙井村 · 6.8 km · 山景", glyph: "茶", thumb: "#dce7ce" },
+        { title: "只卖三样东西的面包房", meta: "上城区 · 1.1 km · 售完即止", glyph: "面", thumb: "#e8d6bf" },
+        { title: "在山顶等一场风", meta: "宝石山 · 2.3 km · 日落前", glyph: "风", thumb: "#d7dfd0" },
+        { title: "旧厂房里的蓝", meta: "东信和创园 · 4.4 km · 艺术展", glyph: "蓝", thumb: "#c6d2da" },
+        { title: "慢速缆车", meta: "北高峰 · 5.0 km · 单程 20 分钟", glyph: "缆", thumb: "#e0d5c2" },
+        { title: "湖心亭的二十分钟", meta: "西湖 · 1.6 km · 不上岛", glyph: "亭", thumb: "#c8d8d4" },
+        { title: "阳光穿过旧窗", meta: "南山路 · 1.8 km · 下午三点", glyph: "窗", thumb: "#e5d8b9" },
+        { title: "一碗热汤的距离", meta: "文三路 · 0.9 km · 21:00 打烊", glyph: "汤", thumb: "#e3c9b9" },
+        { title: "巷口的黑胶店", meta: "中山北路 · 2.6 km · 可试听", glyph: "音", thumb: "#d3d2c8" },
+        { title: "空无一人的美术馆", meta: "南山路 · 2.9 km · 周一闭馆", glyph: "画", thumb: "#d6dce2" },
+        { title: "海边的旧灯塔", meta: "近郊 · 18 km · 黄昏最美", glyph: "塔", thumb: "#c8dbe0" },
+        { title: "周二才开的书店", meta: "五常 · 9.4 km · 店休不定", glyph: "周", thumb: "#e0d5c5" },
+        { title: "一条没有名字的小路", meta: "灵隐 · 7.2 km · 桂花味", glyph: "路", thumb: "#d7e1c7" },
+        { title: "看云的露台", meta: "青芝坞 · 4.8 km · 带杯咖啡", glyph: "云", thumb: "#d3dcdf" },
+        { title: "植物交换计划", meta: "小河直街 · 3.7 km · 周日下午", glyph: "交", thumb: "#d3e2c9" },
+        { title: "夜班巴士的窗", meta: "环城西路 · 1.0 km · 23:20 后", glyph: "夜", thumb: "#c8ced8" },
+        { title: "河堤上的长椅", meta: "钱塘江边 · 5.5 km · 看船", glyph: "椅", thumb: "#d9d5c2" },
+        { title: "早餐之后的风", meta: "馒头山 · 3.3 km · 9:00 前", glyph: "早", thumb: "#e6d9bc" },
+        { title: "手作陶器小展", meta: "转塘 · 6.4 km · 可触摸", glyph: "陶", thumb: "#decbbb" }
+      ];
+
+      const feed = {
+        viewport: $("#feedViewport"),
+        list: $("#feedList"),
+        loader: $("#feedLoader"),
+        end: $("#feedEnd"),
+        error: $("#feedError"),
+        float: $("#feedFloat"),
+        pill: $("#feedPill"),
+        count: $("#feedCount"),
+        hint: $("#feedHint"),
+        progress: $("#feedProgressBar"),
+        live: $("#feedLive"),
+        debounceTimer: 0,
+        networkTimer: 0,
+        appendTimer: 0,
+        generation: 0,
+        requestSeq: 0,
+        isLoading: false,
+        errored: false,
+        ended: false,
+        page: 0,
+        totalLoaded: 0
+      };
+
+      function createFeedItem(item, index, isNew) {
+        const article = document.createElement("article");
+        article.className = "feed-item";
+        article.setAttribute("role", "listitem");
+        if (isNew) {
+          article.classList.add("is-new");
+          article.style.setProperty("--item-delay", "0ms");
+        }
+
+        const thumb = document.createElement("span");
+        thumb.className = "feed-thumb";
+        thumb.setAttribute("aria-hidden", "true");
+        thumb.style.setProperty("--thumb", item.thumb);
+        thumb.textContent = item.glyph;
+
+        const copy = document.createElement("span");
+        copy.className = "feed-copy";
+        const title = document.createElement("strong");
+        title.textContent = item.title;
+        const meta = document.createElement("span");
+        meta.textContent = item.meta;
+        copy.append(title, meta);
+
+        const number = document.createElement("span");
+        number.className = "feed-num";
+        number.setAttribute("aria-hidden", "true");
+        number.textContent = pad(index + 1);
+
+        article.append(thumb, copy, number);
+        return article;
+      }
+
+      function feedDistanceToBottom() {
+        if (!feed.viewport) return Infinity;
+        return feed.viewport.scrollHeight - feed.viewport.scrollTop - feed.viewport.clientHeight;
+      }
+
+      function feedTriggerDistance() {
+        if (!feed.viewport) return 0;
+        return Math.max(1, feed.viewport.clientHeight) * CONFIG.feed.triggerViewports;
+      }
+
+      function nearFeedBottom() {
+        return feedDistanceToBottom() <= feedTriggerDistance();
+      }
+
+      function updateFeedProgress() {
+        if (!feed.viewport) return;
+        const maxScroll = Math.max(1, feed.viewport.scrollHeight - feed.viewport.clientHeight);
+        const progress = clamp(feed.viewport.scrollTop / maxScroll, 0, 1);
+        feed.progress.style.width = `${Math.round(progress * 100)}%`;
+
+        const distance = feedDistanceToBottom();
+        const trigger = feedTriggerDistance();
+
+        if (feed.errored) {
+          feed.hint.textContent = "预载失败 · 滚到底部可以重试";
+          return;
+        }
+        if (feed.isLoading) {
+          feed.hint.textContent = "正在预载下一批 · 小点呼吸中";
+          return;
+        }
+        if (feed.ended) {
+          feed.hint.textContent = "已经到底 · 去别处走走";
+          return;
+        }
+        if (distance <= trigger) {
+          feed.hint.textContent = "已进入 2 屏预载区 · 松手后触发";
+        } else {
+          feed.hint.textContent = `距预载触发 ${Math.ceil(distance - trigger)}px`;
+        }
+      }
+
+      function setFeedIdlePill() {
+        if (feed.errored) {
+          setPill(feed.pill, "预载失败", "error");
+        } else if (feed.ended) {
+          setPill(feed.pill, "没有更多", "ready");
+        } else if (feed.isLoading) {
+          setPill(feed.pill, "预载中", "busy");
+        } else {
+          setPill(feed.pill, feed.totalLoaded > CONFIG.feed.seedCount ? "已预载" : "可滚动", "idle");
+        }
+      }
+
+      function clearFeedTimers() {
+        window.clearTimeout(feed.debounceTimer);
+        window.clearTimeout(feed.networkTimer);
+        window.clearTimeout(feed.appendTimer);
+        feed.debounceTimer = 0;
+        feed.networkTimer = 0;
+        feed.appendTimer = 0;
+      }
+
+      function initFeed() {
+        if (!feed.list) return;
+        const generation = ++feed.generation;
+        clearFeedTimers();
+        feed.requestSeq = 0;
+        feed.isLoading = false;
+        feed.errored = false;
+        feed.ended = false;
+        feed.page = 0;
+        feed.totalLoaded = Math.min(CONFIG.feed.seedCount, FEED_ITEMS.length);
+        feed.list.innerHTML = "";
+        feed.loader.hidden = true;
+        feed.end.hidden = true;
+        feed.error.hidden = true;
+        feed.float.hidden = true;
+
+        const fragment = document.createDocumentFragment();
+        FEED_ITEMS.slice(0, feed.totalLoaded).forEach((item, index) => {
+          fragment.append(createFeedItem(item, index, false));
+        });
+        feed.list.append(fragment);
+        feed.count.textContent = String(feed.totalLoaded);
+        feed.pill.dataset.tone = "idle";
+        feed.pill.textContent = "可滚动";
+        feed.live.textContent = `列表已加载 ${feed.totalLoaded} 条。`;
+        feed.viewport.scrollTop = 0;
+        feed.viewport.setAttribute("aria-busy", "false");
+        updateFeedProgress();
+        setFeedIdlePill();
+        // 生成序号用于阻断已经过期的异步回包
+        feed.generation = generation;
+      }
+
+      function requestMoreFeed({ manual = false, fail = false } = {}) {
+        if (!feed.viewport || feed.ended) {
+          if (feed.ended) {
+            feed.hint.textContent = "已经到底 · 去别处走走";
+          }
+          return;
+        }
+        if (feed.isLoading) return;
+        if (feed.errored && !manual) return;
+
+        feed.errored = false;
+        feed.error.hidden = true;
+        feed.isLoading = true;
+        feed.viewport.setAttribute("aria-busy", "true");
+        setPill(feed.pill, "预载中", "busy");
+        feed.loader.hidden = false;
+        feed.end.hidden = true;
+        feed.float.hidden = false;
+        updateFeedProgress();
+
+        if (manual) {
+          feed.viewport.scrollTo({
+            top: feed.viewport.scrollHeight,
+            behavior: motionQuery.matches ? "auto" : "smooth"
+          });
+        }
+
+        const requestId = ++feed.requestSeq;
+        const generation = feed.generation;
+
+        // 模拟接口延迟；真实项目把它换成 fetch/list API 即可。
+        feed.networkTimer = window.setTimeout(() => {
+          if (generation !== feed.generation || requestId !== feed.requestSeq) return;
+
+          if (fail) {
+            feed.isLoading = false;
+            feed.errored = true;
+            feed.loader.hidden = true;
+            feed.float.hidden = true;
+            feed.error.hidden = false;
+            feed.viewport.setAttribute("aria-busy", "false");
+            setPill(feed.pill, "预载失败", "error");
+            feed.live.textContent = "预加载失败，可以重新预载。";
+            // 失败卡片比加载点更高，出现后补一次贴底，保证重试按钮可见。
+            feed.viewport.scrollTop = feed.viewport.scrollHeight;
+            updateFeedProgress();
+            return;
+          }
+
+          const start = CONFIG.feed.seedCount + feed.page * CONFIG.feed.batchSize;
+          const batch = FEED_ITEMS.slice(start, start + CONFIG.feed.batchSize);
+          feed.page += 1;
+
+          if (!batch.length) {
+            feed.isLoading = false;
+            feed.ended = true;
+            feed.loader.hidden = true;
+            feed.float.hidden = true;
+            feed.end.hidden = false;
+            setPill(feed.pill, "没有更多", "ready");
+            feed.live.textContent = "没有更多内容了。";
+            updateFeedProgress();
+            return;
+          }
+
+          feed.loader.hidden = true;
+          // 保持“传送带”感：每条间隔 95ms 依次接上
+          let index = 0;
+          const appendNext = () => {
+            if (generation !== feed.generation) return;
+            if (index >= batch.length) {
+              finishFeedBatch(generation);
+              return;
+            }
+            const absoluteIndex = feed.totalLoaded;
+            const node = createFeedItem(batch[index], absoluteIndex, true);
+            feed.list.append(node);
+            feed.totalLoaded += 1;
+            feed.count.textContent = String(feed.totalLoaded);
+            index += 1;
+            updateFeedProgress();
+            feed.appendTimer = window.setTimeout(appendNext, 95);
+          };
+          appendNext();
+        }, Math.max(300, CONFIG.feed.networkMs));
+      }
+
+      function finishFeedBatch(generation) {
+        if (generation !== feed.generation) return;
+        feed.isLoading = false;
+        feed.viewport.setAttribute("aria-busy", "false");
+        feed.float.hidden = true;
+
+        if (feed.page >= CONFIG.feed.maxPages) {
+          feed.ended = true;
+          feed.end.hidden = false;
+          setPill(feed.pill, "没有更多", "ready");
+          feed.live.textContent = "没有更多内容了。";
+        } else {
+          setPill(feed.pill, "已预载", "idle");
+          feed.live.textContent = `已加载 ${feed.totalLoaded} 条。继续向下滚动可提前预载。`;
+        }
+
+        updateFeedProgress();
+
+        // 若完成时用户仍停在预载区内，再安静地补一次；防止卡在底部无反馈。
+        if (!feed.ended && nearFeedBottom()) {
+          window.clearTimeout(feed.debounceTimer);
+          feed.debounceTimer = window.setTimeout(() => {
+            if (nearFeedBottom() && !feed.isLoading && !feed.ended && !feed.errored) {
+              requestMoreFeed();
+            }
+          }, Math.max(300, CONFIG.feed.debounceMs));
+        }
+      }
+
+      const handleFeedScroll = () => {
+        updateFeedProgress();
+        if (feed.isLoading || feed.ended || feed.errored) return;
+
+        // 滚动停止 300ms 后才真正请求；滚动中不叠发。
+        window.clearTimeout(feed.debounceTimer);
+        if (!nearFeedBottom()) return;
+
+        feed.debounceTimer = window.setTimeout(() => {
+          if (nearFeedBottom() && !feed.isLoading && !feed.ended && !feed.errored) {
+            requestMoreFeed();
+          }
+        }, Math.max(300, CONFIG.feed.debounceMs));
+      };
+
+      feed.viewport?.addEventListener("scroll", handleFeedScroll, { passive: true });
+      window.addEventListener("resize", () => {
+        updateFeedProgress();
+      }, { passive: true });
+
+      $("#feedRetry")?.addEventListener("click", () => {
+        feed.error.hidden = true;
+        feed.errored = false;
+        requestMoreFeed({ manual: true });
+      });
+
+      $("#feedReplay")?.addEventListener("click", () => {
+        initFeed();
+        setPill(feed.pill, "可滚动", "idle");
+      });
+
+      $("#feedFail")?.addEventListener("click", () => {
+        if (feed.isLoading) return;
+        if (feed.ended) initFeed();
+        feed.errored = false;
+        feed.error.hidden = true;
+        requestMoreFeed({ manual: true, fail: true });
+      });
+
+      /* ---------------------------------------------------------
+         6. AI 流式回复
+         状态机：idle → waiting → streaming ⇄ paused → done
+         - 完成或错误后光标消失
+         - 每个 chunk 后自动把聊天窗滚到底部
+         - 暂停会清掉 setTimeout，继续时从当前字符接着走
+         --------------------------------------------------------- */
+      const AI_REPLY = `可以。今天试着把速度调慢两档：
+
+① 先关掉不必要的提醒，让注意力有一个安静的开场。
+② 午后去附近走二十分钟，不戴耳机，只听风怎么吹过树叶。
+③ 晚上留半小时空白，不输入也不输出，让大脑自己收尾。
+
+慢不是停下来，而是重新决定：此刻，把时间交给谁。`;
+
+      const aiInitialHTML = $("#aiThread")?.innerHTML || "";
+      const ai = {
+        thread: $("#aiThread"),
+        form: $("#aiForm"),
+        input: $("#aiInput"),
+        send: $("#aiSend"),
+        ctrl: $("#aiCtrl"),
+        presence: $("#aiPresence"),
+        pill: $("#aiPill"),
+        footnote: $("#aiFootNote"),
+        live: $("#aiLive"),
+        phase: "idle",
+        session: 0,
+        timer: 0,
+        startTimer: 0,
+        raf: 0,
+        chars: [],
+        index: 0,
+        bubble: null,
+        textEl: null,
+        row: null
+      };
+
+      function clearAiTimers() {
+        window.clearTimeout(ai.timer);
+        window.clearTimeout(ai.startTimer);
+        cancelAnimationFrame(ai.raf);
+        ai.timer = 0;
+        ai.startTimer = 0;
+        ai.raf = 0;
+      }
+
+      function followAiBottom() {
+        if (!ai.thread) return;
+        cancelAnimationFrame(ai.raf);
+        ai.raf = requestAnimationFrame(() => {
+          ai.thread.scrollTop = ai.thread.scrollHeight;
+        });
+      }
+
+      function updateAiUi() {
+        if (!ai.ctrl) return;
+        const busy = ai.phase === "waiting" || ai.phase === "streaming" || ai.phase === "paused";
+        ai.send.disabled = busy;
+        ai.ctrl.hidden = !busy;
+        ai.ctrl.textContent = ai.phase === "paused" ? "继续" : "停止";
+
+        if (ai.phase === "waiting") {
+          ai.presence.textContent = "正在组织语言";
+          setPill(ai.pill, "等待回复", "busy");
+        } else if (ai.phase === "streaming") {
+          ai.presence.textContent = "正在输入";
+          setPill(ai.pill, "正在生成", "busy");
+          ai.footnote.textContent = "光标会跟着最后一个字";
+        } else if (ai.phase === "paused") {
+          ai.presence.textContent = "已暂停，等你继续";
+          setPill(ai.pill, "已暂停", "idle");
+          ai.footnote.textContent = "暂停在字与字之间";
+        } else if (ai.phase === "done") {
+          ai.presence.textContent = "在线，下一句也可以";
+          setPill(ai.pill, "回复完成", "ready");
+          ai.footnote.textContent = "已生成 · 光标已隐藏";
+        } else {
+          ai.presence.textContent = "在线，等你开口";
+          setPill(ai.pill, "待发送", "idle");
+          ai.footnote.textContent = "光标会跟着最后一个字";
+        }
+      }
+
+      function appendUserBubble(text) {
+        const row = document.createElement("div");
+        row.className = "ai-row is-user";
+        const bubble = document.createElement("div");
+        bubble.className = "ai-bubble";
+        bubble.textContent = text;
+        row.append(bubble);
+        ai.thread.append(row);
+      }
+
+      function appendAssistantThinking() {
+        const row = document.createElement("div");
+        row.className = "ai-row";
+        row.dataset.aiReply = "true";
+
+        const avatar = document.createElement("span");
+        avatar.className = "ai-avatar small";
+        avatar.setAttribute("aria-hidden", "true");
+        avatar.textContent = "迟";
+
+        const bubble = document.createElement("div");
+        bubble.className = "ai-bubble";
+        bubble.setAttribute("aria-busy", "true");
+        bubble.innerHTML = `<span class="ai-thinking"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span>正在想</span></span>`;
+
+        row.append(avatar, bubble);
+        ai.thread.append(row);
+
+        ai.row = row;
+        ai.bubble = bubble;
+        ai.textEl = null;
+      }
+
+      function hydrateAssistantBubble() {
+        if (!ai.bubble) return;
+        ai.bubble.innerHTML = "";
+        ai.bubble.setAttribute("aria-busy", "true");
+        const text = document.createElement("span");
+        text.className = "ai-text";
+        const cursor = document.createElement("span");
+        cursor.className = "ai-cursor";
+        cursor.setAttribute("aria-hidden", "true");
+        ai.bubble.append(text, cursor);
+        ai.textEl = text;
+      }
+
+      function finishAiStream(session) {
+        if (session !== ai.session) return;
+        ai.phase = "done";
+        if (ai.bubble) {
+          ai.bubble.classList.remove("is-paused");
+          ai.bubble.classList.add("is-done");
+          ai.bubble.setAttribute("aria-busy", "false");
+        }
+        updateAiUi();
+        ai.live.textContent = "回复生成完成。";
+        followAiBottom();
+      }
+
+      function pumpAiStream(session) {
+        if (session !== ai.session) return;
+        if (ai.phase !== "streaming") return;
+        if (!ai.textEl) return;
+
+        if (ai.index >= ai.chars.length) {
+          finishAiStream(session);
+          return;
+        }
+
+        const character = ai.chars[ai.index];
+        ai.index += 1;
+        ai.textEl.textContent += character;
+        followAiBottom();
+
+        let delay = Math.max(10, CONFIG.ai.charMs);
+        if ("，。！？；：".includes(character)) delay += 110;
+        if (character === "\n") delay += 140;
+        ai.timer = window.setTimeout(() => pumpAiStream(session), delay);
+      }
+
+      function beginAiStream(session) {
+        if (session !== ai.session) return;
+        if (!ai.bubble) return;
+        if (ai.phase !== "waiting" && ai.phase !== "paused") return;
+
+        if (!ai.textEl) hydrateAssistantBubble();
+        ai.phase = "streaming";
+        ai.bubble.classList.remove("is-paused");
+        updateAiUi();
+        ai.live.textContent = "回复正在逐字生成。";
+        pumpAiStream(session);
+      }
+
+      function toggleAiPause() {
+        if (ai.phase === "waiting") {
+          window.clearTimeout(ai.startTimer);
+          ai.phase = "paused";
+          updateAiUi();
+          ai.live.textContent = "回复已暂停。点击继续恢复。";
+          return;
+        }
+
+        if (ai.phase === "streaming") {
+          window.clearTimeout(ai.timer);
+          ai.phase = "paused";
+          ai.bubble?.classList.add("is-paused");
+          updateAiUi();
+          ai.live.textContent = "回复已暂停。点击继续恢复。";
+          return;
+        }
+
+        if (ai.phase === "paused") {
+          // 如果在“思考点”阶段就被暂停，此时还没有 textEl；beginAiStream
+          // 会补建文本节点，再从上一次停下的位置继续。已经开打的情况也能复用。
+          beginAiStream(ai.session);
+        }
+      }
+
+      function sendAiMessage(rawText) {
+        if (!ai.thread || !ai.input) return;
+        if (!["idle", "done"].includes(ai.phase)) return;
+
+        const text = String(rawText ?? ai.input.value).trim();
+        if (!text) {
+          ai.input.focus();
+          return;
+        }
+
+        clearAiTimers();
+        const session = ++ai.session;
+        ai.phase = "waiting";
+        ai.chars = Array.from(AI_REPLY);
+        ai.index = 0;
+        ai.textEl = null;
+
+        appendUserBubble(text);
+        appendAssistantThinking();
+        ai.input.value = "";
+        // 首轮发出后，开场建议已经完成使命，收起来让对话更干净。
+        $$("[data-ai-suggestion]").forEach((button) => { button.hidden = true; });
+        updateAiUi();
+        ai.live.textContent = "消息已发送，小迟正在回复。";
+        followAiBottom();
+
+        ai.startTimer = window.setTimeout(() => beginAiStream(session), Math.max(250, CONFIG.ai.thinkMs));
+      }
+
+      $("#aiForm")?.addEventListener("submit", (event) => {
+        event.preventDefault();
+        sendAiMessage();
+      });
+
+      $("#aiCtrl")?.addEventListener("click", toggleAiPause);
+
+      $("#aiThread")?.addEventListener("click", (event) => {
+        const suggestion = event.target.closest("[data-ai-suggestion]");
+        if (!suggestion) return;
+        sendAiMessage(suggestion.textContent.trim());
+      });
+
+      function resetAi() {
+        if (!ai.thread) return;
+        ai.session += 1;
+        clearAiTimers();
+        ai.phase = "idle";
+        ai.chars = [];
+        ai.index = 0;
+        ai.bubble = null;
+        ai.textEl = null;
+        ai.row = null;
+        ai.thread.innerHTML = aiInitialHTML;
+        ai.input.value = "";
+        ai.send.disabled = false;
+        ai.live.textContent = "等待发送消息。";
+        updateAiUi();
+        ai.thread.scrollTop = 0;
+      }
+
+      $("#aiReplay")?.addEventListener("click", resetAi);
+      $("#aiDemo")?.addEventListener("click", () => {
+        if (!["idle", "done"].includes(ai.phase)) return;
+        // 点“来一轮”也先重置到干净的开场，再自动发一条示例消息。
+        resetAi();
+        ai.input.value = "帮我把今天调慢一点。";
+        sendAiMessage();
+      });
+
+      /* ---------------------------------------------------------
+         7. 复制提示词 / 全局动作 / 初始化
+         --------------------------------------------------------- */
+      async function copyText(text) {
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+            return true;
+          }
+        } catch (error) {
+          // 继续走兜底方案
+        }
+
+        try {
+          const textarea = document.createElement("textarea");
+          textarea.value = text;
+          textarea.setAttribute("readonly", "");
+          textarea.style.position = "fixed";
+          textarea.style.opacity = "0";
+          textarea.style.pointerEvents = "none";
+          document.body.append(textarea);
+          textarea.select();
+          const ok = document.execCommand("copy");
+          textarea.remove();
+          return ok;
+        } catch (error) {
+          return false;
+        }
+      }
+
+      const copyButtons = $$(".copy-btn");
+      copyButtons.forEach((button) => {
+        const defaultLabel = button.getAttribute("aria-label") || "复制提示词";
+        button.addEventListener("click", async () => {
+          const target = document.getElementById(button.dataset.copyTarget || "");
+          if (!target) return;
+          const ok = await copyText(target.textContent.trim());
+          if (!ok) {
+            showToast("复制没成功，可以手动选中文字");
+            return;
+          }
+          button.textContent = "已复制";
+          button.setAttribute("aria-label", defaultLabel.replace("复制", "已复制"));
+          button.classList.add("is-copied");
+          window.setTimeout(() => {
+            button.textContent = "复制";
+            button.setAttribute("aria-label", defaultLabel);
+            button.classList.remove("is-copied");
+          }, 1600);
+          showToast("已复制这条提示词");
+        });
+      });
+
+      $("#copyAllPrompts")?.addEventListener("click", async () => {
+        const prompts = $$(".prompt-text")
+          .map((node, index) => `${index + 1}. ${node.textContent.trim()}`)
+          .join("\n\n");
+        const ok = await copyText(prompts);
+        showToast(ok ? "已复制全部 4 条提示词" : "复制没成功，可以手动选中文字");
+      });
+
+      $("#resetAll")?.addEventListener("click", () => {
+        playSkeleton({ fail: false });
+        playPhoto({ fail: false });
+        initFeed();
+        resetAi();
+        showToast("四种动效已重置，重新等一遍");
+      });
+
+      // 初始化：列表等待滚动，AI 等待用户开口；
+      // 骨架与图片在各自卡片第一次进入视口时自动演示一次。
+      initFeed();
+      resetAi();
+
+      const initialStages = [
+        { name: "skeleton", element: $(".stage--skeleton"), start: () => playSkeleton({ fail: false }) },
+        { name: "photo", element: $(".stage--photo"), start: () => playPhoto({ fail: false }) }
+      ].filter((item) => item.element);
+
+      if ("IntersectionObserver" in window) {
+        const initialObserver = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const stage = initialStages.find((item) => item.element === entry.target);
+            if (!stage) return;
+            initialObserver.unobserve(entry.target);
+            if (!demoStarted[stage.name]) stage.start();
+          });
+        }, { threshold: 0.25, rootMargin: "0px 0px -5% 0px" });
+        initialStages.forEach((item) => initialObserver.observe(item.element));
+      } else {
+        initialStages.forEach((item) => item.start());
+      }
+
+      // 字体/视口变化后，水位文案重新计算。
+      const resizeObserver = "ResizeObserver" in window
+        ? new ResizeObserver(() => updateFeedProgress())
+        : null;
+      if (resizeObserver && feed.viewport) resizeObserver.observe(feed.viewport);
+    })();
+  </script>
+</body>
+</html>

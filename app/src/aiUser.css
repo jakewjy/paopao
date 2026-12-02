@@ -1,0 +1,1187 @@
+/* ============================================================
+   泡泡 · AI 助手（AI 作为泡泡里的一个用户）
+   ------------------------------------------------------------
+   AI 助手侧栏特殊行 / 聊天页 AI 模式 / ✦ 头像 / 欢迎卡 + 命令 chip /
+   额度提示条。设计语言沿 assistant.css（低饱和、hairline 描边、
+   毛玻璃）与 ai.css（紫色渐变强调色），颜色走语义 token，
+   深浅色 / 毛玻璃 / 390px 手机端自动跟随。
+   在 main.tsx 里排在 ai.css 之后加载。
+   ============================================================ */
+
+:root {
+  /* AI 助手的品牌色：头像色取 shared/aiUser.ts 的 #6C5CE7。 */
+  --ai-user-accent: #6c5ce7;
+  --ai-user-accent-2: #4f8cff;
+}
+
+/* ------------------------------------------------------------
+   1. ✦ AI 头像：渐变圆角方块 + 星形，和真人圆形头像区分
+   ------------------------------------------------------------ */
+
+.ai-user-avatar {
+  --ai-user-avatar-color: var(--ai-user-accent);
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: 30%;
+  color: #fff;
+  font-family: var(--font);
+  font-weight: 600;
+  line-height: 1;
+  background:
+    radial-gradient(
+      120% 120% at 20% 10%,
+      rgba(255, 255, 255, 0.42) 0%,
+      rgba(255, 255, 255, 0) 46%
+    ),
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--ai-user-avatar-color) 74%, #fff) 0%,
+      var(--ai-user-avatar-color) 46%,
+      color-mix(in srgb, var(--ai-user-avatar-color) 62%, #3f8cff) 100%
+    );
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 3px 10px color-mix(in srgb, var(--ai-user-avatar-color) 26%, transparent);
+  user-select: none;
+}
+
+.ai-user-avatar-star {
+  display: block;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 1px 4px rgba(26, 12, 70, 0.4);
+  transform: translateY(-0.02em);
+}
+
+/* 深色 / 极夜：渐变底稍微提亮一档，避免紫底在黑背景上糊成一团。 */
+:root[data-appearance="dark"] .ai-user-avatar {
+  background:
+    radial-gradient(
+      120% 120% at 20% 10%,
+      rgba(255, 255, 255, 0.34) 0%,
+      rgba(255, 255, 255, 0) 46%
+    ),
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--ai-user-avatar-color) 82%, #fff) 0%,
+      color-mix(in srgb, var(--ai-user-avatar-color) 94%, #fff) 48%,
+      color-mix(in srgb, var(--ai-user-avatar-color) 66%, #3f8cff) 100%
+    );
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 3px 12px rgba(0, 0, 0, 0.32);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-appearance="light"]) .ai-user-avatar {
+    background:
+      radial-gradient(
+        120% 120% at 20% 10%,
+        rgba(255, 255, 255, 0.34) 0%,
+        rgba(255, 255, 255, 0) 46%
+      ),
+      linear-gradient(
+        145deg,
+        color-mix(in srgb, var(--ai-user-avatar-color) 82%, #fff) 0%,
+        color-mix(in srgb, var(--ai-user-avatar-color) 94%, #fff) 48%,
+        color-mix(in srgb, var(--ai-user-avatar-color) 66%, #3f8cff) 100%
+      );
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.24),
+      inset 0 1px 0 rgba(255, 255, 255, 0.34),
+      0 3px 12px rgba(0, 0, 0, 0.32);
+  }
+}
+
+:root[data-skin="midnight"] .ai-user-avatar {
+  background:
+    radial-gradient(
+      120% 120% at 20% 10%,
+      rgba(255, 255, 255, 0.34) 0%,
+      rgba(255, 255, 255, 0) 46%
+    ),
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--ai-user-avatar-color) 82%, #fff) 0%,
+      color-mix(in srgb, var(--ai-user-avatar-color) 94%, #fff) 48%,
+      color-mix(in srgb, var(--ai-user-avatar-color) 66%, #3f8cff) 100%
+    );
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 3px 12px rgba(0, 0, 0, 0.32);
+}
+
+/* ------------------------------------------------------------
+   2. 侧栏 AI 特殊行：固定在文件传输助手上方，不进普通会话列表
+   ------------------------------------------------------------ */
+
+.conversation.ai-user .conversation-preview {
+  color: color-mix(in srgb, var(--ai-user-accent) 44%, var(--muted));
+}
+
+.conversation.ai-user .ai-user-avatar {
+  transition: transform var(--dur, 220ms) var(--ease, ease);
+}
+
+.conversation.ai-user:hover .ai-user-avatar {
+  transform: translateY(-1px) scale(1.02);
+}
+
+.rail-conversation.ai-user .ai-user-avatar {
+  transition: transform var(--dur, 220ms) var(--ease, ease);
+}
+
+.rail-conversation.ai-user:hover .ai-user-avatar {
+  transform: translateY(-1px) scale(1.02);
+}
+
+/* 窄条 / 手机端不显示行内说明，只留头像和未读角标。 */
+@media (prefers-reduced-motion: reduce) {
+  .conversation.ai-user .ai-user-avatar,
+  .rail-conversation.ai-user .ai-user-avatar {
+    transition: none;
+  }
+  .conversation.ai-user:hover .ai-user-avatar,
+  .rail-conversation.ai-user:hover .ai-user-avatar {
+    transform: none;
+  }
+}
+
+/* ------------------------------------------------------------
+   3. 聊天头部：AI 角标 + 额度副标题
+   ------------------------------------------------------------ */
+
+.chat-name .ai-user-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 16px;
+  padding: 0 6px;
+  border-radius: var(--r-pill, 999px);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  color: #fff;
+  background: linear-gradient(
+    120deg,
+    var(--ai-user-accent) 0%,
+    var(--ai-user-accent-2) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 1px 4px color-mix(in srgb, var(--ai-user-accent) 30%, transparent);
+  user-select: none;
+}
+
+.chat-sub .ai-user-quota {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------
+   4. 常驻提示条：只能看你自己的数据 · 每天 0 点重置额度
+   ------------------------------------------------------------ */
+
+.ai-user-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 18px;
+  border-bottom: 1px solid var(--hairline);
+  background: color-mix(in srgb, var(--ai-user-accent) 5%, var(--surface-2));
+  color: color-mix(in srgb, var(--muted) 82%, var(--ink));
+  font-size: 11.5px;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+}
+
+.ai-user-note > svg {
+  flex: 0 0 auto;
+  color: color-mix(in srgb, var(--ai-user-accent) 58%, var(--muted));
+}
+
+.ai-user-note > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 毛玻璃皮肤：提示条自己就是那层磨砂，不要再叠一层实色。 */
+:root[data-skin="glass"] .ai-user-note {
+  background: rgba(255, 255, 255, 0.5);
+  border-bottom-color: var(--glass-edge-soft, var(--line));
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+:root[data-skin="glass"]:not([data-appearance="light"]) .ai-user-note,
+:root[data-skin="glass"][data-appearance="dark"] .ai-user-note {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* ------------------------------------------------------------
+   5. 额度用完：警示条 + 输入区锁定
+   ------------------------------------------------------------ */
+
+.ai-user-limit-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 16px 0;
+  padding: 9px 12px;
+  border: 1px solid color-mix(in srgb, var(--orange) 26%, var(--line));
+  border-radius: var(--r-md, 12px);
+  background: color-mix(in srgb, var(--orange) 12%, var(--surface));
+  color: color-mix(in srgb, var(--orange) 46%, var(--ink));
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.ai-user-limit-banner > svg {
+  flex: 0 0 auto;
+}
+
+.composer-wrap.ai-user-locked .composer {
+  opacity: 0.62;
+}
+
+.composer-wrap.ai-user-locked .composer textarea {
+  cursor: not-allowed;
+}
+
+/* ------------------------------------------------------------
+   6. 空会话：欢迎卡 + 命令 chip 网格
+   ------------------------------------------------------------ */
+
+.ai-user-intro {
+  width: min(620px, 100%);
+  margin: 18px auto;
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl, 20px);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm, 0 1px 2px rgba(16, 24, 40, 0.04));
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.ai-user-intro-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ai-user-intro-title {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.ai-user-intro-title strong {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.ai-user-intro-title small {
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.ai-user-welcome {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: var(--r-md, 12px);
+  background: var(--fill-1);
+}
+
+.ai-user-welcome p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: color-mix(in srgb, var(--muted) 78%, var(--ink));
+}
+
+.ai-user-welcome p:first-child {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.ai-user-commands {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  min-width: 0;
+}
+
+.ai-user-command {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md, 12px);
+  background: var(--surface-2);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background var(--dur-fast, 140ms) var(--ease, ease),
+    border-color var(--dur-fast, 140ms) var(--ease, ease),
+    transform var(--dur-fast, 140ms) var(--ease, ease);
+}
+
+.ai-user-command:hover {
+  border-color: color-mix(in srgb, var(--ai-user-accent) 26%, var(--line));
+  background: color-mix(in srgb, var(--ai-user-accent) 6%, var(--surface-2));
+  transform: translateY(-1px);
+}
+
+.ai-user-command:active {
+  transform: none;
+}
+
+.ai-user-command:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  transform: none;
+}
+
+.ai-user-command:disabled:hover {
+  border-color: var(--line);
+  background: var(--surface-2);
+}
+
+.ai-user-command:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--ai-user-accent) 62%, var(--blue));
+  outline-offset: 2px;
+}
+
+.ai-user-command-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.ai-user-command-label > svg {
+  flex: 0 0 auto;
+  color: color-mix(in srgb, var(--ai-user-accent) 72%, var(--muted));
+}
+
+.ai-user-command-hint {
+  min-width: 0;
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: var(--muted-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+/* 需要补参数的「搜消息」chip 用虚线描边提示它还没填完。 */
+.ai-user-command.needs-arg {
+  border-style: dashed;
+}
+
+.ai-user-command.needs-arg .ai-user-command-label > svg {
+  color: var(--ai-user-accent);
+}
+
+.ai-user-intro-foot {
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--hairline);
+  font-size: 11px;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--muted) 85%, var(--ink));
+}
+
+/* 毛玻璃皮肤：欢迎卡用半透明表面 + 模糊，和 assistant.css 的胶囊一致。 */
+:root[data-skin="glass"] .ai-user-intro {
+  background: rgba(255, 255, 255, 0.58);
+  border-color: var(--glass-edge-soft, var(--line));
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+
+:root[data-skin="glass"]:not([data-appearance="light"]) .ai-user-intro,
+:root[data-skin="glass"][data-appearance="dark"] .ai-user-intro {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+:root[data-skin="glass"] .ai-user-welcome {
+  background: rgba(255, 255, 255, 0.4);
+}
+
+:root[data-skin="glass"]:not([data-appearance="light"]) .ai-user-welcome,
+:root[data-skin="glass"][data-appearance="dark"] .ai-user-welcome {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* 右侧信息栏的 AI 说明卡（RelationshipPanel 的 AI 分支）。 */
+.ai-user-panel-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ------------------------------------------------------------
+   7. 响应式：平板 / 390px 手机
+   ------------------------------------------------------------ */
+
+@media (max-width: 919px) {
+  .ai-user-intro {
+    width: 100%;
+    padding: 16px;
+  }
+}
+
+@media (max-width: 520px) {
+  .ai-user-intro {
+    margin: 12px auto;
+    padding: 14px;
+    border-radius: var(--r-lg, 16px);
+    gap: 12px;
+  }
+
+  .ai-user-intro-title strong {
+    font-size: 15px;
+  }
+
+  .ai-user-intro-title small {
+    font-size: 12px;
+  }
+
+  .ai-user-welcome {
+    padding: 10px 11px;
+    border-radius: var(--r-sm, 10px);
+  }
+
+  .ai-user-welcome p {
+    font-size: 12px;
+    line-height: 1.55;
+  }
+
+  .ai-user-commands {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .ai-user-command {
+    padding: 8px 9px;
+  }
+
+  .ai-user-command-label {
+    font-size: 12px;
+  }
+
+  .ai-user-command-hint {
+    font-size: 10px;
+  }
+
+  .ai-user-intro-foot {
+    font-size: 10.5px;
+  }
+
+  .ai-user-note {
+    padding: 6px 14px;
+    font-size: 11px;
+  }
+
+  .ai-user-limit-banner {
+    margin: 8px 12px 0;
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+
+  .chat-name .ai-user-badge {
+    height: 15px;
+    padding: 0 5px;
+    font-size: 9px;
+  }
+}
+
+/* ------------------------------------------------------------
+   8. 接入自己的 API（BYOK）：头部入口 / 自带 API chip / 欢迎卡引导
+   ------------------------------------------------------------ */
+
+/* 头部「聊天样式」右侧的入口：已接入时用 AI 品牌色强调 + 右上角小圆点。 */
+.chat-actions .ai-user-api-entry {
+  position: relative;
+  color: color-mix(in srgb, var(--ai-user-accent) 58%, var(--muted));
+}
+
+.chat-actions .ai-user-api-entry:hover {
+  background: color-mix(in srgb, var(--ai-user-accent) 10%, transparent);
+  color: var(--ai-user-accent);
+}
+
+.chat-actions .ai-user-api-entry.active {
+  color: var(--ai-user-accent);
+  background: color-mix(in srgb, var(--ai-user-accent) 12%, transparent);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--ai-user-accent) 22%, transparent);
+}
+
+.chat-actions .ai-user-api-entry.active::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 0 1.5px var(--surface);
+}
+
+/* 额度副标题前的「自带 API」小 chip。 */
+.chat-sub .ai-user-byok-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 15px;
+  margin-right: 5px;
+  padding: 0 6px;
+  border-radius: var(--r-pill, 999px);
+  vertical-align: middle;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  color: color-mix(in srgb, var(--ai-user-accent) 72%, var(--ink));
+  background: color-mix(in srgb, var(--ai-user-accent) 12%, var(--surface));
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--ai-user-accent) 20%, transparent);
+  user-select: none;
+  white-space: nowrap;
+}
+
+/* 欢迎卡底部：接入自己的 API / 管理我接入的 API。 */
+.ai-user-intro-api {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 5px;
+  margin-top: -2px;
+  padding: 7px 11px;
+  border: 1px dashed color-mix(in srgb, var(--ai-user-accent) 32%, var(--line));
+  border-radius: var(--r-sm, 10px);
+  background: color-mix(in srgb, var(--ai-user-accent) 6%, var(--surface-2));
+  color: color-mix(in srgb, var(--ai-user-accent) 78%, var(--ink));
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 590;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    background var(--dur-fast, 140ms) var(--ease, ease),
+    border-color var(--dur-fast, 140ms) var(--ease, ease);
+}
+
+.ai-user-intro-api:hover {
+  border-color: color-mix(in srgb, var(--ai-user-accent) 52%, var(--line));
+  background: color-mix(in srgb, var(--ai-user-accent) 11%, var(--surface-2));
+}
+
+.ai-user-intro-api:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--ai-user-accent) 62%, var(--blue));
+  outline-offset: 2px;
+}
+
+.ai-user-intro-api.configured {
+  border-style: solid;
+  border-color: var(--line);
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+.ai-user-intro-api.configured:hover {
+  border-color: var(--line-strong);
+  background: var(--fill-1);
+  color: var(--ink-soft);
+}
+
+/* ------------------------------------------------------------
+   9. 接入自己的 API 弹窗：当前来源 / 提示区 / 固定说明
+   ------------------------------------------------------------ */
+
+.ai-user-api {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.ai-user-api-current {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--r-md, 12px);
+  background: var(--fill-1);
+  min-width: 0;
+}
+
+.ai-user-api-current-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.ai-user-api-warn {
+  margin: -2px 0 0;
+  font-size: 10.5px;
+  line-height: 1.55;
+  color: color-mix(in srgb, var(--orange) 52%, var(--ink));
+}
+
+.ai-user-api-notice {
+  margin: 0;
+  min-height: 0;
+  font-size: 10.5px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.ai-user-api-notice.empty {
+  display: none;
+}
+
+.ai-user-api-notice.ok {
+  color: var(--green-ink, var(--green));
+}
+
+.ai-user-api-notice.error {
+  color: var(--danger);
+}
+
+.ai-user-api-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 2px;
+  padding: 10px 12px;
+  border-radius: var(--r-md, 12px);
+  background: var(--fill-1);
+}
+
+.ai-user-api-facts p {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  font-size: 10.5px;
+  line-height: 1.55;
+  color: color-mix(in srgb, var(--muted) 84%, var(--ink));
+}
+
+.ai-user-api-facts p > svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: color-mix(in srgb, var(--ai-user-accent) 64%, var(--muted));
+}
+
+.ai-user-api-facts b {
+  font-weight: 590;
+  color: var(--ink-soft);
+}
+
+/* 毛玻璃皮肤：弹窗内两块浅底改成半透明，和 Modal 表面一致。 */
+:root[data-skin="glass"] .ai-user-api-current,
+:root[data-skin="glass"] .ai-user-api-facts {
+  background: rgba(255, 255, 255, 0.4);
+}
+
+:root[data-skin="glass"]:not([data-appearance="light"]) .ai-user-api-current,
+:root[data-skin="glass"]:not([data-appearance="light"]) .ai-user-api-facts,
+:root[data-skin="glass"][data-appearance="dark"] .ai-user-api-current,
+:root[data-skin="glass"][data-appearance="dark"] .ai-user-api-facts {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* ------------------------------------------------------------
+   10. 手机：头部入口不挤掉额度、欢迎卡引导按钮占满一行
+   ------------------------------------------------------------ */
+
+@media (max-width: 520px) {
+  .chat-name .ai-user-byok-chip {
+    height: 14px;
+    padding: 0 5px;
+    font-size: 8.5px;
+    margin-right: 4px;
+  }
+
+  .ai-user-intro-api {
+    align-self: stretch;
+    justify-content: center;
+    font-size: 11px;
+    padding: 8px 10px;
+  }
+
+  .ai-user-api-current {
+    padding: 9px 10px;
+  }
+
+  .ai-user-api-facts {
+    padding: 9px 10px;
+  }
+}
+
+/* ------------------------------------------------------------
+   11. 本地小模型 Tab（浏览器直连 Ollama / LM Studio / llama.cpp）
+   ------------------------------------------------------------ */
+
+.ai-user-api-tabs {
+  display: flex;
+  gap: 5px;
+  padding: 3px;
+  border-radius: var(--r-md, 12px);
+  background: var(--fill-1);
+}
+
+.ai-user-api-tab {
+  appearance: none;
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--r-sm, 10px);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 590;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    background var(--dur-fast, 140ms) var(--ease, ease),
+    color var(--dur-fast, 140ms) var(--ease, ease);
+}
+
+.ai-user-api-tab:hover {
+  color: var(--ink-soft);
+}
+
+.ai-user-api-tab.active {
+  color: color-mix(in srgb, var(--ai-user-accent) 82%, var(--ink));
+  background: var(--surface);
+  box-shadow: var(--shadow-xs, 0 1px 2px rgba(16, 24, 40, 0.05));
+}
+
+.ai-user-api-tab:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--ai-user-accent) 62%, var(--blue));
+  outline-offset: 1px;
+}
+
+/* 本地服务跨域说明块：平时是安静的提示，检测失败时变成暖橙警示。 */
+.ai-user-api-cors {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 12px;
+  border: 1px dashed color-mix(in srgb, var(--muted-2) 30%, var(--line));
+  border-radius: var(--r-md, 12px);
+  background: color-mix(in srgb, var(--muted-2) 5%, var(--surface-2));
+  color: color-mix(in srgb, var(--muted) 86%, var(--ink));
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+
+.ai-user-api-cors strong {
+  font-size: 11px;
+  font-weight: 590;
+  color: var(--ink-soft);
+}
+
+.ai-user-api-cors p {
+  margin: 0;
+}
+
+.ai-user-api-cors code {
+  display: block;
+  padding: 5px 7px;
+  border-radius: 7px;
+  background: var(--fill-1);
+  color: var(--ink-soft);
+  font-family: var(--mono);
+  font-size: 10px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.ai-user-api-cors.is-error {
+  border-color: color-mix(in srgb, var(--orange) 42%, var(--line));
+  background: color-mix(in srgb, var(--orange) 7%, var(--surface-2));
+}
+
+.ai-user-api-cors.is-error strong {
+  color: color-mix(in srgb, var(--orange) 55%, var(--ink));
+}
+
+/* 深色 / 极夜：Tab 选中态用半透明表面，不要纯白块。 */
+:root[data-appearance="dark"] .ai-user-api-tab.active {
+  background: var(--fill-3);
+  color: var(--ink);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-appearance="light"]) .ai-user-api-tab.active {
+    background: var(--fill-3);
+    color: var(--ink);
+  }
+}
+
+:root[data-skin="midnight"] .ai-user-api-tab.active {
+  background: var(--fill-3);
+  color: var(--ink);
+}
+
+/* 毛玻璃皮肤：本地跨域说明块跟着半透明。 */
+:root[data-skin="glass"] .ai-user-api-cors {
+  background: rgba(255, 255, 255, 0.4);
+}
+
+:root[data-skin="glass"]:not([data-appearance="light"]) .ai-user-api-cors,
+:root[data-skin="glass"][data-appearance="dark"] .ai-user-api-cors {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+@media (max-width: 520px) {
+  .ai-user-api-tab {
+    padding: 7px 8px;
+    font-size: 11.5px;
+  }
+
+  .ai-user-api-cors {
+    padding: 9px 10px;
+    font-size: 10px;
+  }
+
+  .ai-user-api-cors code {
+    font-size: 9.5px;
+  }
+}
+
+/* ------------------------------------------------------------
+   12. AI 助手 Markdown 排版（MarkdownMessage.tsx）
+   只在 AI 助手自己的文本气泡里出现；普通消息仍走 .message-text 纯文本。
+   ------------------------------------------------------------ */
+
+.ai-markdown {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.ai-markdown > :first-child {
+  margin-top: 0;
+}
+
+.ai-markdown > :last-child {
+  margin-bottom: 0;
+}
+
+.ai-markdown p {
+  margin: 0 0 6px;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.ai-markdown strong {
+  font-weight: 650;
+}
+
+.ai-markdown em {
+  font-style: italic;
+}
+
+.ai-markdown del {
+  text-decoration: line-through;
+  opacity: 0.72;
+}
+
+/* 标题：气泡内统一小号，h1/h2 不超过 15px。 */
+.ai-markdown .md-h {
+  margin: 9px 0 5px;
+  font-weight: 650;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.ai-markdown .md-h1,
+.ai-markdown .md-h2 {
+  font-size: 15px;
+}
+
+.ai-markdown .md-h3 {
+  font-size: 14px;
+}
+
+.ai-markdown .md-h4 {
+  font-size: 13.5px;
+}
+
+.ai-markdown .md-h5,
+.ai-markdown .md-h6 {
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+
+/* 行内代码：和气泡底色区分，深浅 / 毛玻璃都走语义 token。 */
+.ai-markdown .md-code {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--ink) 9%, var(--surface));
+  color: color-mix(in srgb, var(--ai-user-accent) 58%, var(--ink));
+  font-family: var(--mono);
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+
+/* 围栏代码块：不加载语法高亮，长行横向滚动，不撑破气泡。 */
+.ai-markdown .md-pre {
+  margin: 6px 0;
+  padding: 9px 11px;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm, 10px);
+  background: color-mix(in srgb, var(--ink) 6%, var(--surface));
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+
+.ai-markdown .md-pre code,
+.ai-markdown .md-code-block {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  line-height: 1.6;
+  white-space: pre;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+/* 列表：支持一层嵌套；间距比正文略紧。 */
+.ai-markdown .md-list {
+  margin: 5px 0;
+  padding-left: 20px;
+}
+
+.ai-markdown .md-list-nested {
+  margin: 3px 0 1px;
+  padding-left: 17px;
+}
+
+.ai-markdown .md-list li {
+  margin: 2px 0;
+  line-height: 1.55;
+}
+
+.ai-markdown .md-list li::marker {
+  color: color-mix(in srgb, var(--muted) 88%, var(--ink));
+}
+
+.ai-markdown .md-list-nested li::marker {
+  color: var(--muted-2);
+}
+
+.ai-markdown .md-quote {
+  margin: 6px 0;
+  padding: 4px 10px;
+  border-left: 3px solid
+    color-mix(in srgb, var(--ai-user-accent) 42%, var(--line));
+  border-radius: 0 8px 8px 0;
+  background: var(--fill-1);
+  color: var(--ink-soft);
+}
+
+.ai-markdown .md-hr {
+  margin: 10px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+/* GFM 表格：外层横向滚动，气泡不动。 */
+.ai-markdown .md-table-wrap {
+  margin: 6px 0;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm, 10px);
+}
+
+.ai-markdown table {
+  border-collapse: collapse;
+  width: max-content;
+  min-width: 100%;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.ai-markdown th,
+.ai-markdown td {
+  padding: 5px 9px;
+  border-bottom: 1px solid var(--hairline);
+  text-align: left;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.ai-markdown th {
+  background: var(--fill-1);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.ai-markdown tr:last-child td {
+  border-bottom: 0;
+}
+
+/* 链接 / 图片替代链接 */
+.ai-markdown .md-link,
+.ai-markdown .md-image-link {
+  color: color-mix(in srgb, var(--ai-user-accent) 74%, var(--ink));
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.ai-markdown .md-link:hover,
+.ai-markdown .md-image-link:hover {
+  color: var(--ai-user-accent);
+}
+
+.ai-markdown .md-image-text,
+.ai-markdown .md-image-link {
+  font-style: italic;
+}
+
+/* 不安全的链接（javascript: / data:）只显示文字。 */
+.ai-markdown .md-link-text {
+  color: var(--ink-soft);
+  text-decoration: underline dotted var(--line-strong);
+  text-underline-offset: 2px;
+}
+
+/* 深色 / 极夜：代码块与行内代码用半透明白底，别变成更黑的一块。 */
+:root[data-appearance="dark"] .ai-markdown .md-pre {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+:root[data-appearance="dark"] .ai-markdown .md-code {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-appearance="light"]) .ai-markdown .md-pre {
+    background: rgba(255, 255, 255, 0.06);
+  }
+  :root:not([data-appearance="light"]) .ai-markdown .md-code {
+    background: rgba(255, 255, 255, 0.12);
+  }
+}
+
+:root[data-skin="midnight"] .ai-markdown .md-pre {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+:root[data-skin="midnight"] .ai-markdown .md-code {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* 毛玻璃皮肤：表格 / 引用 / 代码块跟主题半透明。 */
+:root[data-skin="glass"] .ai-markdown .md-quote {
+  background: rgba(255, 255, 255, 0.4);
+}
+
+:root[data-skin="glass"]:not([data-appearance="light"]) .ai-markdown .md-quote,
+:root[data-skin="glass"][data-appearance="dark"] .ai-markdown .md-quote {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* 手机端：表格 / 代码块更紧凑，绝不横向撑破气泡。 */
+@media (max-width: 520px) {
+  .ai-markdown table {
+    font-size: 11.5px;
+  }
+
+  .ai-markdown th,
+  .ai-markdown td {
+    padding: 4px 7px;
+  }
+
+  .ai-markdown .md-pre {
+    padding: 8px 9px;
+    border-radius: 9px;
+  }
+
+  .ai-markdown .md-pre code,
+  .ai-markdown .md-code-block {
+    font-size: 11px;
+  }
+
+  .ai-markdown .md-list {
+    padding-left: 18px;
+  }
+}
+
+/* Markdown 气泡：限制气泡最大宽度，长表格 / 代码块在内部横向滚动，不把气泡撑破。
+   （native.css 对「文本气泡」用了 inline-flex 放时间戳，这里只加宽度上限保持原布局。） */
+.chat .message-bubble:has(> .ai-markdown) {
+  max-width: 100%;
+}
+
+.chat .message-bubble:has(> .ai-markdown) > .ai-markdown {
+  flex: 0 1 auto;
+  min-width: 0;
+}

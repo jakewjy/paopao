@@ -1,0 +1,346 @@
+/* ============================================================
+   关系承接（契约 §5.6）：承接卡 / 档案卡 / 解除原因卡 / 承接码
+   ------------------------------------------------------------
+   组件：components/RelationshipHandoverCard.tsx（承接卡 + 档案卡）
+         components/RelationshipPanel.tsx（解除原因 4 选 1）
+   颜色只用语义 token（--surface / --line / --ink / --muted / --danger）
+   和当前关系的 --mode-accent / --mode-soft，所以深色 / 毛玻璃 / 8 套主题
+   自动跟随；卡片本体沿用既有 .panel-card 皮肤，这里只加承接专属结构。
+   ============================================================ */
+
+/* ---------- 容器 ---------- */
+
+.relationship-handover-card {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.relationship-handover-panel,
+.relationship-archive-card {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* ---------- 生效关系上的承接 badge ---------- */
+
+.relationship-handover-badge {
+  display: grid;
+  gap: 4px;
+  margin-top: 2px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--mode-accent) 22%, var(--line));
+  background: color-mix(in srgb, var(--mode-accent) 8%, transparent);
+  min-width: 0;
+}
+
+.relationship-handover-badge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: max-content;
+  max-width: 100%;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--mode-accent) 80%, var(--ink));
+  background: color-mix(in srgb, var(--mode-accent) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--mode-accent) 26%, var(--line));
+  overflow-wrap: anywhere;
+}
+
+.relationship-handover-timeline {
+  font-size: 8.5px;
+  line-height: 1.6;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- 承接卡内的分组（结婚承接 / 输入承接码） ---------- */
+
+.relationship-handover-section {
+  display: grid;
+  gap: 2px;
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+  min-width: 0;
+}
+
+.relationship-handover-section-title {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.relationship-handover-section .panel-note {
+  margin: 0;
+}
+
+/* 承接卡自己的说明文字：不走 .panel-note，因为桌面右栏有
+   `.couple-panel .panel-card:not(.couple-mood) .panel-note { display: none }`
+   的收紧规则（只保留 quiet 卡片的说明）；这里的说明是承接的上下文，必须可见。 */
+.relationship-handover-note {
+  margin: 2px 0 0;
+  font-size: 9.5px;
+  line-height: 1.75;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.relationship-handover-section .relationship-handover-note {
+  margin: 0;
+}
+
+.relationship-handover-action {
+  margin-top: 9px;
+}
+
+.relationship-handover-hint {
+  margin: 7px 0 0;
+  font-size: 8.5px;
+  line-height: 1.7;
+  color: var(--muted-2);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- 承接码展示 ---------- */
+
+.relationship-handover-code-block {
+  display: grid;
+  gap: 6px;
+  margin-top: 9px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px dashed color-mix(in srgb, var(--mode-accent) 38%, var(--line));
+  background: color-mix(in srgb, var(--mode-soft) 22%, var(--surface));
+  min-width: 0;
+}
+
+.relationship-handover-code-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.relationship-handover-code {
+  font-family: var(--mono);
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  line-height: 1.1;
+  color: color-mix(in srgb, var(--mode-accent) 88%, var(--ink));
+  user-select: all;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.relationship-handover-copy {
+  flex: 0 0 auto;
+}
+
+.relationship-handover-code-expire {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 8px;
+  color: var(--muted-2);
+}
+
+/* ---------- 关系档案卡 ---------- */
+
+.relationship-archive-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+.relationship-archive-reason {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 8.5px;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--mode-accent) 78%, var(--ink));
+  background: color-mix(in srgb, var(--mode-accent) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--mode-accent) 26%, var(--line));
+  overflow-wrap: anywhere;
+}
+
+.relationship-archive-days {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.relationship-archive-meta {
+  display: grid;
+  gap: 3px;
+  font-size: 9px;
+  color: var(--muted);
+}
+
+.relationship-archive-meta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  overflow-wrap: anywhere;
+}
+
+.relationship-archive-note {
+  margin: 0;
+}
+
+.relationship-archive-handed {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+.relationship-archive-handed small {
+  font-size: 8.5px;
+  line-height: 1.6;
+  color: var(--muted-2);
+}
+
+.relationship-handover-delete-btn {
+  justify-self: start;
+  margin-top: 3px;
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 24%, var(--line));
+  background: transparent;
+}
+
+.relationship-handover-delete-btn:hover {
+  background: color-mix(in srgb, var(--danger) 7%, transparent);
+  border-color: color-mix(in srgb, var(--danger) 40%, var(--line));
+}
+
+.relationship-archive-delete {
+  margin-top: 2px;
+}
+
+/* 档案卡下方的「正常模式」说明卡。 */
+.relationship-handover-normal {
+  min-width: 0;
+}
+
+/* ---------- 解除关系：4 张原因卡（2×2，390px 不溢出） ---------- */
+
+.relationship-handover-reasons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin: 0 0 10px;
+}
+
+/* `.confirm-box > div`（既有按钮行样式）会命中原因网格的父容器，
+   把 display 改成 flex 排成一行；这里用更高优先级把 2×2 网格抢回来。 */
+.relationship-handover-unbind > .relationship-handover-reasons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  justify-content: stretch;
+  gap: 7px;
+}
+
+.relationship-handover-reason {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  padding: 9px 10px;
+  border: 1px solid color-mix(in srgb, var(--mode-accent) 18%, var(--line));
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--mode-accent) 4%, var(--surface));
+  color: var(--ink);
+  text-align: left;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background 0.15s ease;
+}
+
+.relationship-handover-reason:hover {
+  border-color: color-mix(in srgb, var(--mode-accent) 42%, var(--line));
+}
+
+.relationship-handover-reason.selected {
+  border-color: color-mix(in srgb, var(--mode-accent) 74%, var(--ink));
+  background: color-mix(in srgb, var(--mode-accent) 10%, var(--surface));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--mode-accent) 18%, transparent);
+}
+
+.relationship-handover-reason-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+
+.relationship-handover-reason-top b {
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.relationship-handover-reason-check {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  color: #fff;
+  background: color-mix(in srgb, var(--mode-accent) 86%, var(--ink));
+}
+
+.relationship-handover-reason small {
+  font-size: 8px;
+  line-height: 1.5;
+  color: var(--muted-2);
+  overflow-wrap: anywhere;
+}
+
+/* 解除确认框里的原因说明。 */
+.relationship-handover-confirm-title {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* ---------- 手机（390px）/ 减少动效 ---------- */
+
+@media (max-width: 640px) {
+  .relationship-handover-reasons,
+  .relationship-handover-unbind > .relationship-handover-reasons {
+    gap: 6px;
+  }
+
+  .relationship-handover-reason {
+    padding: 8px;
+  }
+
+  .relationship-handover-code {
+    font-size: 18px;
+    letter-spacing: 0.14em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .relationship-handover-reason,
+  .relationship-handover-delete-btn,
+  .relationship-handover-card * {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .relationship-handover-reason:hover {
+    box-shadow: none;
+  }
+}

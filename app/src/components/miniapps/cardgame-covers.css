@@ -1,0 +1,739 @@
+/* ==========================================================================
+   纸牌类小游戏封面（纸牌接龙 / 空当接龙 / 蜘蛛纸牌 / 21 点 / 战争纸牌 / 小丑扑克）
+   —— 五款传统纸牌游戏不再共用同一张「A K Q」图，每款用各自的牌桌摆法建立
+   独立剪影：接龙是阶梯牌列、空当是空格矩阵、蜘蛛是十列牌墙 + 蛛网、
+   21 点是庄闲上下两排牌加大号 21、战争是左右对撞加 VS，小丑扑克是戴帽
+   JOKER 加倍率筹码。颜色只是辅助，构图本身就不同。
+
+   实现约定和项目里其它封面一致：纯 DOM / CSS，不引图片资源。
+   尺寸统一用容器查询单位 cqw（1cqw = 封面宽度的 1%），因此卡片封面和
+   侧栏 / 发现页的 mini 方图封面共用同一套构图，等比缩放宽高都不跑版。
+   ========================================================================== */
+
+.mini-cover-klondike,
+.mini-cover-freecell,
+.mini-cover-spider,
+.mini-cover-blackjack,
+.mini-cover-war,
+.mini-cover-jokerpoker {
+  container-type: inline-size;
+}
+
+.cardgame-art {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* 统一舞台：宽高比和卡片封面一致（16:10）。mini 方图时上下留白，构图不变。 */
+.cardgame-stage {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  z-index: 2;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  transform: translateY(-50%);
+}
+
+.cardgame-stage > * {
+  position: absolute;
+}
+
+/* ------------------------------ 通用牌面 ------------------------------ */
+
+.cg-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-radius: 9%;
+  background: linear-gradient(155deg, #fffdf8 0%, #f6eddd 60%, #eaddc6 100%);
+  color: #202031;
+  box-shadow:
+    0 0 0 0.28cqw rgba(255, 255, 255, 0.95) inset,
+    0 0.9cqw 2.1cqw rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+}
+
+.cg-card.up {
+  padding-top: 5%;
+}
+
+.cg-card.red {
+  color: #d62828;
+}
+
+.cg-card b {
+  font-size: 4.4cqw;
+  font-weight: 850;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.cg-card i {
+  font-size: 3.3cqw;
+  font-style: normal;
+  line-height: 1.05;
+}
+
+.cg-card.back {
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.14) 0 1.1cqw, transparent 1.1cqw 2.2cqw),
+    linear-gradient(rgba(9, 12, 22, 0.5), rgba(9, 12, 22, 0.5)),
+    linear-gradient(158deg, var(--cover-a), var(--cover-b));
+  box-shadow:
+    0 0 0 0.42cqw rgba(255, 255, 255, 0.86) inset,
+    0 0.9cqw 2.1cqw rgba(0, 0, 0, 0.3);
+}
+
+/* ================================================================
+   1. 纸牌接龙 Klondike —— K→7 红黑交替的阶梯牌列
+   ================================================================ */
+
+.klondike-foundation {
+  top: 4.5%;
+  right: 3.6%;
+  display: flex;
+  gap: 1.7cqw;
+}
+
+.klondike-slot {
+  position: relative;
+  width: 7.2cqw;
+  aspect-ratio: 0.7;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 6%;
+  border-radius: 1.2cqw;
+  border: 0.28cqw dashed rgba(255, 255, 255, 0.42);
+  background: rgba(255, 255, 255, 0.07);
+  color: #202031;
+}
+
+.klondike-slot.filled {
+  border: 0;
+  background: linear-gradient(155deg, #fffdf8, #f1e6d1);
+  box-shadow: 0 0.6cqw 1.6cqw rgba(0, 0, 0, 0.28);
+}
+
+.klondike-slot b {
+  font-size: 2.6cqw;
+  font-weight: 850;
+  line-height: 1;
+}
+
+.klondike-slot i {
+  font-size: 2.1cqw;
+  font-style: normal;
+  line-height: 1.1;
+}
+
+.klondike-tableau {
+  inset: 0;
+}
+
+.klondike-col {
+  position: absolute;
+  top: 30%;
+  width: 10.1%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.klondike-col .cg-card {
+  width: 100%;
+  aspect-ratio: 0.7;
+}
+
+/* 明牌压在牌背上面，牌背只露出顶边，排成一列向下的梯田 */
+.klondike-col .cg-card.up {
+  position: relative;
+  z-index: 2;
+}
+
+.klondike-col .cg-card + .cg-card {
+  margin-top: -11.4cqw;
+}
+
+/* ================================================================
+   2. 空当接龙 FreeCell —— 顶部 4 个空位格 + 8 列全明牌
+   ================================================================ */
+
+.fc-free-cells {
+  top: 12.5%;
+  left: 25%;
+  display: flex;
+  gap: 1.5cqw;
+}
+
+.fc-foundation {
+  top: 12.5%;
+  right: 3.4%;
+  display: flex;
+  gap: 1.5cqw;
+}
+
+.fc-slot {
+  position: relative;
+  width: 6.6cqw;
+  aspect-ratio: 0.68;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 6%;
+  border-radius: 1.2cqw;
+  border: 0.3cqw dashed rgba(255, 255, 255, 0.46);
+  background: rgba(255, 255, 255, 0.08);
+  color: #202031;
+}
+
+.fc-slot.filled {
+  border: 0;
+  background: linear-gradient(155deg, #fffdf8, #f1e6d1);
+  box-shadow: 0 0.6cqw 1.6cqw rgba(0, 0, 0, 0.28);
+}
+
+.fc-slot b {
+  font-size: 2.6cqw;
+  font-weight: 850;
+  line-height: 1;
+}
+
+.fc-slot i {
+  font-size: 2.1cqw;
+  font-style: normal;
+  line-height: 1.1;
+}
+
+.fc-tableau {
+  inset: 0;
+}
+
+.fc-col {
+  position: absolute;
+  top: 33%;
+  width: 10.4%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.fc-col .cg-card {
+  width: 100%;
+  aspect-ratio: 0.68;
+}
+
+.fc-col .cg-card + .cg-card {
+  margin-top: -12cqw;
+}
+
+/* 被压住的明牌只露出牌头的小 rank，一眼能看出「这里是全明牌」 */
+.fc-sliver b {
+  font-size: 2.3cqw;
+  font-weight: 800;
+  opacity: 0.85;
+}
+
+/* ================================================================
+   3. 蜘蛛纸牌 Spider —— 十列窄牌墙 + 一条同花色 K→9 + 角落蛛网
+   ================================================================ */
+
+.spider-art-web {
+  position: absolute;
+  top: -9%;
+  right: -7%;
+  width: 58%;
+  aspect-ratio: 1;
+  z-index: 1;
+  opacity: 0.9;
+  background:
+    radial-gradient(
+      circle at 100% 0,
+      transparent 0 15%,
+      rgba(255, 255, 255, 0.2) 15% 16%,
+      transparent 16% 29%,
+      rgba(255, 255, 255, 0.17) 29% 30%,
+      transparent 30% 43%,
+      rgba(255, 255, 255, 0.14) 43% 44%,
+      transparent 44% 57%,
+      rgba(255, 255, 255, 0.11) 57% 58%,
+      transparent 58%
+    ),
+    repeating-conic-gradient(
+      from 187deg at 100% 0,
+      rgba(255, 255, 255, 0.17) 0 0.55deg,
+      transparent 0.55deg 30deg
+    );
+  -webkit-mask-image: linear-gradient(225deg, #000 38%, transparent 64%);
+  mask-image: linear-gradient(225deg, #000 38%, transparent 64%);
+}
+
+.spider-art-spider {
+  position: absolute;
+  top: 4%;
+  left: 54%;
+  width: 15cqw;
+  z-index: 3;
+  filter: drop-shadow(0 0.6cqw 1.2cqw rgba(0, 0, 0, 0.35));
+}
+
+.spider-tableau {
+  inset: 0;
+}
+
+.spider-col {
+  position: absolute;
+  top: 40%;
+  width: 8.9%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.spider-col.run {
+  top: 25%;
+}
+
+.spider-col .cg-card {
+  width: 100%;
+  aspect-ratio: 0.7;
+}
+
+.spider-col .cg-card + .cg-card {
+  margin-top: -9.6cqw;
+}
+
+.spider-col b {
+  font-size: 3.1cqw;
+}
+
+.spider-col i {
+  font-size: 2.4cqw;
+}
+
+.spider-col.run b {
+  font-size: 3.4cqw;
+}
+
+.spider-sliver b {
+  font-size: 2.6cqw;
+  opacity: 0.9;
+}
+
+/* ================================================================
+   4. 21 点 Blackjack —— 庄家 / 闲家上下两排牌 + 正中间巨大的 21 + 筹码
+   ================================================================ */
+
+.bj-hand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+
+.bj-hand.dealer {
+  top: 4%;
+  left: 44%;
+  transform: translateX(-50%);
+}
+
+.bj-hand.player {
+  top: 64%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.bj-hand .cg-card {
+  width: 13cqw;
+  aspect-ratio: 0.7;
+}
+
+.bj-hand .cg-card + .cg-card {
+  margin-left: -3.2cqw;
+}
+
+.bj-score {
+  left: 50%;
+  top: 32.5%;
+  z-index: 3;
+  transform: translateX(-50%);
+  font-size: 17cqw;
+  font-weight: 900;
+  line-height: 0.82;
+  letter-spacing: 0.01em;
+  color: #ffe9a8;
+  font-variant-numeric: tabular-nums;
+  filter:
+    drop-shadow(0 0.9cqw 0 rgba(90, 45, 0, 0.38))
+    drop-shadow(0 0 3.4cqw rgba(255, 200, 80, 0.42));
+  text-shadow: 0 0.2cqw 0 #b9740c;
+}
+
+.bj-word {
+  left: 50%;
+  top: 56.5%;
+  z-index: 3;
+  transform: translateX(-50%);
+  font-size: 2.3cqw;
+  font-weight: 750;
+  letter-spacing: 0.34em;
+  text-indent: 0.34em;
+  white-space: nowrap;
+  color: rgba(255, 240, 205, 0.78);
+}
+
+.bj-chips {
+  position: absolute;
+  top: 10%;
+  right: 6.5%;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1cqw;
+}
+
+.bj-chips .chip {
+  display: block;
+  width: 6.2cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 0.7cqw dashed rgba(255, 255, 255, 0.72);
+  box-shadow:
+    0 0 0 0.42cqw rgba(0, 0, 0, 0.32) inset,
+    0 0.6cqw 1.4cqw rgba(0, 0, 0, 0.32);
+}
+
+.bj-chips .chip.c1 {
+  background: radial-gradient(circle at 50% 42%, #ff6b6b, #c81e1e);
+}
+
+.bj-chips .chip.c2 {
+  background: radial-gradient(circle at 50% 42%, #ffe08a, #d9a10f);
+  margin-left: 1.4cqw;
+}
+
+.bj-chips .chip.c3 {
+  background: radial-gradient(circle at 50% 42%, #8f9bb3, #2b3450);
+}
+
+/* ================================================================
+   5. 战争纸牌 War —— 左右两张牌对撞 + VS + 两边牌堆
+   ================================================================ */
+
+.war-glow {
+  position: absolute;
+  z-index: 1;
+  width: 46%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  filter: blur(7cqw);
+  opacity: 0.55;
+}
+
+.war-glow.left {
+  left: -10%;
+  top: 30%;
+  background: radial-gradient(circle, rgba(255, 95, 95, 0.85), transparent 68%);
+}
+
+.war-glow.right {
+  right: -10%;
+  top: 30%;
+  background: radial-gradient(circle, rgba(90, 150, 255, 0.75), transparent 68%);
+}
+
+.war-pile {
+  display: flex;
+}
+
+.war-pile .cg-card {
+  width: 10.5cqw;
+  aspect-ratio: 0.7;
+}
+
+.war-pile .cg-card + .cg-card {
+  margin-left: -8.4cqw;
+}
+
+.war-pile.left {
+  left: 4.5%;
+  bottom: 2.5%;
+  transform: rotate(-14deg);
+}
+
+.war-pile.right {
+  right: 17%;
+  bottom: 2.5%;
+  transform: rotate(13deg);
+}
+
+.war-card {
+  width: 23cqw;
+  aspect-ratio: 0.7;
+  z-index: 3;
+}
+
+.war-card b {
+  font-size: 7.6cqw;
+}
+
+.war-card i {
+  font-size: 5.8cqw;
+}
+
+.war-card.left {
+  left: 7.5%;
+  top: 21%;
+}
+
+.war-card.right {
+  right: 7.5%;
+  top: 21%;
+  box-shadow:
+    0 0 0 0.28cqw rgba(255, 255, 255, 0.95) inset,
+    0 0 0 0.9cqw rgba(255, 214, 112, 0.28),
+    0 1.1cqw 2.4cqw rgba(0, 0, 0, 0.34);
+}
+
+.war-burst {
+  left: 50%;
+  top: 38%;
+  z-index: 2;
+  width: 40cqw;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(255, 214, 112, 0.5), rgba(255, 214, 112, 0.08) 46%, transparent 62%);
+  border-radius: 50%;
+}
+
+.war-burst::before,
+.war-burst::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 100%;
+  height: 12%;
+  border-radius: 6cqw;
+  background: linear-gradient(90deg, transparent, rgba(255, 236, 180, 0.55), transparent);
+  transform: translate(-50%, -50%);
+}
+
+.war-burst::after {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+
+.war-vs {
+  left: 50%;
+  top: 38%;
+  z-index: 4;
+  transform: translate(-50%, -50%) rotate(-7deg);
+  font-size: 12cqw;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: #fff3d2;
+  text-shadow:
+    0 0.35cqw 0 #c2801a,
+    0 0.8cqw 2.6cqw rgba(0, 0, 0, 0.42);
+  white-space: nowrap;
+}
+
+.war-crown {
+  left: 69%;
+  top: 8%;
+  z-index: 5;
+  transform: rotate(12deg);
+  font-size: 7.4cqw;
+  line-height: 1;
+  color: #ffd166;
+  text-shadow: 0 0.4cqw 1.4cqw rgba(0, 0, 0, 0.4);
+}
+
+/* ================================================================
+   6. 小丑扑克 Joker Poker —— 戴小丑帽的 JOKER 牌 + ×2 / ×4 倍率筹码
+   ================================================================ */
+
+.jp-bigcard {
+  left: 45%;
+  top: 40%;
+  z-index: 3;
+  width: 32cqw;
+  aspect-ratio: 0.7;
+  transform: translate(-50%, -50%) rotate(-7deg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-radius: 9%;
+  background: linear-gradient(155deg, #fffdf8 0%, #f6eddd 62%, #eaddc6 100%);
+  color: #d62828;
+  box-shadow:
+    0 0 0 0.42cqw rgba(255, 255, 255, 0.95) inset,
+    0 1.3cqw 3cqw rgba(0, 0, 0, 0.34);
+}
+
+.jp-inner {
+  position: absolute;
+  inset: 7%;
+  border-radius: 5%;
+  border: 0.34cqw solid rgba(214, 40, 40, 0.34);
+}
+
+.jp-face {
+  position: relative;
+  width: 60%;
+  margin-top: 30%;
+  aspect-ratio: 1.3;
+}
+
+.jp-eye {
+  position: absolute;
+  top: 33%;
+  width: 13%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #202031;
+}
+
+.jp-eye.left {
+  left: 20%;
+  transform: rotate(-10deg);
+}
+
+.jp-eye.right {
+  right: 20%;
+  transform: rotate(10deg);
+}
+
+.jp-nose {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  width: 18%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #ff8a8a, #d62828);
+  transform: translateX(-50%);
+}
+
+.jp-mouth {
+  position: absolute;
+  left: 50%;
+  top: 63%;
+  width: 62%;
+  height: 27%;
+  border: 0.55cqw solid #202031;
+  border-top: 0;
+  border-radius: 0 0 3.2cqw 3.2cqw;
+  transform: translateX(-50%);
+}
+
+.jp-word {
+  position: absolute;
+  left: 50%;
+  bottom: 8%;
+  transform: translateX(-50%);
+  font-size: 3.4cqw;
+  font-weight: 900;
+  letter-spacing: 0.22em;
+  text-indent: 0.22em;
+  white-space: nowrap;
+}
+
+.jp-hat {
+  position: absolute;
+  left: 36%;
+  top: -2%;
+  z-index: 4;
+  width: 18cqw;
+  height: 16cqw;
+  transform: translateX(-50%) rotate(-15deg);
+}
+
+.jp-hat-cone {
+  position: absolute;
+  inset: 0 0 1.6cqw;
+  background: linear-gradient(160deg, #ff6b6b 0%, #e63946 52%, #b31e32 100%);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  filter: drop-shadow(0 0.6cqw 1.4cqw rgba(0, 0, 0, 0.32));
+}
+
+.jp-hat-brim {
+  position: absolute;
+  left: 3%;
+  bottom: -2%;
+  width: 94%;
+  height: 17%;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #ffe08a, #e0a91c);
+  box-shadow: 0 0.4cqw 1cqw rgba(0, 0, 0, 0.26);
+}
+
+.jp-hat-bell {
+  position: absolute;
+  left: 50%;
+  top: -7%;
+  width: 22%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translateX(-50%);
+  background: radial-gradient(circle at 36% 32%, #fff6cf, #f0bd2a 58%, #c58a0a);
+  box-shadow: 0 0 1.4cqw rgba(255, 214, 112, 0.72);
+}
+
+.jp-token {
+  position: absolute;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 11cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  font-size: 3.6cqw;
+  font-weight: 900;
+  color: #fff;
+  letter-spacing: -0.03em;
+  text-shadow: 0 0.25cqw 0.6cqw rgba(0, 0, 0, 0.35);
+  box-shadow:
+    0 0 0 0.55cqw rgba(255, 255, 255, 0.42) inset,
+    0 0.9cqw 2cqw rgba(0, 0, 0, 0.34);
+}
+
+.jp-token.gold {
+  right: 6%;
+  top: 17%;
+  transform: rotate(12deg);
+  background: radial-gradient(circle at 38% 30%, #ffe9a8, #f0b429 52%, #b97a08);
+}
+
+.jp-token.pink {
+  right: 12%;
+  top: 44%;
+  transform: rotate(-10deg);
+  background: radial-gradient(circle at 38% 30%, #ffc2e0, #f72585 55%, #b3125d);
+}
+
+.jp-spark {
+  position: absolute;
+  z-index: 3;
+  width: 3.4cqw;
+  aspect-ratio: 1;
+  background: #ffe9a8;
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  filter: drop-shadow(0 0 0.8cqw rgba(255, 214, 112, 0.8));
+}
+
+.jp-spark.one {
+  left: 12%;
+  top: 18%;
+}
+
+.jp-spark.two {
+  left: 24%;
+  top: 62%;
+  width: 2.4cqw;
+  opacity: 0.8;
+}

@@ -1,0 +1,929 @@
+/* ============================================================
+   斗兽棋 · 7 × 9 棋盘小游戏
+   棋盘是一块固定的暖色木盘（浅色 / 深色下都保持实体质感），
+   状态条、结算条、提示条全部使用 theme.css 的 token，自动适配深色。
+   类名统一用 jungle- 前缀，避免和其它棋盘游戏冲突。
+   ============================================================ */
+
+.jungle-game {
+  min-width: 0;
+}
+
+.jungle-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.jungle-toolbar-buttons {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+/* ---------- 状态条 ---------- */
+
+.jungle-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 9px 12px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  background: var(--fill-1);
+  transition: background var(--dur) var(--ease);
+}
+
+.jungle-status.over {
+  background:
+    linear-gradient(90deg, rgba(52, 199, 89, 0.16), transparent 70%),
+    var(--fill-1);
+  box-shadow: inset 3px 0 0 rgba(52, 199, 89, 0.6);
+}
+
+.jungle-status > div {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  flex: 1;
+}
+
+.jungle-status b {
+  font-size: 13.5px;
+  font-weight: 620;
+}
+
+.jungle-status small {
+  font-size: 10.5px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.jungle-turn-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  border-radius: 13px;
+  font-size: 14px;
+  font-weight: 750;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-shadow: none;
+  transition:
+    background var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
+}
+
+.jungle-turn-badge.black {
+  background: radial-gradient(circle at 34% 26%, #7a6649 0%, #3a2c1a 52%, #170f07 100%);
+  color: #ffe9b6;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 238, 196, 0.4),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.52),
+    inset 0 0 0 1px rgba(255, 236, 190, 0.18),
+    0 2px 5px rgba(28, 18, 4, 0.28);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55);
+}
+
+.jungle-turn-badge.white {
+  background: radial-gradient(circle at 34% 26%, #fffef8 0%, #f7ecd1 52%, #dcc18b 100%);
+  color: #4a2c0c;
+  box-shadow:
+    inset 0 1px 1px #ffffff,
+    inset 0 -2px 4px rgba(140, 100, 42, 0.35),
+    inset 0 0 0 1px rgba(120, 82, 36, 0.26),
+    0 2px 5px rgba(60, 38, 8, 0.16);
+}
+
+.jungle-turn-badge.over {
+  background: rgba(52, 199, 89, 0.14);
+  color: var(--green);
+  font-size: 16px;
+  box-shadow: inset 0 0 0 1px rgba(52, 199, 89, 0.32);
+}
+
+.jungle-thinking {
+  padding: 3px 8px;
+  border-radius: var(--r-pill);
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+  animation: jungle-pulse 1.4s infinite;
+}
+
+.jungle-stat {
+  font-size: 10.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 双方棋子数 ---------- */
+
+.jungle-scoreboard {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  background: var(--fill-1);
+}
+
+.jungle-score {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.jungle-score i {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.jungle-score.black i {
+  background: radial-gradient(circle at 34% 28%, #6e5c44, #171008 72%);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3);
+}
+
+.jungle-score.white i {
+  background: radial-gradient(circle at 34% 28%, #ffffff, #e2cfa4 74%);
+  box-shadow: 0 0 0 1px rgba(120, 85, 30, 0.3);
+}
+
+.jungle-meter {
+  flex: 1;
+  min-width: 60px;
+  height: 6px;
+  border-radius: var(--r-pill);
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.jungle-meter i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #c8974a, #6b4a1e);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  transition: width var(--dur) var(--ease);
+}
+
+.jungle-turn-note {
+  font-size: 10.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* ---------- 吃子 / 操作提示条 ---------- */
+
+.jungle-flash {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 7px 11px;
+  margin-bottom: 10px;
+  border-radius: 11px;
+  background: var(--fill-1);
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.45;
+  transition:
+    background var(--dur) var(--ease),
+    color var(--dur) var(--ease);
+}
+
+.jungle-flash svg {
+  flex: 0 0 auto;
+  color: var(--muted-2);
+}
+
+.jungle-flash span {
+  min-width: 0;
+}
+
+.jungle-flash.active {
+  background: rgba(255, 149, 0, 0.13);
+  color: var(--ink-soft);
+  box-shadow: inset 0 0 0 1px rgba(255, 149, 0, 0.22);
+  animation: jungle-flash-in 0.3s var(--ease);
+}
+
+.jungle-flash.active svg {
+  color: var(--orange);
+}
+
+/* ---------- 棋盘 ---------- */
+
+.jungle-stage {
+  display: grid;
+  place-items: center;
+}
+
+.jungle-board-wrap {
+  position: relative;
+  width: min(100%, 460px);
+  padding: 10px;
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 8% 0%, rgba(255, 255, 255, 0.35), transparent 42%),
+    linear-gradient(155deg, #f2dcaa 0%, #d9b678 46%, #b98a4f 100%);
+  border: 1px solid rgba(84, 55, 18, 0.35);
+  box-shadow:
+    0 22px 48px rgba(62, 40, 12, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -2px 6px rgba(97, 63, 20, 0.28);
+}
+
+.jungle-board-wrap::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 21px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24);
+  pointer-events: none;
+}
+
+.jungle-board {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-rows: repeat(9, minmax(0, 1fr));
+  gap: 3px;
+  width: 100%;
+  aspect-ratio: 7 / 9;
+  padding: 3px;
+  border-radius: 16px;
+  background: rgba(78, 50, 16, 0.22);
+  box-shadow:
+    inset 0 2px 6px rgba(78, 50, 16, 0.35),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+  container-type: inline-size;
+}
+
+.jungle-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background:
+    linear-gradient(160deg, rgba(255, 251, 240, 0.72), rgba(246, 230, 199, 0.58));
+  box-shadow:
+    inset 0 0 0 1px rgba(120, 82, 36, 0.16),
+    inset 0 -1px 2px rgba(120, 82, 36, 0.1);
+  color: #4a2c0c;
+  font: inherit;
+  font-size: clamp(13px, 4.6vw, 21px);
+  cursor: default;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  overflow: hidden;
+  transition:
+    box-shadow var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease),
+    filter var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
+}
+
+@supports (container-type: inline-size) {
+  .jungle-cell {
+    font-size: clamp(13px, 6.4cqw, 24px);
+  }
+}
+
+.jungle-cell:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+  z-index: 4;
+}
+
+/* 河流：3 ~ 5 行、1 / 2 / 4 / 5 列为蓝绿色水域 */
+.jungle-cell.water {
+  background:
+    repeating-linear-gradient(
+      115deg,
+      rgba(255, 255, 255, 0.09) 0 5px,
+      transparent 5px 13px
+    ),
+    linear-gradient(160deg, #3fbcc0 0%, #1f8796 48%, #125d70 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(6, 55, 67, 0.45),
+    inset 0 2px 6px rgba(255, 255, 255, 0.16),
+    inset 0 -2px 8px rgba(0, 0, 0, 0.2);
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.jungle-cell.water::after {
+  content: "";
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: 16%;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.28);
+  animation: jungle-wave 4.5s var(--ease) infinite;
+  pointer-events: none;
+}
+
+/* 陷阱：上方属于黑方，下方属于白方 */
+.jungle-cell.trap-black {
+  background:
+    repeating-linear-gradient(
+      135deg,
+      rgba(90, 48, 12, 0.1) 0 4px,
+      transparent 4px 9px
+    ),
+    linear-gradient(160deg, rgba(214, 174, 116, 0.72), rgba(168, 112, 51, 0.7));
+  box-shadow:
+    inset 0 0 0 1.5px rgba(104, 55, 13, 0.55),
+    inset 0 -1px 3px rgba(70, 40, 10, 0.2);
+}
+
+.jungle-cell.trap-white {
+  background:
+    repeating-linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.35) 0 4px,
+      transparent 4px 9px
+    ),
+    linear-gradient(160deg, rgba(255, 248, 231, 0.85), rgba(224, 192, 140, 0.7));
+  box-shadow:
+    inset 0 0 0 1.5px rgba(136, 92, 34, 0.5),
+    inset 0 -1px 3px rgba(120, 85, 40, 0.18);
+}
+
+.jungle-trap-mark {
+  position: absolute;
+  top: 2px;
+  left: 3px;
+  z-index: 2;
+  display: inline-block;
+  padding: 0 2px;
+  border-radius: 3px;
+  background: rgba(70, 42, 12, 0.62);
+  color: #ffe8b3;
+  font-size: 0.44em;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0;
+  pointer-events: none;
+}
+
+.jungle-cell.trap-white .jungle-trap-mark {
+  background: rgba(255, 248, 231, 0.84);
+  color: #6b4513;
+  box-shadow: inset 0 0 0 1px rgba(120, 82, 36, 0.28);
+}
+
+/* 兽穴：0 行 3 列是黑方兽穴，8 行 3 列是白方兽穴 */
+.jungle-cell.den-black {
+  background:
+    radial-gradient(circle at 50% 42%, #5c421f 0%, #33230f 42%, #170f06 100%);
+  box-shadow:
+    inset 0 0 0 1.5px #c69a4e,
+    inset 0 0 0 3px rgba(0, 0, 0, 0.4),
+    inset 0 0 16px rgba(0, 0, 0, 0.55);
+  color: #f3d998;
+}
+
+.jungle-cell.den-white {
+  background:
+    radial-gradient(circle at 50% 42%, #fffdf4 0%, #f0e0bd 44%, #c8a96d 100%);
+  box-shadow:
+    inset 0 0 0 1.5px #a97c38,
+    inset 0 0 0 3px rgba(255, 255, 255, 0.5),
+    inset 0 0 14px rgba(150, 110, 50, 0.25);
+  color: #5a3a10;
+}
+
+.jungle-den-mark {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: grid;
+  place-items: center;
+  font-size: 1.5em;
+  font-weight: 800;
+  line-height: 1;
+  opacity: 0.42;
+  pointer-events: none;
+}
+
+.jungle-cell.den-black .jungle-den-mark {
+  opacity: 0.55;
+}
+
+/* ---------- 棋子 ---------- */
+
+.jungle-piece {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 88%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  font-weight: 750;
+  line-height: 1;
+  user-select: none;
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease);
+}
+
+.jungle-piece.black {
+  background: radial-gradient(circle at 34% 26%, #7a6649 0%, #3a2c1a 48%, #170f07 100%);
+  color: #ffe9b6;
+  box-shadow:
+    0 2px 4px rgba(60, 35, 8, 0.42),
+    inset 0 1px 1px rgba(255, 238, 196, 0.4),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.52),
+    inset 0 0 0 1px rgba(255, 236, 190, 0.18);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55);
+}
+
+.jungle-piece.white {
+  background: radial-gradient(circle at 34% 26%, #fffef8 0%, #f7ecd1 52%, #dcc18b 100%);
+  color: #4a2c0c;
+  box-shadow:
+    0 2px 4px rgba(60, 35, 8, 0.3),
+    inset 0 1px 1px #ffffff,
+    inset 0 -2px 4px rgba(140, 100, 42, 0.35),
+    inset 0 0 0 1px rgba(120, 82, 36, 0.26);
+}
+
+.jungle-piece-glyph {
+  font-size: 1em;
+  line-height: 1;
+}
+
+.jungle-piece-rank {
+  position: absolute;
+  right: 6%;
+  bottom: 6%;
+  font-size: 0.4em;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
+  opacity: 0.62;
+}
+
+/* ---------- 可选中 / 选中 / 合法落点 / 最后一手 ---------- */
+
+.jungle-cell.movable {
+  cursor: pointer;
+}
+
+.jungle-cell.movable::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px rgba(255, 214, 10, 0.2);
+  pointer-events: none;
+}
+
+.jungle-cell.movable:hover .jungle-piece {
+  transform: translateY(-2px) scale(1.04);
+}
+
+.jungle-cell.interactive {
+  cursor: pointer;
+}
+
+.jungle-cell.interactive:hover {
+  filter: brightness(1.05);
+}
+
+.jungle-cell.interactive:active {
+  transform: scale(0.98);
+}
+
+.jungle-cell.selected {
+  z-index: 3;
+  box-shadow:
+    inset 0 0 0 2px #ffcc33,
+    0 0 0 2px rgba(255, 204, 51, 0.35),
+    0 4px 14px rgba(110, 75, 10, 0.28);
+}
+
+.jungle-cell.selected .jungle-piece {
+  transform: translateY(-1px) scale(1.05);
+}
+
+.jungle-target-dot {
+  position: absolute;
+  z-index: 2;
+  width: 30%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 34%, #eafff2, #2ecc71 55%, #128a45);
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.5),
+    0 0 10px rgba(46, 204, 113, 0.65),
+    inset 0 1px 1px rgba(255, 255, 255, 0.7);
+  animation: jungle-target-pulse 1.5s var(--ease) infinite;
+  pointer-events: none;
+}
+
+.jungle-target-ring {
+  position: absolute;
+  inset: 4%;
+  z-index: 2;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 2.5px rgba(255, 90, 60, 0.92),
+    inset 0 0 12px rgba(255, 90, 60, 0.35);
+  animation: jungle-target-pulse 1.4s var(--ease) infinite;
+  pointer-events: none;
+}
+
+.jungle-cell.target {
+  cursor: pointer;
+}
+
+.jungle-cell.target:hover {
+  filter: brightness(1.08);
+}
+
+.jungle-cell.last-from {
+  box-shadow: inset 0 0 0 2px rgba(255, 214, 10, 0.5);
+}
+
+.jungle-cell.last-to {
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 205, 51, 0.95),
+    inset 0 0 12px rgba(255, 205, 51, 0.28),
+    0 0 10px rgba(255, 205, 51, 0.32);
+}
+
+.jungle-cell.last-to .jungle-piece {
+  animation: jungle-place 0.32s var(--ease-out);
+}
+
+/* ---------- 结算条 ---------- */
+
+.jungle-result {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  animation: jungle-result-in 0.32s var(--ease);
+}
+
+.jungle-result-icon {
+  font-size: 24px;
+  line-height: 1;
+}
+
+.jungle-result > div {
+  display: grid;
+  gap: 1px;
+  flex: 1;
+  min-width: 0;
+}
+
+.jungle-result b {
+  font-size: 13.5px;
+  font-weight: 620;
+}
+
+.jungle-result small {
+  font-size: 10.5px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+/* ---------- 玩法提示 ---------- */
+
+.jungle-foot {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  margin: 12px 2px 0;
+  font-size: 10.5px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.jungle-foot svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+/* ---------- 动效 ---------- */
+
+@keyframes jungle-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@keyframes jungle-wave {
+  0%,
+  100% {
+    transform: translateX(-14%) scaleX(0.65);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translateX(14%) scaleX(1);
+    opacity: 0.55;
+  }
+}
+
+@keyframes jungle-flash-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes jungle-result-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes jungle-target-pulse {
+  0%,
+  100% {
+    transform: scale(0.86);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+}
+
+@keyframes jungle-place {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.55;
+  }
+  70% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* ---------- 移动端 ---------- */
+
+@media (max-width: 640px) {
+  .jungle-toolbar-actions {
+    width: 100%;
+    justify-content: flex-end;
+    gap: 4px;
+  }
+
+  .jungle-toolbar-buttons {
+    gap: 4px;
+  }
+
+  .jungle-status {
+    padding: 7px 9px;
+    gap: 7px;
+    margin-bottom: 8px;
+  }
+
+  .jungle-status b {
+    font-size: 12.5px;
+  }
+
+  .jungle-stat {
+    display: none;
+  }
+
+  .jungle-turn-badge {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    font-size: 12.5px;
+  }
+
+  .jungle-turn-badge.over {
+    font-size: 14px;
+  }
+
+  .jungle-scoreboard {
+    padding: 7px 9px;
+    gap: 7px;
+    margin-bottom: 8px;
+  }
+
+  .jungle-meter {
+    min-width: 48px;
+  }
+
+  .jungle-flash {
+    min-height: 32px;
+    padding: 6px 9px;
+    margin-bottom: 8px;
+    font-size: 10.5px;
+  }
+
+  .jungle-board-wrap {
+    width: 100%;
+    padding: 6px;
+    border-radius: 18px;
+  }
+
+  .jungle-board-wrap::before {
+    inset: 2px;
+    border-radius: 16px;
+  }
+
+  .jungle-board {
+    gap: 2px;
+    padding: 2px;
+    border-radius: 13px;
+  }
+
+  .jungle-cell {
+    border-radius: 5px;
+  }
+
+  .jungle-result {
+    gap: 8px;
+    padding: 10px 11px;
+  }
+
+  .jungle-result-icon {
+    font-size: 20px;
+  }
+
+  .jungle-result .ghost-btn {
+    flex: 0 0 auto;
+  }
+
+  .jungle-foot {
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 380px) {
+  .jungle-status small {
+    font-size: 10px;
+  }
+
+  .jungle-turn-note {
+    display: none;
+  }
+
+  .jungle-piece-rank {
+    display: none;
+  }
+
+  .jungle-toolbar-actions {
+    gap: 3px;
+  }
+
+  .jungle-flash {
+    font-size: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jungle-cell.water::after,
+  .jungle-target-dot,
+  .jungle-target-ring,
+  .jungle-cell.last-to .jungle-piece,
+  .jungle-flash.active,
+  .jungle-result {
+    animation: none;
+  }
+
+  .jungle-cell,
+  .jungle-piece,
+  .jungle-meter i,
+  .jungle-turn-badge {
+    transition: none;
+  }
+}
+
+/* ---------- 手机触屏：棋盘铺满宽度、短屏按高度收窄 ---------- */
+
+.jungle-cell,
+.jungle-board {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+@media (max-width: 640px) {
+  .jungle-stage {
+    display: flex;
+    justify-content: center;
+  }
+
+  .jungle-board-wrap {
+    /* 7:9 的棋盘按可用高度收窄，短屏也能看到完整九行。 */
+    width: auto;
+    height: min(calc(100vh - 330px), 460px);
+    height: min(calc(100dvh - 330px), 460px);
+    max-width: 100%;
+    aspect-ratio: 7 / 9;
+    padding: 7px;
+    border-radius: 18px;
+  }
+
+  .jungle-board {
+    width: 100%;
+    height: 100%;
+    gap: 2px;
+  }
+
+  .jungle-piece-glyph {
+    font-size: clamp(15px, 5.2vw, 24px);
+  }
+
+  .jungle-piece-rank {
+    font-size: 8px;
+    right: 3px;
+    bottom: 2px;
+  }
+
+  .jungle-den-mark,
+  .jungle-trap-mark {
+    font-size: 9px;
+  }
+
+  .jungle-foot {
+    font-size: 10px;
+    line-height: 1.55;
+  }
+}
+
+@media (max-height: 700px) and (max-width: 640px) {
+  .jungle-toolbar-actions {
+    gap: 4px;
+  }
+
+  .jungle-status {
+    padding: 6px 8px;
+  }
+
+  .jungle-board-wrap {
+    height: min(calc(100vh - 340px), 340px);
+    height: min(calc(100dvh - 340px), 340px);
+    padding: 6px;
+  }
+
+  .jungle-foot {
+    display: none;
+  }
+}
+
+@media (max-height: 560px) and (orientation: landscape) {
+  .jungle-board-wrap {
+    width: auto;
+    height: min(calc(100dvh - 150px), 360px);
+    max-width: 46%;
+  }
+
+  .jungle-foot {
+    display: none;
+  }
+}

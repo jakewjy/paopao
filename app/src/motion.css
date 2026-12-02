@@ -1,0 +1,457 @@
+/* ============================================================
+   motion.css · 触感与动效层
+   八个交互动效的落地样式，加载在 theme/apple 之后，
+   只补充「运动」相关属性，不改组件的基础外观。
+   ============================================================ */
+
+/* ---------- 1. 3D 倾斜光影面板 ---------- */
+
+.tilt-surface {
+  transform: perspective(1100px) rotateX(var(--tilt-rx, 0deg))
+    rotateY(var(--tilt-ry, 0deg));
+  transform-style: preserve-3d;
+  transform-origin: 50% 50%;
+  transition: transform 0.62s cubic-bezier(0.22, 1.25, 0.36, 1);
+  will-change: transform;
+}
+
+.tilt-surface.is-tilting {
+  transition-duration: 0.1s;
+  transition-timing-function: linear;
+}
+
+.tilt-glare {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    240px circle at var(--glare-x, 50%) var(--glare-y, 50%),
+    rgba(255, 255, 255, 0.55) 0,
+    rgba(255, 255, 255, 0.14) 38%,
+    transparent 68%
+  );
+  mix-blend-mode: soft-light;
+  transition: opacity 0.32s ease;
+}
+
+.tilt-surface.is-hovered .tilt-glare,
+.tilt-surface.is-tilting .tilt-glare {
+  opacity: var(--glare-o, 0.5);
+}
+
+/* ---------- 6. 动态弥散光韵边框 ---------- */
+
+@property --glow-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.glow-module {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--surface, #fff), var(--surface, #fff)) padding-box,
+    conic-gradient(
+        from var(--glow-angle),
+        color-mix(in srgb, var(--couple, #d6355c) 9%, transparent) 0deg,
+        color-mix(in srgb, var(--couple, #d6355c) 9%, transparent) 196deg,
+        color-mix(in srgb, var(--couple, #d6355c) 62%, transparent) 238deg,
+        color-mix(in srgb, var(--couple-2, #ef5f7f) 96%, transparent) 274deg,
+        color-mix(in srgb, var(--couple, #d6355c) 34%, transparent) 306deg,
+        color-mix(in srgb, var(--couple, #d6355c) 9%, transparent) 342deg,
+        color-mix(in srgb, var(--couple, #d6355c) 9%, transparent) 360deg
+      )
+      border-box;
+  animation: glow-spin 7.5s linear infinite;
+}
+
+.glow-module::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 10% 7% -16px;
+  border-radius: inherit;
+  background: radial-gradient(
+    58% 62% at 50% 72%,
+    color-mix(in srgb, var(--couple, #d6355c) 26%, transparent),
+    transparent 72%
+  );
+  filter: blur(18px);
+  opacity: 0.5;
+  animation: glow-breathe 6.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes glow-spin {
+  to {
+    --glow-angle: 360deg;
+  }
+}
+
+@keyframes glow-breathe {
+  0%,
+  100% {
+    opacity: 0.32;
+    transform: scale(0.97);
+  }
+  50% {
+    opacity: 0.62;
+    transform: scale(1.03);
+  }
+}
+
+/* ---------- 4. 磁吸爱心 + 滚动码表 ---------- */
+
+.couple-hero .couple-heart {
+  transform: translate(
+    calc(-50% + var(--magnet-x, 0px)),
+    calc(-50% + var(--magnet-y, 0px))
+  );
+  transition: transform 0.48s cubic-bezier(0.22, 1.3, 0.36, 1);
+  will-change: transform;
+}
+
+.rolling-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.rolling-number-visual {
+  display: inline-flex;
+}
+
+.rolling-digit {
+  display: inline-block;
+  width: 0.62em;
+  height: 1em;
+  overflow: hidden;
+}
+
+.rolling-strip {
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.95s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.rolling-strip > span {
+  display: grid;
+  height: 1em;
+  place-items: center;
+  line-height: 1;
+}
+
+.days-number {
+  display: inline-flex;
+  justify-content: center;
+  width: 100%;
+  line-height: 1;
+}
+
+/* ---------- 7. 物理弹簧交错入场 ---------- */
+
+@keyframes motion-stagger-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  64% {
+    opacity: 1;
+    transform: translateY(-1.6px) scale(1.001);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.conversation-list .conversation,
+.moments-feed .moment-card,
+.nearby-list .nearby-person {
+  animation: motion-stagger-rise 0.56s cubic-bezier(0.22, 1.16, 0.36, 1) backwards;
+}
+
+.conversation-list .conversation:nth-child(2),
+.moments-feed .moment-card:nth-child(2),
+.nearby-list .nearby-person:nth-child(2) {
+  animation-delay: 34ms;
+}
+
+.conversation-list .conversation:nth-child(3),
+.moments-feed .moment-card:nth-child(3),
+.nearby-list .nearby-person:nth-child(3) {
+  animation-delay: 68ms;
+}
+
+.conversation-list .conversation:nth-child(4),
+.moments-feed .moment-card:nth-child(4),
+.nearby-list .nearby-person:nth-child(4) {
+  animation-delay: 102ms;
+}
+
+.conversation-list .conversation:nth-child(5),
+.moments-feed .moment-card:nth-child(5),
+.nearby-list .nearby-person:nth-child(5) {
+  animation-delay: 136ms;
+}
+
+.conversation-list .conversation:nth-child(6),
+.moments-feed .moment-card:nth-child(6),
+.nearby-list .nearby-person:nth-child(6) {
+  animation-delay: 170ms;
+}
+
+.conversation-list .conversation:nth-child(7),
+.moments-feed .moment-card:nth-child(7),
+.nearby-list .nearby-person:nth-child(7) {
+  animation-delay: 204ms;
+}
+
+.conversation-list .conversation:nth-child(8),
+.moments-feed .moment-card:nth-child(8),
+.nearby-list .nearby-person:nth-child(8) {
+  animation-delay: 238ms;
+}
+
+.conversation-list .conversation:nth-child(n + 9),
+.moments-feed .moment-card:nth-child(n + 9),
+.nearby-list .nearby-person:nth-child(n + 9) {
+  animation-delay: 270ms;
+}
+
+/* ---------- 8. 弹性微缩触觉反馈 ---------- */
+
+.primary-btn,
+.ghost-btn,
+.danger-btn,
+.icon-btn,
+.send-btn,
+.moments-publish,
+.moments-hero-write,
+.discover-link,
+.conversation,
+.theme-swatch,
+.nearby-action,
+.nearby-radius-chip,
+.mood-entry,
+.me-button,
+.demo-account,
+.search-box,
+.photo-lightbox-action,
+.chat-actions .icon-btn,
+.composer .icon-btn,
+.modal-head .icon-btn {
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 0.44s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease,
+    box-shadow 0.28s ease,
+    opacity 0.16s ease;
+}
+
+.primary-btn:active:not(:disabled),
+.ghost-btn:active:not(:disabled),
+.danger-btn:active:not(:disabled),
+.icon-btn:active:not(:disabled),
+.send-btn:active:not(:disabled),
+.moments-publish:active:not(:disabled),
+.moments-hero-write:active:not(:disabled),
+.discover-link:active:not(:disabled),
+.conversation:active:not(:disabled),
+.theme-swatch:active:not(:disabled),
+.nearby-action:active:not(:disabled),
+.nearby-radius-chip:active:not(:disabled),
+.mood-entry:active:not(:disabled),
+.me-button:active:not(:disabled),
+.demo-account:active:not(:disabled),
+.search-box:active:not(:disabled),
+.photo-lightbox-action:active:not(:disabled) {
+  transform: scale(0.96);
+  transition-duration: 0.07s;
+}
+
+.primary-btn:active:not(:disabled) {
+  box-shadow:
+    inset 0 3px 9px rgba(0, 0, 0, 0.22),
+    inset 0 1px 1px rgba(255, 255, 255, 0.18);
+}
+
+.moments-publish:active:not(:disabled),
+.send-btn:active:not(:disabled) {
+  box-shadow:
+    inset 0 3px 9px rgba(0, 0, 0, 0.26),
+    inset 0 1px 1px rgba(255, 255, 255, 0.14);
+}
+
+.icon-btn:active:not(:disabled),
+.modal-head .icon-btn:active:not(:disabled),
+.chat-actions .icon-btn:active:not(:disabled) {
+  box-shadow: inset 0 2px 7px rgba(15, 23, 42, 0.16);
+}
+
+.conversation:active:not(:disabled) {
+  transform: scale(0.988);
+  box-shadow: inset 0 1px 8px rgba(15, 23, 42, 0.07);
+}
+
+/* ---------- 2. 胶囊流体展开 / 5. 橡皮筋抽屉 ---------- */
+
+.modal-morph {
+  position: fixed;
+  z-index: 0;
+  background: var(--surface, #fff);
+  box-shadow: var(--shadow-lg, 0 24px 70px rgba(15, 23, 42, 0.24));
+  pointer-events: none;
+  will-change: left, top, width, height, border-radius;
+}
+
+.modal-overlay {
+  z-index: 60;
+}
+
+.modal-overlay .modal-card {
+  position: relative;
+  z-index: 1;
+}
+
+.modal-card {
+  background-color: var(--surface, #fff);
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.modal-card.is-morphing {
+  animation: none;
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  transition: none;
+}
+
+.modal-card.is-morphing .modal-head,
+.modal-card.is-morphing .modal-body,
+.modal-card.is-morphing .modal-foot {
+  animation: modal-content-in 0.28s 0.17s both cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes modal-content-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.modal-grab {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .modal-overlay {
+    place-items: end center;
+    padding: 0;
+  }
+
+  .modal-card,
+  .modal-card.md,
+  .modal-card.lg {
+    width: 100%;
+    max-width: none;
+    max-height: min(92dvh, 920px);
+    border-radius: 22px 22px 0 0;
+    border-bottom: 0;
+    transform: translate3d(0, var(--sheet-y, 0), 0);
+    transition: transform 0.52s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .modal-card.is-dragging {
+    transition: none;
+  }
+
+  .modal-card.is-closing {
+    pointer-events: none;
+  }
+
+  .modal-grab {
+    display: block;
+    width: 36px;
+    height: 5px;
+    flex: 0 0 auto;
+    margin: 8px auto 0;
+    border-radius: 99px;
+    background: var(--fill-4, rgba(120, 120, 128, 0.26));
+    touch-action: none;
+  }
+
+  .modal-head {
+    padding-top: 12px;
+    touch-action: none;
+  }
+
+  .modal-body {
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .modal-foot {
+    padding-bottom: calc(18px + env(safe-area-inset-bottom));
+  }
+}
+
+/* ---------- 3. 共享元素照片展开 ---------- */
+
+.photo-lightbox-stage img {
+  transform-origin: top left;
+  will-change: transform;
+}
+
+.photo-lightbox.is-closing {
+  pointer-events: none;
+}
+
+.photo-lightbox-stage {
+  touch-action: pinch-zoom;
+}
+
+/* ---------- 减少动态偏好 ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .tilt-surface,
+  .tilt-glare,
+  .couple-hero .couple-heart,
+  .rolling-strip {
+    transition: none !important;
+    animation: none !important;
+    transform: none;
+  }
+
+  .glow-module,
+  .glow-module::after {
+    animation: none !important;
+  }
+
+  .conversation-list .conversation,
+  .moments-feed .moment-card,
+  .nearby-list .nearby-person,
+  .modal-card.is-morphing .modal-head,
+  .modal-card.is-morphing .modal-body,
+  .modal-card.is-morphing .modal-foot {
+    animation: none !important;
+  }
+}

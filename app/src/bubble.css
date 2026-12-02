@@ -1,0 +1,1676 @@
+/* ============================================================
+   泡泡 · 气泡材质层（正式版）
+   ------------------------------------------------------------
+   - 只改「自己发出的」消息气泡；对方气泡保持主题的中性样式，
+     和 QQ / 抖音的气泡装扮边界一致。
+   - 状态挂在 <html> 上：
+       data-bskin   气泡材质（classic 时不写入属性）
+       data-palette 颜色逻辑（auto = 普通蓝 / 情侣双色）
+       data-radius  圆角档位
+       data-fx      光效（sheen 流光）
+       data-chatbg  聊天背景（theme 时不写入属性）
+   - 全部颜色 / 高光 / 内阴影都在这里，theme.css 只提供外壳 token。
+   ============================================================ */
+
+:root {
+  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+  --noise-strong: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.16'/%3E%3C/svg%3E");
+}
+
+/* ---------------- 圆角档位 ---------------- */
+:root[data-radius="round"] {
+  --bsk-r: 18px;
+}
+:root[data-radius="medium"] {
+  --bsk-r: 12px;
+}
+:root[data-radius="sharp"] {
+  --bsk-r: 6px;
+}
+
+/* ---------------- 色板 ---------------- */
+:root[data-palette="blue"],
+:root[data-palette="auto"] {
+  --p1: #9db8ff;
+  --p2: #5b7ce8;
+  --p3: #2f5bc4;
+  --p-fg: #ffffff;
+}
+:root[data-palette="rose"] {
+  --p1: #ffb3c2;
+  --p2: #d9557a;
+  --p3: #9c2347;
+  --p-fg: #ffffff;
+}
+:root[data-palette="indigo"] {
+  --p1: #a99cff;
+  --p2: #6a4ce0;
+  --p3: #39268f;
+  --p-fg: #ffffff;
+}
+:root[data-palette="aurora"] {
+  --p1: #6fe7d9;
+  --p2: #5b8cff;
+  --p3: #c46bff;
+  --p-fg: #ffffff;
+}
+:root[data-palette="amber"] {
+  --p1: #ffd37a;
+  --p2: #f09a2e;
+  --p3: #b85a00;
+  --p-fg: #402200;
+}
+:root[data-palette="pine"] {
+  --p1: #8fdcc0;
+  --p2: #2f9e7a;
+  --p3: #0f5c45;
+  --p-fg: #ffffff;
+}
+
+/* auto：情侣会话自动变成「我的蓝 → 你的玫瑰」 */
+:root[data-palette="auto"] .chat.is-couple .message-row.own .message-bubble.bubble-art {
+  --p1: #97b4ff;
+  --p2: #5c7ce8;
+  --p3: #c05a7e;
+  --p-fg: #ffffff;
+}
+
+/* ---------------- 皮肤骨架（只作用于自己的气泡） ---------------- */
+
+:root[data-bskin] :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art {
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--bsk-r) var(--bsk-r) calc(var(--bsk-r) * 0.34) var(--bsk-r);
+  border: 1px solid transparent;
+  box-shadow: none;
+  color: var(--p-fg, #fff);
+  padding: 8px 13px 7px;
+  overflow: visible;
+}
+
+:root[data-bskin] :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art > * {
+  position: relative;
+  z-index: 1;
+}
+
+:root[data-bskin] :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art time {
+  color: currentColor;
+  opacity: 0.55;
+}
+
+:root[data-bskin] :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art .message-text {
+  color: inherit;
+}
+
+/* 引用消息的小方框：跟着气泡文字色走，深色材质上也能读 */
+:root[data-bskin] :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art .message-reply-ref {
+  background: color-mix(in srgb, currentColor 16%, transparent);
+  border-color: color-mix(in srgb, currentColor 22%, transparent);
+  color: inherit;
+}
+
+/* 发送失败仍然要一眼看出来：保留系统红 */
+:root[data-bskin] :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art.failed {
+  background: var(--red);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: none;
+}
+:root[data-bskin] :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art.failed::before,
+:root[data-bskin] :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art.failed::after {
+  display: none;
+}
+
+/* 语音条：气泡负责材质，内部播放器继承文字色 */
+:root[data-bskin] #root :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art:has(.voice-message) {
+  padding: 3px;
+}
+:root[data-bskin] #root :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art .voice-message {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: inherit;
+  padding: 5px 9px 5px 5px;
+}
+:root[data-bskin] #root :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art .voice-play {
+  background: color-mix(in srgb, currentColor 18%, transparent);
+  color: currentColor;
+}
+:root[data-bskin] #root :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art .voice-wave i {
+  background: color-mix(in srgb, currentColor 28%, transparent);
+}
+:root[data-bskin] #root :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art .voice-wave i.active {
+  background: currentColor;
+}
+:root[data-bskin] #root :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art .voice-duration {
+  color: currentColor;
+  opacity: 0.72;
+}
+
+/* ============================================================
+   拟物装扮：动物 / 食物 / 小物（11 款 + 经典）
+   ------------------------------------------------------------
+   - 每个 skin 的样式写一次，选择器同时命中两处：
+       ① 聊天里「自己发出的」真实气泡（:is(.chat, .bs-preview)）
+       ② 聊天样式面板里的迷你样张（.bs-mat-viz[data-skin] .bs-mat-fill）
+   - 耳朵 / 眼睛 / 扁嘴 / 果酱 / 吸管 / 树叶 / 铜扣这些装饰一律用
+     ::before / ::after 画在气泡外侧，z-index: 0；
+     文字是 z-index: 1，短消息也不会被挡住。
+   - 色板（--p1 / --p2）只用来染色材质上的小细节：
+     内耳、腮红、果酱、缝线、奶茶底、气泡膜底色……见每款注释。
+   ============================================================ */
+
+/* ============================================================
+   1 · 趴趴角色（猫 / 橘猫 / 熊猫 / 兔兔，参考抖音「趴趴猫」聊天气泡）
+   ------------------------------------------------------------
+   白气泡 + 一只动物趴在气泡沿上：头在左（底边不封线，直接长在
+   气泡边上）、前爪搭在沿上、尾巴勾在右上。四个角色只换 SVG，
+   气泡骨架共用；margin-top 给头顶留空间，连续消息不会互相盖住。
+   ============================================================ */
+:root {
+  --cat-head: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2096%2052%22%3E%3Cg%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20fill%3D%22%23d5d2d0%22%20stroke%3D%22%232f2b30%22%20stroke-width%3D%222.6%22%3E%3Cpath%20d%3D%22M25%2037%20q0%20-8%209%20-8%20q9%200%209%208%20v8%20q0%205%20-5%205%20h-8%20q-5%200%20-5%20-5%20z%22%2F%3E%3Cpath%20d%3D%22M53%2037%20q0%20-8%209%20-8%20q9%200%209%208%20v8%20q0%205%20-5%205%20h-8%20q-5%200%20-5%20-5%20z%22%2F%3E%3C%2Fg%3E%3Cg%20stroke%3D%22%232f2b30%22%20stroke-width%3D%221.7%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M30%2045%20v3.5%20M35%2045%20v3.5%20M40%2045%20v3.5%20M58%2045%20v3.5%20M63%2045%20v3.5%20M68%2045%20v3.5%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M16%2040%20C8%2036%206%2028%207%2020%20L9%202%20L25%2015%20C33%2011%2063%2011%2071%2015%20L87%202%20L89%2020%20C90%2028%2088%2036%2080%2040%22%20fill%3D%22%23d5d2d0%22%20stroke%3D%22%232f2b30%22%20stroke-width%3D%222.6%22%2F%3E%3Cpath%20d%3D%22M12%208%20L24%2016%20L13%2019%20Z%22%20fill%3D%22%23f6bfd0%22%20stroke%3D%22none%22%2F%3E%3Cpath%20d%3D%22M84%208%20L72%2016%20L83%2019%20Z%22%20fill%3D%22%23f6bfd0%22%20stroke%3D%22none%22%2F%3E%3Cellipse%20cx%3D%2248%22%20cy%3D%2233%22%20rx%3D%2221%22%20ry%3D%2210%22%20fill%3D%22%23ffffff%22%20stroke%3D%22none%22%2F%3E%3Cellipse%20cx%3D%2229%22%20cy%3D%2233%22%20rx%3D%225%22%20ry%3D%223%22%20fill%3D%22%23f2a2b6%22%20opacity%3D%22.38%22%20stroke%3D%22none%22%2F%3E%3Cellipse%20cx%3D%2267%22%20cy%3D%2233%22%20rx%3D%225%22%20ry%3D%223%22%20fill%3D%22%23f2a2b6%22%20opacity%3D%22.38%22%20stroke%3D%22none%22%2F%3E%3Cpath%20d%3D%22M31%2027%20Q35%2023%2039%2027%20M57%2027%20Q61%2023%2065%2027%22%20fill%3D%22none%22%20stroke%3D%22%232f2b30%22%20stroke-width%3D%222.5%22%2F%3E%3Cpath%20d%3D%22M45%2031%20H51%20L48%2034.5%20Z%22%20fill%3D%22%23f2a2b6%22%20stroke%3D%22none%22%2F%3E%3Cpath%20d%3D%22M48%2034.5%20V36.5%20M48%2036.5%20Q45%2039%2042.5%2036.5%20M48%2036.5%20Q51%2039%2053.5%2036.5%22%20fill%3D%22none%22%20stroke%3D%22%232f2b30%22%20stroke-width%3D%221.8%22%2F%3E%3Cpath%20d%3D%22M28%2032%20L14%2029%20M28%2035%20L14%2036%20M68%2032%20L82%2029%20M68%2035%20L82%2036%22%20fill%3D%22none%22%20stroke%3D%22%232f2b30%22%20stroke-width%3D%221.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --cat-tail: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2034%2040%22%3E%3Cg%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M13%2040%20C9%2030%208%2018%2017%2013%20C26%208%2032%2016%2028%2023%22%20stroke%3D%22%232f2b30%22%20stroke-width%3D%2210.5%22%2F%3E%3Cpath%20d%3D%22M13%2040%20C9%2030%208%2018%2017%2013%20C26%208%2032%2016%2028%2023%22%20stroke%3D%22%23d5d2d0%22%20stroke-width%3D%225.5%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --orange-head: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2096%2052%22%3E%3Cg%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20fill%3D%22%23e8ad74%22%20stroke%3D%22%233a2f28%22%20stroke-width%3D%222.6%22%3E%3Cpath%20d%3D%22M25%2037%20q0%20-8%209%20-8%20q9%200%209%208%20v8%20q0%205%20-5%205%20h-8%20q-5%200%20-5%20-5%20z%22%2F%3E%3Cpath%20d%3D%22M53%2037%20q0%20-8%209%20-8%20q9%200%209%208%20v8%20q0%205%20-5%205%20h-8%20q-5%200%20-5%20-5%20z%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M30%2045%20v3.5%20M35%2045%20v3.5%20M40%2045%20v3.5%20M58%2045%20v3.5%20M63%2045%20v3.5%20M68%2045%20v3.5%22%20fill%3D%22none%22%20stroke%3D%22%233a2f28%22%20stroke-width%3D%221.7%22%2F%3E%3Cpath%20d%3D%22M16%2040%20C8%2036%206%2028%207%2021%20L11%2010%20L25%2018%20C33%2014%2063%2014%2071%2018%20L85%2010%20L89%2021%20C90%2028%2088%2036%2080%2040%22%20fill%3D%22%23e8ad74%22%20stroke%3D%22%233a2f28%22%20stroke-width%3D%222.6%22%2F%3E%3Cpath%20d%3D%22M15%2014%20L24%2018%20L16%2020%20Z%22%20fill%3D%22%23f4cfae%22%20stroke%3D%22none%22%2F%3E%3Cpath%20d%3D%22M81%2014%20L72%2018%20L80%2020%20Z%22%20fill%3D%22%23f4cfae%22%20stroke%3D%22none%22%2F%3E%3C!--%20%E9%A2%9D%E5%A4%B4%E8%99%8E%E6%96%91%20--%3E%3Cpath%20d%3D%22M42%2014%20l-2%206%20M48%2013%20v7%20M54%2014%20l2%206%22%20fill%3D%22none%22%20stroke%3D%22%23c9803f%22%20stroke-width%3D%222%22%20opacity%3D%22.8%22%2F%3E%3C!--%20%E8%84%B8%E9%A2%8A%E8%99%8E%E6%96%91%20--%3E%3Cpath%20d%3D%22M17%2031%20l-4%202%20M18%2035%20l-4%201%20M79%2031%20l4%202%20M78%2035%20l4%201%22%20fill%3D%22none%22%20stroke%3D%22%23c9803f%22%20stroke-width%3D%221.8%22%20opacity%3D%22.7%22%2F%3E%3C!--%20%E5%A5%B6%E7%99%BD%E5%98%B4%E5%A5%97%20--%3E%3Cpath%20d%3D%22M29%2031%20C35%2027%2061%2027%2067%2031%20C72%2034%2071%2041%2063%2041%20L33%2041%20C25%2041%2024%2034%2029%2031%20Z%22%20fill%3D%22%23fdf4e7%22%20stroke%3D%22none%22%2F%3E%3Cellipse%20cx%3D%2234%22%20cy%3D%2221%22%20rx%3D%224.5%22%20ry%3D%223.2%22%20fill%3D%22%23fdf4e7%22%20stroke%3D%22none%22%2F%3E%3Cellipse%20cx%3D%2262%22%20cy%3D%2221%22%20rx%3D%224.5%22%20ry%3D%223.2%22%20fill%3D%22%23fdf4e7%22%20stroke%3D%22none%22%2F%3E%3Cpath%20d%3D%22M31%2027%20Q35%2023%2039%2027%20M57%2027%20Q61%2023%2065%2027%22%20fill%3D%22none%22%20stroke%3D%22%233a2f28%22%20stroke-width%3D%222.5%22%2F%3E%3Cpath%20d%3D%22M45%2031%20H51%20L48%2034.5%20Z%22%20fill%3D%22%233a2f28%22%20stroke%3D%22none%22%2F%3E%3Cpath%20d%3D%22M48%2034.5%20V36.5%20M48%2036.5%20Q45%2039%2042.5%2036.5%20M48%2036.5%20Q51%2039%2053.5%2036.5%22%20fill%3D%22none%22%20stroke%3D%22%233a2f28%22%20stroke-width%3D%221.8%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --orange-tail: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2044%2044%22%3E%3Cg%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M14%2044%20C10%2032%2016%2022%2026%2022%20C35%2022%2039%2030%2034%2035%20C30%2039%2024%2037%2024%2031%22%20stroke%3D%22%233a2f28%22%20stroke-width%3D%2210%22%2F%3E%3Cpath%20d%3D%22M14%2044%20C10%2032%2016%2022%2026%2022%20C35%2022%2039%2030%2034%2035%20C30%2039%2024%2037%2024%2031%22%20stroke%3D%22%23e8ad74%22%20stroke-width%3D%225.5%22%2F%3E%3Cpath%20d%3D%22M19%2026%20l4%20-2%20M24%2025%20l3%20-3%22%20stroke%3D%22%23c9803f%22%20stroke-width%3D%221.6%22%20opacity%3D%22.75%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --panda-head: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2096%2052%22%3E%3Cg%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3C!--%20%E9%BB%91%E5%89%8D%E7%88%AA%20--%3E%3Cg%20fill%3D%22%232b2b2b%22%20stroke%3D%22%232f2b30%22%20stroke-width%3D%222.6%22%3E%3Cpath%20d%3D%22M25%2037%20q0%20-8%209%20-8%20q9%200%209%208%20v8%20q0%205%20-5%205%20h-8%20q-5%200%20-5%20-5%20z%22%2F%3E%3Cpath%20d%3D%22M53%2037%20q0%20-8%209%20-8%20q9%200%209%208%20v8%20q0%205%20-5%205%20h-8%20q-5%200%20-5%20-5%20z%22%2F%3E%3C%2Fg%3E%3Cg%20stroke%3D%22%23f2f0ec%22%20stroke-width%3D%221.7%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M30%2045%20v3.5%20M35%2045%20v3.5%20M40%2045%20v3.5%20M58%2045%20v3.5%20M63%2045%20v3.5%20M68%2045%20v3.5%22%2F%3E%3C%2Fg%3E%3C!--%20%E7%99%BD%E5%A4%B4%20--%3E%3Cpath%20d%3D%22M17%2040%20C10%2035%209%2026%2013%2019%20C17%2013%2026%2010%2048%2010%20C70%2010%2079%2013%2083%2019%20C87%2026%2086%2035%2079%2040%22%20fill%3D%22%23f7f5f0%22%20stroke%3D%22%232f2b30%22%20stroke-width%3D%222.6%22%2F%3E%3C!--%20%E9%BB%91%E8%80%B3%E6%9C%B5%E5%8E%8B%E5%9C%A8%E5%A4%B4%E9%A1%B6%E4%B8%A4%E8%A7%92%20--%3E%3Cg%20fill%3D%22%232b2b2b%22%20stroke%3D%22%232f2b30%22%20stroke-width%3D%222.6%22%3E%3Ccircle%20cx%3D%2225%22%20cy%3D%2215%22%20r%3D%2211%22%2F%3E%3Ccircle%20cx%3D%2271%22%20cy%3D%2215%22%20r%3D%2211%22%2F%3E%3C%2Fg%3E%3C!--%20%E9%BB%91%E7%9C%BC%E5%9C%88%20%2F%20%E7%9C%BC%E7%9D%9B%20--%3E%3Cellipse%20cx%3D%2237%22%20cy%3D%2228%22%20rx%3D%228.5%22%20ry%3D%2210%22%20transform%3D%22rotate(-18%2037%2028)%22%20fill%3D%22%232b2b2b%22%2F%3E%3Cellipse%20cx%3D%2259%22%20cy%3D%2228%22%20rx%3D%228.5%22%20ry%3D%2210%22%20transform%3D%22rotate(18%2059%2028)%22%20fill%3D%22%232b2b2b%22%2F%3E%3Ccircle%20cx%3D%2238%22%20cy%3D%2228%22%20r%3D%223.4%22%20fill%3D%22%23fffdf8%22%2F%3E%3Ccircle%20cx%3D%2258%22%20cy%3D%2228%22%20r%3D%223.4%22%20fill%3D%22%23fffdf8%22%2F%3E%3Ccircle%20cx%3D%2238.6%22%20cy%3D%2228.6%22%20r%3D%221.9%22%20fill%3D%22%231c1a1a%22%2F%3E%3Ccircle%20cx%3D%2257.4%22%20cy%3D%2228.6%22%20r%3D%221.9%22%20fill%3D%22%231c1a1a%22%2F%3E%3Cellipse%20cx%3D%2226%22%20cy%3D%2235%22%20rx%3D%225%22%20ry%3D%223%22%20fill%3D%22%23f2a2b6%22%20opacity%3D%22.4%22%2F%3E%3Cellipse%20cx%3D%2270%22%20cy%3D%2235%22%20rx%3D%225%22%20ry%3D%223%22%20fill%3D%22%23f2a2b6%22%20opacity%3D%22.4%22%2F%3E%3Cpath%20d%3D%22M45%2033%20H51%20L48%2036.5%20Z%22%20fill%3D%22%232b2b2b%22%2F%3E%3Cpath%20d%3D%22M48%2036.5%20V38.5%20M48%2038.5%20Q45%2041%2042.5%2038.5%20M48%2038.5%20Q51%2041%2053.5%2038.5%22%20fill%3D%22none%22%20stroke%3D%22%232f2b30%22%20stroke-width%3D%221.8%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --panda-tail: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2034%2042%22%3E%3Cg%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3C!--%20%E4%B8%80%E6%A0%B9%E4%BB%8E%E6%B0%94%E6%B3%A1%E5%90%8E%E5%86%92%E5%87%BA%E6%9D%A5%E7%9A%84%E7%AB%B9%E5%AD%90%20--%3E%3Cpath%20d%3D%22M14%2042%20L16%2012%22%20stroke%3D%22%232f2b30%22%20stroke-width%3D%225.5%22%2F%3E%3Cpath%20d%3D%22M14%2042%20L16%2012%22%20stroke%3D%22%238aa86a%22%20stroke-width%3D%222.6%22%2F%3E%3Cpath%20d%3D%22M16%2021%20C10%2018%206%2020%204%2025%20C9%2026%2013%2024%2016%2021%20Z%22%20fill%3D%22%239cb878%22%20stroke%3D%22%232f2b30%22%20stroke-width%3D%221.8%22%2F%3E%3Cpath%20d%3D%22M16%2015%20C22%2011%2027%2013%2029%2018%20C24%2020%2019%2018%2016%2015%20Z%22%20fill%3D%22%239cb878%22%20stroke%3D%22%232f2b30%22%20stroke-width%3D%221.8%22%2F%3E%3Cpath%20d%3D%22M17%2030%20C23%2027%2028%2029%2030%2034%20C25%2036%2020%2034%2017%2030%20Z%22%20fill%3D%22%239cb878%22%20stroke%3D%22%232f2b30%22%20stroke-width%3D%221.8%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --rabbit-head: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2096%2052%22%3E%3Cg%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3C!--%20%E5%89%8D%E7%88%AA%20--%3E%3Cg%20fill%3D%22%23f6efe4%22%20stroke%3D%22%232f2b30%22%20stroke-width%3D%222.6%22%3E%3Cpath%20d%3D%22M28%2037%20q0%20-8%208%20-8%20q8%200%208%208%20v8%20q0%205%20-5%205%20h-6%20q-5%200%20-5%20-5%20z%22%2F%3E%3Cpath%20d%3D%22M52%2037%20q0%20-8%208%20-8%20q8%200%208%208%20v8%20q0%205%20-5%205%20h-6%20q-5%200%20-5%20-5%20z%22%2F%3E%3C%2Fg%3E%3Cg%20stroke%3D%22%232f2b30%22%20stroke-width%3D%221.6%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M32%2045%20v3.5%20M36%2045%20v3.5%20M40%2045%20v3.5%20M56%2045%20v3.5%20M60%2045%20v3.5%20M64%2045%20v3.5%22%2F%3E%3C%2Fg%3E%3C!--%20%E5%A4%B4%20--%3E%3Cpath%20d%3D%22M20%2040%20C13%2036%2012%2027%2016%2021%20C20%2015%2030%2012%2048%2012%20C66%2012%2076%2015%2080%2021%20C84%2027%2083%2036%2076%2040%22%20fill%3D%22%23f6efe4%22%20stroke%3D%22%232f2b30%22%20stroke-width%3D%222.6%22%2F%3E%3C!--%20%E5%9E%82%E8%80%B3%E5%8E%8B%E5%9C%A8%E5%A4%B4%E4%B8%A4%E4%BE%A7%20--%3E%3Cg%20fill%3D%22%23f6efe4%22%20stroke%3D%22%232f2b30%22%20stroke-width%3D%222.6%22%3E%3Cpath%20d%3D%22M25%2018%20C15%2020%2012%2031%2014%2039%20C15%2043%2019%2044%2022%2041%20C26%2037%2027%2027%2025%2018%20Z%22%2F%3E%3Cpath%20d%3D%22M71%2018%20C81%2020%2084%2031%2082%2039%20C81%2043%2077%2044%2074%2041%20C70%2037%2069%2027%2071%2018%20Z%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M24%2023%20C18%2025%2016%2033%2018%2038%20C18.5%2040%2020%2040%2021%2038%20C23%2035%2024%2029%2024%2023%20Z%22%20fill%3D%22%23f2bfd0%22%20stroke%3D%22none%22%2F%3E%3Cpath%20d%3D%22M72%2023%20C78%2025%2080%2033%2078%2038%20C77.5%2040%2076%2040%2075%2038%20C73%2035%2072%2029%2072%2023%20Z%22%20fill%3D%22%23f2bfd0%22%20stroke%3D%22none%22%2F%3E%3C!--%20%E9%97%AD%E7%9C%BC%20%2F%20%E9%BC%BB%E5%AD%90%20%2F%20%E5%98%B4%20%2F%20%E8%83%A1%E9%A1%BB%20%2F%20%E8%85%AE%E7%BA%A2%20--%3E%3Cpath%20d%3D%22M33%2027%20Q37%2023%2041%2027%20M55%2027%20Q59%2023%2063%2027%22%20fill%3D%22none%22%20stroke%3D%22%232f2b30%22%20stroke-width%3D%222.5%22%2F%3E%3Cpath%20d%3D%22M45%2032%20H51%20L48%2035.5%20Z%22%20fill%3D%22%23f2a2b6%22%2F%3E%3Cpath%20d%3D%22M48%2035.5%20V37.5%20M48%2037.5%20Q45%2040%2042.5%2037.5%20M48%2037.5%20Q51%2040%2053.5%2037.5%22%20fill%3D%22none%22%20stroke%3D%22%232f2b30%22%20stroke-width%3D%221.8%22%2F%3E%3Cellipse%20cx%3D%2231%22%20cy%3D%2234%22%20rx%3D%224%22%20ry%3D%222.6%22%20fill%3D%22%23f2a2b6%22%20opacity%3D%22.35%22%2F%3E%3Cellipse%20cx%3D%2265%22%20cy%3D%2234%22%20rx%3D%224%22%20ry%3D%222.6%22%20fill%3D%22%23f2a2b6%22%20opacity%3D%22.35%22%2F%3E%3Cpath%20d%3D%22M32%2032%20L22%2030%20M32%2035%20L22%2036%20M64%2032%20L74%2030%20M64%2035%20L74%2036%22%20fill%3D%22none%22%20stroke%3D%22%232f2b30%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --rabbit-tail: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2034%2042%22%3E%3Cg%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3C!--%20%E4%B8%80%E6%A0%B9%E9%9D%A0%E5%9C%A8%E6%B0%94%E6%B3%A1%E6%B2%BF%E4%B8%8A%E7%9A%84%E8%83%A1%E8%90%9D%E5%8D%9C%20--%3E%3Cpath%20d%3D%22M20%2040%20C14%2028%2016%2018%2022%2012%20C27%2018%2028%2030%2024%2040%20Z%22%20fill%3D%22%23e8955a%22%20stroke%3D%22%232f2b30%22%20stroke-width%3D%222.4%22%2F%3E%3Cpath%20d%3D%22M20%2022%20L25%2024%20M18%2028%20L24%2030%20M19%2034%20L23%2035%22%20fill%3D%22none%22%20stroke%3D%22%23c9703a%22%20stroke-width%3D%221.8%22%2F%3E%3Cpath%20d%3D%22M22%2012%20C18%207%2012%207%209%2010%20C13%2013%2018%2014%2022%2012%20Z%22%20fill%3D%22%238aa86a%22%20stroke%3D%22%232f2b30%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M22%2012%20C24%206%2030%204%2033%206%20C31%2011%2026%2013%2022%2012%20Z%22%20fill%3D%22%239cb878%22%20stroke%3D%22%232f2b30%22%20stroke-width%3D%222%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+}
+:root[data-bskin="cat"] {
+  --deco-head: var(--cat-head);
+  --deco-tail: var(--cat-tail);
+}
+:root[data-bskin="orange"] {
+  --deco-head: var(--orange-head);
+  --deco-tail: var(--orange-tail);
+}
+:root[data-bskin="panda"] {
+  --deco-head: var(--panda-head);
+  --deco-tail: var(--panda-tail);
+}
+:root[data-bskin="rabbit"] {
+  --deco-head: var(--rabbit-head);
+  --deco-tail: var(--rabbit-tail);
+}
+
+:root:is([data-bskin="cat"], [data-bskin="orange"], [data-bskin="panda"], [data-bskin="rabbit"]) #root
+  :is(.chat, .bs-preview)
+  .message-row.own
+  .message-bubble.bubble-art:not(.failed) {
+  margin-top: 40px;
+  min-width: 196px;
+  padding: 18px 16px 10px;
+  background: linear-gradient(180deg, #ffffff 0%, #f6f4f5 100%);
+  border: 2.2px solid #2f2b30;
+  border-radius: 22px 22px 9px 22px;
+  color: #2f2b30;
+  box-shadow:
+    inset 0 -1px 0 rgba(47, 43, 48, 0.08),
+    inset 0 -8px 12px rgba(60, 50, 50, 0.05),
+    0 2px 3px rgba(30, 24, 20, 0.12),
+    0 12px 26px rgba(30, 24, 20, 0.14);
+}
+
+/* 语音条：猫/橘骨架的大 padding 只给文字；语音气泡收窄，播放器贴边 */
+:root:is([data-bskin="cat"], [data-bskin="orange"], [data-bskin="panda"], [data-bskin="rabbit"]) #root
+  :is(.chat, .bs-preview)
+  .message-row.own
+  .message-bubble.bubble-art:not(.failed):has(.voice-message) {
+  padding: 3px;
+}
+
+/* 头：底边不描边，盖住气泡顶边 */
+:root:is([data-bskin="cat"], [data-bskin="orange"], [data-bskin="panda"], [data-bskin="rabbit"]) #root
+  :is(.chat, .bs-preview)
+  .message-row.own
+  .message-bubble.bubble-art:not(.failed)::before,
+.bs-mat-viz:is([data-skin="cat"], [data-skin="orange"], [data-skin="panda"], [data-skin="rabbit"]) .bs-mat-fill::before {
+  content: "";
+  position: absolute;
+  left: 18px;
+  top: -38px;
+  width: 96px;
+  height: 52px;
+  background-image: var(--deco-head);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  filter: drop-shadow(0 1px 1px rgba(30, 24, 20, 0.25));
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* 尾巴：勾在气泡右上 */
+:root:is([data-bskin="cat"], [data-bskin="orange"], [data-bskin="panda"], [data-bskin="rabbit"]) #root
+  :is(.chat, .bs-preview)
+  .message-row.own
+  .message-bubble.bubble-art:not(.failed)::after,
+.bs-mat-viz:is([data-skin="cat"], [data-skin="orange"], [data-skin="panda"], [data-skin="rabbit"]) .bs-mat-fill::after {
+  content: "";
+  position: absolute;
+  right: 38px;
+  top: -40px;
+  width: 38px;
+  height: 40px;
+  background-image: var(--deco-tail);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  filter: drop-shadow(0 1px 1px rgba(30, 24, 20, 0.25));
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* 迷你样张各自取自己的头 / 尾巴，不能跟当前选中的材质共用变量 */
+.bs-mat-viz[data-skin="cat"] {
+  --deco-head: var(--cat-head);
+  --deco-tail: var(--cat-tail);
+}
+.bs-mat-viz[data-skin="orange"] {
+  --deco-head: var(--orange-head);
+  --deco-tail: var(--orange-tail);
+}
+.bs-mat-viz[data-skin="panda"] {
+  --deco-head: var(--panda-head);
+  --deco-tail: var(--panda-tail);
+}
+.bs-mat-viz[data-skin="rabbit"] {
+  --deco-head: var(--rabbit-head);
+  --deco-tail: var(--rabbit-tail);
+}
+
+/* 竹子 / 胡萝卜是竖直 34×42 的，底部切在气泡沿上 */
+:root:is([data-bskin="panda"], [data-bskin="rabbit"]) #root
+  :is(.chat, .bs-preview)
+  .message-row.own
+  .message-bubble.bubble-art:not(.failed)::after,
+.bs-mat-viz:is([data-skin="panda"], [data-skin="rabbit"]) .bs-mat-fill::after {
+  background-size: 100% 100%;
+}
+
+/* 选择器里的迷你样张：缩小版的同一只 */
+.bs-mat-viz:is([data-skin="cat"], [data-skin="orange"], [data-skin="panda"], [data-skin="rabbit"]) .bs-mat-fill {
+  background: #ffffff;
+  border: 1.5px solid #2f2b30;
+  border-radius: 8px 8px 3px 8px;
+}
+.bs-mat-viz:is([data-skin="cat"], [data-skin="orange"], [data-skin="panda"], [data-skin="rabbit"]) .bs-mat-fill::before {
+  left: 4px;
+  top: -13px;
+  width: 36px;
+  height: 19px;
+}
+.bs-mat-viz:is([data-skin="cat"], [data-skin="orange"], [data-skin="panda"], [data-skin="rabbit"]) .bs-mat-fill::after {
+  right: 7px;
+  top: -14px;
+  width: 13px;
+  height: 15px;
+}
+
+/* ============================================================
+   4 · 吐司 Toast
+   ============================================================ */
+:root[data-bskin="toast"] :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art,
+.bs-mat-viz[data-skin="toast"] .bs-mat-fill {
+  border: 3px solid transparent;
+  border-radius: 24px 24px 13px 17px / 28px 28px 13px 17px;
+  /* 面包边（border-box）+ 面包芯（padding-box） */
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.04) 30%, rgba(255, 255, 255, 0) 50%) padding-box,
+    radial-gradient(90% 120% at 30% -14%, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 56%) padding-box,
+    radial-gradient(circle at 26% 36%, rgba(190, 142, 82, 0.22) 0 3px, rgba(190, 142, 82, 0) 3.6px) padding-box,
+    radial-gradient(circle at 58% 64%, rgba(190, 142, 82, 0.18) 0 2.2px, rgba(190, 142, 82, 0) 2.8px) padding-box,
+    radial-gradient(circle at 80% 32%, rgba(190, 142, 82, 0.16) 0 2px, rgba(190, 142, 82, 0) 2.6px) padding-box,
+    var(--noise) padding-box,
+    linear-gradient(180deg, color-mix(in srgb, var(--p1) 4%, #f4e6ce) 0%, #ecd7b0 56%, #e0c79e 100%) padding-box,
+    linear-gradient(180deg, #dda968 0%, #c98b46 48%, #b1722f 100%) border-box;
+  color: #5a3a18;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.52);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, currentColor 12%, transparent),
+    inset 0 -1px 0 rgba(150, 100, 46, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    inset 0 -8px 14px rgba(150, 100, 46, 0.14),
+    0 2px 4px rgba(120, 76, 30, 0.16),
+    0 11px 24px rgba(120, 76, 30, 0.18);
+}
+
+/* 一块慢慢化掉的黄油：亮黄比任何色板都更像早餐 */
+:root[data-bskin="toast"] :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art::after,
+.bs-mat-viz[data-skin="toast"] .bs-mat-fill::after {
+  content: "";
+  position: absolute;
+  top: -6px;
+  right: 24px;
+  width: 22px;
+  height: 11px;
+  border-radius: 3px 4px 4px 3px;
+  transform: rotate(-7deg);
+  background:
+    radial-gradient(60% 70% at 30% 18%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 62%),
+    linear-gradient(180deg, #f7e6b4 0%, #e8c87a 100%);
+  box-shadow:
+    0 1px 1px rgba(120, 76, 30, 0.3),
+    0 2px 3px rgba(120, 76, 30, 0.28),
+    0 4px 0 -2px #f6c95a,
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ============================================================
+   5 · 曲奇 Cookie
+   ============================================================ */
+:root[data-bskin="cookie"] :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art,
+.bs-mat-viz[data-skin="cookie"] .bs-mat-fill {
+  border-radius: 26px 36px 22px 32px / 30px 24px 34px 26px;
+  /* 巧克力豆只放在文字区以外的边带：上沿 / 下沿 / 左右内边距 */
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.05) 30%, rgba(255, 255, 255, 0) 52%),
+    radial-gradient(120% 150% at 22% -24%, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0) 56%),
+    radial-gradient(circle 4.2px at 28px 3px, #4c2a16 0 96%, rgba(76, 42, 22, 0) 100%),
+    radial-gradient(circle 3.4px at 61% 4px, #4c2a16 0 96%, rgba(76, 42, 22, 0) 100%),
+    radial-gradient(circle 3.8px at calc(100% - 30px) 5px, #4c2a16 0 96%, rgba(76, 42, 22, 0) 100%),
+    radial-gradient(circle 3.2px at 4px 47%, #4c2a16 0 96%, rgba(76, 42, 22, 0) 100%),
+    radial-gradient(circle 3.6px at calc(100% - 4px) 53%, #4c2a16 0 96%, rgba(76, 42, 22, 0) 100%),
+    radial-gradient(circle 4px at 20px calc(100% - 4px), #4c2a16 0 96%, rgba(76, 42, 22, 0) 100%),
+    radial-gradient(circle 3.4px at 62% calc(100% - 3px), #4c2a16 0 96%, rgba(76, 42, 22, 0) 100%),
+    var(--noise),
+    linear-gradient(168deg, color-mix(in srgb, var(--p1) 6%, #dcb98a) 0%, #c9a06a 52%, #a97f4e 100%);
+  border-color: color-mix(in srgb, currentColor 12%, transparent);
+  color: #4d3620;
+  text-shadow: 0 1px 0 rgba(255, 236, 200, 0.44);
+  box-shadow:
+    inset 0 -1px 0 rgba(130, 82, 32, 0.24),
+    inset 0 1px 1px rgba(255, 236, 200, 0.7),
+    inset 0 -10px 18px rgba(130, 82, 32, 0.22),
+    inset 0 0 0 1px rgba(255, 244, 224, 0.2),
+    0 2px 4px rgba(110, 70, 26, 0.18),
+    0 11px 24px rgba(110, 70, 26, 0.2);
+}
+
+/* 掉在边上的两块饼干碎 */
+:root[data-bskin="cookie"] :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art::before,
+.bs-mat-viz[data-skin="cookie"] .bs-mat-fill::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: 26px;
+  width: 34px;
+  height: 14px;
+  background:
+    radial-gradient(circle at 12% 64%, #a96f35 0 2.6px, rgba(169, 111, 53, 0) 3px),
+    radial-gradient(circle at 76% 34%, #b87a3c 0 2px, rgba(184, 122, 60, 0) 2.4px);
+  filter: drop-shadow(0 1px 1px rgba(110, 70, 26, 0.32));
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ============================================================
+   6 · 西瓜 Watermelon
+   ============================================================ */
+:root[data-bskin="melon"] :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art,
+.bs-mat-viz[data-skin="melon"] .bs-mat-fill {
+  /* 只有底边是绿皮；上面是白瓤 + 红瓤 */
+  border-width: 1px 1px 6px;
+  border-style: solid;
+  border-color: transparent;
+  border-radius: var(--bsk-r) var(--bsk-r) 22px 22px;
+  padding: 8px 14px 13px;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.04) 28%, rgba(255, 255, 255, 0) 48%) padding-box,
+    radial-gradient(120% 90% at 26% -14%, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0) 58%) padding-box,
+    var(--noise) padding-box,
+    linear-gradient(180deg, color-mix(in srgb, var(--p1) 10%, #e4707d) 0%, #d4555f 52%, #b8404c 100%) padding-box,
+    linear-gradient(180deg, #8fb875 0%, #5f9450 48%, #43703a 100%) border-box;
+  color: #fff7f8;
+  text-shadow: 0 1px 2px rgba(140, 20, 40, 0.42);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, currentColor 12%, transparent),
+    inset 0 -4px 0 rgba(255, 250, 240, 0.92),
+    inset 0 -10px 14px rgba(140, 20, 40, 0.2),
+    inset 0 2px 6px rgba(255, 255, 255, 0.3),
+    0 3px 8px rgba(40, 90, 30, 0.18),
+    0 12px 26px rgba(140, 20, 40, 0.18);
+}
+
+/* 贴着白瓤的一排西瓜籽 */
+:root[data-bskin="melon"] :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art::before,
+.bs-mat-viz[data-skin="melon"] .bs-mat-fill::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 6px;
+  height: 11px;
+  background:
+    radial-gradient(circle at 5% 58%, rgba(52, 14, 24, 0.86) 0 1.9px, rgba(52, 14, 24, 0) 2.4px),
+    radial-gradient(circle at 22% 22%, rgba(52, 14, 24, 0.74) 0 1.9px, rgba(52, 14, 24, 0) 2.4px),
+    radial-gradient(circle at 39% 70%, rgba(52, 14, 24, 0.8) 0 1.9px, rgba(52, 14, 24, 0) 2.4px),
+    radial-gradient(circle at 57% 26%, rgba(52, 14, 24, 0.72) 0 1.9px, rgba(52, 14, 24, 0) 2.4px),
+    radial-gradient(circle at 74% 66%, rgba(52, 14, 24, 0.8) 0 1.9px, rgba(52, 14, 24, 0) 2.4px),
+    radial-gradient(circle at 91% 24%, rgba(52, 14, 24, 0.7) 0 1.9px, rgba(52, 14, 24, 0) 2.4px);
+  filter: drop-shadow(0 1px 0 rgba(120, 10, 30, 0.22));
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ============================================================
+   7 · 珍珠奶茶 Boba
+   ============================================================ */
+:root[data-bskin="boba"] :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art,
+.bs-mat-viz[data-skin="boba"] .bs-mat-fill {
+  padding-bottom: 20px;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.05) 30%, rgba(255, 255, 255, 0) 52%),
+    radial-gradient(100% 90% at 26% -20%, rgba(255, 255, 255, 0.76) 0%, rgba(255, 255, 255, 0) 54%),
+    radial-gradient(48% 40% at 80% 112%, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 64%),
+    var(--noise),
+    linear-gradient(180deg, color-mix(in srgb, var(--p1) 14%, #f0e4d1) 0%, #ddc8a8 46%, color-mix(in srgb, var(--p2) 16%, #b2906a) 100%);
+  border-color: color-mix(in srgb, currentColor 12%, transparent);
+  color: #4a3a28;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4);
+  box-shadow:
+    inset 0 -1px 0 rgba(120, 76, 34, 0.2),
+    inset 0 1px 1px rgba(255, 255, 255, 0.82),
+    inset 0 -11px 20px rgba(120, 76, 34, 0.2),
+    0 2px 3px rgba(110, 72, 30, 0.14),
+    0 10px 22px rgba(110, 72, 30, 0.16);
+}
+
+/* 沉在杯底的珍珠：左下角一小堆，大小不一，每颗带一点高光 */
+:root[data-bskin="boba"] :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art::before,
+.bs-mat-viz[data-skin="boba"] .bs-mat-fill::before {
+  content: "";
+  position: absolute;
+  left: 9px;
+  bottom: 3px;
+  width: min(126px, 68%);
+  height: 19px;
+  background:
+    radial-gradient(circle at 4% 24%, rgba(255, 255, 255, 0.6) 0 1.3px, rgba(255, 255, 255, 0) 1.9px),
+    radial-gradient(circle at 18% 64%, rgba(255, 255, 255, 0.5) 0 1.4px, rgba(255, 255, 255, 0) 2px),
+    radial-gradient(circle at 31% 20%, rgba(255, 255, 255, 0.55) 0 1.3px, rgba(255, 255, 255, 0) 1.9px),
+    radial-gradient(circle at 44% 62%, rgba(255, 255, 255, 0.5) 0 1.4px, rgba(255, 255, 255, 0) 2px),
+    radial-gradient(circle at 57% 20%, rgba(255, 255, 255, 0.55) 0 1.3px, rgba(255, 255, 255, 0) 1.9px),
+    radial-gradient(circle at 70% 62%, rgba(255, 255, 255, 0.5) 0 1.4px, rgba(255, 255, 255, 0) 2px),
+    radial-gradient(circle at 83% 20%, rgba(255, 255, 255, 0.55) 0 1.3px, rgba(255, 255, 255, 0) 1.9px),
+    radial-gradient(circle at 96% 62%, rgba(255, 255, 255, 0.5) 0 1.4px, rgba(255, 255, 255, 0) 2px),
+    radial-gradient(circle at 5% 32%, #3a2314 0 4.2px, rgba(255, 246, 232, 0.26) 4.3px 4.9px, rgba(255, 246, 232, 0) 5.5px),
+    radial-gradient(circle at 19% 72%, #3a2314 0 5px, rgba(255, 246, 232, 0.22) 5.1px 5.7px, rgba(255, 246, 232, 0) 6.3px),
+    radial-gradient(circle at 32% 28%, #3a2314 0 4.6px, rgba(255, 246, 232, 0.24) 4.7px 5.3px, rgba(255, 246, 232, 0) 5.9px),
+    radial-gradient(circle at 45% 70%, #3a2314 0 5.2px, rgba(255, 246, 232, 0.2) 5.3px 5.9px, rgba(255, 246, 232, 0) 6.5px),
+    radial-gradient(circle at 58% 28%, #3a2314 0 4.4px, rgba(255, 246, 232, 0.24) 4.5px 5.1px, rgba(255, 246, 232, 0) 5.7px),
+    radial-gradient(circle at 71% 70%, #3a2314 0 5.2px, rgba(255, 246, 232, 0.2) 5.3px 5.9px, rgba(255, 246, 232, 0) 6.5px),
+    radial-gradient(circle at 84% 28%, #3a2314 0 4.4px, rgba(255, 246, 232, 0.24) 4.5px 5.1px, rgba(255, 246, 232, 0) 5.7px),
+    radial-gradient(circle at 97% 70%, #3a2314 0 4.8px, rgba(255, 246, 232, 0.22) 4.9px 5.5px, rgba(255, 246, 232, 0) 6.1px);
+  filter: drop-shadow(0 1px 1px rgba(60, 30, 10, 0.22));
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* 露出杯口的吸管 */
+:root[data-bskin="boba"] :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art::after,
+.bs-mat-viz[data-skin="boba"] .bs-mat-fill::after {
+  content: "";
+  position: absolute;
+  right: 16px;
+  top: -20px;
+  width: 12px;
+  height: 26px;
+  border-radius: 6px 6px 2px 2px;
+  transform: rotate(14deg);
+  background:
+    radial-gradient(46% 22% at 50% 5%, rgba(96, 18, 40, 0.55) 0 90%, rgba(96, 18, 40, 0) 100%),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.55) 0 2px, rgba(255, 255, 255, 0) 2px 5px, rgba(0, 0, 0, 0.1) 5px 12px),
+    linear-gradient(180deg, #e8a2ad 0%, #cf7286 100%);
+  box-shadow:
+    0 1px 1px rgba(96, 18, 40, 0.35),
+    0 1px 2px rgba(120, 40, 60, 0.3);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ============================================================
+   8 · 草莓 Strawberry
+   ============================================================ */
+:root[data-bskin="strawberry"] :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art,
+.bs-mat-viz[data-skin="strawberry"] .bs-mat-fill {
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.05) 30%, rgba(255, 255, 255, 0) 52%),
+    radial-gradient(circle at 16% 54%, rgba(255, 240, 190, 0.9) 0 1.5px, rgba(255, 240, 190, 0) 2px),
+    radial-gradient(circle at 34% 78%, rgba(255, 240, 190, 0.85) 0 1.5px, rgba(255, 240, 190, 0) 2px),
+    radial-gradient(circle at 52% 46%, rgba(255, 240, 190, 0.8) 0 1.5px, rgba(255, 240, 190, 0) 2px),
+    radial-gradient(circle at 70% 74%, rgba(255, 240, 190, 0.85) 0 1.5px, rgba(255, 240, 190, 0) 2px),
+    radial-gradient(circle at 88% 50%, rgba(255, 240, 190, 0.8) 0 1.5px, rgba(255, 240, 190, 0) 2px),
+    radial-gradient(110% 90% at 26% -14%, rgba(255, 255, 255, 0.46) 0%, rgba(255, 255, 255, 0) 56%),
+    var(--noise),
+    linear-gradient(172deg, color-mix(in srgb, var(--p1) 10%, #e06f7e) 0%, #cf5064 54%, #a93a4e 100%);
+  border-color: color-mix(in srgb, currentColor 12%, transparent);
+  color: #fff8f5;
+  text-shadow: 0 1px 2px rgba(120, 10, 30, 0.38);
+  box-shadow:
+    inset 0 -1px 0 rgba(120, 8, 28, 0.25),
+    inset 0 1px 1px rgba(255, 255, 255, 0.5),
+    inset 0 -11px 20px rgba(120, 8, 28, 0.3),
+    0 2px 3px rgba(120, 12, 30, 0.18),
+    0 10px 22px rgba(120, 12, 30, 0.2);
+}
+
+/* 头顶的两片小叶子：一片向左、一片向右张开 */
+:root[data-bskin="strawberry"] :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art::before,
+.bs-mat-viz[data-skin="strawberry"] .bs-mat-fill::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: 16px;
+  width: 25px;
+  height: 14px;
+  border-radius: 62% 6% 62% 6% / 72% 6% 72% 6%;
+  transform: rotate(-27deg);
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0) 46%),
+    linear-gradient(150deg, #7aa86a 0%, #4a7440 100%);
+  box-shadow:
+    0 1px 2px rgba(40, 80, 30, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  pointer-events: none;
+  z-index: 0;
+}
+:root[data-bskin="strawberry"] :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art::after,
+.bs-mat-viz[data-skin="strawberry"] .bs-mat-fill::after {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: 34px;
+  width: 25px;
+  height: 14px;
+  border-radius: 6% 62% 6% 62% / 6% 72% 6% 72%;
+  transform: rotate(27deg);
+  background:
+    linear-gradient(210deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 46%),
+    linear-gradient(210deg, #7aa86a 0%, #4a7440 100%);
+  box-shadow:
+    0 1px 2px rgba(40, 80, 30, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ============================================================
+   9 · 气泡膜 Bubble Wrap
+   ============================================================ */
+:root[data-bskin="bubblewrap"] :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art,
+.bs-mat-viz[data-skin="bubblewrap"] .bs-mat-fill {
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.05) 30%, rgba(255, 255, 255, 0) 50%),
+    radial-gradient(circle at 46% 28%, rgba(255, 255, 255, 0.98) 0 2.4px, rgba(255, 255, 255, 0) 4.2px) 0 0 / 20px 15px,
+    radial-gradient(circle at 54% 72%, rgba(44, 86, 150, 0.18) 0 5.6px, rgba(44, 86, 150, 0) 7.4px) 0 0 / 20px 15px,
+    linear-gradient(160deg, color-mix(in srgb, var(--p1) 48%, #ffffff) 0%, color-mix(in srgb, var(--p2) 32%, #eef4ff) 100%);
+  border-color: color-mix(in srgb, currentColor 12%, transparent);
+  color: #22405f;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+  box-shadow:
+    inset 0 -1px 0 rgba(90, 130, 190, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.4),
+    inset 0 -9px 16px rgba(90, 130, 190, 0.16),
+    0 3px 6px rgba(40, 70, 120, 0.14),
+    0 11px 24px rgba(40, 70, 120, 0.16);
+}
+
+/* ============================================================
+   10 · 牛仔布 Denim
+   ============================================================ */
+:root[data-bskin="denim"] :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art,
+.bs-mat-viz[data-skin="denim"] .bs-mat-fill {
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.06) 28%, rgba(255, 255, 255, 0) 50%),
+    repeating-linear-gradient(63deg, rgba(255, 255, 255, 0.09) 0 1px, rgba(255, 255, 255, 0) 1px 3px),
+    var(--noise-strong),
+    linear-gradient(168deg, #4a6f9c 0%, #37577a 46%, #28425e 100%);
+  border-color: color-mix(in srgb, currentColor 12%, transparent);
+  color: #f2f7ff;
+  text-shadow: 0 1px 1px rgba(8, 28, 56, 0.42);
+  box-shadow:
+    inset 0 -1px 0 rgba(4, 18, 40, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -11px 20px rgba(6, 24, 48, 0.3),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+    0 3px 6px rgba(10, 26, 50, 0.22),
+    0 11px 24px rgba(10, 26, 50, 0.24);
+}
+
+/* 橙色双缝线 + 一颗铜扣 */
+:root[data-bskin="denim"] :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art::before,
+.bs-mat-viz[data-skin="denim"] .bs-mat-fill::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: calc(var(--bsk-r) - 3px);
+  border: 1px dashed color-mix(in srgb, var(--p2) 30%, #d9b98f);
+  opacity: 0.82;
+  pointer-events: none;
+  z-index: 0;
+}
+:root[data-bskin="denim"] :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art::after,
+.bs-mat-viz[data-skin="denim"] .bs-mat-fill::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background:
+    radial-gradient(60% 60% at 32% 28%, rgba(255, 240, 214, 0.95) 0%, rgba(255, 240, 214, 0) 52%),
+    linear-gradient(160deg, #e8b27a 0%, #b5773c 100%);
+  box-shadow:
+    0 1px 2px rgba(30, 20, 8, 0.4),
+    inset 0 -1px 1px rgba(90, 50, 10, 0.4);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ============================================================
+   11 · 毛线针织 Knit
+   ============================================================ */
+:root[data-bskin="knit"] :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art,
+.bs-mat-viz[data-skin="knit"] .bs-mat-fill {
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.05) 30%, rgba(255, 255, 255, 0) 52%),
+    radial-gradient(120% 150% at 22% -30%, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0) 52%),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.42) 0 1.5px, rgba(158, 118, 74, 0.16) 1.5px 2.5px, rgba(158, 118, 74, 0) 2.5px 7px),
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.28) 0 1.5px, rgba(158, 118, 74, 0.12) 1.5px 2.5px, rgba(158, 118, 74, 0) 2.5px 7px),
+    var(--noise),
+    linear-gradient(168deg, color-mix(in srgb, var(--p2) 7%, #f3e8d8) 0%, #e6d8c0 52%, #d3bfa1 100%);
+  border-color: color-mix(in srgb, currentColor 12%, transparent);
+  color: #4b3a28;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+  box-shadow:
+    inset 0 -1px 0 rgba(150, 110, 70, 0.18),
+    inset 0 1px 1px rgba(255, 255, 255, 0.9),
+    inset 0 -10px 18px rgba(150, 110, 70, 0.16),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.22),
+    0 2px 4px rgba(120, 90, 50, 0.12),
+    0 11px 24px rgba(120, 90, 50, 0.14);
+}
+
+/* 毛线缝的边 + 一截线头 */
+:root[data-bskin="knit"] :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art::before,
+.bs-mat-viz[data-skin="knit"] .bs-mat-fill::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: calc(var(--bsk-r) - 3px);
+  border: 1px dashed color-mix(in srgb, var(--p2) 34%, #c9a274);
+  opacity: 0.7;
+  pointer-events: none;
+  z-index: 0;
+}
+:root[data-bskin="knit"] :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art::after,
+.bs-mat-viz[data-skin="knit"] .bs-mat-fill::after {
+  content: "";
+  position: absolute;
+  top: -8px;
+  right: 16px;
+  width: 16px;
+  height: 13px;
+  border-radius: 50%;
+  border: 2.5px solid color-mix(in srgb, var(--p2) 34%, #d5b087);
+  border-left-color: transparent;
+  border-bottom-color: transparent;
+  transform: rotate(38deg);
+  filter: drop-shadow(0 1px 1px rgba(120, 90, 50, 0.3));
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ============================================================
+   11 · 漫画气泡 Comic
+   ------------------------------------------------------------
+   厚墨线 + 硬投影 + 角落半调网点 + 一颗红色小星，像从漫画里
+   裁下来的一格；黑白红三色，不靠渐变。
+   ============================================================ */
+:root[data-bskin="comic"] #root :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art:not(.failed),
+.bs-mat-viz[data-skin="comic"] .bs-mat-fill {
+  background: #fdf7e7;
+  border: 3px solid #2c2a2b;
+  border-radius: 14px 14px 4px 14px;
+  color: #2c2a2b;
+  padding: 8px 14px 7px;
+  box-shadow: 4px 4px 0 #2c2a2b;
+}
+:root[data-bskin="comic"] #root :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art:not(.failed)::before,
+.bs-mat-viz[data-skin="comic"] .bs-mat-fill::before {
+  content: "";
+  position: absolute;
+  right: 8px;
+  top: 6px;
+  width: 58px;
+  height: 44px;
+  background: radial-gradient(circle at 2px 2px, rgba(44, 42, 43, 0.32) 1.1px, rgba(44, 42, 43, 0) 1.35px) 0 0 / 7px 7px;
+  opacity: 0.6;
+  pointer-events: none;
+  z-index: 0;
+  -webkit-mask-image: radial-gradient(130% 110% at 100% 0, #000 0 28%, transparent 70%);
+  mask-image: radial-gradient(130% 110% at 100% 0, #000 0 28%, transparent 70%);
+}
+:root[data-bskin="comic"] #root :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art:not(.failed)::after,
+.bs-mat-viz[data-skin="comic"] .bs-mat-fill::after {
+  content: "";
+  position: absolute;
+  right: 17px;
+  top: -9px;
+  width: 16px;
+  height: 16px;
+  background: #c94f3d;
+  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  pointer-events: none;
+  z-index: 0;
+}
+.bs-mat-viz[data-skin="comic"] .bs-mat-fill {
+  border-width: 2px;
+  box-shadow: 2px 2px 0 #2c2a2b;
+}
+.bs-mat-viz[data-skin="comic"] .bs-mat-fill::before {
+  width: 34px;
+  height: 24px;
+  top: 3px;
+  right: 4px;
+  background-size: 5px 5px;
+}
+.bs-mat-viz[data-skin="comic"] .bs-mat-fill::after {
+  width: 10px;
+  height: 10px;
+  top: -5px;
+  right: 8px;
+}
+
+/* ============================================================
+   12 · 小票 Receipt
+   ------------------------------------------------------------
+   热敏纸、方角、底部齿孔、虚线和小条码；像小票一样记账。
+   底部用 mask 切出齿孔，Safari 走 -webkit-mask。
+   ============================================================ */
+:root[data-bskin="receipt"] #root :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art:not(.failed),
+.bs-mat-viz[data-skin="receipt"] .bs-mat-fill {
+  background: color-mix(in srgb, var(--p1) 4%, #fffdf6);
+  border: 1px solid rgba(72, 62, 48, 0.22);
+  border-radius: 3px;
+  color: #3a352c;
+  padding: 9px 13px 19px;
+  box-shadow: 0 6px 16px rgba(30, 20, 10, 0.16);
+  -webkit-mask-image:
+    linear-gradient(#000, #000),
+    radial-gradient(circle at 5px 100%, transparent 4.6px, #000 4.8px);
+  -webkit-mask-size: 100% calc(100% - 5px), 10px 10px;
+  -webkit-mask-repeat: no-repeat, repeat-x;
+  -webkit-mask-position: 0 0, 0 100%;
+  mask-image:
+    linear-gradient(#000, #000),
+    radial-gradient(circle at 5px 100%, transparent 4.6px, #000 4.8px);
+  mask-size: 100% calc(100% - 5px), 10px 10px;
+  mask-repeat: no-repeat, repeat-x;
+  mask-position: 0 0, 0 100%;
+}
+:root[data-bskin="receipt"] #root :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art:not(.failed)::before,
+.bs-mat-viz[data-skin="receipt"] .bs-mat-fill::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 15px;
+  border-top: 1px dashed rgba(72, 62, 48, 0.38);
+  pointer-events: none;
+  z-index: 0;
+}
+:root[data-bskin="receipt"] #root :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art:not(.failed)::after,
+.bs-mat-viz[data-skin="receipt"] .bs-mat-fill::after {
+  content: "";
+  position: absolute;
+  left: 13px;
+  bottom: 6px;
+  width: 62px;
+  height: 7px;
+  background: repeating-linear-gradient(
+    90deg,
+    #3a352c 0 1.3px,
+    transparent 1.3px 3.1px,
+    #3a352c 3.1px 4.4px,
+    transparent 4.4px 7.2px,
+    #3a352c 7.2px 8.8px,
+    transparent 8.8px 12px
+  );
+  opacity: 0.82;
+  pointer-events: none;
+  z-index: 0;
+}
+.bs-mat-viz[data-skin="receipt"] .bs-mat-fill::before {
+  bottom: 8px;
+}
+.bs-mat-viz[data-skin="receipt"] .bs-mat-fill::after {
+  width: 34px;
+  height: 4px;
+  bottom: 3px;
+  left: 6px;
+}
+
+/* ============================================================
+   13 · 星空 Night Sky
+   ------------------------------------------------------------
+   深蓝夜空 + 一颗颗星星 + 右上角一弯月亮；颜色压暗、只留
+   一点点暖金，避免变成廉价的星空渐变。
+   ============================================================ */
+:root[data-bskin="nightsky"] #root :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art:not(.failed),
+.bs-mat-viz[data-skin="nightsky"] .bs-mat-fill {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #f4efe2;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  background:
+    radial-gradient(circle at 9% 24%, rgba(255, 255, 255, 0.95) 0 0.9px, rgba(255, 255, 255, 0) 1.4px),
+    radial-gradient(circle at 22% 74%, rgba(255, 255, 255, 0.75) 0 0.8px, rgba(255, 255, 255, 0) 1.3px),
+    radial-gradient(circle at 37% 32%, rgba(255, 255, 255, 0.9) 0 1px, rgba(255, 255, 255, 0) 1.5px),
+    radial-gradient(circle at 52% 82%, rgba(255, 255, 255, 0.7) 0 0.7px, rgba(255, 255, 255, 0) 1.2px),
+    radial-gradient(circle at 66% 22%, rgba(255, 255, 255, 0.85) 0 0.9px, rgba(255, 255, 255, 0) 1.4px),
+    radial-gradient(circle at 79% 63%, rgba(255, 255, 255, 0.65) 0 0.7px, rgba(255, 255, 255, 0) 1.2px),
+    radial-gradient(circle at 91% 38%, rgba(255, 255, 255, 0.8) 0 0.8px, rgba(255, 255, 255, 0) 1.3px),
+    linear-gradient(118deg, rgba(180, 202, 255, 0) 34%, rgba(196, 214, 255, 0.1) 48%, rgba(180, 202, 255, 0) 62%),
+    radial-gradient(130% 130% at 22% -12%, color-mix(in srgb, var(--p1) 16%, #23305a) 0%, #161e36 50%, #0d1322 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 10px 26px rgba(4, 8, 18, 0.4);
+}
+:root[data-bskin="nightsky"] #root :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art:not(.failed)::after,
+.bs-mat-viz[data-skin="nightsky"] .bs-mat-fill::after {
+  content: "";
+  position: absolute;
+  right: 16px;
+  top: -10px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2026%2026%22%3E%3Cdefs%3E%3Cmask%20id%3D%22m%22%3E%3Ccircle%20cx%3D%2213%22%20cy%3D%2213%22%20r%3D%2211.2%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%2218.6%22%20cy%3D%2210.4%22%20r%3D%2210.4%22%20fill%3D%22%23000%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Ccircle%20cx%3D%2213%22%20cy%3D%2213%22%20r%3D%2211.2%22%20fill%3D%22%23f6e8c2%22%20mask%3D%22url(%23m)%22%2F%3E%3Ccircle%20cx%3D%227.4%22%20cy%3D%2219.4%22%20r%3D%221.2%22%20fill%3D%22%23f6e8c2%22%20opacity%3D%22.9%22%2F%3E%3Cpath%20d%3D%22M20.6%2019.2%20l0.5%201.4%201.4%200.5%20-1.4%200.5%20-0.5%201.4%20-0.5%20-1.4%20-1.4%20-0.5%201.4%20-0.5%20z%22%20fill%3D%22%23f6e8c2%22%20opacity%3D%22.75%22%2F%3E%3C%2Fsvg%3E");
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+  box-shadow: 0 0 16px rgba(246, 232, 194, 0.3);
+  pointer-events: none;
+  z-index: 0;
+}
+.bs-mat-viz[data-skin="nightsky"] .bs-mat-fill::after {
+  width: 15px;
+  height: 15px;
+  top: -6px;
+  right: 9px;
+}
+
+/* ============================================================
+   14 · 牛奶盒 Milk Carton
+   ------------------------------------------------------------
+   屋脊顶 + 折角 + 条纹吸管，纸盒的冷白和一条浅蓝封边；
+   顶上的屋顶用伪元素画在气泡外侧，用 margin-top 留出位置。
+   ============================================================ */
+:root[data-bskin="milk"] #root :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art:not(.failed),
+.bs-mat-viz[data-skin="milk"] .bs-mat-fill {
+  margin-top: 32px;
+  min-width: 150px;
+  padding: 9px 14px 8px;
+  background:
+    linear-gradient(90deg, #fdfeff 0 49%, rgba(206, 220, 238, 0.35) 49% 51%, #fdfeff 51% 100%),
+    linear-gradient(180deg, #fdfeff 0%, #f4f8fc 58%, #e8eef7 100%);
+  border: 1px solid rgba(120, 142, 172, 0.35);
+  border-radius: 5px 5px 9px 9px;
+  color: #2b3a4a;
+  box-shadow:
+    inset 0 -4px 0 #dce8f7,
+    inset 0 -5px 0 rgba(120, 142, 172, 0.35),
+    0 2px 4px rgba(40, 60, 90, 0.12),
+    0 12px 24px rgba(40, 60, 90, 0.14);
+}
+:root[data-bskin="milk"] #root :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art:not(.failed)::before,
+.bs-mat-viz[data-skin="milk"] .bs-mat-fill::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  top: -30px;
+  height: 32px;
+  background:
+    linear-gradient(90deg, #fcfeff 0 48%, #c9d8ea 48% 52%, #e9f0f9 52% 100%),
+    linear-gradient(180deg, #ffffff 0%, #e6eef8 100%);
+  clip-path: polygon(0 100%, 43% 7%, 45% 0, 55% 0, 57% 7%, 100% 100%);
+  filter: drop-shadow(0 -1px 1px rgba(120, 142, 172, 0.35));
+  pointer-events: none;
+  z-index: 0;
+}
+:root[data-bskin="milk"] #root :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art:not(.failed)::after,
+.bs-mat-viz[data-skin="milk"] .bs-mat-fill::after {
+  content: "";
+  position: absolute;
+  right: 20px;
+  top: -34px;
+  width: 10px;
+  height: 34px;
+  border-radius: 4px 4px 2px 2px;
+  transform: rotate(9deg);
+  background: repeating-linear-gradient(0deg, #e8eef7 0 4px, #7fa8d8 4px 7px);
+  box-shadow: 0 1px 2px rgba(40, 60, 90, 0.28);
+  pointer-events: none;
+  z-index: 0;
+}
+.bs-mat-viz[data-skin="milk"] .bs-mat-fill {
+  margin-top: 0;
+}
+.bs-mat-viz[data-skin="milk"] .bs-mat-fill::before {
+  top: -20px;
+  height: 22px;
+}
+.bs-mat-viz[data-skin="milk"] .bs-mat-fill::after {
+  top: -21px;
+  height: 22px;
+  width: 7px;
+  right: 9px;
+}
+
+/* ============================================================
+   15 · 快递纸箱 Parcel
+   ------------------------------------------------------------
+   瓦楞纸箱 + 一条封箱胶带 + 运单标签 + 红色易碎章。
+   ============================================================ */
+:root[data-bskin="parcel"] #root :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art:not(.failed),
+.bs-mat-viz[data-skin="parcel"] .bs-mat-fill {
+  padding: 15px 14px 25px;
+  min-width: 160px;
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.06) 0 1px, rgba(255, 255, 255, 0) 1px 4px),
+    var(--noise),
+    linear-gradient(160deg, color-mix(in srgb, var(--p1) 5%, #c9a276) 0%, #b8905f 56%, #9d7a4c 100%);
+  border: 1px solid #946a3e;
+  border-radius: 4px;
+  color: #3d2b18;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -8px 14px rgba(80, 48, 18, 0.18),
+    0 2px 4px rgba(60, 40, 20, 0.22),
+    0 12px 24px rgba(60, 40, 20, 0.24);
+}
+:root[data-bskin="parcel"] #root :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art:not(.failed)::before,
+.bs-mat-viz[data-skin="parcel"] .bs-mat-fill::before {
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: -4px;
+  top: 1px;
+  height: 13px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.32) 0 2px, rgba(255, 255, 255, 0) 2px),
+    linear-gradient(180deg, rgba(246, 238, 214, 0.94), rgba(226, 213, 184, 0.9));
+  clip-path: polygon(0 0, 100% 0, 96% 100%, 0 100%);
+  box-shadow: 0 1px 2px rgba(90, 60, 30, 0.18);
+  pointer-events: none;
+  z-index: 0;
+}
+:root[data-bskin="parcel"] #root :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art:not(.failed)::after,
+.bs-mat-viz[data-skin="parcel"] .bs-mat-fill::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  bottom: 5px;
+  width: 64px;
+  height: 15px;
+  border-radius: 2px;
+  background:
+    linear-gradient(90deg, #c04a3e 0 6px, rgba(192, 74, 62, 0) 6px 8px),
+    repeating-linear-gradient(90deg, #3d2b18 0 1px, rgba(61, 43, 24, 0) 1px 2.4px, #3d2b18 2.4px 3.4px, rgba(61, 43, 24, 0) 3.4px 6px),
+    #f2ece0;
+  border: 1px solid #b9a98f;
+  box-shadow: 0 1px 1px rgba(90, 60, 30, 0.2);
+  pointer-events: none;
+  z-index: 0;
+}
+.bs-mat-viz[data-skin="parcel"] .bs-mat-fill {
+  padding: 8px 6px 12px;
+}
+.bs-mat-viz[data-skin="parcel"] .bs-mat-fill::before {
+  top: 0;
+  height: 8px;
+}
+.bs-mat-viz[data-skin="parcel"] .bs-mat-fill::after {
+  width: 38px;
+  height: 9px;
+  left: 5px;
+  bottom: 3px;
+}
+
+/* ============================================================
+   16 · 冰棒 Popsicle
+   ------------------------------------------------------------
+   一半草莓一半奶的冰棒，右上角被咬了一口（mask 只挖在冰棒
+   本体上），左下角插着一根木棍，表面有霜。
+   ============================================================ */
+:root[data-bskin="popsicle"] #root :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art:not(.failed),
+.bs-mat-viz[data-skin="popsicle"] .bs-mat-fill {
+  margin-bottom: 18px;
+  min-width: 150px;
+  padding: 10px 16px 11px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: #4a2530;
+}
+:root[data-bskin="popsicle"] #root :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art:not(.failed)::before,
+.bs-mat-viz[data-skin="popsicle"] .bs-mat-fill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(130% 100% at 18% -10%, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0) 52%),
+    linear-gradient(180deg, color-mix(in srgb, var(--p1) 6%, #f6b3bd) 0%, color-mix(in srgb, var(--p1) 6%, #ee8d9d) 47%, #fff1e2 47.5%, #ffead4 100%);
+  border: 1px solid rgba(200, 120, 140, 0.35);
+  border-radius: 17px 17px 12px 12px;
+  box-shadow:
+    inset 0 2px 4px rgba(255, 255, 255, 0.65),
+    inset 0 -6px 12px rgba(214, 150, 120, 0.16),
+    0 8px 20px rgba(180, 80, 100, 0.2);
+  -webkit-mask-image: radial-gradient(circle at 100% 0, transparent 15px, #000 15.5px);
+  mask-image: radial-gradient(circle at 100% 0, transparent 15px, #000 15.5px);
+  pointer-events: none;
+  z-index: 0;
+}
+:root[data-bskin="popsicle"] #root :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art:not(.failed)::after,
+.bs-mat-viz[data-skin="popsicle"] .bs-mat-fill::after {
+  content: "";
+  position: absolute;
+  left: 16px;
+  bottom: -20px;
+  width: 9px;
+  height: 30px;
+  border-radius: 3px 3px 4px 4px;
+  transform: rotate(10deg);
+  background:
+    repeating-linear-gradient(0deg, rgba(160, 120, 70, 0.16) 0 2px, rgba(160, 120, 70, 0) 2px 5px),
+    linear-gradient(90deg, #d9b98c 0%, #efd9b4 48%, #c9a476 100%);
+  box-shadow: 0 2px 3px rgba(90, 60, 30, 0.28);
+  pointer-events: none;
+  z-index: 0;
+}
+.bs-mat-viz[data-skin="popsicle"] .bs-mat-fill {
+  margin-bottom: 0;
+}
+.bs-mat-viz[data-skin="popsicle"] .bs-mat-fill::before {
+  -webkit-mask-image: radial-gradient(circle at 100% 0, transparent 8px, #000 8.5px);
+  mask-image: radial-gradient(circle at 100% 0, transparent 8px, #000 8.5px);
+}
+.bs-mat-viz[data-skin="popsicle"] .bs-mat-fill::after {
+  width: 6px;
+  height: 18px;
+  bottom: -10px;
+  left: 7px;
+}
+
+/* ============================================================
+   17 · 磁带 Cassette
+   ------------------------------------------------------------
+   深色塑料壳 + 米色贴纸 + 底部两个卷轴窗 + 螺丝；贴纸上的
+   一条红色侧标让它是「一盒有名字的磁带」。
+   ============================================================ */
+:root[data-bskin="cassette"] #root :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art:not(.failed),
+.bs-mat-viz[data-skin="cassette"] .bs-mat-fill {
+  padding: 13px 16px 27px;
+  min-width: 180px;
+  background:
+    radial-gradient(circle at 9% 14%, #6d6f74 0 1.6px, rgba(109, 111, 116, 0) 1.8px),
+    radial-gradient(circle at 91% 14%, #6d6f74 0 1.6px, rgba(109, 111, 116, 0) 1.8px),
+    linear-gradient(180deg, color-mix(in srgb, var(--p1) 4%, #f7f1e2) 0%, #f1e8d4 100%);
+  border: 6px solid #2f3238;
+  border-radius: 7px;
+  color: #3b3128;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 2px 3px rgba(10, 10, 12, 0.35),
+    0 12px 26px rgba(10, 10, 12, 0.35);
+}
+:root[data-bskin="cassette"] #root :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art:not(.failed)::before,
+.bs-mat-viz[data-skin="cassette"] .bs-mat-fill::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 4px;
+  background: #c04a3e;
+  opacity: 0.9;
+  pointer-events: none;
+  z-index: 0;
+}
+:root[data-bskin="cassette"] #root :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art:not(.failed)::after,
+.bs-mat-viz[data-skin="cassette"] .bs-mat-fill::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 24px;
+  background:
+    radial-gradient(circle at 38% 52%, #2a241c 0 1.6px, rgba(42, 36, 28, 0) 2px),
+    radial-gradient(circle at 62% 52%, #2a241c 0 1.6px, rgba(42, 36, 28, 0) 2px),
+    radial-gradient(circle at 38% 52%, #e8dcc2 0 5.2px, #1e2024 5.2px 6.8px, rgba(30, 32, 36, 0) 7.2px),
+    radial-gradient(circle at 62% 52%, #e8dcc2 0 5.2px, #1e2024 5.2px 6.8px, rgba(30, 32, 36, 0) 7.2px),
+    linear-gradient(180deg, rgba(74, 58, 42, 0) 46%, #4a3a2a 46% 60%, rgba(74, 58, 42, 0) 60%),
+    linear-gradient(180deg, #3a3d43 0%, #2a2d32 100%);
+  border-top: 2px solid #1e2024;
+  pointer-events: none;
+  z-index: 0;
+}
+.bs-mat-viz[data-skin="cassette"] .bs-mat-fill {
+  padding: 8px 6px 14px;
+  border-width: 4px;
+}
+.bs-mat-viz[data-skin="cassette"] .bs-mat-fill::before {
+  height: 3px;
+}
+.bs-mat-viz[data-skin="cassette"] .bs-mat-fill::after {
+  height: 12px;
+  background:
+    radial-gradient(circle at 38% 52%, #2a241c 0 0.8px, rgba(42, 36, 28, 0) 1px),
+    radial-gradient(circle at 62% 52%, #2a241c 0 0.8px, rgba(42, 36, 28, 0) 1px),
+    radial-gradient(circle at 38% 52%, #e8dcc2 0 2.3px, #1e2024 2.3px 2.9px, rgba(30, 32, 36, 0) 3.3px),
+    radial-gradient(circle at 62% 52%, #e8dcc2 0 2.3px, #1e2024 2.3px 2.9px, rgba(30, 32, 36, 0) 3.3px),
+    linear-gradient(180deg, rgba(74, 58, 42, 0) 46%, #4a3a2a 46% 60%, rgba(74, 58, 42, 0) 60%),
+    linear-gradient(180deg, #3a3d43 0%, #2a2d32 100%);
+}
+
+/* ============================================================
+   19 · 拍立得 Polaroid
+   ------------------------------------------------------------
+   白边相纸 + 一张晚霞照片 + 顶上一条撕边胶带；文字写在相纸
+   下沿，像照片背面的一行字。
+   ============================================================ */
+:root[data-bskin="polaroid"] #root :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art:not(.failed),
+.bs-mat-viz[data-skin="polaroid"] .bs-mat-fill {
+  min-width: 180px;
+  padding: 55px 14px 13px;
+  background: #fdfcf8;
+  border: 1px solid #e3ded3;
+  border-radius: 3px;
+  color: #3a3833;
+  box-shadow:
+    0 2px 4px rgba(40, 30, 20, 0.1),
+    0 14px 28px rgba(40, 30, 20, 0.16);
+}
+:root[data-bskin="polaroid"] #root :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art:not(.failed)::before,
+.bs-mat-viz[data-skin="polaroid"] .bs-mat-fill::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  right: 7px;
+  top: 7px;
+  height: 42px;
+  background:
+    radial-gradient(ellipse 30px 9px at 74% 50%, rgba(255, 236, 196, 0.5) 0 60%, rgba(255, 236, 196, 0) 70%),
+    radial-gradient(circle at 74% 30%, #fff6d8 0 5px, rgba(255, 246, 216, 0) 6px),
+    linear-gradient(180deg, rgba(255, 255, 255, 0) 0 45.4%, rgba(255, 233, 200, 0.85) 45.6% 46.4%, rgba(255, 255, 255, 0) 46.6%),
+    linear-gradient(180deg, #ffd7a4 0%, #ffb98a 44%, #f0a183 46%, #6ea6c2 47%, #4f86a6 100%);
+  border: 1px solid rgba(80, 60, 40, 0.28);
+  border-radius: 1px;
+  filter: sepia(0.1) saturate(0.96);
+  pointer-events: none;
+  z-index: 0;
+}
+:root[data-bskin="polaroid"] #root :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art:not(.failed)::after,
+.bs-mat-viz[data-skin="polaroid"] .bs-mat-fill::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -9px;
+  width: 64px;
+  height: 17px;
+  transform: translateX(-50%) rotate(-2.5deg);
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.1) 0 2px, rgba(255, 255, 255, 0) 2px 6px),
+    rgba(246, 234, 206, 0.82);
+  clip-path: polygon(0 8%, 100% 0, 97% 92%, 2% 100%);
+  box-shadow: 0 1px 2px rgba(90, 70, 40, 0.18);
+  pointer-events: none;
+  z-index: 0;
+}
+.bs-mat-viz[data-skin="polaroid"] .bs-mat-fill {
+  padding: 29px 6px 7px;
+}
+.bs-mat-viz[data-skin="polaroid"] .bs-mat-fill::before {
+  top: 4px;
+  left: 4px;
+  right: 4px;
+  height: 21px;
+}
+.bs-mat-viz[data-skin="polaroid"] .bs-mat-fill::after {
+  width: 34px;
+  height: 9px;
+  top: -5px;
+}
+
+/* ============================================================
+   20 · 信封火漆 Letter
+   ------------------------------------------------------------
+   米色信封 + 左侧航空边 + 三角封口 + 一枚火漆印；字写在信的
+   正面，像一封真的寄过来的信。
+   ============================================================ */
+:root[data-bskin="letter"] #root :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art:not(.failed),
+.bs-mat-viz[data-skin="letter"] .bs-mat-fill {
+  min-width: 175px;
+  padding: 48px 18px 16px;
+  background:
+    repeating-linear-gradient(135deg, #c04a3e 0 5px, #f6efdf 5px 10px, #3f5c8f 10px 15px, #f6efdf 15px 20px) 0 0 / 5px 100% no-repeat,
+    var(--noise),
+    linear-gradient(180deg, #f7f0e1 0%, #efe4cf 100%);
+  border: 1px solid #d8c9ad;
+  border-radius: 2px;
+  color: #3a3227;
+  box-shadow:
+    0 2px 4px rgba(60, 45, 25, 0.12),
+    0 12px 26px rgba(60, 45, 25, 0.18);
+}
+:root[data-bskin="letter"] #root :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art:not(.failed)::before,
+.bs-mat-viz[data-skin="letter"] .bs-mat-fill::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 32px;
+  background: linear-gradient(180deg, #f3ead7 0%, #e6d7bb 100%);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  filter: drop-shadow(0 1px 1px rgba(120, 90, 50, 0.32));
+  pointer-events: none;
+  z-index: 0;
+}
+:root[data-bskin="letter"] #root :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art:not(.failed)::after,
+.bs-mat-viz[data-skin="letter"] .bs-mat-fill::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 19px;
+  width: 27px;
+  height: 27px;
+  transform: translateX(-50%);
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2028%2028%22%3E%3Cpath%20d%3D%22M14%202.4%20C18%201%2023%203%2025%208%20C27%2013%2025%2020%2020%2024%20C16%2027%209%2026%205%2022%20C1%2018%201%2010%205%206%20C8%203%2011%203%2014%202.4%20Z%22%20fill%3D%22%23a83a2e%22%2F%3E%3Cpath%20d%3D%22M14%204.2%20C17.4%203%2021.4%204.6%2023%208.6%20C24.6%2012.6%2023%2018.4%2019%2021.6%20C15.6%2024.2%2010%2023.4%207%2020%20C4%2016.6%204%2010.4%207.4%207.4%20C9.6%205.4%2011.6%205%2014%204.2%20Z%22%20fill%3D%22none%22%20stroke%3D%22%238c2a20%22%20stroke-width%3D%221.2%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2214%22%20cy%3D%2214%22%20r%3D%226.2%22%20fill%3D%22none%22%20stroke%3D%22%23e7b9a8%22%20stroke-width%3D%221.3%22%20opacity%3D%22.85%22%2F%3E%3Cpath%20d%3D%22M14%209.4%20L15.6%2012.6%20L19.2%2013%20L16.6%2015.4%20L17.3%2019%20L14%2017.2%20L10.7%2019%20L11.4%2015.4%20L8.8%2013%20L12.4%2012.6%20Z%22%20fill%3D%22%23e7b9a8%22%20opacity%3D%22.9%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 2px 3px rgba(90, 25, 20, 0.35));
+  pointer-events: none;
+  z-index: 0;
+}
+.bs-mat-viz[data-skin="letter"] .bs-mat-fill {
+  padding: 25px 7px 8px;
+}
+.bs-mat-viz[data-skin="letter"] .bs-mat-fill::before {
+  height: 16px;
+}
+.bs-mat-viz[data-skin="letter"] .bs-mat-fill::after {
+  width: 14px;
+  height: 14px;
+  top: 9px;
+}
+
+/* ============================================================
+   21 · 木牌 Wood Sign
+   ------------------------------------------------------------
+   一块带木纹、结节和两颗钉子的木牌；字是刻上去的，带一点
+   木头的暖光。
+   ============================================================ */
+:root[data-bskin="wood"] #root :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art:not(.failed),
+.bs-mat-viz[data-skin="wood"] .bs-mat-fill {
+  min-width: 165px;
+  padding: 14px 18px 12px;
+  background:
+    radial-gradient(ellipse 26px 7px at 24% 34%, rgba(110, 70, 30, 0.24) 0 66%, rgba(110, 70, 30, 0) 72%),
+    radial-gradient(ellipse 34px 9px at 78% 70%, rgba(110, 70, 30, 0.2) 0 66%, rgba(110, 70, 30, 0) 72%),
+    repeating-linear-gradient(0deg, rgba(255, 244, 220, 0.16) 0 1px, rgba(255, 244, 220, 0) 1px 6px, rgba(120, 78, 34, 0.16) 6px 7px, rgba(120, 78, 34, 0) 7px 12px),
+    linear-gradient(180deg, rgba(120, 78, 34, 0) 0 36%, rgba(120, 78, 34, 0.16) 36.4% 37.2%, rgba(120, 78, 34, 0) 37.6% 68%, rgba(255, 244, 220, 0.18) 68.4% 69.2%, rgba(120, 78, 34, 0) 69.6% 100%),
+    var(--noise),
+    linear-gradient(180deg, color-mix(in srgb, var(--p1) 5%, #e2bd8e) 0%, #cfa476 52%, #b78a5c 100%);
+  border: 2px solid #8a5f2f;
+  border-radius: 8px;
+  color: #3b2a17;
+  text-shadow: 0 1px 0 rgba(255, 240, 210, 0.35);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 235, 200, 0.3),
+    inset 0 -6px 12px rgba(80, 50, 20, 0.2),
+    0 2px 3px rgba(30, 20, 10, 0.2),
+    0 10px 22px rgba(30, 20, 10, 0.24);
+}
+:root[data-bskin="wood"] #root :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art:not(.failed)::before,
+.bs-mat-viz[data-skin="wood"] .bs-mat-fill::before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 3px;
+  height: 16px;
+  background:
+    radial-gradient(circle at 4px 50%, #a9abaf 0 3.6px, #5d5f63 3.6px 4.5px, rgba(93, 95, 99, 0) 4.9px),
+    radial-gradient(circle at calc(100% - 4px) 50%, #a9abaf 0 3.6px, #5d5f63 3.6px 4.5px, rgba(93, 95, 99, 0) 4.9px);
+  pointer-events: none;
+  z-index: 0;
+}
+.bs-mat-viz[data-skin="wood"] .bs-mat-fill {
+  padding: 8px 7px 6px;
+}
+.bs-mat-viz[data-skin="wood"] .bs-mat-fill::before {
+  left: 6px;
+  right: 6px;
+  top: 3px;
+  height: 5px;
+  background:
+    radial-gradient(circle at 0 50%, #9a9ca0 0 1.8px, #5d5f63 1.8px 2.2px, rgba(93, 95, 99, 0) 2.6px),
+    radial-gradient(circle at 100% 50%, #9a9ca0 0 1.8px, #5d5f63 1.8px 2.2px, rgba(93, 95, 99, 0) 2.6px);
+}
+
+/* ============================================================
+   22 · 鱼缸 Aquarium
+   ------------------------------------------------------------
+   浅水鱼缸：水色、光线、小鱼、水草和气泡；顶上是一圈玻璃
+   沿，文字浮在水面上。
+   ============================================================ */
+:root[data-bskin="aquarium"] #root :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art:not(.failed),
+.bs-mat-viz[data-skin="aquarium"] .bs-mat-fill {
+  min-width: 180px;
+  padding: 14px 16px 34px;
+  background:
+    radial-gradient(circle at 22% 34%, rgba(255, 255, 255, 0.55) 0 1.2px, rgba(255, 255, 255, 0) 1.8px),
+    radial-gradient(circle at 30% 52%, rgba(255, 255, 255, 0.45) 0 1px, rgba(255, 255, 255, 0) 1.6px),
+    radial-gradient(circle at 78% 42%, rgba(255, 255, 255, 0.5) 0 1.1px, rgba(255, 255, 255, 0) 1.7px),
+    linear-gradient(168deg, rgba(255, 255, 255, 0.24) 0 12%, rgba(255, 255, 255, 0) 34%),
+    linear-gradient(180deg, color-mix(in srgb, var(--p1) 6%, #d8f0f2) 0%, #a9dde4 56%, #79bccb 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.75);
+  border-radius: 12px;
+  color: #123f4a;
+  box-shadow:
+    inset 0 2px 6px rgba(255, 255, 255, 0.7),
+    inset 0 -10px 18px rgba(20, 70, 85, 0.2),
+    0 10px 24px rgba(30, 70, 85, 0.22);
+}
+:root[data-bskin="aquarium"] #root :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art:not(.failed)::before,
+.bs-mat-viz[data-skin="aquarium"] .bs-mat-fill::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 9px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0 2px, rgba(255, 255, 255, 0.25) 2px 3px, rgba(255, 255, 255, 0) 3px),
+    linear-gradient(180deg, #eaf7f8 0%, #b8e3e8 100%);
+  border-radius: 12px 12px 0 0;
+  pointer-events: none;
+  z-index: 0;
+}
+:root[data-bskin="aquarium"] #root :is(.chat, .bs-preview) .message-row.own .message-bubble.bubble-art:not(.failed)::after,
+.bs-mat-viz[data-skin="aquarium"] .bs-mat-fill::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 5px;
+  height: 30px;
+  background:
+    radial-gradient(ellipse 54px 9px at 22px 100%, #d8c09a 0 66%, rgba(216, 192, 154, 0) 70%),
+    radial-gradient(circle at 14px 88%, #b99a6a 0 2px, rgba(185, 154, 106, 0) 2.5px),
+    radial-gradient(circle at 26px 94%, #c7a878 0 1.6px, rgba(199, 168, 120, 0) 2.1px),
+    radial-gradient(circle at 44px 90%, #ab8b5d 0 1.9px, rgba(171, 139, 93, 0) 2.4px),
+    radial-gradient(circle at 58px 96%, #c7a878 0 1.3px, rgba(199, 168, 120, 0) 1.8px),
+    url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2060%2040%22%3E%3Cdefs%3E%3C%2Fdefs%3E%3Cg%20opacity%3D%22.9%22%3E%3Cpath%20d%3D%22M28%2022%20C34%2012%2046%2012%2050%2020%20C46%2028%2034%2030%2028%2022%20Z%22%20fill%3D%22%23e8955a%22%20stroke%3D%22%23b96a34%22%20stroke-width%3D%221.4%22%2F%3E%3Cpath%20d%3D%22M50%2020%20L58%2014%20L57%2026%20Z%22%20fill%3D%22%23e8955a%22%20stroke%3D%22%23b96a34%22%20stroke-width%3D%221.4%22%2F%3E%3Cpath%20d%3D%22M38%2014%20C40%209%2045%209%2046%2013%22%20fill%3D%22none%22%20stroke%3D%22%23b96a34%22%20stroke-width%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%2246%22%20cy%3D%2218%22%20r%3D%221.3%22%20fill%3D%22%233a2416%22%2F%3E%3Cpath%20d%3D%22M30%2022%20C33%2024%2038%2026%2043%2025%22%20fill%3D%22none%22%20stroke%3D%22%23f4c99a%22%20stroke-width%3D%221.2%22%20opacity%3D%22.8%22%2F%3E%3C%2Fg%3E%3Cg%20opacity%3D%22.75%22%3E%3Cpath%20d%3D%22M8%2038%20C6%2030%209%2022%2014%2018%20C12%2026%2012%2032%2014%2038%20Z%22%20fill%3D%22%235f9450%22%2F%3E%3Cpath%20d%3D%22M14%2038%20C14%2028%2018%2020%2024%2017%20C20%2024%2019%2031%2020%2038%20Z%22%20fill%3D%22%236fa85c%22%2F%3E%3Cpath%20d%3D%22M20%2038%20C22%2030%2025%2026%2029%2024%20C25%2030%2024%2034%2025%2038%20Z%22%20fill%3D%22%234f7d42%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23fff%22%20opacity%3D%22.55%22%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2212%22%20r%3D%221.6%22%2F%3E%3Ccircle%20cx%3D%2226%22%20cy%3D%227%22%20r%3D%221.1%22%2F%3E%3Ccircle%20cx%3D%2219%22%20cy%3D%225%22%20r%3D%22.9%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") left bottom / auto 92% no-repeat;
+  opacity: 0.95;
+  pointer-events: none;
+  z-index: 0;
+}
+.bs-mat-viz[data-skin="aquarium"] .bs-mat-fill {
+  padding: 8px 6px 17px;
+}
+.bs-mat-viz[data-skin="aquarium"] .bs-mat-fill::before {
+  height: 5px;
+}
+.bs-mat-viz[data-skin="aquarium"] .bs-mat-fill::after {
+  left: 5px;
+  right: 5px;
+  bottom: 2px;
+  height: 15px;
+}
+
+/* ---------------- 流光（可选） ---------------- */
+
+:root[data-bskin] :is(.chat, .bs-preview) .bubble-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* 对角慢速扫光：光带用共享的 fx-sheen-sweep（rotate 24° 平移），3.2s 一圈。
+   几何（left 9% / width 50%）保证 ±160%→220% 全程在气泡外，
+   方形短气泡也不会露出光带角；前端星光由 ::after 跟上同一段动画。 */
+:root[data-fx="sheen"] :is(.chat, .bs-preview) .bubble-sheen::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 9%;
+  width: 50%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.08) 34%,
+    rgba(255, 255, 255, 0.34) 60%,
+    rgba(255, 255, 255, 0.5) 76%,
+    rgba(255, 255, 255, 0) 96%
+  );
+  animation: fx-sheen-sweep 3.2s var(--fx-ease) infinite;
+}
+
+/* 前端星光：十字柔光小星 + 光晕，骑在光带最亮处前缘 */
+:root[data-fx="sheen"] :is(.chat, .bs-preview) .bubble-sheen::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 9%;
+  width: 50%;
+  background:
+    radial-gradient(54% 220% at 50% 50%, rgba(255, 255, 255, 0.92) 0 12%, rgba(255, 255, 255, 0) 30%),
+    radial-gradient(220% 54% at 50% 50%, rgba(255, 255, 255, 0.92) 0 12%, rgba(255, 255, 255, 0) 30%),
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.9) 0 1.6px, rgba(255, 255, 255, 0.26) 1.6px 4px, rgba(255, 255, 255, 0) 7px);
+  background-size: 1.1em 1.1em, 1.1em 1.1em, 1.8em 1.8em;
+  background-position:
+    right 0.45em center,
+    right 0.45em center,
+    right 0.1em center;
+  background-repeat: no-repeat;
+  animation: fx-sheen-sweep 3.2s var(--fx-ease) infinite;
+}
+
+/* 趴趴猫/趴趴橘猫是纯白气泡：白色扫光在白底上不可见，换浅灰扫光 */
+:root:is([data-bskin="cat"], [data-bskin="orange"])[data-fx="sheen"]
+  :is(.chat, .bs-preview)
+  .bubble-sheen::before {
+  background: linear-gradient(
+    90deg,
+    rgba(80, 70, 76, 0) 0%,
+    rgba(80, 70, 76, 0.06) 34%,
+    rgba(80, 70, 76, 0.16) 60%,
+    rgba(80, 70, 76, 0.22) 76%,
+    rgba(80, 70, 76, 0) 96%
+  );
+}
+:root:is([data-bskin="cat"], [data-bskin="orange"])[data-fx="sheen"]
+  :is(.chat, .bs-preview)
+  .bubble-sheen::after {
+  background:
+    radial-gradient(54% 220% at 50% 50%, rgba(255, 255, 255, 0.6) 0 12%, rgba(255, 255, 255, 0) 30%),
+    radial-gradient(220% 54% at 50% 50%, rgba(255, 255, 255, 0.6) 0 12%, rgba(255, 255, 255, 0) 30%),
+    radial-gradient(circle at 50% 50%, rgba(90, 80, 88, 0.5) 0 1.6px, rgba(90, 80, 88, 0.16) 1.6px 4px, rgba(90, 80, 88, 0) 7px);
+  background-size: 1.1em 1.1em, 1.1em 1.1em, 1.8em 1.8em;
+  background-position:
+    right 0.45em center,
+    right 0.45em center,
+    right 0.1em center;
+  background-repeat: no-repeat;
+}
+
+/* 悬停气泡时，流光停一停 */
+:root[data-fx="sheen"]
+  :is(.chat, .bs-preview)
+  .message-row.own
+  .message-bubble.bubble-art:hover
+  .bubble-sheen::before,
+:root[data-fx="sheen"]
+  :is(.chat, .bs-preview)
+  .message-row.own
+  .message-bubble.bubble-art:hover
+  .bubble-sheen::after {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-fx="sheen"] :is(.chat, .bs-preview) .bubble-sheen::before,
+  :root[data-fx="sheen"] :is(.chat, .bs-preview) .bubble-sheen::after {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+:root[data-perf="low"] :is(.chat, .bs-preview) .bubble-sheen::before,
+:root[data-perf="low"] :is(.chat, .bs-preview) .bubble-sheen::after {
+  animation: none;
+  opacity: 0;
+}
+
+/* ---------------- 发送弹出（新消息） ---------------- */
+
+/* 只给「自己发出的」材质气泡：从右下角（尾巴方向）0.94 → 1 轻微过冲落定。
+   和 .message-row 的 message-in（上浮淡入）是不同元素，不会弹两次；
+   面板预览有自己的 bs-preview-pop，这里只作用 .chat。 */
+:root[data-bskin] .chat .message-row.own .message-bubble.bubble-art {
+  animation: bsk-send-pop var(--fx-fast) var(--fx-spring);
+  transform-origin: 100% 100%;
+}
+
+/* 跳到旧消息的高亮动画（apple.css .message-highlight）也在气泡上：
+   高亮期间把两个动画一起声明，弹入动画保持在第 1 位、状态不被重置，
+   高亮类移除后不会把弹入再触发一遍。 */
+:root[data-bskin] .chat .message-row.own.message-highlight .message-bubble.bubble-art {
+  animation:
+    bsk-send-pop var(--fx-fast) var(--fx-spring),
+    message-highlight 1.6s var(--ease);
+}
+
+@keyframes bsk-send-pop {
+  from {
+    transform: scale(0.94);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-bskin] .chat .message-row.own .message-bubble.bubble-art {
+    animation: none;
+  }
+
+  :root[data-bskin] .chat .message-row.own.message-highlight .message-bubble.bubble-art {
+    animation: message-highlight 1.6s var(--ease);
+  }
+}
+
+:root[data-perf="low"][data-bskin] .chat .message-row.own .message-bubble.bubble-art {
+  animation: none;
+}
+:root[data-perf="low"][data-bskin] .chat .message-row.own.message-highlight .message-bubble.bubble-art {
+  animation: message-highlight 1.6s var(--ease);
+}
+
+/* ============================================================
+   聊天背景
+   ============================================================ */
+
+:root[data-chatbg="paper"] .chat {
+  background-color: #faf7f2;
+  background-image:
+    var(--noise),
+    radial-gradient(120% 90% at 50% -10%, #fffdfa 0%, #f7f2ea 58%, #f1eadf 100%);
+}
+:root[data-chatbg="paper"] .chat > .chat-head,
+:root[data-chatbg="paper"] .chat > .composer-wrap {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+:root[data-chatbg="mist"] .chat {
+  background-color: #f1f4f8;
+  background-image:
+    var(--noise),
+    radial-gradient(90% 70% at 22% 8%, rgba(190, 210, 255, 0.35), transparent 60%),
+    radial-gradient(80% 60% at 88% 92%, rgba(255, 205, 225, 0.3), transparent 62%),
+    linear-gradient(180deg, #f6f8fc, #eef2f7);
+}
+:root[data-chatbg="mist"] .chat > .chat-head,
+:root[data-chatbg="mist"] .chat > .composer-wrap {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* 暮色：不只换壁纸，把聊天列的文字 / 气泡 token 一起压深，避免深底黑字 */
+:root[data-chatbg="dusk"] .chat {
+  --ink: #f5f5f7;
+  --ink-soft: #e5e5ea;
+  --muted: rgba(235, 235, 245, 0.62);
+  --muted-2: rgba(235, 235, 245, 0.44);
+  --line: rgba(255, 255, 255, 0.1);
+  --line-strong: rgba(255, 255, 255, 0.18);
+  --surface: #1c1c1f;
+  --surface-2: #26262a;
+  --fill-1: rgba(255, 255, 255, 0.06);
+  --fill-2: rgba(255, 255, 255, 0.1);
+  --fill-3: rgba(255, 255, 255, 0.16);
+  background-color: #101219;
+  background-image:
+    var(--noise),
+    radial-gradient(100% 90% at 50% -20%, rgba(84, 112, 210, 0.52), transparent 64%),
+    radial-gradient(85% 65% at 88% 98%, rgba(200, 82, 106, 0.36), transparent 66%),
+    linear-gradient(180deg, #171b2a 0%, #12141d 58%, #0d0f16 100%);
+  color: var(--ink);
+}
+:root[data-chatbg="dusk"] .chat > .chat-head,
+:root[data-chatbg="dusk"] .chat > .composer-wrap {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-color: var(--line);
+}
+:root[data-chatbg="dusk"] :is(.chat, .bs-preview) .message-row.other .message-bubble {
+  background: #26262a;
+  color: #f2f2f7;
+}
+:root[data-chatbg="dusk"] .chat .chat-day {
+  color: rgba(235, 235, 245, 0.45);
+}
+:root[data-chatbg="dusk"] .chat .chat-day::before,
+:root[data-chatbg="dusk"] .chat .chat-day::after {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* ============================================================
+   浅色模式：奶油色 / 白色材质贴在白聊天底上容易糊在一起，
+   加一层 1px 的柔和投影把边界托出来（不动材质本身的 box-shadow）。
+   ============================================================ */
+:root[data-resolved-appearance="light"][data-bskin]
+  :is(.chat, .bs-preview)
+  .message-row.own
+  .message-bubble.bubble-art {
+  filter: drop-shadow(0 1px 2px rgba(92, 64, 32, 0.22));
+}

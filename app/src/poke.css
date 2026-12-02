@@ -1,0 +1,192 @@
+/* ============================================================
+   泡泡 · 拍一拍（双击好友头像）· 动效语言 2.0
+   ------------------------------------------------------------
+   交互口径见 POKE_SPEC.md：聊天里是一条居中文案；被双击的头像
+   「压扁回弹 + 柔光一闪」；`prefers-reduced-motion: reduce` 时
+   只出文案、头像不动。设计契约见 design-proposal/effects-v2/DESIGN.md §A。
+   共享 token / 缓动 / keyframes 在 effects.css（--fx-spring、
+   fx-pop-spring、fx-spark-rise）；颜色全部走语义 token 与
+   var(--fx-*)，浅色 / 深色 / 毛玻璃 / 8 套主题 / 顺手版自动兼容。
+   本文件只改样式，不动任何语义 class；必须在 main.tsx 末尾加载。
+   ============================================================ */
+
+/* 拍一拍消息：居中柔和 pill（不是气泡，是对齐系统消息的阅读感）。
+   底走 --surface、hairline 边用 color-mix(分割线色 12%)、大圆角 +
+   微投影（黑 6% / 模糊 8px）+ 顶部一点白色内高光做「小物件感」。 */
+.poke-message {
+  position: relative; /* 锚定 is-fresh 的身后星火层 */
+  width: fit-content;
+  max-width: min(80%, 520px);
+  margin: 9px auto;
+  padding: 4px 12px;
+  /* 用 --muted（不用更淡的 --muted-2）：pill 是有底色的实体元素，
+     浅色下 --muted-2 对比度只有 ≈2.9:1（11.5px 小字不达标），
+     --muted ≈4.8:1，同时保持比正文（--ink）安静的「系统文案」层级。 */
+  color: var(--muted, #6e6e73);
+  font-size: 11.5px;
+  line-height: 1.6;
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid
+    color-mix(in srgb, var(--line, rgba(60, 60, 67, 0.12)) 12%, transparent);
+  border-radius: 13px;
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  /* 拍一拍不可复制 / 引用 / 多选：连文本选中也关掉，避免右键 / 长按出选择菜单。 */
+  user-select: none;
+  -webkit-user-select: none;
+  overflow-wrap: anywhere;
+}
+
+/* 新出现的拍一拍（2.5 秒内）：弹簧弹出（--fx-spring + fx-pop-spring），
+   只播一次，420ms 落定。z-index: 0 建立层叠上下文，让星火的
+   z-index: -1 停留在 pill 自己身后，不会落到更外层去。 */
+.poke-message.is-fresh {
+  z-index: 0;
+  animation: fx-pop-spring 420ms var(--fx-spring) both;
+}
+
+/* 身后星火（仅 is-fresh 入场时）：3 颗径向柔光颗粒从 pill 身后上升淡出，
+   60ms 起播 + 640ms 播放 = 700ms 全部收场。
+   ::before 两颗（左玫红 / 右暖金），::after 一颗（中玫红）。
+   被拍提醒（is-for-me）行尾的小爱心要占用 ::after，因此第三颗星火在
+   .is-for-me 时让位：该场景 = 2 星火 + 1 爱心，点缀总数不变。 */
+.poke-message.is-fresh::before,
+.poke-message.is-fresh:not(.is-for-me)::after {
+  content: "";
+  position: absolute;
+  /* 负 z-index：画在 pill 表面与文字之间（星火起点在 pill 顶缘上方，
+     视觉上就是「从身后升起」，文字永远在最上面）。 */
+  z-index: -1;
+  pointer-events: none;
+  animation: fx-spark-rise 640ms var(--fx-ease) 60ms both;
+}
+
+/* 两颗侧星火：同一层里用双层 radial-gradient（多层 background 技巧）。 */
+.poke-message.is-fresh::before {
+  top: -8px;
+  left: 6px;
+  right: 6px;
+  height: 12px;
+  background-image:
+    radial-gradient(
+      circle,
+      rgba(255, 255, 255, 0.95) 0%,
+      var(--fx-pink) 26%,
+      transparent 66%
+    ),
+    radial-gradient(
+      circle,
+      rgba(255, 255, 255, 0.95) 0%,
+      var(--fx-gold) 26%,
+      transparent 66%
+    );
+  background-size: 7px 7px;
+  background-repeat: no-repeat;
+  background-position:
+    12% 50%,
+    88% 50%;
+}
+
+/* 中间那颗（玫红）：is-for-me 时让位给行尾小爱心。 */
+.poke-message.is-fresh:not(.is-for-me)::after {
+  top: -11px;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.95) 0%,
+    var(--fx-pink) 26%,
+    transparent 66%
+  );
+}
+
+/* 群聊里被拍的人那一行：粉字加粗（微信式「被拍提醒」）+ 行尾小爱心。 */
+.chat.is-group .poke-message.is-for-me {
+  font-weight: 600;
+  color: var(--fx-pink);
+}
+
+.chat.is-group .poke-message.is-for-me::after {
+  content: "♥";
+  margin-left: 4px;
+  font-size: 9px;
+  color: var(--fx-pink);
+  text-shadow: 0 0 5px var(--fx-pink); /* 小号柔光 */
+  pointer-events: none;
+}
+
+/* 被双击的头像：压扁回弹 scale 1 → 0.94 → 1.05 → 1，带 2–3° 微倾；
+   回弹峰值处 filter: brightness(1.18) 模拟头顶柔光一闪。共 420ms，
+   原点偏下（像被从头顶轻轻拍了一下），拍的人本机播放。 */
+.avatar.avatar-poked {
+  animation: poke-avatar-squash 420ms var(--fx-ease) both;
+  transform-origin: 50% 82%;
+  will-change: transform, filter;
+}
+
+/* 可拍头像（data-poke）别把双击当成「页面双击缩放」：交给 JS 判定双击。 */
+.avatar[data-poke="true"] {
+  touch-action: manipulation;
+}
+
+@keyframes poke-avatar-squash {
+  0% {
+    transform: scale(1) rotate(0deg);
+    filter: brightness(1);
+  }
+
+  30% {
+    transform: scale(0.94) rotate(-2.5deg); /* 压扁 + 左倾 */
+    filter: brightness(1);
+  }
+
+  56% {
+    transform: scale(1.05) rotate(2.5deg); /* 回弹过冲 + 柔光峰值 */
+    filter: brightness(1.18);
+  }
+
+  80% {
+    transform: scale(0.985) rotate(-1deg); /* 轻回落 */
+    filter: brightness(1.03);
+  }
+
+  100% {
+    transform: scale(1) rotate(0deg);
+    filter: brightness(1);
+  }
+}
+
+/* 用户偏好减少动态效果时：消息直接出现、头像不动、星火不放
+   （星火是位移动效，直接 display: none 避免静止颗粒残留）。 */
+@media (prefers-reduced-motion: reduce) {
+  .poke-message.is-fresh {
+    animation: none;
+  }
+
+  .avatar.avatar-poked {
+    animation: none;
+  }
+
+  .poke-message.is-fresh::before,
+  .poke-message.is-fresh:not(.is-for-me)::after {
+    display: none;
+  }
+}
+
+/* 低性能档：一次性动效同样降级为「直接出现」。 */
+html[data-perf="low"] .poke-message.is-fresh {
+  animation: none;
+}
+
+html[data-perf="low"] .avatar.avatar-poked {
+  animation: none;
+}
+
+html[data-perf="low"] .poke-message.is-fresh::before,
+html[data-perf="low"] .poke-message.is-fresh:not(.is-for-me)::after {
+  display: none;
+}

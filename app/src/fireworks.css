@@ -1,0 +1,69 @@
+/* ============================================================
+   fireworks.css · 聊天框烟花关键词彩蛋
+   盖在聊天面板最上层，但不能挡住任何点击：pointer-events: none。
+   层级低于图片预览（60+）、消息菜单（90）和 toast（100）。
+   ============================================================ */
+
+.fireworks-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 24;
+  overflow: hidden;
+  pointer-events: none;
+  contain: layout paint;
+}
+
+.fireworks-layer canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ------------------------------------------------------------------
+   氛围余烬（2026-11-30 追加）：画面上缘缓缓飘落的暖色光点，
+   和礼花弹错开节奏，让夜空看起来「有空气」。减少动效时整层不渲染。
+   ------------------------------------------------------------------ */
+.fireworks-embers {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.fireworks-embers i {
+  position: absolute;
+  left: var(--ex, 50%);
+  top: -10px;
+  width: var(--es, 3px);
+  height: var(--es, 3px);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.9),
+    rgba(255, 204, 0, 0.65) 45%,
+    transparent 72%
+  );
+  opacity: 0;
+  animation: fireworks-ember-fall var(--et, 7s) var(--ed, 0s) linear infinite;
+}
+
+@keyframes fireworks-ember-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.8);
+  }
+  12% {
+    opacity: 0.55;
+  }
+  70% {
+    opacity: 0.35;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-14px, 120%, 0) scale(1.1);
+  }
+}
+
+html[data-perf="low"] .fireworks-embers {
+  display: none;
+}

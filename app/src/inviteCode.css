@@ -1,0 +1,130 @@
+/* ============================================================
+   inviteCode.css · 邀请码输入框（手机优先）
+   ------------------------------------------------------------
+   只服务 InviteCodeField：左上角说明 + 右上角「粘贴」按钮 + 输入框 + 提示行。
+   输入框本身沿用各页面已有的 .onboarding-code-input / .code-input 样式，
+   这里只负责「标题行 / 粘贴按钮 / 识别提示」，深浅色全部走 theme.css token。
+   ============================================================ */
+
+.invite-code-field {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.invite-code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 28px;
+  margin-bottom: 8px;
+}
+
+.invite-code-label {
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink-soft);
+}
+
+/* 「粘贴」：手机上是主要入口（长按系统菜单不稳），做成一枚独立的小胶囊，
+   不压在输入框里，不改变码的居中排版。 */
+.invite-code-paste {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex: 0 0 auto;
+  height: 30px;
+  padding: 0 11px;
+  border: 1px solid color-mix(in srgb, var(--blue) 22%, var(--line));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--blue) 7%, var(--surface));
+  color: var(--blue);
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
+}
+
+.invite-code-paste:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--blue) 12%, var(--surface));
+  border-color: color-mix(in srgb, var(--blue) 38%, var(--line));
+}
+
+.invite-code-paste:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.invite-code-paste:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.invite-code-paste svg {
+  flex: none;
+}
+
+/* 识别结果 / 失败原因 / 固定说明：三行共用一条排版。 */
+.invite-code-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  margin: 8px 0 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--muted);
+  text-align: left;
+}
+
+.invite-code-hint svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.invite-code-hint.is-ok {
+  color: var(--green);
+}
+
+.invite-code-hint.is-warn {
+  color: var(--red);
+}
+
+.invite-code-hint.is-helper {
+  color: var(--muted-2);
+}
+
+/* 手机：粘贴按钮放大到 32px 高，符合触屏点击目标；提示字号跟正文一致。 */
+@media (max-width: 919px) {
+  .invite-code-paste {
+    height: 32px;
+    padding: 0 13px;
+    font-size: 12.5px;
+  }
+
+  .invite-code-hint {
+    font-size: 12px;
+  }
+}
+
+/* 深色 / 毛玻璃：粘贴按钮的浅蓝底在深色下会发灰，改用主题的 fill 打底。 */
+:root[data-appearance="dark"] .invite-code-paste,
+:root[data-skin="midnight"] .invite-code-paste {
+  background: color-mix(in srgb, var(--blue) 18%, var(--surface));
+  border-color: color-mix(in srgb, var(--blue) 34%, var(--line));
+}
+
+/* 键盘态：通用说明（「整段邀请语也能粘…」）让位给键盘上方的操作区，
+   识别结果 / 失败原因仍然保留——那些是用户此刻真正要看的信息。 */
+:root:is([data-keyboard="open"], [data-viewport-shift="true"])
+  .invite-code-hint.is-helper {
+  display: none;
+}

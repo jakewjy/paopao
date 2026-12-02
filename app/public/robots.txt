@@ -1,0 +1,5 @@
+# 泡泡 · 演示站
+# 页面本身可以被搜索引擎索引；API 与媒体接口不需要收录。
+User-agent: *
+Allow: /
+Disallow: /api/

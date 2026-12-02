@@ -1,0 +1,486 @@
+/* ============================================================
+   coupleTasks.css · 情侣新手 3 步任务
+   ------------------------------------------------------------
+   只服务 CoupleNewbieTasks（聊天页顶部 3 步任务卡 + 情侣昵称 / 纪念日
+   弹窗）与聊天头部 `.couple-nickname-chip`。
+
+   颜色全部走主题语义 token（--surface / --ink / --muted / --muted-2 /
+   --line / --fill-1..4 / --couple / --couple-soft / --green / --green-ink），
+   深色、毛玻璃与 8 套主题皮肤自动适配；不写死任何背景 / 文字色。
+
+   选择器命名空间：`.couple-tasks*` / `.couple-nickname*`，不碰已有全局类。
+   ============================================================ */
+
+/* ============================================================
+   1. 卡片容器
+   ------------------------------------------------------------
+   位置在聊天头部（read-banner）与 .message-scroll 之间：flex: none，
+   左右留白和消息区一致（padding: 10px clamp(20px, 7vw, 84px)），
+   390px 手机上不会横向溢出；矮屏 / 键盘弹起时整卡最高 min(46vh, 320px)，
+   超出部分在卡片内部滚动，不挤占输入框。
+   ============================================================ */
+
+.couple-tasks {
+  flex: 0 0 auto;
+  min-width: 0;
+  padding: 10px clamp(20px, 7vw, 84px);
+}
+
+.couple-tasks-card,
+.couple-tasks-bar {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+}
+
+.couple-tasks-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-height: min(46vh, 320px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: var(--r-lg);
+}
+
+/* ============================================================
+   2. 展开态：卡片头（eyebrow / 标题 / 副标题 / 进度 / 收起）
+   ============================================================ */
+
+.couple-tasks-head {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 11px 14px 10px;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--couple-soft) 62%, transparent),
+    transparent
+  );
+}
+
+.couple-tasks-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.couple-tasks-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+}
+
+.couple-tasks-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  color: var(--couple);
+}
+
+.couple-tasks-progress {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 8px;
+  border-radius: var(--r-pill);
+  background: var(--couple-soft);
+  color: var(--couple);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.couple-tasks-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  color: var(--muted);
+  transition: background var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
+}
+
+.couple-tasks-icon-btn:hover {
+  background: var(--fill-2);
+  color: var(--ink-soft);
+}
+
+.couple-tasks-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.couple-tasks-subtitle {
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+/* ============================================================
+   3. 三步行（整行可点）
+   ============================================================ */
+
+.couple-tasks-list {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.couple-tasks-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  padding: 9px 14px;
+  text-align: left;
+  background: transparent;
+  color: var(--ink);
+  transition: background var(--dur-fast) var(--ease);
+}
+
+.couple-tasks-row + .couple-tasks-row {
+  border-top: 1px solid var(--line);
+}
+
+.couple-tasks-row:hover {
+  background: var(--fill-1);
+}
+
+.couple-tasks-row:active {
+  background: var(--fill-2);
+}
+
+.couple-tasks-index {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--fill-2);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.couple-tasks-row.is-done .couple-tasks-index {
+  background: color-mix(in srgb, var(--green) 16%, transparent);
+  color: var(--green-ink);
+}
+
+.couple-tasks-step-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.couple-tasks-step-title {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.couple-tasks-step-hint,
+.couple-tasks-step-meta {
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.couple-tasks-step-meta {
+  font-size: 10px;
+  color: var(--muted-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.couple-tasks-step-action {
+  flex: 0 0 auto;
+  margin-left: auto;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.couple-tasks-row.is-done .couple-tasks-step-action {
+  color: var(--green-ink);
+}
+
+/* ============================================================
+   4. 收起态：一行「新手 3 步 · N/3」+ 展开
+   ============================================================ */
+
+.couple-tasks-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 5px 12px;
+  border-radius: var(--r-md);
+  color: var(--couple);
+  font-size: 12px;
+}
+
+.couple-tasks-bar-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.couple-tasks-expand-btn {
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 2px 4px;
+  border-radius: var(--r-xs);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.couple-tasks-expand-btn:hover {
+  background: var(--fill-1);
+}
+
+/* ============================================================
+   5. 完成态：玫瑰浅底完成卡 + 知道啦
+   ============================================================ */
+
+.couple-tasks-complete-card {
+  gap: 4px;
+  padding: 16px 18px;
+  align-items: center;
+  text-align: center;
+  background: var(--couple-soft);
+  border-color: color-mix(in srgb, var(--couple) 24%, var(--line));
+}
+
+.couple-tasks-complete-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 2px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--couple) 18%, transparent);
+  color: var(--couple);
+}
+
+.couple-tasks-complete-card h3 {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.couple-tasks-complete-card p {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.couple-tasks-complete-card small {
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--muted-2);
+}
+
+.couple-tasks-progress-inline {
+  margin: 2px 0 1px;
+}
+
+.couple-tasks-ack {
+  min-height: 34px;
+  margin-top: 8px;
+  padding: 0 20px;
+  border-radius: var(--r-pill);
+  background: var(--couple);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 600;
+  box-shadow: var(--shadow-xs);
+  transition: filter var(--dur-fast) var(--ease);
+}
+
+.couple-tasks-ack:hover {
+  filter: brightness(1.06);
+}
+
+/* ============================================================
+   6. 情侣昵称弹窗 / 纪念日弹窗（复用 Modal / .field / .input-shell /
+      .ghost-btn / .primary-btn / .form-error，只补布局）
+   ============================================================ */
+
+.couple-nickname-modal,
+.couple-tasks-anniversary {
+  display: grid;
+  gap: 13px;
+  min-width: 0;
+}
+
+.couple-nickname-partner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 13px;
+  border-radius: var(--r-md);
+  background: var(--fill-1);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.couple-nickname-partner b {
+  min-width: 0;
+  font-weight: 600;
+  color: var(--ink);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.couple-nickname-quick {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+.couple-nickname-quick span {
+  min-width: 0;
+  font-size: 11px;
+  line-height: 1.4;
+  text-align: right;
+  color: var(--muted-2);
+}
+
+.couple-nickname-quick .ghost-btn {
+  flex: 0 0 auto;
+}
+
+.couple-tasks-modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.couple-tasks-modal-actions > * {
+  flex: 1;
+}
+
+.couple-tasks-modal-actions .primary-btn {
+  flex: 1.4;
+}
+
+.couple-tasks-anniversary .date-input {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 0;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--fill-1);
+  color: var(--ink);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.couple-tasks-anniversary .date-input:focus {
+  background: var(--surface);
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3.5px var(--blue-soft);
+}
+
+.couple-tasks-hint {
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+/* ============================================================
+   7. 聊天头部：TA 的情侣昵称 chip
+   ============================================================ */
+
+.couple-nickname-chip {
+  display: inline-block;
+  max-width: 9em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--couple-soft);
+  color: var(--couple);
+  font-size: 10px;
+  font-weight: 590;
+  line-height: 1.4;
+}
+
+/* ============================================================
+   8. 窄屏微调：390px 不横向溢出；矮屏（横屏 / 键盘弹起）优先给消息区
+   ============================================================ */
+
+@media (max-width: 560px) {
+  .couple-tasks-head {
+    padding: 10px 12px 9px;
+  }
+
+  .couple-tasks-title {
+    font-size: 14px;
+  }
+
+  .couple-tasks-row {
+    gap: 9px;
+    padding: 8px 12px;
+  }
+
+  .couple-tasks-step-title {
+    font-size: 12.5px;
+  }
+
+  .couple-tasks-step-hint {
+    font-size: 10px;
+  }
+
+  .couple-tasks-step-action {
+    font-size: 11px;
+  }
+
+  .couple-nickname-chip {
+    max-width: 7em;
+  }
+}
+
+/* 手机横屏 / 键盘弹起：卡片和消息区抢高度时卡片让一步，最高 34vh。 */
+@media (max-height: 560px) {
+  .couple-tasks-card {
+    max-height: min(34vh, 240px);
+  }
+}

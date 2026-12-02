@@ -1,0 +1,6 @@
+{
+  "cloudflareTurn": {
+    "keyId": "在此填入 Cloudflare TURN Key ID",
+    "apiToken": "在此填入这个 TURN Key 的 API Token"
+  }
+}

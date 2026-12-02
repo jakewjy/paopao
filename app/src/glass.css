@@ -1,0 +1,1609 @@
+/* ============================================================
+   glass.css · 毛玻璃主题（全局玻璃层）
+   ------------------------------------------------------------
+   只在 <html data-skin="glass"> 时生效，和深浅色（data-appearance /
+   prefers-color-scheme）正交：同一套玻璃在浅色、深色下各有一份 token。
+
+   层次：
+   1. 设计 token（浅色 / 深色）
+   2. 背景墙：极光渐变 + 缓慢漂移的光斑（低端机 / 减少动效时静止）
+   3. 应用外壳、侧栏、聊天区、右栏
+   4. 弹窗、Toast、浮层
+   5. 登录页、启动页
+   6. 低端机降级、无 backdrop-filter 兜底、减少动效
+
+   二级页面（朋友圈 / 附近的人 / 提醒中心 / 小程序 / 表情 / 预览 / 通话）
+   的覆盖在 glass-pages.css，加载在本文件之后。
+   ============================================================ */
+
+/* ---------- 1. 浅色玻璃 token ---------- */
+
+:root[data-skin="glass"] {
+  --paper: #e9ebef;
+  --surface: rgba(255, 255, 255, 0.6);
+  --surface-2: rgba(255, 255, 255, 0.48);
+  --cream: rgba(255, 255, 255, 0.26);
+
+  --line: rgba(96, 99, 106, 0.14);
+  --line-strong: rgba(96, 99, 106, 0.24);
+  --hairline: rgba(96, 99, 106, 0.1);
+  --fill-1: rgba(60, 60, 67, 0.06);
+  --fill-2: rgba(60, 60, 67, 0.09);
+  --fill-3: rgba(60, 60, 67, 0.14);
+  --fill-4: rgba(60, 60, 67, 0.22);
+
+  --material-bar: rgba(255, 255, 255, 0.42);
+  --material-panel: rgba(255, 255, 255, 0.36);
+  --material-thick: rgba(255, 255, 255, 0.66);
+  --material-overlay: rgba(10, 12, 16, 0.22);
+
+  --shadow-xs: 0 1px 2px rgba(17, 19, 24, 0.05);
+  --shadow-sm: 0 2px 6px rgba(17, 19, 24, 0.06), 0 8px 20px rgba(17, 19, 24, 0.07);
+  --shadow-md: 0 6px 18px rgba(17, 19, 24, 0.08), 0 18px 44px rgba(17, 19, 24, 0.1);
+  --shadow-lg: 0 12px 32px rgba(17, 19, 24, 0.1), 0 40px 90px rgba(17, 19, 24, 0.16);
+  --shadow: var(--shadow-lg);
+
+  /* 玻璃专用：中性灰白磨砂墙，不带任何彩色光斑 */
+  --glass-wall:
+    radial-gradient(58% 50% at 16% 10%, rgba(255, 255, 255, 0.96), transparent 70%),
+    radial-gradient(48% 42% at 86% 8%, rgba(255, 255, 255, 0.78), transparent 70%),
+    radial-gradient(52% 50% at 82% 88%, rgba(203, 208, 215, 0.58), transparent 72%),
+    radial-gradient(46% 46% at 8% 90%, rgba(234, 237, 241, 0.88), transparent 70%),
+    linear-gradient(135deg, #eceef1 0%, #e4e7eb 46%, #f1f3f5 100%);
+  --glass-glow:
+    radial-gradient(28vmax 22vmax at 30% 32%, rgba(255, 255, 255, 0.62), transparent 66%),
+    radial-gradient(26vmax 20vmax at 68% 38%, rgba(255, 255, 255, 0.32), transparent 66%),
+    radial-gradient(24vmax 18vmax at 48% 76%, rgba(208, 213, 220, 0.34), transparent 66%);
+  --glass-tint: rgba(255, 255, 255, 0.46);
+  --glass-tint-strong: rgba(255, 255, 255, 0.58);
+  --glass-edge: rgba(255, 255, 255, 0.58);
+  --glass-edge-soft: rgba(255, 255, 255, 0.36);
+  --glass-shadow: 0 30px 80px rgba(17, 19, 24, 0.2), 0 4px 16px rgba(17, 19, 24, 0.08);
+  --glass-blur: blur(42px) saturate(175%);
+}
+
+/* ---------- 2. 深色玻璃 token：跟随系统 ---------- */
+
+@media (prefers-color-scheme: dark) {
+  :root[data-skin="glass"]:not([data-appearance="light"]) {
+    --paper: #08080d;
+    --surface: rgba(28, 28, 34, 0.62);
+    --surface-2: rgba(36, 36, 44, 0.52);
+    --cream: rgba(255, 255, 255, 0.045);
+
+    --line: rgba(235, 235, 245, 0.14);
+    --line-strong: rgba(235, 235, 245, 0.24);
+    --hairline: rgba(235, 235, 245, 0.12);
+    --fill-1: rgba(120, 120, 128, 0.18);
+    --fill-2: rgba(120, 120, 128, 0.24);
+    --fill-3: rgba(120, 120, 128, 0.32);
+    --fill-4: rgba(120, 120, 128, 0.4);
+
+    --material-bar: rgba(28, 28, 34, 0.55);
+    --material-panel: rgba(28, 28, 34, 0.5);
+    --material-thick: rgba(28, 28, 34, 0.78);
+    --material-overlay: rgba(0, 0, 0, 0.52);
+
+    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 12px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 2px 6px rgba(0, 0, 0, 0.45), 0 12px 32px rgba(0, 0, 0, 0.5);
+    --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.5), 0 32px 80px rgba(0, 0, 0, 0.6);
+    --shadow: var(--shadow-lg);
+
+    /* 中性深灰磨砂墙：只用明暗层次，不加彩色光斑 */
+    --glass-wall:
+      radial-gradient(50% 44% at 16% 12%, rgba(255, 255, 255, 0.055), transparent 70%),
+      radial-gradient(44% 40% at 84% 8%, rgba(255, 255, 255, 0.04), transparent 70%),
+      radial-gradient(48% 46% at 76% 88%, rgba(190, 196, 206, 0.07), transparent 72%),
+      radial-gradient(42% 42% at 12% 88%, rgba(255, 255, 255, 0.03), transparent 70%),
+      linear-gradient(150deg, #0a0b0c 0%, #101114 46%, #0c0d0f 100%);
+    --glass-glow:
+      radial-gradient(28vmax 22vmax at 30% 32%, rgba(255, 255, 255, 0.055), transparent 66%),
+      radial-gradient(26vmax 20vmax at 68% 38%, rgba(255, 255, 255, 0.035), transparent 66%),
+      radial-gradient(24vmax 18vmax at 48% 76%, rgba(150, 156, 166, 0.07), transparent 66%);
+    --glass-tint: rgba(22, 22, 28, 0.52);
+    --glass-tint-strong: rgba(26, 26, 32, 0.68);
+    --glass-edge: rgba(255, 255, 255, 0.16);
+    --glass-edge-soft: rgba(255, 255, 255, 0.1);
+    --glass-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 4px 16px rgba(0, 0, 0, 0.4);
+    --glass-blur: blur(42px) saturate(150%);
+  }
+}
+
+/* ---------- 2b. 深色玻璃 token：手动深色 ---------- */
+
+:root[data-skin="glass"][data-appearance="dark"] {
+  --paper: #08080d;
+  --surface: rgba(28, 28, 34, 0.62);
+  --surface-2: rgba(36, 36, 44, 0.52);
+  --cream: rgba(255, 255, 255, 0.045);
+
+  --line: rgba(235, 235, 245, 0.14);
+  --line-strong: rgba(235, 235, 245, 0.24);
+  --hairline: rgba(235, 235, 245, 0.12);
+  --fill-1: rgba(120, 120, 128, 0.18);
+  --fill-2: rgba(120, 120, 128, 0.24);
+  --fill-3: rgba(120, 120, 128, 0.32);
+  --fill-4: rgba(120, 120, 128, 0.4);
+
+  --material-bar: rgba(28, 28, 34, 0.55);
+  --material-panel: rgba(28, 28, 34, 0.5);
+  --material-thick: rgba(28, 28, 34, 0.78);
+  --material-overlay: rgba(0, 0, 0, 0.52);
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 12px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 2px 6px rgba(0, 0, 0, 0.45), 0 12px 32px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.5), 0 32px 80px rgba(0, 0, 0, 0.6);
+  --shadow: var(--shadow-lg);
+
+  /* 中性深灰磨砂墙：只用明暗层次，不加彩色光斑 */
+  --glass-wall:
+    radial-gradient(50% 44% at 16% 12%, rgba(255, 255, 255, 0.055), transparent 70%),
+    radial-gradient(44% 40% at 84% 8%, rgba(255, 255, 255, 0.04), transparent 70%),
+    radial-gradient(48% 46% at 76% 88%, rgba(190, 196, 206, 0.07), transparent 72%),
+    radial-gradient(42% 42% at 12% 88%, rgba(255, 255, 255, 0.03), transparent 70%),
+    linear-gradient(150deg, #0a0b0c 0%, #101114 46%, #0c0d0f 100%);
+  --glass-glow:
+    radial-gradient(28vmax 22vmax at 30% 32%, rgba(255, 255, 255, 0.055), transparent 66%),
+    radial-gradient(26vmax 20vmax at 68% 38%, rgba(255, 255, 255, 0.035), transparent 66%),
+    radial-gradient(24vmax 18vmax at 48% 76%, rgba(150, 156, 166, 0.07), transparent 66%);
+  --glass-tint: rgba(22, 22, 28, 0.52);
+  --glass-tint-strong: rgba(26, 26, 32, 0.68);
+  --glass-edge: rgba(255, 255, 255, 0.16);
+  --glass-edge-soft: rgba(255, 255, 255, 0.1);
+  --glass-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 4px 16px rgba(0, 0, 0, 0.4);
+  --glass-blur: blur(42px) saturate(150%);
+}
+
+/* ---------- 3. 背景墙 ---------- */
+
+html[data-skin="glass"] {
+  background-color: var(--paper);
+}
+
+html[data-skin="glass"] body {
+  background: var(--glass-wall);
+  background-attachment: fixed;
+  background-color: var(--paper);
+}
+
+/* 内容层抬到光斑上面 */
+html[data-skin="glass"] #root {
+  position: relative;
+  z-index: 1;
+}
+
+/* 缓慢漂移的中性光斑：只做 transform，不触发重绘 */
+html[data-skin="glass"] body::after {
+  content: "";
+  position: fixed;
+  inset: -22vmax;
+  z-index: 0;
+  pointer-events: none;
+  background: var(--glass-glow);
+  animation: glass-aurora-drift 52s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes glass-aurora-drift {
+  from {
+    transform: translate3d(-1.5%, -1%, 0) rotate(-2deg) scale(1);
+  }
+  50% {
+    transform: translate3d(1.5%, 2%, 0) rotate(2deg) scale(1.06);
+  }
+  to {
+    transform: translate3d(0.5%, 3%, 0) rotate(4deg) scale(1.02);
+  }
+}
+
+/* ---------- 4. 应用外壳 ---------- */
+
+/* 外壳本身不加 backdrop-filter：那会把固定定位的弹窗 / Toast 变成相对外壳定位。
+   改用 ::before 做磨砂层，定位上下文保持干净。
+   例外：iOS 弹键盘把可视视口下移时（html[data-keyboard="open"][data-viewport-shift="true"]），
+   device.css 会给外壳加 transform，把弹层拉回可视视口——这是键盘态刻意为之的
+   包含块变化，普通态（桌面 / 安卓 / 键盘收起）不受影响。 */
+:root[data-skin="glass"] .app-shell {
+  position: relative;
+  background: transparent;
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shadow);
+}
+
+:root[data-skin="glass"] .app-shell::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--glass-tint);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+/* 外壳四边的高光：上面更亮，像一块玻璃的边缘 */
+:root[data-skin="glass"] .app-shell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+
+/* ---------- 5. 侧栏 / 右栏 ---------- */
+
+:root[data-skin="glass"] .sidebar {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.34),
+    rgba(255, 255, 255, 0.12)
+  );
+  border-right: 1px solid var(--glass-edge-soft);
+}
+
+:root[data-skin="glass"] .couple-panel {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.24),
+    rgba(255, 255, 255, 0.1)
+  );
+  border-left: 1px solid var(--glass-edge-soft);
+}
+
+:root[data-skin="glass"] .sidebar.collapsed {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.3),
+    rgba(255, 255, 255, 0.1)
+  );
+}
+
+/* 会话行：选中态给一层更亮的磨砂，hover 只做轻微提亮 */
+:root[data-skin="glass"] .conversation:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+:root[data-skin="glass"] .conversation.active {
+  background: rgba(255, 255, 255, 0.6);
+  box-shadow:
+    0 6px 18px rgba(17, 19, 24, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+:root[data-skin="glass"] .search-box {
+  background: rgba(255, 255, 255, 0.42);
+  border-color: var(--glass-edge-soft);
+}
+
+:root[data-skin="glass"] .search-box:focus-within {
+  background: rgba(255, 255, 255, 0.62);
+  border-color: color-mix(in srgb, var(--blue) 50%, transparent);
+}
+
+/* 侧栏底部标签栏（手机）也换成磨砂 */
+:root[data-skin="glass"] .sidebar-tabs {
+  background: rgba(255, 255, 255, 0.42);
+  border-color: var(--glass-edge-soft);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  backdrop-filter: blur(24px) saturate(170%);
+}
+
+/* 右栏卡片 */
+:root[data-skin="glass"] .panel-card {
+  background: rgba(255, 255, 255, 0.5);
+  border: 1px solid var(--glass-edge-soft);
+  box-shadow:
+    0 8px 22px rgba(17, 19, 24, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+:root[data-skin="glass"] .panel-card.quiet {
+  background: rgba(255, 255, 255, 0.24);
+  border-style: dashed;
+}
+
+/* ---------- 6. 聊天区 ---------- */
+
+/* 聊天区留空，让外壳的磨砂 + 极光透上来；情侣主题的强调色仍然保留 */
+:root[data-skin="glass"] .chat,
+:root[data-skin="glass"] .chat.is-couple,
+:root[data-skin="glass"] .chat.is-couple[data-theme="ink"],
+:root[data-skin="glass"] .chat.is-couple[data-theme="mist"],
+:root[data-skin="glass"] .chat.empty-chat {
+  background: transparent;
+}
+
+:root[data-skin="glass"] .chat-head {
+  background: rgba(255, 255, 255, 0.36);
+  border-bottom: 1px solid var(--glass-edge-soft);
+  -webkit-backdrop-filter: blur(26px) saturate(170%);
+  backdrop-filter: blur(26px) saturate(170%);
+}
+
+:root[data-skin="glass"] .read-banner {
+  background: color-mix(in srgb, var(--couple-soft) 60%, transparent);
+  border-bottom: 1px solid var(--glass-edge-soft);
+}
+
+:root[data-skin="glass"] .composer-wrap {
+  background: transparent;
+}
+
+:root[data-skin="glass"] .composer {
+  background: rgba(255, 255, 255, 0.56);
+  border: 1px solid var(--glass-edge-soft);
+  box-shadow:
+    0 10px 28px rgba(17, 19, 24, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+:root[data-skin="glass"] .composer:focus-within {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: color-mix(in srgb, var(--accent) 38%, var(--glass-edge));
+}
+
+/* 气泡：半透明奶白 + 细高光边，自己的消息保持品牌蓝 */
+:root[data-skin="glass"] .message-bubble {
+  background: rgba(255, 255, 255, 0.74);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 1px 3px rgba(17, 19, 24, 0.04);
+}
+
+:root[data-skin="glass"] .message-row.own .message-bubble {
+  background: linear-gradient(180deg, #3d95ff 0%, #0a7bff 100%);
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #fff;
+  box-shadow:
+    0 6px 18px rgba(10, 123, 255, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+:root[data-skin="glass"] .message-row.own .message-bubble.failed {
+  background: var(--red);
+}
+
+:root[data-skin="glass"] .chat-day span {
+  background: rgba(255, 255, 255, 0.5);
+  border: 1px solid var(--glass-edge-soft);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+:root[data-skin="glass"] .empty-mark {
+  background: rgba(255, 255, 255, 0.54);
+  box-shadow:
+    0 12px 30px rgba(17, 19, 24, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+:root[data-skin="glass"] .empty-hints span {
+  background: rgba(255, 255, 255, 0.44);
+  border: 1px solid var(--glass-edge-soft);
+}
+
+/* 拖拽文件的提示卡 */
+:root[data-skin="glass"] .chat-drop-card {
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid var(--glass-edge);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  backdrop-filter: blur(30px) saturate(180%);
+  box-shadow: var(--glass-shadow);
+}
+
+:root[data-skin="glass"] .chat-drop {
+  background: rgba(255, 255, 255, 0.34);
+  border-color: color-mix(in srgb, var(--accent) 42%, transparent);
+  -webkit-backdrop-filter: blur(10px) saturate(150%);
+  backdrop-filter: blur(10px) saturate(150%);
+}
+
+/* 文件传输助手的说明卡：贴着聊天区的一块磨砂 */
+:root[data-skin="glass"] .file-transfer-card {
+  background: rgba(255, 255, 255, 0.54);
+  border: 1px solid var(--glass-edge-soft);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  box-shadow:
+    0 12px 30px rgba(17, 19, 24, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+/* 消息右键 / 长按菜单 */
+:root[data-skin="glass"] .message-menu {
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid var(--glass-edge);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  backdrop-filter: blur(30px) saturate(180%);
+  box-shadow: var(--glass-shadow);
+}
+
+/* ---------- 7. 弹窗 / Toast / 浮层 ---------- */
+
+:root[data-skin="glass"] .modal-overlay {
+  background: rgba(12, 14, 18, 0.24);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  backdrop-filter: blur(22px) saturate(140%);
+}
+
+:root[data-skin="glass"] .modal-card {
+  background: rgba(255, 255, 255, 0.68);
+  border: 1px solid var(--glass-edge);
+  -webkit-backdrop-filter: blur(46px) saturate(180%);
+  backdrop-filter: blur(46px) saturate(180%);
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+:root[data-skin="glass"] .modal-foot {
+  background: transparent;
+  border-top: 1px solid var(--glass-edge-soft);
+}
+
+:root[data-skin="glass"] .modal-head .icon-btn {
+  background: rgba(255, 255, 255, 0.55);
+}
+
+:root[data-skin="glass"] .toast {
+  background: rgba(255, 255, 255, 0.66);
+  border: 1px solid var(--glass-edge);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  backdrop-filter: blur(26px) saturate(180%);
+  box-shadow:
+    0 16px 40px rgba(17, 19, 24, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+/* 通用浮层（下拉菜单 / 表情面板等）的磨砂底 */
+:root[data-skin="glass"] .menu-popover,
+:root[data-skin="glass"] .chat-menu,
+:root[data-skin="glass"] .dropdown {
+  background: rgba(255, 255, 255, 0.68);
+  border: 1px solid var(--glass-edge);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  backdrop-filter: blur(30px) saturate(180%);
+  box-shadow: var(--glass-shadow);
+}
+
+/* 新版本提示胶囊 */
+:root[data-skin="glass"] .update-pill {
+  background: rgba(255, 255, 255, 0.66);
+  border: 1px solid var(--glass-edge);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+}
+
+/* ---------- 8. 设置 ---------- */
+
+:root[data-skin="glass"] .settings-group,
+:root[data-skin="glass"] .settings-edit {
+  background: rgba(255, 255, 255, 0.52);
+  border: 1px solid var(--glass-edge-soft);
+}
+
+:root[data-skin="glass"] .settings-row {
+  border-bottom-color: var(--glass-edge-soft);
+}
+
+:root[data-skin="glass"] .settings-profile {
+  background: rgba(255, 255, 255, 0.36);
+  border: 1px solid var(--glass-edge-soft);
+}
+
+:root[data-skin="glass"] .settings-icon {
+  background: rgba(255, 255, 255, 0.55);
+}
+
+/* ---------- 9. 登录页 / 启动页 ---------- */
+
+/* 登录页让出底色，直接用全局极光墙 */
+:root[data-skin="glass"] .auth-shell {
+  background: transparent;
+}
+
+:root[data-skin="glass"] .auth-card {
+  background: rgba(255, 255, 255, 0.5);
+  border: 1px solid var(--glass-edge);
+  -webkit-backdrop-filter: blur(40px) saturate(180%);
+  backdrop-filter: blur(40px) saturate(180%);
+  box-shadow:
+    0 30px 80px rgba(17, 19, 24, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+:root[data-skin="glass"] .auth-quote {
+  background: rgba(255, 255, 255, 0.4);
+  border-color: var(--glass-edge-soft);
+}
+
+:root[data-skin="glass"] .demo-account:hover {
+  background: rgba(255, 255, 255, 0.34);
+}
+
+:root[data-skin="glass"] .demo-account.active {
+  background: rgba(255, 255, 255, 0.55);
+}
+
+:root[data-skin="glass"] .auth-tabs button.active {
+  background: rgba(255, 255, 255, 0.62);
+  box-shadow:
+    0 1px 2px rgba(17, 19, 24, 0.06),
+    0 3px 8px rgba(17, 19, 24, 0.06);
+}
+
+:root[data-skin="glass"] .input-shell {
+  background: rgba(255, 255, 255, 0.5);
+  border-color: var(--glass-edge-soft);
+}
+
+:root[data-skin="glass"] .input-shell:focus-within {
+  background: rgba(255, 255, 255, 0.7);
+}
+
+:root[data-skin="glass"] .boot-screen {
+  background: transparent;
+}
+
+/* 登录页左侧装饰圆环：玻璃主题下改成中性白描边，不抢背景 */
+:root[data-skin="glass"] .auth-brand::before {
+  border-color: rgba(255, 255, 255, 0.55);
+}
+
+:root[data-skin="glass"] .auth-brand::after {
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+/* 登录页右侧的外观切换按钮 */
+:root[data-skin="glass"] .appearance-toggle {
+  background: rgba(255, 255, 255, 0.5);
+  border-color: var(--glass-edge);
+}
+
+/* ---------- 10. 深色玻璃：组件覆盖 ---------- */
+
+/* 系统深色 */
+@media (prefers-color-scheme: dark) {
+  :root[data-skin="glass"]:not([data-appearance="light"]) .sidebar {
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.05),
+      rgba(255, 255, 255, 0.015)
+    );
+  }
+
+  :root[data-skin="glass"]:not([data-appearance="light"]) .couple-panel {
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.045),
+      rgba(255, 255, 255, 0.015)
+    );
+  }
+
+  :root[data-skin="glass"]:not([data-appearance="light"]) .sidebar.collapsed {
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  :root[data-skin="glass"]:not([data-appearance="light"]) .conversation:hover {
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  :root[data-skin="glass"]:not([data-appearance="light"]) .conversation.active {
+    background: rgba(255, 255, 255, 0.12);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+
+  :root[data-skin="glass"]:not([data-appearance="light"]) .search-box {
+    background: rgba(255, 255, 255, 0.07);
+  }
+
+  :root[data-skin="glass"]:not([data-appearance="light"]) .search-box:focus-within {
+    background: rgba(255, 255, 255, 0.11);
+  }
+
+  :root[data-skin="glass"]:not([data-appearance="light"]) .sidebar-tabs {
+    background: rgba(24, 24, 30, 0.6);
+  }
+
+  :root[data-skin="glass"]:not([data-appearance="light"]) .panel-card {
+    background: rgba(255, 255, 255, 0.06);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  :root[data-skin="glass"]:not([data-appearance="light"]) .panel-card.quiet {
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  :root[data-skin="glass"]:not([data-appearance="light"]) .chat-head {
+    background: rgba(28, 28, 34, 0.42);
+  }
+
+  :root[data-skin="glass"]:not([data-appearance="light"]) .composer {
+    background: rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  :root[data-skin="glass"]:not([data-appearance="light"]) .composer:focus-within {
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  :root[data-skin="glass"]:not([data-appearance="light"]) .message-bubble {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.08);
+    box-shadow: none;
+  }
+
+  :root[data-skin="glass"]:not([data-appearance="light"])
+    .message-row.own
+    .message-bubble {
+    background: linear-gradient(180deg, #2b8bff 0%, #0a7bff 100%);
+    border-color: rgba(255, 255, 255, 0.16);
+    box-shadow: 0 6px 18px rgba(10, 123, 255, 0.22);
+  }
+
+  :root[data-skin="glass"]:not([data-appearance="light"]) .chat-day span {
+    background: rgba(255, 255, 255, 0.07);
+  }
+
+  :root[data-skin="glass"]:not([data-appearance="light"]) .empty-mark {
+    background: rgba(255, 255, 255, 0.07);
+  }
+
+  :root[data-skin="glass"]:not([data-appearance="light"]) .empty-hints span {
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  :root[data-skin="glass"]:not([data-appearance="light"]) .modal-overlay {
+    background: rgba(0, 0, 0, 0.5);
+  }
+
+  :root[data-skin="glass"]:not([data-appearance="light"]) .modal-card {
+    background: rgba(28, 28, 34, 0.68);
+    box-shadow:
+      0 30px 80px rgba(0, 0, 0, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  }
+
+  :root[data-skin="glass"]:not([data-appearance="light"]) .toast {
+    background: rgba(28, 28, 34, 0.72);
+  }
+
+  :root[data-skin="glass"]:not([data-appearance="light"]) .settings-group,
+  :root[data-skin="glass"]:not([data-appearance="light"]) .settings-edit {
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  :root[data-skin="glass"]:not([data-appearance="light"]) .settings-profile {
+    background: rgba(255, 255, 255, 0.045);
+  }
+
+  :root[data-skin="glass"]:not([data-appearance="light"]) .settings-icon {
+    background: rgba(255, 255, 255, 0.07);
+  }
+
+  :root[data-skin="glass"]:not([data-appearance="light"]) .auth-card {
+    background: rgba(24, 24, 30, 0.58);
+    box-shadow:
+      0 30px 80px rgba(0, 0, 0, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  }
+
+  :root[data-skin="glass"]:not([data-appearance="light"]) .auth-quote {
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  :root[data-skin="glass"]:not([data-appearance="light"]) .demo-account:hover,
+  :root[data-skin="glass"]:not([data-appearance="light"]) .demo-account.active {
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  :root[data-skin="glass"]:not([data-appearance="light"]) .auth-tabs button.active {
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  :root[data-skin="glass"]:not([data-appearance="light"]) .input-shell {
+    background: rgba(255, 255, 255, 0.07);
+  }
+
+  :root[data-skin="glass"]:not([data-appearance="light"])
+    .input-shell:focus-within {
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  :root[data-skin="glass"]:not([data-appearance="light"]) .appearance-toggle {
+    background: rgba(255, 255, 255, 0.08);
+  }
+}
+
+/* 手动深色：同上，选择器换成 data-appearance="dark" 的版本 */
+:root[data-skin="glass"][data-appearance="dark"] .sidebar {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.05),
+    rgba(255, 255, 255, 0.015)
+  );
+}
+
+:root[data-skin="glass"][data-appearance="dark"] .couple-panel {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.045),
+    rgba(255, 255, 255, 0.015)
+  );
+}
+
+:root[data-skin="glass"][data-appearance="dark"] .sidebar.collapsed {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+:root[data-skin="glass"][data-appearance="dark"] .conversation:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+:root[data-skin="glass"][data-appearance="dark"] .conversation.active {
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+:root[data-skin="glass"][data-appearance="dark"] .search-box {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+:root[data-skin="glass"][data-appearance="dark"] .search-box:focus-within {
+  background: rgba(255, 255, 255, 0.11);
+}
+
+:root[data-skin="glass"][data-appearance="dark"] .sidebar-tabs {
+  background: rgba(24, 24, 30, 0.6);
+}
+
+:root[data-skin="glass"][data-appearance="dark"] .panel-card {
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+:root[data-skin="glass"][data-appearance="dark"] .panel-card.quiet {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+:root[data-skin="glass"][data-appearance="dark"] .chat-head {
+  background: rgba(28, 28, 34, 0.42);
+}
+
+:root[data-skin="glass"][data-appearance="dark"] .composer {
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+:root[data-skin="glass"][data-appearance="dark"] .composer:focus-within {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+:root[data-skin="glass"][data-appearance="dark"] .message-bubble {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: none;
+}
+
+:root[data-skin="glass"][data-appearance="dark"]
+  .message-row.own
+  .message-bubble {
+  background: linear-gradient(180deg, #2b8bff 0%, #0a7bff 100%);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 6px 18px rgba(10, 123, 255, 0.22);
+}
+
+:root[data-skin="glass"][data-appearance="dark"] .chat-day span {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+:root[data-skin="glass"][data-appearance="dark"] .empty-mark {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+:root[data-skin="glass"][data-appearance="dark"] .empty-hints span {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+:root[data-skin="glass"][data-appearance="dark"] .modal-overlay {
+  background: rgba(0, 0, 0, 0.5);
+}
+
+:root[data-skin="glass"][data-appearance="dark"] .modal-card {
+  background: rgba(28, 28, 34, 0.68);
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+:root[data-skin="glass"][data-appearance="dark"] .toast {
+  background: rgba(28, 28, 34, 0.72);
+}
+
+:root[data-skin="glass"][data-appearance="dark"] .settings-group,
+:root[data-skin="glass"][data-appearance="dark"] .settings-edit {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+:root[data-skin="glass"][data-appearance="dark"] .settings-profile {
+  background: rgba(255, 255, 255, 0.045);
+}
+
+:root[data-skin="glass"][data-appearance="dark"] .settings-icon {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+:root[data-skin="glass"][data-appearance="dark"] .auth-card {
+  background: rgba(24, 24, 30, 0.58);
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+:root[data-skin="glass"][data-appearance="dark"] .auth-quote {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+:root[data-skin="glass"][data-appearance="dark"] .demo-account:hover,
+:root[data-skin="glass"][data-appearance="dark"] .demo-account.active {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+:root[data-skin="glass"][data-appearance="dark"] .auth-tabs button.active {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+:root[data-skin="glass"][data-appearance="dark"] .input-shell {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+:root[data-skin="glass"][data-appearance="dark"] .input-shell:focus-within {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+:root[data-skin="glass"][data-appearance="dark"] .appearance-toggle {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* 深色下的文件卡 / 消息菜单 / 拖拽遮罩 */
+@media (prefers-color-scheme: dark) {
+  :root[data-skin="glass"]:not([data-appearance="light"]) .file-transfer-card {
+    background: rgba(255, 255, 255, 0.05);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  :root[data-skin="glass"]:not([data-appearance="light"]) .message-menu {
+    background: rgba(28, 28, 34, 0.78);
+  }
+
+  :root[data-skin="glass"]:not([data-appearance="light"]) .chat-drop {
+    background: rgba(28, 28, 34, 0.42);
+  }
+}
+
+:root[data-skin="glass"][data-appearance="dark"] .file-transfer-card {
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+:root[data-skin="glass"][data-appearance="dark"] .message-menu {
+  background: rgba(28, 28, 34, 0.78);
+}
+
+:root[data-skin="glass"][data-appearance="dark"] .chat-drop {
+  background: rgba(28, 28, 34, 0.42);
+}
+
+/* ---------- 11. 低端机降级 ---------- */
+
+/* 低端机不做实时模糊、不跑背景动画：换成更实的不透明底，滚动更跟手。 */
+:root[data-perf="low"][data-skin="glass"] {
+  --surface: #f3f6fc;
+  --surface-2: #edf1f9;
+  --cream: #f7f9fd;
+  --material-bar: #f3f6fc;
+  --material-panel: #f0f4fb;
+  --material-thick: #f7f9fd;
+  --glass-tint: #f4f5f7;
+  --glass-blur: none;
+}
+
+:root[data-perf="low"][data-skin="glass"] body {
+  background: #eef0f2;
+}
+
+:root[data-perf="low"][data-skin="glass"] body::after {
+  display: none;
+}
+
+:root[data-perf="low"][data-skin="glass"] .app-shell {
+  box-shadow: 0 12px 32px rgba(17, 19, 24, 0.1);
+}
+
+/* 低端机全局关掉实时模糊：外壳、二级页面工具条、表情面板等一起退化。 */
+:root[data-perf="low"][data-skin="glass"] *,
+:root[data-perf="low"][data-skin="glass"] *::before,
+:root[data-perf="low"][data-skin="glass"] *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+:root[data-perf="low"][data-skin="glass"] .app-shell::before {
+  background: #f4f5f7;
+}
+
+:root[data-perf="low"][data-skin="glass"] .sidebar,
+:root[data-perf="low"][data-skin="glass"] .couple-panel {
+  background: #f6f7f9;
+}
+
+:root[data-perf="low"][data-skin="glass"] .chat {
+  background: #f4f5f7;
+}
+
+:root[data-perf="low"][data-skin="glass"] .conversation.active {
+  background: #ffffff;
+}
+
+:root[data-perf="low"][data-skin="glass"] .message-bubble {
+  background: #ffffff;
+}
+
+:root[data-perf="low"][data-skin="glass"] .settings-group,
+:root[data-perf="low"][data-skin="glass"] .settings-edit,
+:root[data-perf="low"][data-skin="glass"] .panel-card {
+  background: #ffffff;
+}
+
+:root[data-perf="low"][data-skin="glass"] .composer {
+  background: #ffffff;
+}
+
+:root[data-perf="low"][data-skin="glass"] .modal-card {
+  background: #ffffff;
+}
+
+:root[data-perf="low"][data-skin="glass"] .auth-card {
+  background: #ffffff;
+}
+
+:root[data-perf="low"][data-skin="glass"] .search-box,
+:root[data-perf="low"][data-skin="glass"] .input-shell {
+  background: #eceef1;
+}
+
+/* 低端机 + 深色：同样用实的深色底 */
+@media (prefers-color-scheme: dark) {
+  :root[data-perf="low"][data-skin="glass"]:not([data-appearance="light"]) {
+    --surface: #1c1c1e;
+    --surface-2: #242426;
+    --cream: #161618;
+    --material-bar: #1c1c1e;
+    --material-panel: #1c1c1e;
+    --material-thick: #242426;
+    --glass-tint: #141418;
+  }
+
+  :root[data-perf="low"][data-skin="glass"]:not([data-appearance="light"]) body {
+    background: #0b0b0d;
+  }
+
+  :root[data-perf="low"][data-skin="glass"]:not([data-appearance="light"])
+    .app-shell::before {
+    background: #141418;
+  }
+
+  :root[data-perf="low"][data-skin="glass"]:not([data-appearance="light"]) .sidebar,
+  :root[data-perf="low"][data-skin="glass"]:not([data-appearance="light"])
+    .couple-panel {
+    background: #131316;
+  }
+
+  :root[data-perf="low"][data-skin="glass"]:not([data-appearance="light"]) .chat {
+    background: #141418;
+  }
+
+  :root[data-perf="low"][data-skin="glass"]:not([data-appearance="light"])
+    .conversation.active,
+  :root[data-perf="low"][data-skin="glass"]:not([data-appearance="light"])
+    .message-bubble,
+  :root[data-perf="low"][data-skin="glass"]:not([data-appearance="light"])
+    .settings-group,
+  :root[data-perf="low"][data-skin="glass"]:not([data-appearance="light"])
+    .settings-edit,
+  :root[data-perf="low"][data-skin="glass"]:not([data-appearance="light"])
+    .panel-card,
+  :root[data-perf="low"][data-skin="glass"]:not([data-appearance="light"])
+    .composer,
+  :root[data-perf="low"][data-skin="glass"]:not([data-appearance="light"])
+    .modal-card,
+  :root[data-perf="low"][data-skin="glass"]:not([data-appearance="light"])
+    .auth-card {
+    background: #1c1c1e;
+  }
+
+  :root[data-perf="low"][data-skin="glass"]:not([data-appearance="light"])
+    .search-box,
+  :root[data-perf="low"][data-skin="glass"]:not([data-appearance="light"])
+    .input-shell {
+    background: #232326;
+  }
+}
+
+:root[data-perf="low"][data-skin="glass"][data-appearance="dark"] {
+  --surface: #1c1c1e;
+  --surface-2: #242426;
+  --cream: #161618;
+  --material-bar: #1c1c1e;
+  --material-panel: #1c1c1e;
+  --material-thick: #242426;
+  --glass-tint: #141418;
+}
+
+:root[data-perf="low"][data-skin="glass"][data-appearance="dark"] body {
+  background: #0b0b0d;
+}
+
+:root[data-perf="low"][data-skin="glass"][data-appearance="dark"] .app-shell::before {
+  background: #141418;
+}
+
+:root[data-perf="low"][data-skin="glass"][data-appearance="dark"] .sidebar,
+:root[data-perf="low"][data-skin="glass"][data-appearance="dark"] .couple-panel {
+  background: #131316;
+}
+
+:root[data-perf="low"][data-skin="glass"][data-appearance="dark"] .chat {
+  background: #141418;
+}
+
+:root[data-perf="low"][data-skin="glass"][data-appearance="dark"]
+  .conversation.active,
+:root[data-perf="low"][data-skin="glass"][data-appearance="dark"]
+  .message-bubble,
+:root[data-perf="low"][data-skin="glass"][data-appearance="dark"]
+  .settings-group,
+:root[data-perf="low"][data-skin="glass"][data-appearance="dark"]
+  .settings-edit,
+:root[data-perf="low"][data-skin="glass"][data-appearance="dark"] .panel-card,
+:root[data-perf="low"][data-skin="glass"][data-appearance="dark"] .composer,
+:root[data-perf="low"][data-skin="glass"][data-appearance="dark"] .modal-card,
+:root[data-perf="low"][data-skin="glass"][data-appearance="dark"] .auth-card {
+  background: #1c1c1e;
+}
+
+:root[data-perf="low"][data-skin="glass"][data-appearance="dark"] .search-box,
+:root[data-perf="low"][data-skin="glass"][data-appearance="dark"] .input-shell {
+  background: #232326;
+}
+
+/* ---------- 12. 不支持 backdrop-filter 的浏览器 ---------- */
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root[data-skin="glass"] .app-shell::before {
+    background: #f4f7fd;
+  }
+
+  :root[data-skin="glass"] .modal-card,
+  :root[data-skin="glass"] .auth-card,
+  :root[data-skin="glass"] .toast,
+  :root[data-skin="glass"] .chat-head,
+  :root[data-skin="glass"] .composer,
+  :root[data-skin="glass"] .sidebar-tabs {
+    background: #f4f7fd;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root[data-skin="glass"]:not([data-appearance="light"]) .app-shell::before,
+    :root[data-skin="glass"]:not([data-appearance="light"]) .modal-card,
+    :root[data-skin="glass"]:not([data-appearance="light"]) .auth-card,
+    :root[data-skin="glass"]:not([data-appearance="light"]) .toast,
+    :root[data-skin="glass"]:not([data-appearance="light"]) .chat-head,
+    :root[data-skin="glass"]:not([data-appearance="light"]) .composer,
+    :root[data-skin="glass"]:not([data-appearance="light"]) .sidebar-tabs {
+      background: #141418;
+    }
+  }
+
+  :root[data-skin="glass"][data-appearance="dark"] .app-shell::before,
+  :root[data-skin="glass"][data-appearance="dark"] .modal-card,
+  :root[data-skin="glass"][data-appearance="dark"] .auth-card,
+  :root[data-skin="glass"][data-appearance="dark"] .toast,
+  :root[data-skin="glass"][data-appearance="dark"] .chat-head,
+  :root[data-skin="glass"][data-appearance="dark"] .composer,
+  :root[data-skin="glass"][data-appearance="dark"] .sidebar-tabs {
+    background: #141418;
+  }
+}
+
+/* ---------- 13. 减少动态效果 ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-skin="glass"] body::after {
+    animation: none;
+  }
+}
+
+/* ============================================================
+   14. 毛玻璃 v2 · 材质与层次修正
+   ------------------------------------------------------------
+   诊断结论（截图 + 计算样式实测）：
+   - 内容区三层白色叠在一起（外壳白膜 .46 + message-scroll .60 + 卡片 .60），
+     实际接近不透明，背景墙只在外壳 12px 边缘露出来 → 看不到「玻璃」；
+   - 背景墙本身几乎是均匀灰色（边缘取样只有 3 种颜色、亮度极差 2.9/255），
+     backdrop-filter 没有内容可模糊 → 磨砂没有质感；
+   - 墙(≈227) 与面板(≈242~246) 明度只差 15~19/255，且白色高光边叠白底不可见
+     → 界面发灰、发糊、久看单调；
+   - 大面积高亮空白 + 没有颗粒/厚度/方向光 → 视觉疲劳。
+
+   v2 的做法：给背景加中性颗粒与柔和明暗（有东西可模糊）、减少白膜叠层、
+   用明度层次 + 细描边 + 顶部反光 + 近距阴影做出「玻璃厚度」，并去掉缓慢漂移
+   的灰色光斑（长时间轻微游动会加重不耐看）。
+   ============================================================ */
+
+/* ---------- 14.1 玻璃专用变量（浅色） ---------- */
+
+:root[data-skin="glass"] {
+  /* 语义 token 同步收敛：内容区不要每层都刷白 */
+  --paper: #e2e5ea;
+  --surface: rgba(255, 255, 255, 0.5);
+  --surface-2: rgba(255, 255, 255, 0.38);
+  --cream: rgba(255, 255, 255, 0.16);
+  --line: rgba(36, 40, 46, 0.12);
+  --line-strong: rgba(36, 40, 46, 0.2);
+  --hairline: rgba(36, 40, 46, 0.09);
+  --material-bar: rgba(250, 251, 253, 0.5);
+  --material-panel: rgba(250, 251, 253, 0.42);
+  --material-thick: rgba(252, 253, 255, 0.72);
+  --material-overlay: rgba(10, 12, 16, 0.22);
+
+  /* 背景墙：白→浅灰的柔光云层 + 边角压暗，让外壳像浮在桌面上 */
+  --g-wall:
+    radial-gradient(54% 48% at 18% 10%, rgba(255, 255, 255, 0.95), transparent 62%),
+    radial-gradient(42% 38% at 78% 16%, rgba(255, 255, 255, 0.52), transparent 64%),
+    radial-gradient(36% 32% at 22% 36%, rgba(148, 156, 168, 0.26), transparent 70%),
+    radial-gradient(32% 30% at 74% 56%, rgba(255, 255, 255, 0.6), transparent 72%),
+    radial-gradient(40% 36% at 52% 98%, rgba(154, 162, 174, 0.32), transparent 72%),
+    radial-gradient(28% 26% at 4% 82%, rgba(255, 255, 255, 0.48), transparent 70%),
+    linear-gradient(150deg, #e9ebef 0%, #d8dbe1 50%, #e5e7eb 100%);
+  --g-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  --g-grain-opacity: 0.36;
+  --g-grain-blend: soft-light;
+  --g-grain-2-opacity: 0.045;
+
+  --g-tint: rgba(255, 255, 255, 0.22);
+  --g-blur: blur(22px) saturate(120%);
+  --g-shell-border: rgba(255, 255, 255, 0.75);
+  --g-shell-shadow:
+    0 26px 64px rgba(12, 14, 18, 0.28),
+    0 3px 12px rgba(12, 14, 18, 0.12);
+  --g-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0) 120px);
+
+  --g-sidebar: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.03));
+  --g-sidebar-border: rgba(36, 40, 46, 0.12);
+  --g-chat: rgba(255, 255, 255, 0.12);
+  --g-chat-head: rgba(252, 253, 255, 0.5);
+  --g-chat-head-border: rgba(32, 36, 42, 0.1);
+  --g-active-row: rgba(255, 255, 255, 0.52);
+  --g-active-row-border: rgba(255, 255, 255, 0.6);
+
+  --g-card: rgba(255, 255, 255, 0.46);
+  --g-card-border: rgba(32, 36, 42, 0.1);
+  --g-card-shadow:
+    0 2px 6px rgba(14, 16, 20, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.62);
+
+  --g-composer: rgba(255, 255, 255, 0.46);
+  --g-composer-border: rgba(32, 36, 42, 0.13);
+  --g-bubble: rgba(255, 255, 255, 0.68);
+  --g-bubble-border: rgba(32, 36, 42, 0.08);
+
+  --g-modal: rgba(250, 251, 253, 0.9);
+  --g-modal-border: rgba(255, 255, 255, 0.62);
+  --g-modal-shadow:
+    0 32px 80px rgba(14, 16, 20, 0.24),
+    0 4px 14px rgba(14, 16, 20, 0.08);
+  --g-overlay: rgba(12, 14, 18, 0.34);
+}
+
+/* ---------- 14.2 玻璃专用变量（深色：系统 + 手动两套） ---------- */
+
+@media (prefers-color-scheme: dark) {
+  :root[data-skin="glass"]:not([data-appearance="light"]) {
+    --paper: #0a0b0d;
+    --surface: rgba(255, 255, 255, 0.08);
+    --surface-2: rgba(255, 255, 255, 0.06);
+    --cream: rgba(255, 255, 255, 0.03);
+    --line: rgba(255, 255, 255, 0.12);
+    --line-strong: rgba(255, 255, 255, 0.2);
+    --hairline: rgba(255, 255, 255, 0.08);
+    --material-bar: rgba(24, 25, 28, 0.52);
+    --material-panel: rgba(24, 25, 28, 0.46);
+    --material-thick: rgba(26, 27, 30, 0.74);
+    --material-overlay: rgba(0, 0, 0, 0.5);
+
+    --g-wall:
+      radial-gradient(52% 46% at 18% 8%, rgba(255, 255, 255, 0.09), transparent 62%),
+      radial-gradient(40% 36% at 78% 18%, rgba(255, 255, 255, 0.05), transparent 64%),
+      radial-gradient(34% 30% at 24% 40%, rgba(120, 130, 145, 0.16), transparent 70%),
+      radial-gradient(38% 34% at 60% 96%, rgba(255, 255, 255, 0.05), transparent 72%),
+      linear-gradient(160deg, #0b0c0f 0%, #060709 55%, #0a0b0e 100%);
+    --g-grain-opacity: 0.3;
+    --g-grain-blend: soft-light;
+    --g-grain-2-opacity: 0.042;
+
+    --g-tint: rgba(16, 17, 20, 0.34);
+    --g-blur: blur(22px) saturate(115%);
+    --g-shell-border: rgba(255, 255, 255, 0.14);
+    --g-shell-shadow:
+      0 30px 72px rgba(0, 0, 0, 0.62),
+      0 4px 14px rgba(0, 0, 0, 0.4);
+    --g-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0) 120px);
+
+    --g-sidebar: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.008));
+    --g-sidebar-border: rgba(255, 255, 255, 0.075);
+    --g-chat: rgba(255, 255, 255, 0.014);
+    --g-chat-head: rgba(23, 24, 28, 0.56);
+    --g-chat-head-border: rgba(255, 255, 255, 0.07);
+    --g-active-row: rgba(255, 255, 255, 0.1);
+    --g-active-row-border: rgba(255, 255, 255, 0.12);
+
+    --g-card: rgba(255, 255, 255, 0.05);
+    --g-card-border: rgba(255, 255, 255, 0.08);
+    --g-card-shadow:
+      0 2px 8px rgba(0, 0, 0, 0.28),
+      inset 0 1px 0 rgba(255, 255, 255, 0.07);
+
+    --g-composer: rgba(255, 255, 255, 0.06);
+    --g-composer-border: rgba(255, 255, 255, 0.11);
+    --g-bubble: rgba(255, 255, 255, 0.09);
+    --g-bubble-border: rgba(255, 255, 255, 0.07);
+
+    --g-modal: rgba(22, 23, 27, 0.88);
+    --g-modal-border: rgba(255, 255, 255, 0.13);
+    --g-modal-shadow:
+      0 32px 80px rgba(0, 0, 0, 0.6),
+      0 4px 14px rgba(0, 0, 0, 0.42);
+    --g-overlay: rgba(0, 0, 0, 0.58);
+  }
+}
+
+:root[data-skin="glass"][data-appearance="dark"] {
+  --paper: #0a0b0d;
+  --surface: rgba(255, 255, 255, 0.08);
+  --surface-2: rgba(255, 255, 255, 0.06);
+  --cream: rgba(255, 255, 255, 0.03);
+  --line: rgba(255, 255, 255, 0.12);
+  --line-strong: rgba(255, 255, 255, 0.2);
+  --hairline: rgba(255, 255, 255, 0.08);
+  --material-bar: rgba(24, 25, 28, 0.52);
+  --material-panel: rgba(24, 25, 28, 0.46);
+  --material-thick: rgba(26, 27, 30, 0.74);
+  --material-overlay: rgba(0, 0, 0, 0.5);
+
+  --g-wall:
+    radial-gradient(52% 46% at 18% 8%, rgba(255, 255, 255, 0.09), transparent 62%),
+    radial-gradient(40% 36% at 78% 18%, rgba(255, 255, 255, 0.05), transparent 64%),
+    radial-gradient(34% 30% at 24% 40%, rgba(120, 130, 145, 0.16), transparent 70%),
+    radial-gradient(38% 34% at 60% 96%, rgba(255, 255, 255, 0.05), transparent 72%),
+    linear-gradient(160deg, #0b0c0f 0%, #060709 55%, #090a0e 100%);
+  --g-grain-opacity: 0.3;
+  --g-grain-blend: soft-light;
+  --g-grain-2-opacity: 0.042;
+
+  --g-tint: rgba(16, 17, 20, 0.34);
+  --g-blur: blur(22px) saturate(115%);
+  --g-shell-border: rgba(255, 255, 255, 0.14);
+  --g-shell-shadow:
+    0 30px 72px rgba(0, 0, 0, 0.62),
+    0 4px 14px rgba(0, 0, 0, 0.4);
+  --g-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0) 120px);
+
+  --g-sidebar: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.008));
+  --g-sidebar-border: rgba(255, 255, 255, 0.075);
+  --g-chat: rgba(255, 255, 255, 0.014);
+  --g-chat-head: rgba(23, 24, 28, 0.56);
+  --g-chat-head-border: rgba(255, 255, 255, 0.07);
+  --g-active-row: rgba(255, 255, 255, 0.1);
+  --g-active-row-border: rgba(255, 255, 255, 0.12);
+
+  --g-card: rgba(255, 255, 255, 0.05);
+  --g-card-border: rgba(255, 255, 255, 0.08);
+  --g-card-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+
+  --g-composer: rgba(255, 255, 255, 0.06);
+  --g-composer-border: rgba(255, 255, 255, 0.11);
+  --g-bubble: rgba(255, 255, 255, 0.09);
+  --g-bubble-border: rgba(255, 255, 255, 0.07);
+
+  --g-modal: rgba(22, 23, 27, 0.88);
+  --g-modal-border: rgba(255, 255, 255, 0.13);
+  --g-modal-shadow:
+    0 32px 80px rgba(0, 0, 0, 0.6),
+    0 4px 14px rgba(0, 0, 0, 0.42);
+  --g-overlay: rgba(0, 0, 0, 0.58);
+}
+
+/* ---------- 14.3 背景墙 + 颗粒 + 外壳 ---------- */
+
+html[data-skin="glass"] body {
+  background: var(--g-wall);
+  background-attachment: fixed;
+  background-color: var(--paper);
+}
+
+/* 中性颗粒：墙上有细节，玻璃层 blur 后才会呈现真正的「磨砂」 */
+html[data-skin="glass"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: var(--g-grain);
+  background-repeat: repeat;
+  opacity: var(--g-grain-opacity);
+  mix-blend-mode: var(--g-grain-blend);
+}
+
+/* 静止的墙更耐看：不再做整屏缓慢漂移 */
+html[data-skin="glass"] body::after {
+  content: none;
+  animation: none;
+}
+
+:root[data-skin="glass"] .app-shell {
+  background: transparent;
+  border: 1px solid var(--g-shell-border);
+  box-shadow: var(--g-shell-shadow);
+}
+
+:root[data-skin="glass"] .app-shell::before {
+  background: var(--g-tint);
+  -webkit-backdrop-filter: var(--g-blur);
+  backdrop-filter: var(--g-blur);
+}
+
+/* 顶部的玻璃反光 + 内圈高光，让外壳有「厚度」 */
+:root[data-skin="glass"] .app-shell::after {
+  background: var(--g-sheen);
+  background-repeat: no-repeat;
+  background-size: 100% 150px;
+  background-position: top;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.78),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.26),
+    inset 0 -1px 0 rgba(24, 27, 32, 0.05),
+    inset 0 0 90px rgba(24, 27, 32, 0.05);
+}
+
+/* 玻璃之上的极淡颗粒：给整块界面一层「磨砂膜」质感，
+   放在内容层上方（z-index）但只有 2% 左右不透明度，不影响阅读。 */
+html[data-skin="glass"] #root::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  background-image: var(--g-grain);
+  background-repeat: repeat;
+  opacity: var(--g-grain-2-opacity, 0.14);
+  mix-blend-mode: soft-light;
+}
+
+/* ---------- 14.4 侧栏 / 聊天 / 输入区 ---------- */
+
+:root[data-skin="glass"] .sidebar,
+:root[data-skin="glass"] .sidebar.collapsed {
+  background: var(--g-sidebar);
+  border-right: 1px solid var(--g-sidebar-border);
+}
+
+:root[data-skin="glass"] .couple-panel {
+  background: var(--g-sidebar);
+  border-left: 1px solid var(--g-sidebar-border);
+}
+
+:root[data-skin="glass"] .chat,
+:root[data-skin="glass"] .chat.empty-chat {
+  background: var(--g-chat);
+}
+
+/* 关键修正：消息滚动区原本又铺了一层 .6 白，直接吃掉背景 */
+:root[data-skin="glass"] .message-scroll {
+  background: transparent;
+}
+
+:root[data-skin="glass"] .chat-head {
+  background: var(--g-chat-head);
+  border-bottom: 1px solid var(--g-chat-head-border);
+  -webkit-backdrop-filter: blur(20px) saturate(125%);
+  backdrop-filter: blur(20px) saturate(125%);
+}
+
+:root[data-skin="glass"] .composer-wrap {
+  background: transparent;
+}
+
+:root[data-skin="glass"] .composer {
+  background: var(--g-composer);
+  border: 1px solid var(--g-composer-border);
+  -webkit-backdrop-filter: blur(18px) saturate(120%);
+  backdrop-filter: blur(18px) saturate(120%);
+  box-shadow:
+    0 10px 26px rgba(14, 16, 20, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+:root[data-skin="glass"] .message-bubble {
+  background: var(--g-bubble);
+  border: 1px solid var(--g-bubble-border);
+  box-shadow: 0 1px 2px rgba(14, 16, 20, 0.05);
+}
+
+:root[data-skin="glass"] .conversation.active {
+  background: var(--g-active-row);
+  border: 1px solid var(--g-active-row-border);
+  box-shadow:
+    0 4px 14px rgba(14, 16, 20, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+:root[data-skin="glass"] .conversation:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+:root[data-skin="glass"] .search-box,
+:root[data-skin="glass"] .input-shell {
+  background: rgba(255, 255, 255, 0.45);
+  border: 1px solid var(--g-card-border);
+}
+
+:root[data-skin="glass"] .search-box:focus-within,
+:root[data-skin="glass"] .input-shell:focus-within {
+  background: rgba(255, 255, 255, 0.62);
+}
+
+/* ---------- 14.5 卡片 / 弹窗 / Toast / 登录页 ---------- */
+
+:root[data-skin="glass"] .settings-group,
+:root[data-skin="glass"] .settings-edit,
+:root[data-skin="glass"] .panel-card,
+:root[data-skin="glass"] .file-transfer-card {
+  background: var(--g-card);
+  border: 1px solid var(--g-card-border);
+  box-shadow: var(--g-card-shadow);
+}
+
+:root[data-skin="glass"] .settings-profile {
+  background: rgba(255, 255, 255, 0.34);
+  border: 1px solid var(--g-card-border);
+}
+
+:root[data-skin="glass"] .modal-overlay {
+  background: var(--g-overlay);
+  -webkit-backdrop-filter: blur(16px) saturate(112%);
+  backdrop-filter: blur(16px) saturate(112%);
+}
+
+:root[data-skin="glass"] .modal-card {
+  background: var(--g-modal);
+  border: 1px solid var(--g-modal-border);
+  -webkit-backdrop-filter: blur(32px) saturate(116%);
+  backdrop-filter: blur(32px) saturate(116%);
+  box-shadow:
+    var(--g-modal-shadow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+:root[data-skin="glass"] .modal-foot {
+  background: transparent;
+  border-top: 1px solid var(--g-card-border);
+}
+
+:root[data-skin="glass"] .toast {
+  background: var(--g-modal);
+  border: 1px solid var(--g-modal-border);
+  -webkit-backdrop-filter: blur(26px) saturate(120%);
+  backdrop-filter: blur(26px) saturate(120%);
+  box-shadow: var(--g-modal-shadow);
+}
+
+:root[data-skin="glass"] .auth-card {
+  background: var(--g-modal);
+  border: 1px solid var(--g-modal-border);
+  -webkit-backdrop-filter: blur(28px) saturate(118%);
+  backdrop-filter: blur(28px) saturate(118%);
+  box-shadow:
+    var(--g-modal-shadow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+:root[data-skin="glass"] .auth-quote,
+:root[data-skin="glass"] .demo-account:hover {
+  background: rgba(255, 255, 255, 0.34);
+}
+
+:root[data-skin="glass"] .demo-account.active {
+  background: rgba(255, 255, 255, 0.52);
+}
+
+:root[data-skin="glass"] .appearance-toggle {
+  background: rgba(255, 255, 255, 0.45);
+  border: 1px solid var(--g-card-border);
+}
+
+:root[data-skin="glass"] .empty-mark {
+  background: rgba(255, 255, 255, 0.5);
+  box-shadow:
+    0 14px 34px rgba(14, 16, 20, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+:root[data-skin="glass"] .chat-day span {
+  background: rgba(255, 255, 255, 0.52);
+  border: 1px solid var(--g-card-border);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+:root[data-skin="glass"] .empty-hints span {
+  background: rgba(255, 255, 255, 0.4);
+  border: 1px solid var(--g-card-border);
+}
+
+/* ---------- 14.6 低端机 / 减少动态效果：v2 变量同样降级 ---------- */
+
+:root[data-perf="low"][data-skin="glass"] {
+  --g-tint: #f3f4f6;
+  --g-blur: none;
+  --g-sidebar: #f6f7f9;
+  --g-chat: #f4f5f7;
+  --g-chat-head: #f3f4f6;
+  --g-card: #ffffff;
+  --g-composer: #ffffff;
+  --g-bubble: #ffffff;
+  --g-modal: #ffffff;
+  --g-grain-opacity: 0;
+}
+
+:root[data-perf="low"][data-skin="glass"] .app-shell::before,
+:root[data-perf="low"][data-skin="glass"] .chat-head,
+:root[data-perf="low"][data-skin="glass"] .composer,
+:root[data-perf="low"][data-skin="glass"] .modal-overlay,
+:root[data-perf="low"][data-skin="glass"] .modal-card,
+:root[data-perf="low"][data-skin="glass"] .toast,
+:root[data-perf="low"][data-skin="glass"] .auth-card,
+:root[data-perf="low"][data-skin="glass"] .chat-day span {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:root[data-perf="low"][data-skin="glass"] body::before {
+  display: none;
+}
+
+/* 颗粒在手机上适可而止：小屏 + 高分屏上噪声会显得「脏」，只保留墙的柔和层次 */
+@media (max-width: 919px) {
+  html[data-skin="glass"] #root::before {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  html[data-skin="glass"] body::before,
+  html[data-skin="glass"] #root::before {
+    display: none;
+  }
+  :root[data-skin="glass"] .app-shell::before {
+    background: #f4f5f7;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

@@ -1,0 +1,1144 @@
+/* ============================================================
+   泡泡运动小游戏 · 投篮 / 飞镖（sports2.css）
+   类名统一 s2- 前缀。外壳、HUD、按钮和结算卡走 theme.css 的 token，
+   画布里的球场 / 靶面保留固定的运动夜场配色。
+   ============================================================ */
+
+.s2-game {
+  --s2-accent: #f97316;
+  --s2-accent-2: #facc15;
+
+  position: relative;
+  width: 100%;
+  max-width: 880px;
+  min-width: 0;
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding-right: env(safe-area-inset-right, 0px);
+  padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+  padding-left: env(safe-area-inset-left, 0px);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  color: var(--ink);
+  font-family: var(--font);
+  -webkit-text-size-adjust: 100%;
+}
+
+/* 飞镖以方靶为主，外壳跟靶面同宽，桌面端不会出现过宽的 HUD。 */
+.s2-darts {
+  max-width: 620px;
+}
+
+.s2-game *,
+.s2-game *::before,
+.s2-game *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.s2-game button {
+  font-family: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.s2-game button:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--s2-accent) 72%, var(--blue));
+  outline-offset: 2px;
+}
+
+.s2-game button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.s2-game kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  min-height: 18px;
+  padding: 0 5px;
+  border: 1px solid var(--line);
+  border-bottom-color: var(--line-strong);
+  border-radius: 5px;
+  background: var(--fill-1);
+  color: var(--ink-soft);
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* ---------- 顶部标题条 ---------- */
+
+.s2-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+.s2-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.s2-brand-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--s2-accent) 30%, var(--line));
+  border-radius: 13px;
+  background:
+    radial-gradient(circle at 32% 22%, rgba(255, 255, 255, 0.28), transparent 46%),
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--s2-accent) 72%, #081018),
+      #060c14
+    );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 3px 12px rgba(3, 8, 16, 0.28);
+  font-size: 20px;
+  line-height: 1;
+}
+
+.s2-brand-mark::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px dashed rgba(255, 255, 255, 0.22);
+  border-radius: 9px;
+  pointer-events: none;
+}
+
+.s2-brand-copy {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.s2-eyebrow {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.s2-title {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: clamp(17px, 2.7vw, 21px);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.s2-top-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 0 0 auto;
+  gap: 7px;
+  min-width: 0;
+}
+
+.s2-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 27px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--fill-1);
+  color: var(--ink-soft);
+  font-size: 10.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.s2-chip::before {
+  content: "";
+  display: block;
+  width: 5px;
+  height: 5px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--s2-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--s2-accent) 16%, transparent);
+}
+
+.s2-icon-btn {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--surface-2);
+  color: var(--ink-soft);
+  box-shadow: var(--shadow-xs);
+  transition:
+    transform var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
+}
+
+.s2-icon-btn:hover {
+  background: var(--fill-1);
+  color: var(--ink);
+  transform: translateY(-1px);
+}
+
+.s2-icon-btn:active {
+  transform: scale(0.96);
+}
+
+/* ---------- HUD ---------- */
+
+.s2-hud {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  min-width: 0;
+}
+
+.s2-stat {
+  display: grid;
+  align-content: center;
+  gap: 1px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--fill-1);
+  overflow: hidden;
+}
+
+.s2-stat small {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.s2-stat b {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1.16;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.s2-stat b small {
+  color: var(--muted-2);
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.s2-stat-score {
+  border-color: color-mix(in srgb, var(--s2-accent) 24%, var(--line));
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--s2-accent) 13%, var(--surface)),
+    var(--surface)
+  );
+}
+
+.s2-stat-score b {
+  color: color-mix(in srgb, var(--s2-accent) 76%, var(--ink));
+}
+
+.s2-stat-best b {
+  color: var(--orange);
+}
+
+.s2-stat-time.s2-low-time {
+  border-color: color-mix(in srgb, var(--red) 36%, var(--line));
+  background: color-mix(in srgb, var(--red) 9%, var(--surface));
+}
+
+.s2-stat-time.s2-low-time b {
+  color: var(--red);
+  animation: s2-clock-pulse 1s ease-in-out infinite;
+}
+
+/* ---------- 舞台 ---------- */
+
+.s2-stage {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--s2-accent) 24%, var(--line));
+  border-radius: 22px;
+  background: #050a13;
+  box-shadow:
+    var(--shadow-md),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.035);
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.s2-basket-stage {
+  aspect-ratio: 4 / 3;
+  max-height: min(60vh, 600px);
+}
+
+.s2-darts-stage {
+  width: min(100%, 620px);
+  margin-right: auto;
+  margin-left: auto;
+  aspect-ratio: 1 / 1;
+  max-height: min(58vh, 620px);
+}
+
+.s2-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: 0;
+  touch-action: none;
+  cursor: crosshair;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.s2-basketball .s2-canvas {
+  cursor: grab;
+}
+
+.s2-basketball .s2-canvas:active {
+  cursor: grabbing;
+}
+
+.s2-stage-badge,
+.s2-stage-note {
+  position: absolute;
+  top: 10px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  max-width: 58%;
+  min-height: 19px;
+  padding: 3px 7px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 7px;
+  background: rgba(4, 9, 15, 0.58);
+  color: rgba(255, 245, 224, 0.66);
+  font-family: var(--mono);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.s2-stage-badge {
+  left: 11px;
+}
+
+.s2-stage-badge i {
+  display: block;
+  flex: 0 0 4px;
+  width: 4px;
+  height: 4px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: var(--s2-accent-2);
+  box-shadow: 0 0 6px var(--s2-accent-2);
+}
+
+.s2-stage-note {
+  right: 11px;
+  max-width: 42%;
+  color: rgba(255, 245, 224, 0.84);
+  letter-spacing: 0.03em;
+}
+
+/* ---------- 即时反馈 ---------- */
+
+.s2-flash {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: calc(100% - 22px);
+  min-height: 31px;
+  padding: 5px 13px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  background: rgba(4, 8, 14, 0.82);
+  color: #f8fafc;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  transform: translateX(-50%);
+  animation: s2-flash-in 0.24s var(--ease);
+}
+
+.s2-flash-make {
+  border-color: rgba(163, 230, 53, 0.34);
+  color: #ecfccb;
+}
+
+.s2-flash-hot {
+  border-color: rgba(253, 186, 116, 0.48);
+  background: rgba(48, 18, 5, 0.86);
+  color: #fed7aa;
+}
+
+.s2-flash-miss {
+  border-color: rgba(148, 163, 184, 0.26);
+  color: rgba(226, 232, 240, 0.76);
+}
+
+/* ---------- 浮层 ---------- */
+
+.s2-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 10px;
+  background:
+    radial-gradient(
+      circle at 50% 36%,
+      color-mix(in srgb, var(--s2-accent) 17%, transparent),
+      transparent 56%
+    ),
+    rgba(3, 7, 12, 0.62);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  animation: s2-fade-in 0.24s var(--ease);
+}
+
+.s2-card {
+  width: 100%;
+  max-width: 430px;
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 14px 16px;
+  border: 1px solid color-mix(in srgb, var(--s2-accent) 20%, var(--line-strong));
+  border-radius: 17px;
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--s2-accent) 6%, var(--surface)),
+      var(--surface) 52%
+    ),
+    var(--surface);
+  color: var(--ink);
+  text-align: center;
+  box-shadow: var(--shadow-lg);
+  touch-action: pan-y;
+  scrollbar-width: thin;
+}
+
+.s2-emblem {
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid color-mix(in srgb, var(--s2-accent) 28%, var(--line));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--s2-accent) 9%, var(--surface-2));
+  font-size: 20px;
+  line-height: 1;
+}
+
+.s2-kicker {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 8px;
+  font-weight: 750;
+  letter-spacing: 0.15em;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.s2-overlay-title {
+  margin: 0;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: clamp(17px, 2.2vw, 21px);
+  font-weight: 760;
+  letter-spacing: -0.035em;
+  line-height: 1.18;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.s2-overlay-copy {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.s2-rules {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--line);
+}
+
+.s2-rules > span {
+  display: grid;
+  align-content: center;
+  gap: 1px;
+  min-width: 0;
+  padding: 6px 3px;
+  background: var(--surface);
+}
+
+.s2-rules b {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 10.5px;
+  font-weight: 750;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.s2-rules small {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 8px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.s2-record {
+  align-self: center;
+  padding: 3px 9px;
+  border: 1px solid color-mix(in srgb, var(--orange) 38%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--orange) 12%, transparent);
+  color: color-mix(in srgb, var(--orange) 82%, var(--ink));
+  font-size: 8.5px;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+}
+
+.s2-overlay-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--line);
+}
+
+.s2-overlay-stats > span {
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 6px 3px;
+  background: var(--surface);
+}
+
+.s2-overlay-stats small {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 8px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.s2-overlay-stats b {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.s2-overlay-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 1px;
+}
+
+.s2-overlay-actions .s2-btn {
+  flex: 1 1 auto;
+  max-width: 260px;
+}
+
+.s2-overlay-foot {
+  color: var(--muted-2);
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+/* ---------- 按钮 ---------- */
+
+.s2-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 650;
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    transform var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    opacity var(--dur-fast) var(--ease);
+}
+
+.s2-btn:hover {
+  border-color: var(--line-strong);
+  background: var(--fill-1);
+}
+
+.s2-btn:active {
+  transform: scale(0.975);
+}
+
+.s2-btn svg {
+  flex: 0 0 auto;
+}
+
+.s2-primary {
+  border-color: transparent;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--s2-accent) 90%, #100704),
+    var(--s2-accent)
+  );
+  color: #ffffff;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.2) inset,
+    0 6px 16px color-mix(in srgb, var(--s2-accent) 28%, transparent);
+}
+
+.s2-primary:hover {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--s2-accent) 92%, #100704),
+    color-mix(in srgb, var(--s2-accent-2) 78%, var(--s2-accent))
+  );
+  border-color: transparent;
+}
+
+.s2-basketball .s2-primary {
+  background: linear-gradient(135deg, #c2410c, #f97316 58%, #facc15);
+  color: #fff7ed;
+}
+
+.s2-darts .s2-primary {
+  background: linear-gradient(135deg, #7f1d1d, #dc2626 56%, #f59e0b);
+  color: #fff7ed;
+}
+
+/* ---------- 力度条 / 投掷信息 ---------- */
+
+.s2-strip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.s2-meter-wrap {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 3px;
+  min-width: 0;
+}
+
+.s2-meter-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.s2-meter-head > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 9.5px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.s2-meter-head > small {
+  overflow: hidden;
+  color: var(--ink-soft);
+  font-size: 9px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.s2-meter {
+  position: relative;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--fill-2);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+.s2-meter-fill {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    var(--s2-accent-2),
+    var(--s2-accent) 70%,
+    #ef4444
+  );
+  transition: width 60ms linear;
+}
+
+.s2-strip-hint {
+  flex: 0 1 auto;
+  max-width: 46%;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 9.5px;
+  font-weight: 600;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- 飞镖剩余镖 ---------- */
+
+.s2-darts-strip {
+  justify-content: space-between;
+}
+
+.s2-darts-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.s2-darts-label {
+  color: var(--muted);
+  font-size: 9.5px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.s2-pips {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.s2-pip {
+  display: block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--s2-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--s2-accent) 16%, transparent);
+}
+
+.s2-pip-used {
+  background: var(--fill-3);
+  box-shadow: none;
+  opacity: 0.55;
+}
+
+.s2-darts-left-num {
+  overflow: hidden;
+  color: var(--ink-soft);
+  font-size: 9.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- 底栏 ---------- */
+
+.s2-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  min-width: 0;
+  color: var(--muted-2);
+  font-size: 9.5px;
+  line-height: 1.5;
+}
+
+.s2-foot > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.s2-foot-desktop {
+  text-align: right;
+}
+
+.s2-foot kbd {
+  min-width: 17px;
+  min-height: 16px;
+  font-size: 8px;
+}
+
+/* ---------- 动画 ---------- */
+
+@keyframes s2-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes s2-flash-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+@keyframes s2-clock-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* ---------- 响应式 ---------- */
+
+@media (max-width: 640px) {
+  .s2-game {
+    gap: 8px;
+  }
+
+  .s2-brand-mark {
+    flex-basis: 36px;
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    font-size: 18px;
+  }
+
+  .s2-hud {
+    gap: 5px;
+  }
+
+  .s2-stat {
+    min-height: 44px;
+    padding: 5px 7px;
+  }
+
+  .s2-stat b {
+    font-size: 15px;
+  }
+
+  .s2-title {
+    font-size: 17px;
+  }
+
+  .s2-stage {
+    border-radius: 18px;
+  }
+
+  .s2-basket-stage {
+    max-height: min(56vh, 480px);
+  }
+
+  .s2-darts-stage {
+    max-height: min(56vh, 520px);
+  }
+
+  .s2-stage-badge,
+  .s2-stage-note {
+    top: 8px;
+    font-size: 7.5px;
+  }
+
+  .s2-stage-badge {
+    left: 8px;
+  }
+
+  .s2-stage-note {
+    right: 8px;
+  }
+
+  .s2-card {
+    gap: 5px;
+    padding: 12px 13px;
+    border-radius: 15px;
+  }
+
+  .s2-emblem {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    font-size: 17px;
+  }
+
+  .s2-overlay-title {
+    font-size: 17px;
+  }
+
+  .s2-overlay-copy {
+    font-size: 10px;
+    line-height: 1.5;
+  }
+
+  .s2-overlay-stats b {
+    font-size: 12.5px;
+  }
+
+  .s2-overlay-actions .s2-btn {
+    max-width: none;
+  }
+
+  .s2-flash {
+    bottom: 9px;
+    min-height: 29px;
+    font-size: 10.5px;
+  }
+
+  /* 手机端投篮舞台偏矮，说明文字让位给开始按钮。 */
+  .s2-basketball .s2-overlay-copy {
+    display: none;
+  }
+
+  .s2-foot {
+    font-size: 9px;
+  }
+}
+
+@media (max-width: 520px) {
+  .s2-chip {
+    display: none;
+  }
+
+  .s2-foot-desktop {
+    display: none;
+  }
+
+  .s2-rules b {
+    font-size: 10px;
+  }
+
+  .s2-rules small {
+    font-size: 7.5px;
+  }
+
+  .s2-strip-hint {
+    max-width: 40%;
+  }
+}
+
+@media (max-width: 380px) {
+  .s2-game {
+    gap: 7px;
+  }
+
+  .s2-brand-mark {
+    flex-basis: 34px;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    font-size: 17px;
+  }
+
+  .s2-stat {
+    padding: 4px 6px;
+  }
+
+  .s2-stat small {
+    font-size: 8px;
+  }
+
+  .s2-stat b {
+    font-size: 14px;
+  }
+
+  .s2-emblem {
+    display: none;
+  }
+
+  .s2-card {
+    gap: 5px;
+    padding: 10px 12px;
+  }
+
+  .s2-overlay-title {
+    font-size: 16px;
+  }
+
+  .s2-overlay-stats small {
+    font-size: 7.5px;
+  }
+
+  .s2-overlay-stats b {
+    font-size: 12px;
+  }
+
+  .s2-overlay-foot {
+    font-size: 8.5px;
+  }
+
+  .s2-darts-label {
+    display: none;
+  }
+
+  .s2-meter-head > span {
+    font-size: 9px;
+  }
+}
+
+/* 短屏 / 横屏：舞台限高，浮层内容收紧，避免小屏要滚动才能点开始。 */
+@media (max-height: 700px) and (max-width: 919px) {
+  .s2-emblem {
+    display: none;
+  }
+
+  .s2-card {
+    gap: 4px;
+    padding: 10px 12px;
+  }
+
+  .s2-overlay-copy {
+    display: none;
+  }
+
+  .s2-rules > span {
+    padding: 5px 3px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 580px) {
+  .s2-basket-stage {
+    max-height: 54vh;
+  }
+
+  .s2-darts-stage {
+    max-height: 54vh;
+  }
+
+  .s2-overlay {
+    align-items: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .s2-game *,
+  .s2-game *::before,
+  .s2-game *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

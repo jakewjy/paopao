@@ -1,0 +1,805 @@
+/* ---------- 提醒中心 · Apple HIG ---------- */
+
+/*
+ * 只补 apple.css 里缺失的 lg 弹窗宽度；弹窗本身的背景、圆角、阴影仍由
+ * apple.css 的 .modal-card 提供，这里不改通用弹窗外观。
+ */
+.modal-card.lg {
+  width: min(680px, 100%);
+}
+
+.reminder-center {
+  /* 深色下让红底角标与开关滑块改用浅色文字 / 浅色滑块。 */
+  --badge-ink: var(--surface);
+  --switch-knob: var(--surface);
+  /* 浅色用白底滑块；深色下 fill-2 容器会变亮，滑块改用 fill-4 保持“抬起”的观感。 */
+  --seg-active-bg: var(--surface);
+
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 360px;
+}
+
+:root[data-appearance="dark"] .reminder-center {
+  --badge-ink: var(--ink);
+  --switch-knob: var(--ink);
+  --seg-active-bg: var(--fill-4);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-appearance="light"]) .reminder-center {
+    --badge-ink: var(--ink);
+    --switch-knob: var(--ink);
+    --seg-active-bg: var(--fill-4);
+  }
+}
+
+/* ---------- 顶部分段控件 ---------- */
+
+.reminder-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 9px;
+  background: var(--fill-2);
+}
+
+.reminder-tab {
+  flex: 1;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 8px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transition:
+    background var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
+}
+
+.reminder-tab:hover {
+  color: var(--ink);
+}
+
+.reminder-tab.active {
+  background: var(--seg-active-bg);
+  color: var(--ink);
+  font-weight: 590;
+  box-shadow: var(--shadow-xs);
+}
+
+.reminder-tab-badge {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--r-pill);
+  background: var(--red);
+  color: var(--badge-ink);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+}
+
+/* ---------- 面板通用 ---------- */
+
+.reminder-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.reminder-pane-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.reminder-pane-head b {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.reminder-pane-head small {
+  display: block;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.reminder-pane-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.reminder-pane-actions > button:disabled {
+  opacity: 0.45;
+}
+
+/* ---------- 发布更新 ---------- */
+
+.reminder-publish {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+
+.reminder-publish-row {
+  display: flex;
+  gap: 10px;
+}
+
+.reminder-publish-row .grow {
+  flex: 1;
+}
+
+.reminder-publish label,
+.reminder-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.reminder-publish input,
+.reminder-publish textarea,
+.reminder-form input[type="text"],
+.reminder-form input[type="datetime-local"],
+.reminder-form input:not([type]),
+.reminder-form textarea {
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 11px;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  background: var(--fill-1);
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--ink);
+  outline: none;
+  resize: vertical;
+  transition:
+    background var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
+}
+
+.reminder-publish input::placeholder,
+.reminder-publish textarea::placeholder,
+.reminder-form input::placeholder,
+.reminder-form textarea::placeholder {
+  color: var(--muted-2);
+}
+
+.reminder-publish input:focus,
+.reminder-publish textarea:focus,
+.reminder-form input:focus,
+.reminder-form textarea:focus {
+  background: var(--surface);
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px var(--blue-soft);
+}
+
+.reminder-publish textarea,
+.reminder-form textarea {
+  min-height: 72px;
+  line-height: 1.55;
+}
+
+.reminder-publish-actions,
+.reminder-form-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.reminder-publish-actions small,
+.reminder-form-actions small {
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--muted-2);
+}
+
+/* ---------- 更新公告 ---------- */
+
+.announcement-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.announcement-card {
+  position: relative;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  transition:
+    background var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
+}
+
+.announcement-card.unread {
+  /* 未读只用蓝点 + 轻微蓝色描边提示，卡片本体保持白底 / surface。 */
+  border-color: color-mix(in srgb, var(--blue) 22%, var(--line));
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.announcement-card.unread:hover {
+  background: var(--fill-1);
+  border-color: color-mix(in srgb, var(--blue) 34%, var(--line));
+}
+
+.announcement-card header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.announcement-version {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 6px;
+  background: var(--fill-2);
+  color: var(--ink-soft);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.announcement-time {
+  font-size: 12px;
+  color: var(--muted-2);
+}
+
+.announcement-dot {
+  width: 8px;
+  height: 8px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--blue);
+  box-shadow: 0 0 0 3px var(--blue-soft);
+}
+
+.announcement-card h3 {
+  margin: 0 0 6px;
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.announcement-card ul {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.announcement-card li {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.announcement-card li::marker {
+  color: var(--muted-2);
+}
+
+/* ---------- 纪念日卡片 ---------- */
+
+.anniversary-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+
+.anniversary-orb {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: var(--r-sm);
+  background: var(--couple-soft);
+  color: var(--couple);
+}
+
+.anniversary-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.anniversary-copy b {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.anniversary-copy small {
+  display: block;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.anniversary-card > button {
+  flex: 0 0 auto;
+}
+
+/* ---------- 我的提醒表单 ---------- */
+
+.reminder-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+
+.reminder-form-row {
+  display: flex;
+  gap: 16px;
+  align-items: flex-end;
+}
+
+.reminder-form-row > label:first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 重复开关：用 checkbox 画出 iOS 开关观感，不依赖全局 .switch */
+.reminder-check {
+  flex-direction: row !important;
+  align-items: center;
+  gap: 10px !important;
+  padding-bottom: 2px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.reminder-check input[type="checkbox"] {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  width: 42px;
+  height: 25px;
+  flex: 0 0 auto;
+  margin: 0;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--fill-3);
+  cursor: pointer;
+  transition: background var(--dur) var(--ease);
+}
+
+.reminder-check input[type="checkbox"]::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: var(--switch-knob);
+  box-shadow: var(--shadow-xs);
+  transition: transform var(--dur) var(--ease);
+}
+
+.reminder-check input[type="checkbox"]:checked {
+  background: var(--blue);
+}
+
+.reminder-check input[type="checkbox"]:checked::after {
+  transform: translateX(17px);
+}
+
+.reminder-check span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.reminder-check small {
+  font-size: 11.5px;
+  font-weight: 400;
+  color: var(--muted-2);
+}
+
+/* ---------- 提醒列表 ---------- */
+
+.reminder-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.reminder-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--hairline);
+  background: transparent;
+  transition: background var(--dur-fast) var(--ease);
+}
+
+.reminder-row:last-child {
+  border-bottom: 0;
+}
+
+.reminder-row:hover {
+  background: var(--fill-1);
+}
+
+.reminder-row.done {
+  opacity: 0.62;
+}
+
+.reminder-row-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: var(--r-xs);
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+.reminder-row-icon.done {
+  background: var(--fill-2);
+  color: var(--muted);
+}
+
+.reminder-row-icon.due {
+  background: color-mix(in srgb, var(--red) 12%, var(--surface));
+  color: var(--red);
+}
+
+.reminder-row-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.reminder-row-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  margin-bottom: 3px;
+}
+
+.reminder-row-title b {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reminder-row-main > small {
+  display: block;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reminder-status {
+  flex: none;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 6px;
+  background: var(--fill-2);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.reminder-status.due {
+  background: color-mix(in srgb, var(--red) 12%, var(--surface));
+  color: var(--red);
+}
+
+.reminder-status.done {
+  background: var(--fill-2);
+  color: var(--muted);
+}
+
+.reminder-status.upcoming {
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+.reminder-chip {
+  flex: none;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 6px;
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-size: 11px;
+  line-height: 20px;
+}
+
+.reminder-chip.off {
+  background: var(--fill-2);
+  color: var(--muted);
+}
+
+.reminder-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+
+.reminder-row-actions button[aria-label="删除提醒"] {
+  color: var(--red);
+}
+
+/* ---------- 特别关心 ---------- */
+
+.priority-intro {
+  display: flex;
+  gap: 10px;
+  padding: 13px 14px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-lg);
+  background: var(--fill-1);
+  color: var(--blue);
+}
+
+.priority-intro > svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+}
+
+.priority-intro > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.priority-intro b {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+
+.priority-intro small {
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.priority-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.priority-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--hairline);
+  background: transparent;
+  text-align: left;
+  transition: background var(--dur-fast) var(--ease);
+}
+
+.priority-row:last-child {
+  border-bottom: 0;
+}
+
+.priority-row:hover {
+  background: var(--fill-1);
+}
+
+.priority-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.priority-copy b {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.priority-copy b svg {
+  color: var(--blue);
+}
+
+.priority-copy small {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.priority-badge {
+  flex: none;
+  font-size: 11.5px;
+  color: var(--muted-2);
+}
+
+.priority-badge.has {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--r-pill);
+  background: var(--red);
+  color: var(--badge-ink);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: center;
+}
+
+/* ---------- 空状态 / 页脚 ---------- */
+
+.reminder-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 32px 18px;
+  border: 1px solid transparent;
+  border-radius: var(--r-lg);
+  background: var(--fill-1);
+  color: var(--muted-2);
+  text-align: center;
+}
+
+.reminder-empty p {
+  margin: 6px 0 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+.reminder-empty small {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted-2);
+}
+
+.reminder-footnote {
+  margin: 2px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--hairline);
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--muted-2);
+}
+
+/* ---------- 响应式 ---------- */
+
+@media (max-width: 640px) {
+  .reminder-pane-head {
+    flex-direction: column;
+  }
+
+  .reminder-pane-actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .reminder-pane-actions > button {
+    flex: 1;
+  }
+
+  .reminder-form-row,
+  .reminder-publish-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .reminder-check {
+    padding-bottom: 0;
+  }
+
+  .reminder-tab {
+    gap: 4px;
+    font-size: 12.5px;
+    padding: 0 6px;
+  }
+
+  .anniversary-card {
+    flex-wrap: wrap;
+  }
+
+  .anniversary-card > button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .reminder-tab {
+    font-size: 12px;
+    gap: 3px;
+  }
+
+  .reminder-tab > svg {
+    display: none;
+  }
+
+  .reminder-tab-badge {
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    font-size: 10px;
+    line-height: 17px;
+  }
+
+  .reminder-publish-actions,
+  .reminder-form-actions {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

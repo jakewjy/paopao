@@ -1,0 +1,1864 @@
+/**
+ * 设备自适应层（最后加载，覆盖前面的通用样式）。
+ *
+ * 这里只做「同一套界面在不同设备上更好用」的事：
+ * 1. 触屏：去掉点击高亮、放大常用按钮的触控区域、避免 iOS 输入框聚焦时自动放大；
+ * 2. 安全区：刘海屏横屏时左右留出安全距离，底部留出 Home 指示条；
+ * 3. 软键盘：手机键盘弹出时用真实可视高度，输入框不会被顶到屏幕外；
+ * 4. 紧凑横屏：手机横过来时隐藏品牌头部、压缩间距，仍然保持单栏；
+ * 5. 平板：单栏时把会话列表收窄居中，不要拉成一条 900px 宽的长列表；
+ * 6. 低端机：去掉毛玻璃等重效果（由 device.ts 的 data-perf 标记）。
+ *
+ * 布局断点仍然用媒体查询（919 / 920 这组数字必须和 shared/device.ts 的
+ * twoPane 判断保持一致）；设备能力、输入方式、运行方式和软键盘用 <html data-*>。
+ */
+
+/* ---------- 1. 触屏输入 ---------- */
+
+:root[data-input="touch"] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root[data-input="touch"] :where(button, a[href], [role="button"]) {
+  -webkit-tap-highlight-color: transparent;
+  /* 去掉移动浏览器 300ms 双击缩放等待 */
+  touch-action: manipulation;
+}
+
+/* 触屏上没有真正的悬停，把桌面端的位移动效收起，避免点完还停在 hover 状态 */
+@media (hover: none) {
+  :root[data-input="touch"] :where(.conversation, .icon-btn, .ghost-btn, .primary-btn, .discover-link):hover {
+    transform: none;
+  }
+
+  :root[data-input="touch"] .conversation:hover:not(.active) {
+    background: transparent;
+  }
+
+  /* ⌘K 这类键盘提示对手机没有意义 */
+  :root[data-input="touch"] kbd {
+    display: none;
+  }
+}
+
+/* 手机上最常点的几个按钮放大到接近 40px，减少误触 */
+@media (pointer: coarse) {
+  .chat-head .icon-btn,
+  .sidebar-head-actions .icon-btn,
+  .sidebar-head-tools .icon-btn {
+    min-width: 38px;
+    min-height: 38px;
+  }
+
+  .settings-row .ghost-btn.compact,
+  .modal-head .icon-btn {
+    min-height: 34px;
+  }
+}
+
+/* iOS / iPadOS 对字号小于 16px 的输入框会在聚焦时自动放大整个页面
+   （Safari 的 focus auto-zoom）：页面一 zoom，visualViewport.scale > 1，
+   我们按可视视口做的键盘补偿会主动让位（防捏合缩放误判），
+   表现出来就是「输入框一聚焦就跳一下 / 卡、闪」，横屏 iPad 尤其明显
+   （桌面尺寸断点把输入条压到 15px）。所以 iOS 上所有设备——手机、平板、
+   平板横屏——的输入框统一抬到 16px；桌面 / 安卓保持原设计。 */
+:root[data-platform="ios"] #root .composer textarea,
+:root[data-platform="ios"] #root .modal-body input:not([type="checkbox"]):not([type="radio"]),
+:root[data-platform="ios"] #root .modal-body textarea,
+:root[data-platform="ios"] #root .settings-edit input,
+:root[data-platform="ios"] #root .auth-card input {
+  font-size: 16px;
+}
+
+/* ---------- 2. 安全区（刘海 / 灵动岛 / 横屏侧边） ---------- */
+
+@media (max-width: 919px) {
+  .sidebar,
+  .sidebar.collapsed {
+    /* 手机单栏的底部留白交给标签栏自己处理（含 Home 指示条安全区），
+       侧栏本身不再留 10px，否则列表和标签栏之间会多出一条缝。 */
+    --sidebar-pad-left: calc(14px + env(safe-area-inset-left));
+    --sidebar-pad-right: calc(14px + env(safe-area-inset-right));
+    padding-left: var(--sidebar-pad-left);
+    padding-right: var(--sidebar-pad-right);
+    padding-bottom: 0;
+    /* 底部标签栏用负 margin 铺满两边，会让侧栏出现十几像素的可滚动溢出；
+       浏览器为了把聚焦元素滚进视野会顺手把侧栏横向滚一点，标签栏就整体左移。
+       clip 保留裁切、但禁止程序滚动，标签栏位置就稳定了。 */
+    overflow: clip;
+  }
+
+  .chat-head {
+    padding-left: calc(10px + env(safe-area-inset-left));
+    padding-right: calc(10px + env(safe-area-inset-right));
+  }
+
+  .message-scroll {
+    padding-left: calc(12px + env(safe-area-inset-left));
+    padding-right: calc(12px + env(safe-area-inset-right));
+  }
+
+  .composer-wrap {
+    padding-left: calc(10px + env(safe-area-inset-left));
+    padding-right: calc(10px + env(safe-area-inset-right));
+  }
+
+  .conversation-list {
+    padding-bottom: 8px;
+  }
+
+}
+
+/* ---------- 2b. 手机单栏：锁死整页滚动 ---------- */
+
+/* Safari 聚焦输入框时会把「最近的可滚动祖先」滚到能看见输入框的位置。
+   overflow:hidden 仍然创建滚动容器，Safari 能把外壳滚 300+px；外壳被
+   translate 后里面的 fixed 聊天页跟着滚上去——真机上表现就是「一点输入框，
+   输入条先窜到屏幕顶部，再弹回键盘上沿」。clip 保留圆角裁切、但不再创建
+   滚动容器，Safari 就滚不动外壳；body / #root 同理（登录页没有 .app-shell，
+   仍然可以正常滚动）。 */
+@media (max-width: 919px) {
+  .app-shell,
+  .app-shell.chat-open {
+    overflow: clip;
+  }
+
+  body:has(.app-shell),
+  #root:has(.app-shell) {
+    overflow: clip;
+  }
+}
+
+/* ---------- 3. 软键盘 ---------- */
+
+/* 键盘弹出时 visualViewport 会变小，但 100dvh 不会；换成 device.ts 算出的
+   真实可视高度，输入框和发送按钮才不会被键盘挡住。
+   data-viewport-shift 也带上：iOS 键盘动画是「先平移、后缩高度」，
+   平移先出现的那几帧里 data-keyboard 可能还是 closed，高度也必须同步收，
+   否则输入条会先被顶出可视区、再弹回来。 */
+:root:is([data-keyboard="open"], [data-viewport-shift="true"]) .app-shell {
+  height: var(--app-height, 100dvh);
+}
+
+/* iOS / iPadOS Safari 弹键盘时还会把「可视视口」在布局视口里整体下移
+   （visualViewport.offsetTop > 0，键盘越高、输入框越靠下，平移越多）。
+   只跟高度不跟平移的话，position: fixed 的聊天页仍然按布局视口绘制：
+   整页被顶到屏幕上方，聊天头消失、输入框悬在半空、下面露出一大块黑底。
+   这里在真的有平移时把外壳一起下移，并让外壳成为 .chat / 弹窗 / Toast 这些
+   fixed 层的包含块，App 就始终贴着可视视口；没有平移时 data-viewport-shift="false"，
+   定位上下文保持原样。
+   注意：不再要求 data-keyboard="open"——键盘动画前几帧只看得见平移、
+   data-keyboard 还没置位，那两个状态必须同时生效才不闪。
+   双栏也要补偿（2026-11-12 iPad 真机）：iPadOS 横屏是双栏布局，键盘弹出时
+   同样会平移可视视口；原来只给单栏补偿，整个双栏外壳被顶上去，聊天头出屏、
+   输入条悬空、键盘上方露黑带。是否平移由 JS 的 data-viewport-shift 判断，
+   这里不再按单双栏加门控（桌面端 JS 侧不会置位）。 */
+:root[data-viewport-shift="true"] .app-shell {
+  transform: translate3d(
+    var(--app-offset-left, 0px),
+    var(--app-offset-top, 0px),
+    0
+  );
+}
+
+:root:is([data-keyboard="open"], [data-viewport-shift="true"]) .chat,
+:root:is([data-keyboard="open"], [data-viewport-shift="true"]) .chat.empty-chat {
+  height: var(--app-height, 100dvh);
+}
+
+/* ---------- 3b. 键盘态下的浮层（外壳成了它们的包含块） ----------
+   键盘弹出后 .app-shell 只有 --app-height 高，而弹窗 / 搜索面板的尺寸上限
+   仍按 100dvh / 92dvh 算（比外壳高），会被外壳的 overflow:hidden 裁掉：
+   高弹窗顶部被切、搜索面板底部被切。头像预览是 createPortal 到 body 的
+   fixed 层，不随外壳平移，键盘态顶部（含关闭按钮）会落到可视区外面。
+   这里统一按可视高度收口，只在键盘态生效，桌面 / 安卓 / iPad 行为不变。 */
+:root[data-keyboard="open"] .modal-card {
+  /* 手机端 .modal-overlay 的 padding 是 14px，留 28px 让卡片整个露出来 */
+  max-height: calc(var(--app-height, 100dvh) - 28px);
+}
+
+/* 搜索面板：手机端原来是 padding-top 10vh + max-height: calc(100dvh - 18vh)，
+   键盘态外壳只有 --app-height，改成小 padding + 按可视高度收口。 */
+:root[data-keyboard="open"] .palette-overlay {
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+:root[data-keyboard="open"] .palette-card {
+  max-height: calc(var(--app-height, 100dvh) - 24px);
+}
+
+:root[data-keyboard="open"][data-viewport-shift="true"] .avatar-preview {
+  /* portal 层固定按布局视口定位，把预览钉回可视视口，关闭按钮才点得到 */
+  top: var(--app-offset-top, 0px);
+  bottom: auto;
+  height: var(--app-height, 100dvh);
+}
+
+/* 关系空间抽屉（.drawer-overlay 是 fixed 层，里面是整屏高的关系面板）。
+   它原来不跟软键盘收口：抽屉仍是 layout 视口那么高，面板最后一段「输入对方
+   的邀请码」永远压在键盘下面。用户点开输入框，键盘一弹输入框就消失（打字看不
+   见、长按粘贴也没有落点），键盘上方只剩 iOS 原生的 ↑ ↓ ✓ 表单辅助浮条叠在
+   模式卡上，看起来像一个坏掉的「聊天框」。
+   这里把抽屉按真实可视高度收口，面板就能在键盘上方滚到输入框。 */
+:root:is([data-keyboard="open"], [data-viewport-shift="true"]) .drawer-overlay {
+  height: var(--app-height, 100dvh);
+  /* inset:0 的 bottom 和 height 同时存在时以 height 为准，显式清掉更直观。 */
+  bottom: auto;
+}
+
+/* 键盘态给面板底部留出 iOS 原生表单辅助浮条（约 52px）+ 间距的位置：
+   滚到底时邀请码输入框停在浮条上方，而不是被浮条盖住。
+   （输入框本身的滚动定位在 RelationshipPanel.tsx 的 scheduleRevealCodeInput。） */
+:root[data-keyboard="open"] .drawer .relationship-panel {
+  padding-bottom: calc(18px + 84px);
+}
+
+/* 注册后的全屏首屏（OnboardingInvite，`.onboarding`）同样是 position:fixed 整屏，
+   但它不在 `.app-shell` 里，之前没有任何键盘态规则：iOS 弹键盘时可视视口会
+   缩矮、还会整体下移（offsetTop > 0），首屏仍按布局视口绘制，邀请码输入框
+   就被顶到可视区上方——看不见自己的输入框，长按也没有粘贴落点，用户感知成
+   「邀请码粘不上」。这里和外壳一样按真实可视视口收口并跟随平移；首屏内容区
+   的滚动定位由 OnboardingInvite 的 scheduleRevealCodeInput 负责。 */
+:root:is([data-keyboard="open"], [data-viewport-shift="true"]) .onboarding {
+  top: var(--app-offset-top, 0px);
+  bottom: auto;
+  height: var(--app-height, 100dvh);
+}
+
+/* 键盘已经占住了底部，Home 指示条的留白就不需要了。
+   同样把 shift 态算进来：平移先于高度收紧出现的那几帧也要贴住可视视口底。 */
+:root:is([data-keyboard="open"], [data-viewport-shift="true"]) .composer-wrap {
+  padding-bottom: 6px;
+}
+
+:root:is([data-keyboard="open"], [data-viewport-shift="true"]) .message-scroll {
+  padding-bottom: 2px;
+}
+
+/* ---------- 4. 紧凑横屏：手机横过来仍然单栏 ---------- */
+
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 1100px) {
+  .app-shell {
+    width: 100%;
+    height: 100dvh;
+    height: var(--app-height, 100dvh);
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .sidebar,
+  .sidebar.collapsed {
+    width: 100%;
+    flex-basis: 100%;
+    border-right: 0;
+    gap: 8px;
+    padding: 8px 14px 6px;
+    padding-top: calc(8px + env(safe-area-inset-top));
+    --sidebar-pad-left: calc(14px + env(safe-area-inset-left));
+    --sidebar-pad-right: calc(14px + env(safe-area-inset-right));
+    padding-left: var(--sidebar-pad-left);
+    padding-right: var(--sidebar-pad-right);
+    /* 底部标签栏自己带 safe-area 留白（横屏时 Home 指示条在左右）。 */
+    padding-bottom: 0;
+  }
+
+  .app-shell.chat-open .sidebar {
+    display: none;
+  }
+
+  .chat,
+  .chat.empty-chat {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: none;
+  }
+
+  .app-shell.chat-open .chat {
+    display: flex;
+  }
+
+  .app-shell.chat-open .chat.empty-chat {
+    display: grid;
+  }
+
+  /* 紧凑横屏也是单栏：朋友圈 / 附近的人 / 小程序打开时，聊天页不能继续盖在
+     上面抢点击（上面的 .chat-open 规则比 moments.css 更靠后，会把它重新打开）。 */
+  .app-shell.moments-open .chat,
+  .app-shell.moments-open .chat.empty-chat,
+  .app-shell.nearby-open .chat,
+  .app-shell.nearby-open .chat.empty-chat,
+  .app-shell.mini-open .chat,
+  .app-shell.mini-open .chat.empty-chat {
+    display: none;
+  }
+
+  .mobile-only {
+    display: inline-grid !important;
+  }
+
+  /* 横屏高度只有三百多像素，品牌头部让位给会话列表 */
+  .sidebar-head {
+    display: none;
+  }
+
+  .sidebar-title-row {
+    align-items: center;
+  }
+
+  .sidebar-title-row h2 {
+    font-size: 20px;
+  }
+
+  .eyebrow {
+    display: none;
+  }
+
+  .sidebar-title-row,
+  .search-box,
+  .conversation-list {
+    width: min(100%, 720px);
+    margin-inline: auto;
+  }
+
+  .search-box {
+    min-height: 36px;
+  }
+
+  .conversation {
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+
+  .chat-head {
+    min-height: 50px;
+    padding: 0 10px;
+    padding-top: env(safe-area-inset-top);
+    padding-left: calc(10px + env(safe-area-inset-left));
+    padding-right: calc(10px + env(safe-area-inset-right));
+  }
+
+  .chat-sub {
+    display: none;
+  }
+
+  .message-scroll {
+    padding: 8px 10px 4px;
+    padding-left: calc(10px + env(safe-area-inset-left));
+    padding-right: calc(10px + env(safe-area-inset-right));
+  }
+
+  .message-row {
+    margin: 6px 0;
+  }
+
+  .composer-wrap {
+    padding: 4px 10px calc(6px + env(safe-area-inset-bottom));
+    padding-left: calc(10px + env(safe-area-inset-left));
+    padding-right: calc(10px + env(safe-area-inset-right));
+  }
+
+  .composer textarea {
+    font-size: 16px;
+  }
+
+  .emoji-panel,
+  .sticker-panel {
+    max-height: calc(100dvh - 84px);
+  }
+
+  .auth-shell {
+    grid-template-columns: 1fr;
+    min-height: 100dvh;
+  }
+
+  /* 登录页在横屏手机上不再上下分成两段，直接给表单 */
+  .auth-brand {
+    display: none;
+  }
+
+  .auth-panel {
+    padding: 12px;
+    align-items: start;
+  }
+
+  /* 横屏时不要再拉成一张 800px 宽的表单，居中收窄更好读 */
+  .auth-card {
+    width: min(100%, 520px);
+    margin: 0 auto;
+    padding: 18px 16px;
+    border-radius: 18px;
+  }
+
+  .modal-overlay {
+    padding: 12px;
+  }
+
+  .modal-card {
+    max-height: calc(100dvh - 24px);
+  }
+
+  .modal-head {
+    padding: 12px 16px 6px;
+  }
+
+  .modal-head h2 {
+    font-size: 20px;
+  }
+
+  .modal-body {
+    padding: 2px 16px 16px;
+  }
+}
+
+/* 桌面窗口被压得很矮（比如分屏），不换单栏，只压缩纵向间距 */
+@media (max-height: 520px) and (min-width: 1101px) {
+  .chat-head {
+    min-height: 56px;
+  }
+
+  .sidebar {
+    gap: 9px;
+    padding-top: 10px;
+  }
+
+  .auth-quote,
+  .auth-points {
+    display: none;
+  }
+
+  .auth-copy {
+    padding-top: 16px;
+  }
+}
+
+/* ---------- 5. 平板单栏：列表收窄居中 ---------- */
+
+@media (min-width: 768px) and (max-width: 919px) and (min-height: 521px) {
+  .sidebar,
+  .sidebar.collapsed {
+    --sidebar-pad-left: calc(clamp(20px, 9vw, 96px) + env(safe-area-inset-left));
+    --sidebar-pad-right: calc(clamp(20px, 9vw, 96px) + env(safe-area-inset-right));
+    padding-left: var(--sidebar-pad-left);
+    padding-right: var(--sidebar-pad-right);
+  }
+
+  /* 单栏时消息区也不要贴满整块大屏 */
+  .message-stack {
+    max-width: min(74%, 620px);
+  }
+}
+
+/* ---------- 6. 独立窗口 / 低端机 ---------- */
+
+:root[data-runtime="standalone"] {
+  overscroll-behavior: none;
+}
+
+:root[data-runtime="standalone"] body {
+  overscroll-behavior-y: none;
+}
+
+/* 低端安卓关掉毛玻璃和阴影，滚动和键盘响应会明显跟手一些 */
+:root[data-perf="low"] .chat-head,
+:root[data-perf="low"] .sidebar,
+:root[data-perf="low"] .modal-overlay,
+:root[data-perf="low"] .auth-card {
+  backdrop-filter: none;
+}
+
+:root[data-perf="low"] .glow-module,
+:root[data-perf="low"] .tilt-surface {
+  box-shadow: none;
+}
+
+/* ---------- 7. 设置页「本机设备」 ---------- */
+
+.device-settings .settings-icon {
+  color: var(--blue);
+}
+
+.device-settings .settings-row:last-child {
+  border-bottom: 0;
+}
+
+.device-footnote {
+  margin: 10px 2px 0;
+}
+
+/* ---------- 8. 窄手机的聊天头 ---------- */
+
+/* 名字和三个状态 chip 挤在一行时，chip 会盖到通话按钮上（320px 尤其明显）。
+   群聊/情侣/免打扰在副标题里都有，窄屏优先保证名字可读。 */
+@media (max-width: 380px) {
+  .chat-head .chat-name .group-chip,
+  .chat-head .chat-name .couple-chip,
+  .chat-head .chat-name .mute-chip {
+    display: none;
+  }
+}
+
+.chat-title {
+  overflow: hidden;
+}
+
+.chat-name {
+  overflow: hidden;
+}
+
+/* 手机横屏可能超过 919px（iPhone Pro Max 932），桌面键盘提示不该出现；
+   接近字数上限时仍然只露出计数。 */
+:root[data-device="phone"] .composer-hint {
+  display: none;
+}
+
+:root[data-device="phone"] .composer-hint.with-count {
+  display: flex;
+  justify-content: flex-end;
+}
+
+:root[data-device="phone"] .composer-hint.with-count .composer-hint-keys,
+:root[data-device="phone"] .composer-hint.with-count .secure-hint {
+  display: none;
+}
+
+/* ---------- 9. 手机单栏底部标签栏（消息 / 发现 / 我） ---------- */
+
+/*
+ * 改动前：朋友圈 / 附近的人 / 小程序 / 心情 / 设置全部竖排在会话列表下面，
+ * 手机上（390×664 可视区）只能看到 3–4 个联系人，列表被挤在中间。
+ *
+ * 改动后：手机单栏把「发现」和「我」拆成独立标签页，底部用微信式图标标签栏
+ * 切换；会话列表独占剩余高度，一屏能稳定看到 6–7 个联系人。
+ *
+ * 结构：
+ * - 桌面双栏：只渲染「消息」页，.sidebar-discover / .sidebar-foot 原样保留，
+ *   布局和改动前完全一致，底部标签栏不渲染；
+ * - 手机单栏：三个页面常驻 DOM，用 .sidebar-pages[data-active] 只显示当前页，
+ *   切回「消息」时会话列表的滚动位置还在。
+ */
+
+.sidebar-pages {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-page {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* 单栏布局的两种入口：≤919 的窄屏，以及「手机横屏 / 矮窗口」的紧凑横屏
+   （932×430 这种宽度超过 919、但仍然由 JS 判成单栏的情况）。 */
+@media (max-width: 919px), (orientation: landscape) and (max-height: 520px) and (max-width: 1100px) {
+  /* 品牌头部（泡泡 + 已连接）在手机上让位给会话列表，连接状态见「我」页底部。 */
+  .sidebar-head {
+    display: none;
+  }
+
+  /* 纵向节奏收一点：列表一屏多露两行。 */
+  .sidebar-full {
+    gap: 8px;
+  }
+
+  .sidebar-page {
+    gap: 8px;
+  }
+
+  .sidebar-page[data-page="messages"] .sidebar-title-row {
+    padding-top: 0;
+  }
+
+  /* 48px 头像 + 上下各 7px + 1px 边框 ≈ 64px 一行；390×664 完整放下 7 行、第 8 行露头。 */
+  .sidebar-page[data-page="messages"] .conversation {
+    padding-top: 7px;
+    padding-bottom: 7px;
+  }
+
+  .sidebar-page[data-page="messages"] .conversation-list {
+    padding-bottom: 4px;
+  }
+
+  /* 手机会话行里的心情：只露 emoji，跟在名字后面（不再占头像下方 20px）。 */
+  .conversation-mood {
+    flex: 0 0 auto;
+    font-size: 12px;
+    line-height: 1;
+  }
+
+  /* 只显示当前标签页 */
+  .sidebar-pages[data-active="messages"] .sidebar-page:not([data-page="messages"]),
+  .sidebar-pages[data-active="discover"] .sidebar-page:not([data-page="discover"]),
+  .sidebar-pages[data-active="me"] .sidebar-page:not([data-page="me"]) {
+    display: none;
+  }
+
+  .sidebar-page[data-page="discover"] {
+    overflow: hidden;
+    padding-bottom: 0;
+  }
+
+  /* 发现页内容区：标题固定，卡片区自己滚动。 */
+  .discover-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 2px 0 6px;
+    overscroll-behavior: contain;
+  }
+
+  /* 关键：卡片不要被 flex 压扁。内容超过一屏时应该整页滚动，
+     而不是把卡片、卡片头挤扁（挤扁后文字会被 overflow:hidden 裁掉）。 */
+  .discover-scroll > * {
+    flex: 0 0 auto;
+  }
+
+  /* 「我」页：标题固定，资料卡 + 分组列表在下面滚动。 */
+  .sidebar-page[data-page="me"] {
+    overflow: hidden;
+    padding-bottom: 0;
+  }
+
+  /* 「我」页底部的连接状态 */
+  .me-connection {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin: 2px 0 0;
+    padding: 6px 8px;
+    font-size: 11px;
+    color: var(--muted-2);
+  }
+
+  .me-connection i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--muted-2);
+  }
+
+  .me-connection.ok i {
+    background: var(--green);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 16%, transparent);
+  }
+
+  /* ---------- 发现 / 我的分组列表 ---------- */
+
+  .sidebar-menu {
+    display: flex;
+    flex-direction: column;
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--surface);
+  }
+
+  .sidebar-menu > * {
+    position: relative;
+  }
+
+  /* 行与行之间的细分隔线，左边留出图标宽度，像微信的分组列表。 */
+  .sidebar-menu > * + *::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 46px;
+    right: 10px;
+    height: 1px;
+    background: var(--line);
+    pointer-events: none;
+  }
+
+  .sidebar-menu .discover-link {
+    min-height: 52px;
+    padding: 6px 8px;
+    border-radius: var(--r-sm);
+  }
+
+  .sidebar-menu .discover-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+  }
+
+  .sidebar-menu .discover-label {
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .sidebar-menu .discover-badge {
+    font-size: 10.5px;
+  }
+
+  /* 圆角数字角标：.discover-badge 的基础样式只有颜色/尺寸，桌面端原本靠
+     别的层补圆角；手机页里统一补成胶囊形，避免提醒数显示成方块。 */
+  .sidebar-pages .discover-badge:not(.mini) {
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 590;
+    line-height: 1;
+  }
+
+  /* 「我」页的通用行：提醒中心 / 账号与设置 / 审核中心 */
+  .menu-row {
+    width: 100%;
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 8px;
+    border: 0;
+    border-radius: var(--r-sm);
+    background: transparent;
+    color: var(--ink);
+    text-align: left;
+    transition: background var(--dur-fast) var(--ease);
+  }
+
+  .menu-row:hover,
+  .menu-row:active {
+    background: var(--fill-1);
+  }
+
+  .menu-icon {
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    border-radius: 9px;
+    background: var(--fill-2);
+    color: var(--muted);
+  }
+
+  .menu-icon.reminder {
+    background: var(--blue-soft);
+    color: var(--blue);
+  }
+
+  .menu-icon.admin {
+    background: color-mix(in srgb, var(--purple) 14%, transparent);
+    color: var(--purple);
+  }
+
+  .menu-text {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 1px;
+  }
+
+  .menu-text b {
+    font-size: 13.5px;
+    font-weight: 500;
+  }
+
+  .menu-text small {
+    font-size: 11px;
+    color: var(--muted-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .menu-row > svg:last-child {
+    flex: 0 0 auto;
+    color: var(--muted-2);
+  }
+
+  /* 心情行复用 .mood-entry 的 class（回归脚本直接点 .mood-entry 就能打开心情面板） */
+  .sidebar-menu .mood-entry {
+    width: 100%;
+    min-height: 52px;
+    padding: 6px 8px;
+    border-radius: var(--r-sm);
+  }
+
+  .sidebar-menu .mood-entry-emoji {
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    border-radius: 9px;
+    background: var(--fill-2);
+    font-size: 20px;
+  }
+
+  .sidebar-menu .mood-entry.active .mood-entry-emoji {
+    background: var(--blue-soft);
+  }
+
+  .sidebar-menu .mood-entry-text {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 1px;
+  }
+
+  .sidebar-menu .mood-entry-text b {
+    font-size: 13.5px;
+    font-weight: 500;
+  }
+
+  .sidebar-menu .mood-entry-text small {
+    font-size: 11px;
+  }
+
+  .sidebar-menu .mood-entry > svg {
+    flex: 0 0 auto;
+    color: var(--muted-2);
+  }
+
+  /* 「我」页头部资料卡（复用 .me-button，脚本点 .me-button 仍能进设置） */
+  .sidebar-page-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow-y: auto;
+    padding-bottom: 4px;
+  }
+
+  /* 短屏（320×568、横屏 844×390）里这个纵向 flex 容器会把卡片压扁而不是滚动：
+     「我」页资料卡实测只剩 22–30px，昵称/统计被裁掉。内容类子项一律不收缩，
+     放不下就由外层滚动。 */
+  .sidebar-page-scroll > * {
+    flex-shrink: 0;
+  }
+
+  /* 「我」页的卡片样式见第 12 节。 */
+
+  /* ---------- 底部标签栏 ---------- */
+
+  .sidebar-tabs {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: stretch;
+    gap: 2px;
+    margin-left: calc(-1 * var(--sidebar-pad-left, 14px));
+    margin-right: calc(-1 * var(--sidebar-pad-right, 14px));
+    padding: 5px 8px calc(5px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    background: var(--material-thick);
+    backdrop-filter: blur(20px) saturate(180%);
+  }
+
+  .sidebar-tab {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 46px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--muted-2);
+    font-size: 11px;
+    font-weight: 500;
+    transition: color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+  }
+
+  .sidebar-tab:active {
+    background: var(--fill-1);
+  }
+
+  .sidebar-tab.active {
+    color: var(--blue);
+    font-weight: 590;
+  }
+
+  .sidebar-tab-icon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+  }
+
+  .sidebar-tab-label {
+    font-size: 10.5px;
+    line-height: 1.2;
+    letter-spacing: 0.01em;
+  }
+
+  .sidebar-tab-badge {
+    position: absolute;
+    top: -4px;
+    right: -11px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--red);
+    color: #fff;
+    font-size: 9.5px;
+    font-weight: 590;
+    line-height: 16px;
+    text-align: center;
+    box-shadow: 0 0 0 2px var(--cream);
+  }
+
+  .sidebar-tab-dot {
+    position: absolute;
+    top: 0;
+    right: -1px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--red);
+    box-shadow: 0 0 0 2px var(--cream);
+  }
+}
+
+/* 低端机去掉毛玻璃，滚动和切页更跟手。 */
+:root[data-perf="low"] .sidebar-tabs {
+  background: var(--cream);
+  backdrop-filter: none;
+}
+
+/* 紧凑横屏（手机横过来，高度只有三百多像素）：标签栏压成一条，
+   图标和文字横排，把高度留给会话列表。 */
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 1100px) {
+  /* 932×430 这类宽度超过 919、但仍然是单栏：朋友圈的返回按钮原本只在
+     ≤919 显示，这里补上，否则进了朋友圈就没有返回入口。 */
+  .moments-view .moments-back {
+    display: inline-grid;
+  }
+
+  .sidebar-tabs {
+    padding-top: 2px;
+    padding-bottom: calc(2px + env(safe-area-inset-bottom));
+  }
+
+  .sidebar-tab {
+    min-height: 36px;
+    flex-direction: row;
+    gap: 6px;
+  }
+
+  .sidebar-tab-icon {
+    width: 22px;
+    height: 22px;
+  }
+
+  .sidebar-tab-label {
+    font-size: 11px;
+  }
+
+  .sidebar-page[data-page="discover"] .sidebar-title-row,
+  .sidebar-page[data-page="me"] .sidebar-title-row {
+    padding-bottom: 2px;
+  }
+}
+
+/* ---------- 10. 桌面双栏：底部快捷栏 ---------- */
+
+/*
+ * 和手机单栏的底部标签栏对应：把原来竖排在会话列表下面的
+ * 朋友圈 / 附近的人 / 小程序 / 心情 / 我 收成一条 5 格图标栏。
+ *
+ * - 1440×900 窗口里底部占用从约 253px 缩到 ~75px，多出约 2.5 行会话；
+ *   1600×1000 下多出约 3 行；
+ * - 入口仍然一点直达（不像手机那样先进「发现」页），鼠标用户不用多点一次；
+ * - 类名保留 .discover-link / .mood-entry / .me-button / .sidebar-foot，
+ *   原有的桌面回归脚本（点朋友圈、点心情、点设置）不用改选择器；
+ * - 手机单栏渲染的是第 9 节的 .sidebar-tabs，不会出现这条快捷栏。
+ */
+
+.sidebar-foot.sidebar-dock {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  padding: 6px 2px 2px;
+  border-top: 1px solid var(--line);
+}
+
+.sidebar-dock .discover-link,
+.sidebar-dock .mood-entry {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 50px;
+  width: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 4px 2px 5px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  transition: background var(--dur-fast) var(--ease);
+}
+
+.sidebar-dock .discover-link:hover,
+.sidebar-dock .mood-entry:hover {
+  background: var(--fill-1);
+  border-color: transparent;
+  transform: none;
+}
+
+.sidebar-dock .discover-link.active,
+.sidebar-dock .mood-entry.active {
+  background: var(--fill-2);
+  box-shadow: none;
+}
+
+.sidebar-dock .discover-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+}
+
+.sidebar-dock .discover-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.sidebar-dock .discover-label {
+  font-size: 10px;
+  line-height: 1.15;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.sidebar-dock .discover-link.active .discover-label,
+.sidebar-dock .mood-entry.active .discover-label {
+  color: var(--ink);
+}
+
+/* 新动态 / 待处理数：贴在图标右上角的红色小角标 */
+.sidebar-dock .discover-badge {
+  position: absolute;
+  top: 1px;
+  right: 2px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--red);
+  color: #fff;
+  font-size: 9.5px;
+  font-weight: 590;
+  line-height: 1;
+  box-shadow: 0 0 0 2px var(--cream);
+}
+
+/* 心情：emoji 占图标位；完整文案保留在 DOM 里（视觉隐藏），
+   读屏用 aria-label，老回归脚本用 .mood-entry 的 innerText 也能拿到。 */
+.sidebar-dock .mood-entry-emoji {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--fill-2);
+  font-size: 17px;
+}
+
+.sidebar-dock .mood-entry.active .mood-entry-emoji {
+  background: var(--blue-soft);
+}
+
+.sidebar-dock .mood-entry-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.sidebar-dock .mood-entry > svg {
+  display: none;
+}
+
+/* 我：头像 + 头像下方的心情标签，点击打开账号与设置 */
+.sidebar-dock .me-button.dock-me {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 2px;
+  padding: 4px 3px 2px;
+  border-radius: 10px;
+}
+
+.sidebar-dock .me-button.dock-me:hover {
+  background: var(--fill-1);
+}
+
+.sidebar-dock .me-button.dock-me .me-meta,
+.sidebar-dock .me-button.dock-me > svg {
+  display: none;
+}
+
+.sidebar-dock .me-button.dock-me .avatar-mood {
+  top: calc(100% + 2px);
+  gap: 1px;
+  padding: 1px 4px;
+  font-size: 8px;
+}
+
+/* ---------- 11. 手机「发现」页：新鲜事卡片 ---------- */
+
+/*
+ * 以前「发现」页就是三行入口（和微信一模一样），下面全是空白。现在做成
+ * 一张「朋友圈动态预览」大卡片 + 附近的人 / 情侣空间两个小卡片 + 小程序
+ * 游戏封面墙，既填满一屏，也把泡泡自己的功能（情侣空间、小游戏）摆出来。
+ *
+ * 这一页只在手机单栏渲染（桌面双栏是第 10 节的底部快捷栏），样式不加媒体
+ * 查询也不会影响桌面。
+ */
+
+.discover-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.discover-card-head {
+  flex: 0 0 auto;
+  width: 100%;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+  transition: background var(--dur-fast) var(--ease);
+}
+
+.discover-card-head:hover,
+.discover-card-head:active {
+  background: var(--fill-1);
+  transform: none;
+}
+
+.discover-card-text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+
+.discover-card-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+
+.discover-card-sub {
+  font-size: 10.5px;
+  color: var(--muted-2);
+}
+
+.discover-card-sub.has-new {
+  color: var(--blue);
+  font-weight: 500;
+}
+
+/* ---------- 朋友圈新鲜事 ---------- */
+
+.discover-moments {
+  display: flex;
+  flex-direction: column;
+}
+
+.discover-moment {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 12px 10px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+  transition: background var(--dur-fast) var(--ease);
+}
+
+.discover-moment:hover,
+.discover-moment:active {
+  background: var(--fill-1);
+}
+
+.discover-moment-main {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.discover-moment-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.discover-moment-meta b {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.discover-moment-meta i {
+  flex: 0 0 auto;
+  font-style: normal;
+  font-size: 9.5px;
+  color: var(--muted-2);
+}
+
+.discover-moment-text {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.discover-moment .moment-thumbs {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+.discover-moment .moment-thumb {
+  border-radius: 10px;
+}
+
+.discover-empty {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 11px 12px 13px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+  font-size: 11.5px;
+  color: var(--muted-2);
+}
+
+.discover-empty > svg {
+  color: var(--muted-2);
+}
+
+/* 加载骨架：两条占位行，避免打开发现页先闪一下空白 */
+.discover-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--line);
+}
+
+.discover-skeleton-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.discover-skeleton-avatar {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--fill-2);
+  animation: discover-pulse 1.4s ease-in-out infinite;
+}
+
+.discover-skeleton-lines {
+  flex: 1;
+  display: grid;
+  gap: 6px;
+}
+
+.discover-skeleton-lines i {
+  height: 9px;
+  border-radius: 99px;
+  background: var(--fill-2);
+  animation: discover-pulse 1.4s ease-in-out infinite;
+}
+
+.discover-skeleton-lines i:last-child {
+  width: 68%;
+}
+
+@keyframes discover-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* ---------- 附近的人 / 情侣空间 ---------- */
+
+.discover-tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.discover-tile {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-height: 96px;
+  padding: 11px 12px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  text-align: left;
+  transition: transform var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+}
+
+.discover-tile:active {
+  transform: scale(0.985);
+}
+
+.discover-tile.nearby {
+  background:
+    radial-gradient(circle at 88% 12%, color-mix(in srgb, var(--teal) 20%, transparent), transparent 58%),
+    linear-gradient(145deg, color-mix(in srgb, var(--teal) 12%, var(--surface)), var(--surface));
+}
+
+.discover-tile.couple {
+  background:
+    radial-gradient(circle at 88% 12%, color-mix(in srgb, var(--couple) 18%, transparent), transparent 58%),
+    linear-gradient(145deg, color-mix(in srgb, var(--couple) 10%, var(--surface)), var(--surface));
+}
+
+/* 附近的雷达圈 / 情侣的心形装饰：纯 CSS，不占位、不抢点击 */
+.discover-tile.nearby::after {
+  content: "";
+  position: absolute;
+  right: -26px;
+  bottom: -30px;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--teal) 26%, transparent);
+  box-shadow:
+    0 0 0 12px color-mix(in srgb, var(--teal) 8%, transparent),
+    0 0 0 26px color-mix(in srgb, var(--teal) 5%, transparent);
+  pointer-events: none;
+}
+
+.discover-tile.couple.bound::after {
+  content: "♥";
+  position: absolute;
+  right: 8px;
+  bottom: 4px;
+  font-size: 34px;
+  line-height: 1;
+  color: color-mix(in srgb, var(--couple) 16%, transparent);
+  pointer-events: none;
+}
+
+.discover-tile-icon {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 4px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--teal) 16%, transparent);
+  color: var(--teal);
+}
+
+.discover-tile.couple .discover-tile-icon {
+  background: var(--couple-soft);
+  color: var(--couple);
+}
+
+.discover-tile-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+.discover-tile-sub {
+  font-size: 10.5px;
+  line-height: 1.35;
+  color: var(--muted-2);
+}
+
+/* ---------- 玩一玩（小程序游戏封面墙） ---------- */
+
+.discover-games-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  flex: 0 0 auto;
+  font-size: 10.5px;
+  color: var(--muted-2);
+}
+
+.discover-games-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  padding: 2px 12px 12px;
+}
+
+.discover-game {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: center;
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+.discover-game:active {
+  transform: scale(0.95);
+}
+
+.discover-game .mini-cover {
+  width: 100%;
+}
+
+.discover-game-name {
+  font-size: 10px;
+  line-height: 1.2;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- 审核中心（仅审核员） ---------- */
+
+.discover-admin {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  text-align: left;
+  transition: background var(--dur-fast) var(--ease);
+}
+
+.discover-admin:hover,
+.discover-admin:active {
+  background: var(--fill-1);
+}
+
+.discover-admin > svg:last-child {
+  color: var(--muted-2);
+}
+
+/* 低端机 / 减少动效：骨架和按压缩放都收掉 */
+:root[data-perf="low"] .discover-skeleton-avatar,
+:root[data-perf="low"] .discover-skeleton-lines i {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .discover-skeleton-avatar,
+  .discover-skeleton-lines i {
+    animation: none;
+  }
+  .discover-tile:active,
+  .discover-game:active {
+    transform: none;
+  }
+}
+
+/* ---------- 12. 手机「我」页：资料卡 + 两张功能卡 + 账号列表 ---------- */
+
+/*
+ * 和「发现」页保持同一套语言：一张大卡片（资料卡）+ 一排两张小卡片
+ * （今天的心情 / 提醒中心）+ 一张分组列表卡片（账号与设置 / 审核中心）。
+ * 之前这里是一张白底资料卡加一列灰色菜单，跟新的发现页放在一起不协调。
+ */
+
+.me-page {
+  gap: 10px;
+}
+
+.me-hero {
+  --hero-bg:
+    radial-gradient(circle at 88% 6%, color-mix(in srgb, var(--blue) 18%, transparent), transparent 56%),
+    linear-gradient(145deg, color-mix(in srgb, var(--blue) 9%, var(--surface)), var(--surface));
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--hero-bg);
+  text-align: left;
+  transition: filter var(--dur-fast) var(--ease);
+}
+
+.me-hero:hover,
+.me-hero:active {
+  background: var(--hero-bg);
+  transform: none;
+  filter: brightness(0.99);
+}
+
+/* 右下角的淡色圆环装饰，和附近的人卡片呼应 */
+.me-hero::after {
+  content: "";
+  position: absolute;
+  right: -30px;
+  bottom: -36px;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--blue) 20%, transparent);
+  box-shadow:
+    0 0 0 14px color-mix(in srgb, var(--blue) 6%, transparent),
+    0 0 0 30px color-mix(in srgb, var(--blue) 4%, transparent);
+  pointer-events: none;
+}
+
+.me-hero .avatar {
+  flex: 0 0 auto;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--surface) 70%, transparent);
+}
+
+.me-hero-body {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.me-hero-name {
+  font-size: 17.5px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.me-hero-bio {
+  font-size: 11.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.me-hero-meta {
+  margin-top: 2px;
+  font-size: 10.5px;
+  color: var(--muted-2);
+  letter-spacing: 0.01em;
+}
+
+.me-hero > svg {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  color: var(--muted-2);
+}
+
+/* ---------- 两张功能卡 ---------- */
+
+.me-tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.me-tile {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-height: 98px;
+  padding: 11px 12px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  text-align: left;
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+.me-tile:active {
+  transform: scale(0.985);
+}
+
+.me-tile.mood {
+  --tile-bg:
+    radial-gradient(circle at 88% 10%, color-mix(in srgb, var(--orange) 20%, transparent), transparent 58%),
+    linear-gradient(145deg, color-mix(in srgb, var(--orange) 10%, var(--surface)), var(--surface));
+  background: var(--tile-bg);
+}
+
+.me-tile.reminder {
+  --tile-bg:
+    radial-gradient(circle at 88% 10%, color-mix(in srgb, var(--blue) 20%, transparent), transparent 58%),
+    linear-gradient(145deg, color-mix(in srgb, var(--blue) 10%, var(--surface)), var(--surface));
+  background: var(--tile-bg);
+}
+
+/* 盖掉 .mood-entry 的桌面端横排 / 蓝底选中样式 */
+.me-tile.mood:hover,
+.me-tile.mood:active,
+.me-tile.mood.active {
+  background: var(--tile-bg);
+}
+
+.me-tile.reminder:hover,
+.me-tile.reminder:active {
+  background: var(--tile-bg);
+}
+
+.me-tile-icon {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 3px;
+  border-radius: 11px;
+  font-size: 19px;
+  line-height: 1;
+}
+
+.me-tile.mood .me-tile-icon {
+  background: color-mix(in srgb, var(--orange) 18%, transparent);
+}
+
+.me-tile.reminder .me-tile-icon {
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+.me-tile-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.me-tile-sub {
+  font-size: 10.5px;
+  line-height: 1.35;
+  color: var(--muted-2);
+}
+
+.me-tile-badge {
+  position: absolute;
+  top: -5px;
+  right: -7px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--red);
+  color: #fff;
+  font-size: 9.5px;
+  font-weight: 590;
+  line-height: 1;
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+/* 紧凑横屏：资料卡和功能卡压扁一点，别把账号列表挤出屏幕 */
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 1100px) {
+  .me-hero {
+    padding: 10px 12px;
+  }
+
+  .me-hero .avatar {
+    transform: scale(0.82);
+    transform-origin: left center;
+  }
+
+  .me-tile {
+    min-height: 82px;
+    padding: 9px 11px 10px;
+  }
+
+  .me-tile-icon {
+    width: 28px;
+    height: 28px;
+    font-size: 16px;
+  }
+}
+
+/* 「我」页的最近常聊：和发现页卡片同一套头图 + 一排头像 */
+.me-recent-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 2px 12px 14px;
+}
+
+.me-recent-peer {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+.me-recent-peer:active {
+  transform: scale(0.94);
+}
+
+.me-recent-name {
+  max-width: 100%;
+  font-size: 10px;
+  line-height: 1.2;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 账号列表里的两个图标配色：文件传输助手（青） / 关系空间（玫瑰） */
+.menu-icon.assistant {
+  background: color-mix(in srgb, var(--teal) 14%, transparent);
+  color: var(--teal);
+}
+
+.menu-icon.relationship {
+  background: var(--couple-soft);
+  color: var(--couple);
+}
+
+/* 内容比一屏短时（高屏手机），连接状态贴在页面底部，留白集中在中段，
+   整页看起来是「有页脚」而不是没写完。 */
+.me-page .me-connection {
+  margin-top: auto;
+  padding-bottom: 6px;
+}
+
+/* ---------- 13. 手机侧边滑动提示 ---------- */
+
+/*
+ * iOS 式侧边滑动手势（逻辑在 app/src/components/EdgeSwipe.tsx）：
+ * 左边缘右滑 = 退出当前页，右边缘左滑 = 往右看。
+ * 起手后从对应边缘浮出一枚小箭头，滑过阈值松手触发；不滑动时完全不可见、
+ * 不挡点击。
+ */
+
+.edge-swipe-hint {
+  position: fixed;
+  top: 50%;
+  left: 8px;
+  z-index: 95;
+  width: 34px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+  color: var(--ink);
+  box-shadow: 0 6px 18px rgba(16, 24, 40, 0.14);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-50%);
+  transition: opacity 0.14s ease;
+}
+
+.edge-swipe-hint[data-side="forward"] {
+  left: auto;
+  right: 8px;
+}
+
+.edge-swipe-chevron {
+  width: 10px;
+  height: 10px;
+  margin-left: 3px;
+  border-left: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.edge-swipe-hint[data-side="forward"] .edge-swipe-chevron {
+  margin-left: 0;
+  margin-right: 3px;
+  transform: rotate(-135deg);
+}
+
+/* 低端机去掉毛玻璃 */
+:root[data-perf="low"] .edge-swipe-hint {
+  background: var(--fill-3);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}

@@ -1,0 +1,436 @@
+/* ============================================================
+   comicEffect.css · 隐藏互动特效（彩蛋）
+   ------------------------------------------------------------
+   💣 炸一下 / 💩 掉下来 / 💩→💣 炸屎 / 🎉 彩纸 / ❤️ 爱心 /
+   「爱你」一整颗大爱心
+   触发规则：app/src/emojiEffects.ts（刻意不在 UI 里提示，让用户自己发现）
+   层级 26：烟花 24 之上、生日会 52 之下；整层 pointer-events: none。
+   ============================================================ */
+
+.comic-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 26;
+  overflow: hidden;
+  pointer-events: none;
+  contain: layout paint;
+}
+
+.comic-fx-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* 中心爆点：一圈扩散的光环 + 一层很短的屏幕闪。 */
+.comic-burst {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: 14vmin;
+  height: 14vmin;
+  margin: -7vmin 0 0 -7vmin;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 226, 160, 0.85);
+  opacity: 0;
+  animation: comic-ring 720ms cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+
+.comic-burst::after {
+  content: "";
+  position: absolute;
+  inset: -80%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.5), transparent 62%);
+  animation: comic-flash 260ms ease-out forwards;
+}
+
+@keyframes comic-ring {
+  0% {
+    opacity: 0.95;
+    transform: scale(0.25);
+  }
+  55% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.8);
+  }
+}
+
+@keyframes comic-flash {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+/* 屎：一坨从上面掉下来，落地压扁再弹回。 */
+.comic-poop {
+  position: absolute;
+  left: 50%;
+  top: 16%;
+  width: 58px;
+  height: 58px;
+  margin-left: -29px;
+  border-radius: 46% 54% 40% 60% / 55% 45% 55% 45%;
+  background: radial-gradient(circle at 38% 30%, #a9743c, #6d4520 62%, #4e2f12);
+  box-shadow:
+    inset -6px -8px 10px rgba(0, 0, 0, 0.28),
+    0 14px 22px rgba(0, 0, 0, 0.32);
+  animation: comic-poop-drop 940ms cubic-bezier(0.34, 1.3, 0.4, 1) forwards;
+}
+
+/* 屎上的高光：让它是「有体积」的一坨，不是一块圆。 */
+.comic-poop::before {
+  content: "";
+  position: absolute;
+  left: 18%;
+  top: 14%;
+  width: 26%;
+  height: 20%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.32);
+  filter: blur(1px);
+}
+
+@keyframes comic-poop-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-140%) scale(0.8) rotate(-8deg);
+  }
+  52% {
+    opacity: 1;
+    transform: translateY(0) scale(1.08, 0.9) rotate(3deg);
+  }
+  68% {
+    transform: translateY(0) scale(0.94, 1.08) rotate(-1deg);
+  }
+  84% {
+    transform: translateY(0) scale(1.02, 0.98) rotate(0.5deg);
+  }
+  100% {
+    opacity: 0.95;
+    transform: translateY(0) scale(1) rotate(0);
+  }
+}
+
+/* 炸屎：三团绿烟从屎的位置往上飘。 */
+.comic-stink {
+  position: absolute;
+  left: 50%;
+  top: 20%;
+  width: 120px;
+  height: 120px;
+  margin-left: -60px;
+}
+
+.comic-stink i {
+  position: absolute;
+  bottom: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(122, 154, 74, 0.55), rgba(122, 154, 74, 0) 70%);
+  filter: blur(3px);
+  opacity: 0;
+  animation: comic-stink-rise 1500ms ease-out forwards;
+}
+
+.comic-stink i:nth-child(1) {
+  left: 12%;
+  animation-delay: 120ms;
+}
+
+.comic-stink i:nth-child(2) {
+  left: 42%;
+  animation-delay: 260ms;
+  width: 38px;
+  height: 38px;
+}
+
+.comic-stink i:nth-child(3) {
+  left: 68%;
+  animation-delay: 380ms;
+}
+
+@keyframes comic-stink-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.6);
+  }
+  30% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-85px) scale(1.25);
+  }
+}
+
+/* 屏幕抖动：炸弹 / 炸屎时整个聊天面板晃一下（0.46s，幅度克制）。 */
+@keyframes comic-shake {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  12% {
+    transform: translate3d(-4px, 2px, 0) rotate(-0.25deg);
+  }
+  26% {
+    transform: translate3d(5px, -2px, 0) rotate(0.3deg);
+  }
+  40% {
+    transform: translate3d(-4px, 3px, 0) rotate(-0.2deg);
+  }
+  56% {
+    transform: translate3d(3px, -2px, 0) rotate(0.18deg);
+  }
+  72% {
+    transform: translate3d(-2px, 1px, 0) rotate(-0.1deg);
+  }
+  88% {
+    transform: translate3d(1px, -1px, 0);
+  }
+}
+
+:root[data-comic="bomb"] .chat,
+:root[data-comic="poop-bomb"] .chat {
+  animation: comic-shake 460ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+/* ============================================================
+   「爱你」· 大大的爱心
+   整块聊天区泛粉 → 一颗占屏大爱心弹出来 → 心跳三下 → 炸成小爱心。
+   大爱心用 SVG（比字体 emoji 可控、怎么放大都不糊），小爱心交给 canvas。
+   ============================================================ */
+
+/* 大爱心自己带粉色光环，不用通用的金色爆点圈。 */
+.comic-fx[data-kind="love"] .comic-burst {
+  display: none;
+}
+
+/* 小爱心 / 星屑要压在大爱心上面飞出来。 */
+.comic-fx[data-kind="love"] .comic-fx-canvas {
+  z-index: 3;
+}
+
+.comic-love-wash {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(circle at 50% 44%, rgba(255, 92, 134, 0.34), rgba(255, 92, 134, 0) 58%),
+    radial-gradient(circle at 50% 44%, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 42%);
+  opacity: 0;
+  animation: comic-love-wash 2200ms ease-out forwards;
+}
+
+.comic-love-stage {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  z-index: 2;
+  width: min(62vmin, 440px);
+  aspect-ratio: 100 / 92;
+  transform: translate(-50%, -50%);
+}
+
+.comic-love-heart {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform-origin: 50% 55%;
+  filter:
+    drop-shadow(0 10px 26px rgba(229, 21, 69, 0.35))
+    drop-shadow(0 0 18px rgba(255, 92, 134, 0.45));
+  animation: comic-love-beat 3400ms cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+/* 大爱心背后的柔光：跟着心跳亮两下。 */
+.comic-love-halo {
+  position: absolute;
+  inset: -52%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 122, 155, 0.42), rgba(255, 122, 155, 0) 66%);
+  opacity: 0;
+  animation: comic-love-halo 3400ms ease-out forwards;
+}
+
+/* 两圈粉色冲击波：弹出时一圈，心跳第二下再补一圈。 */
+.comic-love-ring {
+  position: absolute;
+  inset: -4%;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 122, 155, 0.8);
+  opacity: 0;
+  animation: comic-love-ring 1200ms cubic-bezier(0.2, 0.7, 0.3, 1) 260ms forwards;
+}
+
+.comic-love-ring--late {
+  border-width: 1.5px;
+  border-color: rgba(255, 194, 212, 0.7);
+  animation-delay: 720ms;
+}
+
+@keyframes comic-love-wash {
+  0% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  62% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes comic-love-beat {
+  0% {
+    opacity: 0;
+    transform: scale(0.16) rotate(-8deg);
+  }
+  10% {
+    opacity: 1;
+    transform: scale(1.16) rotate(3deg);
+  }
+  16% {
+    transform: scale(0.94) rotate(-1.2deg);
+  }
+  22% {
+    transform: scale(1.06) rotate(0.6deg);
+  }
+  28% {
+    transform: scale(0.99);
+  }
+  38% {
+    transform: scale(1.07);
+  }
+  46% {
+    transform: scale(1);
+  }
+  56% {
+    transform: scale(1.045);
+  }
+  64% {
+    transform: scale(1);
+  }
+  80% {
+    opacity: 1;
+    transform: scale(1.02);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.38);
+  }
+}
+
+@keyframes comic-love-halo {
+  0% {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  12% {
+    opacity: 0.95;
+    transform: scale(1.02);
+  }
+  30% {
+    opacity: 0.5;
+    transform: scale(1.1);
+  }
+  40% {
+    opacity: 0.78;
+    transform: scale(1.14);
+  }
+  60% {
+    opacity: 0.42;
+    transform: scale(1.2);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.34);
+  }
+}
+
+@keyframes comic-love-ring {
+  0% {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  18% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.68);
+  }
+}
+
+/* 减少动态效果：不弹、不心跳、不飞粒子，只留一颗静静的大爱心 + 一层柔光。 */
+@media (prefers-reduced-motion: reduce) {
+  .comic-love-wash {
+    animation: none;
+    opacity: 0.6;
+  }
+
+  .comic-love-halo {
+    animation: none;
+    opacity: 0.7;
+    transform: none;
+  }
+
+  .comic-love-heart {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .comic-love-ring {
+    display: none;
+  }
+}
+
+/* 低性能档：关掉两层 drop-shadow 和柔光，只留干净的心形。 */
+html[data-perf="low"] .comic-love-heart {
+  filter: none;
+}
+
+html[data-perf="low"] .comic-love-halo {
+  display: none;
+}
+
+/* 减少动态效果：不抖屏、不放粒子、不飘烟，只留一圈静态光环一笔带过。 */
+@media (prefers-reduced-motion: reduce) {
+  :root[data-comic] .chat {
+    animation: none !important;
+  }
+
+  .comic-burst {
+    animation: none;
+    opacity: 0.8;
+  }
+
+  .comic-burst::after,
+  .comic-poop,
+  .comic-stink i {
+    animation: none;
+    display: none;
+  }
+}
+
+html[data-perf="low"] :root[data-comic] .chat {
+  animation: none;
+}

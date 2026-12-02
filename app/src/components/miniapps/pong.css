@@ -1,0 +1,618 @@
+/* ============================================================
+   泡泡乒乓 · 实时 1v1
+   球场是始终偏暗的「街机屏幕」，外框 / 比分条 / 提示走主题 token，
+   因此浅色和深色模式都成立。画布配色另外通过根节点变量读取。
+   ============================================================ */
+
+:root {
+  --pong-accent: #ff375f;
+  --pong-accent-soft: rgba(255, 55, 95, 0.1);
+  --pong-board-top: #263046;
+  --pong-board-bottom: #0c1120;
+  --pong-court: rgba(255, 255, 255, 0.2);
+  --pong-court-soft: rgba(255, 255, 255, 0.09);
+  --pong-score: rgba(255, 255, 255, 0.13);
+  --pong-paddle-black: #080b12;
+  --pong-paddle-black-edge: rgba(255, 255, 255, 0.72);
+  --pong-paddle-white: #f7f8fb;
+  --pong-paddle-white-edge: rgba(255, 255, 255, 0.95);
+  --pong-ball: #fff5f8;
+  --pong-ball-glow: rgba(255, 55, 95, 0.55);
+  --pong-center-glow: rgba(255, 55, 95, 0.09);
+  --pong-flash: rgba(255, 55, 95, 0.2);
+  --pong-board-shadow: rgba(8, 12, 24, 0.45);
+}
+
+:root[data-appearance="dark"] {
+  --pong-board-top: #141a29;
+  --pong-board-bottom: #05070d;
+  --pong-court: rgba(255, 255, 255, 0.18);
+  --pong-court-soft: rgba(255, 255, 255, 0.07);
+  --pong-score: rgba(255, 255, 255, 0.12);
+  --pong-paddle-black: #05070c;
+  --pong-paddle-black-edge: rgba(255, 255, 255, 0.6);
+  --pong-paddle-white: #f2f4fa;
+  --pong-paddle-white-edge: rgba(255, 255, 255, 0.9);
+  --pong-ball: #fff3f7;
+  --pong-ball-glow: rgba(255, 55, 95, 0.6);
+  --pong-center-glow: rgba(255, 55, 95, 0.11);
+  --pong-flash: rgba(255, 55, 95, 0.22);
+  --pong-board-shadow: rgba(0, 0, 0, 0.6);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-appearance="light"]) {
+    --pong-board-top: #141a29;
+    --pong-board-bottom: #05070d;
+    --pong-court: rgba(255, 255, 255, 0.18);
+    --pong-court-soft: rgba(255, 255, 255, 0.07);
+    --pong-score: rgba(255, 255, 255, 0.12);
+    --pong-paddle-black: #05070c;
+    --pong-paddle-black-edge: rgba(255, 255, 255, 0.6);
+    --pong-paddle-white: #f2f4fa;
+    --pong-paddle-white-edge: rgba(255, 255, 255, 0.9);
+    --pong-ball: #fff3f7;
+    --pong-ball-glow: rgba(255, 55, 95, 0.6);
+    --pong-center-glow: rgba(255, 55, 95, 0.11);
+    --pong-flash: rgba(255, 55, 95, 0.22);
+    --pong-board-shadow: rgba(0, 0, 0, 0.6);
+  }
+}
+
+.pong-game {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* ---------- 工具条 ---------- */
+
+.pong-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-left: auto;
+  min-width: 0;
+}
+
+.pong-toolbar-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 2px;
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.pong-toolbar-hint svg {
+  flex: 0 0 auto;
+  opacity: 0.75;
+}
+
+.pong-game .pong-restart {
+  background: var(--fill-1);
+  border-color: transparent;
+  color: var(--ink-soft);
+  box-shadow: none;
+}
+
+.pong-game .pong-restart:hover:not(:disabled) {
+  background: var(--fill-2);
+  border-color: transparent;
+}
+
+.pong-game .pong-restart:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--pong-accent) 50%, transparent);
+  outline-offset: 2px;
+}
+
+/* ---------- 比分条 ---------- */
+
+.pong-scoreboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding: 9px 13px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background:
+    radial-gradient(120% 160% at 0% 0%, var(--pong-accent-soft), transparent 55%),
+    var(--fill-1);
+  transition: background var(--dur) var(--ease);
+}
+
+.pong-score-side {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.pong-score-side.white {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.pong-swatch {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 6px;
+  border-radius: var(--r-pill);
+}
+
+.pong-swatch.black {
+  background: linear-gradient(180deg, #2b3240, #070a11);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  box-shadow: 0 0 9px rgba(255, 55, 95, 0.2);
+}
+
+.pong-swatch.white {
+  background: linear-gradient(180deg, #ffffff, #dfe3ec);
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.4);
+}
+
+.pong-score-copy {
+  display: grid;
+  gap: 0;
+  min-width: 0;
+}
+
+.pong-score-copy.right {
+  justify-items: end;
+}
+
+.pong-score-copy small {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 9.5px;
+  font-weight: 550;
+  line-height: 1.3;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pong-score-copy b {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  transition: color var(--dur) var(--ease);
+}
+
+.pong-score-side.lead .pong-score-copy b,
+.pong-score-side.winner .pong-score-copy b {
+  color: var(--pong-accent);
+}
+
+.pong-score-center {
+  display: grid;
+  justify-items: center;
+  gap: 0;
+  min-width: 96px;
+  text-align: center;
+}
+
+.pong-score-vs {
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.18em;
+  color: var(--muted-2);
+}
+
+.pong-score-target {
+  font-size: 9.5px;
+  line-height: 1.35;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.pong-score-status {
+  max-width: 176px;
+  overflow: hidden;
+  font-size: 10px;
+  line-height: 1.35;
+  color: var(--muted-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- 球场 ---------- */
+
+.pong-stage {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.pong-board {
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 680px);
+  aspect-ratio: 100 / 70;
+  margin: 0 auto;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  background: var(--pong-board-bottom);
+  box-shadow:
+    0 24px 48px -28px var(--pong-board-shadow),
+    0 0 44px -24px var(--pong-accent),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    border-color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
+}
+
+.pong-board.finished {
+  border-color: color-mix(in srgb, var(--pong-accent) 30%, transparent);
+}
+
+.pong-board:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--pong-accent) 55%, transparent);
+  outline-offset: 3px;
+}
+
+.pong-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- 终局浮层 ---------- */
+
+.pong-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 18px;
+  color: #ffffff;
+  text-align: center;
+  background: radial-gradient(
+    circle at 50% 44%,
+    rgba(12, 16, 28, 0.48),
+    rgba(5, 7, 12, 0.82)
+  );
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  animation: pong-overlay-in 0.28s var(--ease-out);
+}
+
+.pong-overlay.online {
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(5, 7, 12, 0.38),
+    rgba(5, 7, 12, 0.68)
+  );
+}
+
+.pong-overlay-icon {
+  margin-bottom: 2px;
+  font-size: 28px;
+  line-height: 1;
+  filter: drop-shadow(0 6px 16px rgba(255, 55, 95, 0.35));
+}
+
+.pong-overlay b {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.pong-overlay small {
+  font-size: 11px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.66);
+}
+
+.pong-primary {
+  min-height: 34px;
+  margin-top: 8px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--r-pill);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--pong-accent) 78%, #ffffff),
+    var(--pong-accent)
+  );
+  box-shadow: 0 8px 20px -8px var(--pong-accent);
+  cursor: pointer;
+  transition:
+    transform var(--dur-fast) var(--ease),
+    filter var(--dur-fast) var(--ease);
+}
+
+.pong-primary:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.04);
+}
+
+.pong-primary:active {
+  transform: translateY(0);
+}
+
+.pong-primary:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.85);
+  outline-offset: 2px;
+}
+
+/* ---------- 手机提示 / 玩法 ---------- */
+
+.pong-touch-hint {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin: 9px 0 0;
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: var(--muted);
+  text-align: center;
+}
+
+.pong-touch-hint svg {
+  flex: 0 0 auto;
+  opacity: 0.7;
+}
+
+.pong-foot {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  margin: 12px 2px 0;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.pong-foot svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+.pong-foot > span {
+  min-width: 0;
+}
+
+@keyframes pong-overlay-in {
+  from {
+    opacity: 0;
+    transform: scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ---------- 移动端 ---------- */
+
+@media (max-width: 640px), (pointer: coarse) {
+  .pong-touch-hint {
+    display: flex;
+  }
+
+  .pong-board {
+    cursor: default;
+  }
+}
+
+@media (max-width: 640px) {
+  .pong-toolbar-actions {
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px;
+    margin-left: 0;
+  }
+
+  .pong-toolbar-hint {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .pong-scoreboard {
+    gap: 7px;
+    padding: 8px 10px;
+    border-radius: 12px;
+  }
+
+  .pong-score-side {
+    gap: 7px;
+  }
+
+  .pong-score-copy b {
+    font-size: 21px;
+  }
+
+  .pong-score-center {
+    min-width: 78px;
+  }
+
+  .pong-score-status {
+    max-width: 112px;
+    font-size: 9px;
+  }
+
+  .pong-board {
+    border-radius: 16px;
+  }
+
+  .pong-overlay {
+    gap: 3px;
+    padding: 12px;
+  }
+
+  .pong-overlay b {
+    font-size: 17px;
+  }
+
+  .pong-overlay small {
+    font-size: 10px;
+  }
+
+  .pong-overlay-icon {
+    font-size: 24px;
+  }
+
+  .pong-foot {
+    margin-top: 9px;
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 430px) {
+  .pong-swatch {
+    width: 16px;
+  }
+
+  .pong-score-copy small {
+    font-size: 9px;
+  }
+
+  .pong-score-center {
+    min-width: 66px;
+  }
+
+  .pong-score-vs {
+    font-size: 10px;
+  }
+
+  .pong-score-target {
+    font-size: 8.5px;
+  }
+
+  .pong-score-status {
+    display: none;
+  }
+
+  .pong-primary {
+    min-height: 32px;
+    padding: 0 13px;
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pong-overlay {
+    animation: none;
+  }
+
+  .pong-primary {
+    transition: none;
+  }
+}
+
+/* ---------- 手机触屏按钮：拖动之外的第二种操作方式 ---------- */
+
+.pong-touch-pad {
+  display: none;
+  gap: 6px;
+  margin-top: 9px;
+}
+
+.pong-touch-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.pong-touch-row > span {
+  flex: 0 0 58px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--muted);
+  text-align: right;
+}
+
+.pong-touch-row.white > span {
+  color: #8a8a93;
+}
+
+.pong-touch-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 46px;
+  border-radius: 13px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 2px 6px rgba(20, 18, 40, 0.06);
+}
+
+.pong-touch-row.black .pong-touch-btn:active {
+  background: color-mix(in srgb, var(--ink) 14%, var(--surface));
+  transform: scale(0.98);
+}
+
+.pong-touch-row.white .pong-touch-btn:active {
+  background: var(--fill-2);
+  transform: scale(0.98);
+}
+
+@media (max-width: 640px), (pointer: coarse) {
+  .pong-touch-pad {
+    display: grid;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+@media (max-width: 390px) {
+  .pong-touch-row > span {
+    flex-basis: 48px;
+    font-size: 9px;
+  }
+
+  .pong-touch-btn {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 640px) {
+  .pong-foot {
+    display: none;
+  }
+
+  .pong-touch-hint {
+    margin-top: 7px;
+    font-size: 10px;
+  }
+}

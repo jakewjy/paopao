@@ -1,0 +1,2051 @@
+/* ============================================================
+   gift.css · 好友礼物与亲密度
+   ------------------------------------------------------------
+   契约见 dsh-scratchpad/gift-intimacy-contract.md §4 与 shared/gifts.ts。
+   1. 送礼物弹窗（GiftBoxModal）：好友列表 / 亲密度卡 / 礼物网格 / 祝福语 /
+      最近礼物 / 底部余额与送出按钮；
+   2. 聊天页入口：带头部亲密度徽章（chat-intimacy-badge）与礼物按钮
+      （chat-gift-button，按钮本身复用 .icon-btn.soft）；
+   3. 聊天里的礼物消息卡片（gift-message，不是普通文字气泡）。
+   颜色一律走 theme.css / themes.css 的语义 token（--surface / --ink /
+   --muted / --line / --blue / --fill-*），深浅色、毛玻璃与 8 套主题自动适配；
+   礼物自身的 accent 只作为低比例点缀混入 surface，深色下不会刺眼。
+   加载顺序：main.tsx 里跟在 coin.css 之后、shortcuts.css 之前。
+   ============================================================ */
+
+/* ---------- 1. 送礼物弹窗：弹窗骨架（宽度 / 滚动） ---------- */
+
+/* Modal 骨架只有 sm/md/xl 的通用宽度；gift 用 lg 档但收在自己的 :has 里，
+   不覆盖其它 lg 弹窗（提醒中心 680 / 表情包等各自的宽度）。 */
+.modal-card.lg:has(.gift-box) {
+  width: min(760px, 100%);
+  max-height: min(880px, calc(100dvh - 40px));
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-card.lg:has(.gift-box) .modal-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.gift-box {
+  display: grid;
+  grid-template-columns: 234px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  min-width: 0;
+}
+
+.gift-box * {
+  min-width: 0;
+}
+
+/* ---------- 1.1 左栏：好友搜索与列表 ---------- */
+
+.gift-side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.gift-friend-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill, 99px);
+  background: var(--fill-1);
+  color: var(--muted);
+  transition:
+    border-color var(--dur-fast, 0.14s) var(--ease, ease),
+    background var(--dur-fast, 0.14s) var(--ease, ease);
+}
+
+.gift-friend-search:focus-within {
+  border-color: color-mix(in srgb, var(--blue) 42%, var(--line));
+  background: var(--surface);
+}
+
+.gift-friend-search input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 12.5px;
+}
+
+.gift-friend-search input::placeholder {
+  color: var(--muted-2);
+}
+
+.gift-friend-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-height: 440px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 2px;
+}
+
+.gift-friend-item {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 52px;
+  padding: 7px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--r-md, 12px);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background var(--dur-fast, 0.14s) var(--ease, ease),
+    border-color var(--dur-fast, 0.14s) var(--ease, ease);
+}
+
+.gift-friend-item:hover {
+  background: var(--fill-2);
+}
+
+.gift-friend-item:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}
+
+.gift-friend-item[data-selected="true"] {
+  border-color: color-mix(in srgb, var(--blue) 34%, var(--line));
+  background: color-mix(in srgb, var(--blue) 10%, var(--surface));
+}
+
+.gift-friend-avatar {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+
+.gift-online-dot {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--green, #34c759);
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+.gift-friend-main {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 1px;
+  min-width: 0;
+}
+
+.gift-friend-name {
+  overflow: hidden;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gift-friend-meta {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 10.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gift-friend-total {
+  display: grid;
+  flex: 0 0 auto;
+  justify-items: end;
+  color: var(--ink);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.gift-friend-total small {
+  color: var(--muted-2);
+  font-size: 9.5px;
+  font-weight: 400;
+}
+
+.gift-side-hint {
+  margin: 0;
+  padding: 12px 4px;
+  color: var(--muted);
+  font-size: 11.5px;
+  text-align: center;
+}
+
+.gift-side-error {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  padding: 10px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-md, 12px);
+  background: var(--fill-1);
+  color: var(--muted);
+  font-size: 11.5px;
+  text-align: center;
+}
+
+.gift-empty {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 22px 12px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-lg, 16px);
+  background: var(--fill-1);
+  color: var(--muted);
+  font-size: 11.5px;
+  text-align: center;
+}
+
+.gift-empty span {
+  font-size: 26px;
+  line-height: 1;
+}
+
+.gift-empty b {
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 560;
+}
+
+/* ---------- 1.2 右栏：亲密度卡 ---------- */
+
+.gift-main {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.gift-intimacy-card {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg, 16px);
+  background: linear-gradient(
+    140deg,
+    color-mix(in srgb, var(--blue) 8%, var(--surface)),
+    var(--surface) 70%
+  );
+}
+
+.gift-intimacy-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.gift-intimacy-person {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 1px;
+  min-width: 0;
+}
+
+.gift-intimacy-person b {
+  overflow: hidden;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gift-intimacy-level {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gift-intimacy-total {
+  display: grid;
+  flex: 0 0 auto;
+  justify-items: end;
+}
+
+.gift-intimacy-total b {
+  color: var(--ink);
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  line-height: 1.1;
+}
+
+.gift-intimacy-total span {
+  color: var(--muted-2);
+  font-size: 9.5px;
+}
+
+.gift-intimacy-track {
+  height: 7px;
+  overflow: hidden;
+  border-radius: var(--r-pill, 99px);
+  background: var(--fill-2);
+}
+
+.gift-intimacy-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    var(--blue),
+    color-mix(in srgb, var(--blue) 55%, var(--rose-soft, #e0527a))
+  );
+  transition: width 0.32s var(--ease, ease);
+}
+
+.gift-today-remaining {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.gift-today-remaining.is-full {
+  color: color-mix(in srgb, var(--orange, #ff9500) 78%, var(--ink));
+}
+
+.gift-pick-hint {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 18px 14px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-lg, 16px);
+  background: var(--fill-1);
+  text-align: center;
+}
+
+.gift-pick-hint span {
+  font-size: 26px;
+  line-height: 1;
+}
+
+.gift-pick-hint b {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 560;
+}
+
+.gift-pick-hint p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+/* ---------- 1.3 礼物网格 ---------- */
+
+.gift-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.gift-item {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 94px;
+  padding: 9px 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--gift-accent, var(--blue)) 6%, var(--surface));
+  color: var(--ink);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    transform 0.16s var(--ease-out, ease-out),
+    border-color 0.16s ease,
+    background 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+.gift-item:hover {
+  border-color: color-mix(
+    in srgb,
+    var(--gift-accent, var(--blue)) 42%,
+    var(--line)
+  );
+  transform: translateY(-1px);
+}
+
+.gift-item:active {
+  transform: scale(0.97);
+}
+
+.gift-item:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}
+
+.gift-item[data-selected="true"] {
+  border-color: var(--gift-accent, var(--blue));
+  background: color-mix(in srgb, var(--gift-accent, var(--blue)) 15%, var(--surface));
+  box-shadow: 0 0 0 2px
+    color-mix(in srgb, var(--gift-accent, var(--blue)) 24%, transparent);
+}
+
+.gift-item-emoji {
+  font-size: 23px;
+  line-height: 1.15;
+}
+
+.gift-item-name {
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.gift-item-price {
+  color: var(--muted);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+
+.gift-item-intimacy {
+  color: var(--gift-accent, var(--blue));
+  font-size: 9.5px;
+  line-height: 1.25;
+}
+
+/* ---------- 1.4 送礼附赠泡泡币 ---------- */
+
+.gift-coin-field {
+  display: grid;
+  gap: 5px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md, 12px);
+  background: var(--fill-1);
+  color: var(--ink);
+  font-size: 12px;
+}
+
+.gift-coin-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 560;
+}
+
+.gift-coin-label em {
+  color: var(--muted-2);
+  font-size: 10.5px;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+.gift-coin-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* 输入框触控高度 ≥ 36px；宽度跟随容器，窄屏不撑出横向滚动。 */
+.gift-coin-input-row input {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md, 12px);
+  outline: none;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  transition:
+    border-color var(--dur-fast, 0.14s) var(--ease, ease),
+    background var(--dur-fast, 0.14s) var(--ease, ease);
+}
+
+.gift-coin-input-row input:focus {
+  border-color: color-mix(in srgb, var(--blue) 42%, var(--line));
+  background: var(--surface);
+}
+
+.gift-coin-input-row input::placeholder {
+  color: var(--muted-2);
+}
+
+.gift-coin-input-row input[aria-invalid="true"] {
+  border-color: color-mix(in srgb, var(--danger, #b91c1c) 55%, var(--line));
+}
+
+.gift-coin-unit {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.gift-coin-hint,
+.gift-coin-remaining,
+.gift-coin-total {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.gift-coin-remaining.is-empty {
+  color: color-mix(in srgb, var(--orange, #ff9500) 78%, var(--ink));
+}
+
+.gift-coin-error {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--danger, #b91c1c);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.gift-coin-total {
+  color: color-mix(in srgb, var(--ink) 84%, var(--muted));
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 1.5 祝福语 ---------- */
+
+.gift-note-field {
+  display: grid;
+  gap: 5px;
+}
+
+.gift-note-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.gift-note-label em {
+  color: var(--muted-2);
+  font-size: 10.5px;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+.gift-note-label em.over {
+  color: var(--danger, #b91c1c);
+}
+
+.gift-note-field textarea {
+  width: 100%;
+  min-height: 56px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md, 12px);
+  outline: none;
+  background: var(--fill-1);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12.5px;
+  line-height: 1.5;
+  resize: vertical;
+  transition:
+    border-color var(--dur-fast, 0.14s) var(--ease, ease),
+    background var(--dur-fast, 0.14s) var(--ease, ease);
+}
+
+.gift-note-field textarea:focus {
+  border-color: color-mix(in srgb, var(--blue) 42%, var(--line));
+  background: var(--surface);
+}
+
+.gift-note-field textarea::placeholder {
+  color: var(--muted-2);
+}
+
+/* ---------- 1.6 最近礼物 ---------- */
+
+.gift-history-wrap {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.gift-history-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+.gift-history-head b {
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 560;
+}
+
+.gift-history {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gift-history-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 42px;
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md, 12px);
+  background: var(--fill-1);
+}
+
+.gift-history-emoji {
+  flex: 0 0 auto;
+  font-size: 19px;
+  line-height: 1;
+}
+
+.gift-history-main {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 1px;
+  min-width: 0;
+}
+
+.gift-history-main b {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 560;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 「附赠 N」小徽章：金色点缀，深浅色主题都用语义 token 混色。 */
+.gift-history-coin {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border: 1px solid color-mix(in srgb, var(--orange, #ff9500) 30%, var(--line));
+  border-radius: var(--r-pill, 99px);
+  background: color-mix(in srgb, var(--yellow, #ffcc00) 16%, var(--surface));
+  color: color-mix(in srgb, var(--orange, #ff9500) 62%, var(--ink));
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  vertical-align: 1px;
+  white-space: nowrap;
+}
+
+.gift-history-main small {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gift-history-side {
+  display: grid;
+  flex: 0 0 auto;
+  justify-items: end;
+  gap: 1px;
+}
+
+.gift-history-side em {
+  color: color-mix(in srgb, var(--blue) 72%, var(--ink));
+  font-size: 11px;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.gift-history-side small {
+  color: var(--muted-2);
+  font-size: 9.5px;
+}
+
+.gift-history-empty {
+  margin: 0;
+  padding: 12px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-md, 12px);
+  color: var(--muted);
+  font-size: 11px;
+  text-align: center;
+}
+
+/* ---------- 1.7 底部：余额 / 送出 / 内联提示 ---------- */
+
+.gift-foot {
+  display: grid;
+  gap: 8px;
+}
+
+.gift-foot-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.gift-balance {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gift-balance b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.gift-send-error {
+  margin: 0;
+  color: var(--danger, #b91c1c);
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+.gift-send {
+  flex: 0 0 auto;
+  min-height: 38px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 触控最小高度：按钮 / 好友行 / 礼物卡都不低于 36px。 */
+.gift-box button,
+.gift-box textarea,
+.gift-friend-search {
+  touch-action: manipulation;
+}
+
+.gift-box .ghost-btn.compact,
+.gift-box .primary-btn.gift-send {
+  min-height: 36px;
+}
+
+/* ---------- 2. 聊天页入口 ---------- */
+
+.chat-intimacy-badge {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 136px;
+  min-height: 22px;
+  padding: 2px 8px;
+  border: 1px solid color-mix(in srgb, var(--blue) 26%, var(--line));
+  border-radius: var(--r-pill, 99px);
+  background: color-mix(in srgb, var(--blue) 9%, var(--surface));
+  color: var(--ink);
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 560;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast, 0.14s) var(--ease, ease),
+    background var(--dur-fast, 0.14s) var(--ease, ease),
+    transform 0.12s ease;
+}
+
+.chat-intimacy-badge:hover {
+  border-color: color-mix(in srgb, var(--blue) 44%, var(--line));
+  background: color-mix(in srgb, var(--blue) 15%, var(--surface));
+}
+
+.chat-intimacy-badge:active {
+  transform: scale(0.97);
+}
+
+.chat-intimacy-badge:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}
+
+.chat-intimacy-badge-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-actions .chat-gift-button {
+  color: color-mix(in srgb, var(--blue) 82%, var(--ink));
+}
+
+/* ---------- 3. 聊天里的礼物消息卡片 ---------- */
+
+.gift-message {
+  appearance: none;
+  display: grid;
+  gap: 7px;
+  width: 252px;
+  max-width: 100%;
+  padding: 12px 14px 11px;
+  border: 1px solid
+    color-mix(in srgb, var(--gift-accent, var(--blue)) 30%, var(--line));
+  border-radius: 16px;
+  background: linear-gradient(
+    150deg,
+    color-mix(in srgb, var(--gift-accent, var(--blue)) 12%, var(--surface)),
+    var(--surface) 62%
+  );
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform 0.16s var(--ease-out, ease-out),
+    border-color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+.gift-message:hover {
+  border-color: color-mix(
+    in srgb,
+    var(--gift-accent, var(--blue)) 52%,
+    var(--line)
+  );
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+
+.gift-message:active {
+  transform: scale(0.988);
+}
+
+.gift-message:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.gift-message-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.gift-message-emoji {
+  flex: 0 0 auto;
+  font-size: 27px;
+  line-height: 1;
+}
+
+.gift-message-title {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 1px;
+  min-width: 0;
+}
+
+.gift-message-title b {
+  overflow: hidden;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gift-message-caption {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 「附赠 N 泡泡币」金色小胶囊：不换行，深浅色主题自动适配。 */
+.gift-message-coins {
+  display: inline-flex;
+  align-self: flex-start;
+  justify-self: start;
+  align-items: center;
+  max-width: 100%;
+  padding: 2px 8px;
+  border: 1px solid color-mix(in srgb, var(--orange, #ff9500) 32%, var(--line));
+  border-radius: var(--r-pill, 99px);
+  background: color-mix(in srgb, var(--yellow, #ffcc00) 15%, var(--surface));
+  color: color-mix(in srgb, var(--orange, #ff9500) 64%, var(--ink));
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.gift-message-price {
+  flex: 0 0 auto;
+  align-self: flex-start;
+  color: var(--muted);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.gift-message-note {
+  margin: 0;
+  color: var(--ink-soft, var(--ink));
+  font-size: 12.5px;
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+.gift-message-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px dashed color-mix(in srgb, var(--line) 82%, transparent);
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.gift-message-intimacy {
+  color: color-mix(in srgb, var(--gift-accent, var(--blue)) 74%, var(--ink));
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.gift-message-level {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 解析失败（脏数据 / 旧版本）降级卡片：不显示 JSON，只提示收到礼物。 */
+.gift-message.is-broken {
+  width: auto;
+  min-width: 150px;
+}
+
+.gift-message-broken {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+/* ---------- 4. 手机 / 窄屏（390×844 单栏不横向溢出） ---------- */
+
+@media (max-width: 720px) {
+  .modal-card.lg:has(.gift-box) {
+    width: 100%;
+    max-height: min(92dvh, 920px);
+  }
+
+  .gift-box {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  /* 好友列表变成横向滚动的 chip 行，占一行高度；滚动只发生在列表内部。 */
+  .gift-friend-list {
+    flex-direction: row;
+    max-height: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+    gap: 6px;
+    padding: 0 0 2px;
+    scrollbar-width: none;
+  }
+
+  .gift-friend-list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .gift-friend-item {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 136px;
+    max-width: 184px;
+    min-height: 48px;
+  }
+
+  .gift-friend-name,
+  .gift-friend-meta {
+    white-space: nowrap;
+  }
+
+  .gift-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .gift-item {
+    min-height: 88px;
+    padding: 8px 3px 7px;
+  }
+
+  .gift-item-emoji {
+    font-size: 21px;
+  }
+
+  .gift-item-name {
+    font-size: 10.5px;
+  }
+
+  .gift-item-price {
+    font-size: 9.5px;
+  }
+
+  .gift-item-intimacy {
+    font-size: 9px;
+  }
+
+  /* 附赠区块：手机上保持整行可点，长文案换行而不是把弹窗撑出横向滚动。 */
+  .gift-coin-field {
+    padding: 10px;
+  }
+
+  .gift-coin-input-row input {
+    height: 38px;
+  }
+
+  .gift-coin-hint,
+  .gift-coin-remaining,
+  .gift-coin-total,
+  .gift-coin-error {
+    overflow-wrap: anywhere;
+  }
+
+  .gift-message-coins {
+    max-width: 100%;
+  }
+
+  .gift-intimacy-total b {
+    font-size: 18px;
+  }
+
+  /* 手机上 footer 拆两行：余额独占一行（不截断），下面「关闭 + 送出」并排；
+     两个按钮都禁止换行，避免「关闭」被挤成竖排两个字。 */
+  .gift-foot-row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .gift-balance {
+    flex: 1 1 100%;
+    white-space: nowrap;
+    overflow: visible;
+    text-overflow: clip;
+    font-size: 12.5px;
+  }
+
+  .gift-foot .ghost-btn.compact,
+  .gift-send {
+    white-space: nowrap;
+  }
+
+  .gift-foot .ghost-btn.compact {
+    flex: 0 0 auto;
+    min-height: 40px;
+    padding-inline: 18px;
+  }
+
+  .gift-send {
+    flex: 1 1 auto;
+    min-height: 40px;
+    padding-inline: 14px;
+  }
+
+  .gift-history-main small {
+    white-space: normal;
+  }
+
+  .chat-intimacy-badge {
+    max-width: 112px;
+  }
+  .chat-intimacy-badge-text {
+    max-width: 96px;
+  }
+}
+
+@media (max-width: 360px) {
+  .gift-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ------------------------------------------------------------------
+   礼物成就面板（2026-11-30 礼物成就 + 头像徽章）
+   ------------------------------------------------------------------ */
+.gift-achievements {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.gift-achievements-summary {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--fill-1, rgba(120, 120, 128, 0.08));
+  color: var(--muted, #6e6e73);
+  font-size: 13px;
+}
+
+.gift-achievements-summary b {
+  color: var(--ink, #1d1d1f);
+  font-size: 15px;
+}
+
+.gift-achievements-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gift-achievement {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--line, rgba(60, 60, 67, 0.12));
+  background: var(--surface, #fff);
+}
+
+.gift-achievement.is-unlocked {
+  border-color: color-mix(in srgb, var(--gift-accent, #c9a227) 45%, var(--line, #ddd));
+  background: linear-gradient(120deg, color-mix(in srgb, var(--gift-accent, #c9a227) 10%, var(--surface, #fff)), var(--surface, #fff));
+}
+
+.gift-achievement-badge {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  font-size: 20px;
+  background: var(--fill-1, rgba(120, 120, 128, 0.1));
+}
+
+.gift-achievement.is-unlocked .gift-achievement-badge {
+  background: color-mix(in srgb, var(--gift-accent, #c9a227) 22%, transparent);
+}
+
+.gift-achievement-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+}
+
+.gift-achievement-body b {
+  font-size: 13.5px;
+  color: var(--ink, #1d1d1f);
+}
+
+.gift-achievement-body small {
+  font-size: 11.5px;
+  color: var(--muted-2, #a39b91);
+}
+
+.gift-achievement-track {
+  display: block;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--fill-1, rgba(120, 120, 128, 0.14));
+  overflow: hidden;
+  margin-top: 2px;
+}
+
+.gift-achievement-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--gift-accent, #c9a227), color-mix(in srgb, var(--gift-accent, #c9a227) 55%, #ff9db2));
+}
+
+.gift-achievement-count {
+  font-size: 12px;
+  color: var(--muted, #6e6e73);
+  font-variant-numeric: tabular-nums;
+}
+
+.gift-achievements-hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted, #6e6e73);
+}
+
+/* 头像旁边的礼物徽章（别人送了他什么）。 */
+.chat-head-gift-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  background: color-mix(in srgb, var(--gift-accent, #c9a227) 18%, transparent);
+  color: color-mix(in srgb, var(--ink, #1d1d1f) 82%, var(--gift-accent, #c9a227));
+  white-space: nowrap;
+  pointer-events: auto;
+}
+
+/* 头像 + 礼物徽章的定位容器（2026-11-30）。 */
+.chat-head-avatar {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.chat-head-avatar .chat-head-gift-badge {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 2px);
+  transform: translateX(-50%);
+}
+
+/* 礼物卡片上的「✨ 特效」标记：点了重播这件礼物的特效（2026-11-30）。 */
+.gift-message-effect-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  align-self: flex-start;
+  margin-top: 2px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  color: color-mix(in srgb, var(--gift-accent, #c9a227) 78%, var(--ink, #1d1d1f));
+  background: color-mix(in srgb, var(--gift-accent, #c9a227) 16%, transparent);
+  cursor: pointer;
+  user-select: none;
+}
+
+.gift-message-effect-chip:hover {
+  background: color-mix(in srgb, var(--gift-accent, #c9a227) 26%, transparent);
+}
+
+/* ============================================================
+   审核中心 · 亲密度（审核员给别人恢复 / 增加亲密度）
+   ------------------------------------------------------------
+   契约见 ADMIN_INTIMACY_SPEC.md / shared/gifts.ts。面板挂在
+   ModerationModal 的「亲密度」tab 里：先选两个人 → 显示当前亲密度 →
+   选「增加」或「恢复」→ 填数值 / 备注 → 提交；右侧（手机上在下方）是
+   最近调整。颜色全部走 theme.css 的语义 token，深浅色 / 毛玻璃自动适配。
+   ============================================================ */
+
+.admin-intimacy {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  align-items: start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.admin-intimacy * {
+  min-width: 0;
+}
+
+.admin-intimacy-main {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.admin-intimacy-card {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+
+.admin-intimacy-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.admin-intimacy-card-head > div {
+  display: grid;
+  gap: 2px;
+}
+
+.admin-intimacy-card-head h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 620;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.admin-intimacy-card-head > div > span {
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--muted-2);
+}
+
+.admin-intimacy-step {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 640;
+  line-height: 1;
+}
+
+/* ---------- 第一步：选择两个人 ---------- */
+
+.admin-intimacy-pickers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-items: start;
+}
+
+.admin-intimacy-picker {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+
+.admin-intimacy-picker-label {
+  font-size: 10.5px;
+  font-weight: 640;
+  letter-spacing: 0.04em;
+  color: var(--muted-2);
+}
+
+.admin-intimacy-search {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease);
+}
+
+.admin-intimacy-search:focus-within {
+  border-color: color-mix(in srgb, var(--blue) 52%, transparent);
+}
+
+.admin-intimacy-search input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  border: 0;
+  background: transparent;
+  outline: none;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.admin-intimacy-search input::placeholder {
+  color: var(--muted-2);
+}
+
+.admin-intimacy-results {
+  display: grid;
+  gap: 4px;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.admin-intimacy-results-tip {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+}
+
+.admin-intimacy-results-empty {
+  padding: 4px 2px;
+}
+
+.admin-intimacy-member {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
+}
+
+.admin-intimacy-member:hover {
+  background: var(--fill-1);
+}
+
+.admin-intimacy-member:active {
+  background: var(--fill-2);
+}
+
+.admin-intimacy-member:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}
+
+.admin-intimacy-member-main {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 1px;
+  min-width: 0;
+}
+
+.admin-intimacy-member-main b {
+  overflow: hidden;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-intimacy-member-main small {
+  overflow: hidden;
+  font-size: 10.5px;
+  color: var(--muted-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-intimacy-selected {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px;
+  border: 1px solid color-mix(in srgb, var(--blue) 26%, transparent);
+  border-radius: var(--r-sm);
+  background: var(--blue-soft);
+}
+
+.admin-intimacy-selected-main {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 1px;
+  min-width: 0;
+}
+
+.admin-intimacy-selected-main b {
+  overflow: hidden;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-intimacy-selected-main small {
+  overflow: hidden;
+  font-size: 10.5px;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-intimacy-clear {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted-2);
+  cursor: pointer;
+  transition:
+    background var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
+}
+
+.admin-intimacy-clear:hover {
+  background: var(--fill-1);
+  color: var(--ink);
+}
+
+.admin-intimacy-clear:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}
+
+/* 当前亲密度卡片（选中两个人之后出现） */
+
+.admin-intimacy-pair {
+  display: grid;
+  gap: 8px;
+  margin-top: 2px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: linear-gradient(
+    140deg,
+    color-mix(in srgb, var(--blue) 8%, var(--surface)),
+    var(--surface) 70%
+  );
+}
+
+.admin-intimacy-pair-people {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-intimacy-person {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.admin-intimacy-person:last-child {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.admin-intimacy-person b {
+  overflow: hidden;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-intimacy-heart {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+.admin-intimacy-figures {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.admin-intimacy-total {
+  display: grid;
+  gap: 1px;
+}
+
+.admin-intimacy-total b {
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 24px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+}
+
+.admin-intimacy-total span {
+  color: var(--muted-2);
+  font-size: 9.5px;
+}
+
+.admin-intimacy-level {
+  display: grid;
+  justify-items: end;
+  gap: 1px;
+  text-align: right;
+}
+
+.admin-intimacy-level b {
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.admin-intimacy-level span {
+  color: var(--muted-2);
+  font-size: 10px;
+}
+
+.admin-intimacy-track {
+  height: 7px;
+  overflow: hidden;
+  border-radius: var(--r-pill);
+  background: var(--fill-2);
+}
+
+.admin-intimacy-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    var(--blue),
+    color-mix(in srgb, var(--blue) 55%, var(--rose-soft))
+  );
+  transition: width 0.32s var(--ease);
+}
+
+.admin-intimacy-meta {
+  margin: 0;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.55;
+}
+
+/* ---------- 第二步：增加 / 恢复 ---------- */
+
+.admin-intimacy-modes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+
+.admin-intimacy-modes button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
+}
+
+.admin-intimacy-modes button:hover {
+  color: var(--ink);
+}
+
+.admin-intimacy-modes button.active {
+  border-color: color-mix(in srgb, var(--blue) 26%, transparent);
+  background: var(--surface);
+  color: var(--blue);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.admin-intimacy-modes button:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}
+
+.admin-intimacy-field {
+  display: grid;
+  gap: 5px;
+}
+
+.admin-intimacy-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 560;
+}
+
+.admin-intimacy-label small {
+  color: var(--muted-2);
+  font-size: 10.5px;
+  font-weight: 400;
+}
+
+.admin-intimacy-amount-shell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease);
+}
+
+.admin-intimacy-amount-shell:focus-within {
+  border-color: color-mix(in srgb, var(--blue) 52%, transparent);
+  background: var(--surface);
+}
+
+.admin-intimacy-amount-shell input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  outline: none;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 20px;
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-intimacy-amount-shell input::placeholder {
+  color: var(--muted-2);
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+/* number 输入的上下小箭头在手机上是误触来源，数值靠键盘输入即可。 */
+.admin-intimacy-amount-shell input::-webkit-outer-spin-button,
+.admin-intimacy-amount-shell input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.admin-intimacy-amount-shell input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.admin-intimacy-amount-unit {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 560;
+  white-space: nowrap;
+}
+
+.admin-intimacy-note-shell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease);
+}
+
+.admin-intimacy-note-shell:focus-within {
+  border-color: color-mix(in srgb, var(--blue) 52%, transparent);
+  background: var(--surface);
+}
+
+.admin-intimacy-note-shell input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  border: 0;
+  background: transparent;
+  outline: none;
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.admin-intimacy-note-shell input::placeholder {
+  color: var(--muted-2);
+}
+
+.admin-intimacy-note-count {
+  flex: 0 0 auto;
+  color: var(--muted-2);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-intimacy-hint {
+  margin: 0;
+  color: var(--muted-2);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.admin-intimacy-error {
+  margin: 0;
+  color: var(--red);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.admin-intimacy-warn {
+  margin: 0;
+  padding: 6px 8px;
+  border-radius: var(--r-sm);
+  background: color-mix(in srgb, var(--orange) 12%, transparent);
+  color: color-mix(in srgb, var(--orange) 82%, var(--ink));
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.admin-intimacy-submit {
+  justify-content: center;
+  min-height: 40px;
+}
+
+.admin-intimacy-spin {
+  flex: 0 0 auto;
+  animation: admin-intimacy-spin 0.9s linear infinite;
+}
+
+@keyframes admin-intimacy-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- 最近调整 ---------- */
+
+.admin-intimacy-history-card {
+  align-self: start;
+}
+
+.admin-intimacy-history {
+  display: grid;
+  gap: 4px;
+  max-height: 560px;
+  overflow-y: auto;
+}
+
+.admin-intimacy-history-list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-intimacy-history-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.admin-intimacy-history-item:last-child {
+  border-bottom: 0;
+}
+
+.admin-intimacy-history-main {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 2px;
+  min-width: 0;
+}
+
+.admin-intimacy-history-main b {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-intimacy-history-main small {
+  overflow: hidden;
+  color: var(--muted-2);
+  font-size: 10.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-intimacy-history-side {
+  display: grid;
+  flex: 0 0 auto;
+  justify-items: end;
+  gap: 2px;
+}
+
+.admin-intimacy-history-side b {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-intimacy-history-side b.up {
+  color: var(--blue);
+}
+
+.admin-intimacy-history-side b.set {
+  color: var(--muted);
+}
+
+.admin-intimacy-history-side small {
+  color: var(--muted-2);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.admin-intimacy-empty {
+  margin: 0;
+  padding: 10px 8px;
+  border-radius: var(--r-sm);
+  background: var(--fill-1);
+  color: var(--muted-2);
+  font-size: 11.5px;
+  text-align: center;
+}
+
+/* ---------- 响应式：手机单栏、不横向溢出 ---------- */
+
+@media (max-width: 760px) {
+  .admin-intimacy {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-intimacy-card {
+    padding: 12px;
+  }
+
+  .admin-intimacy-pickers {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-intimacy-results {
+    max-height: 220px;
+  }
+
+  .admin-intimacy-history {
+    max-height: none;
+  }
+}
+
+@media (max-width: 520px) {
+  /* 手机上输入框保持 16px，避免 iOS 聚焦自动放大。 */
+  .admin-intimacy-search input,
+  .admin-intimacy-note-shell input {
+    font-size: 16px;
+  }
+
+  .admin-intimacy-amount-shell input {
+    font-size: 18px;
+  }
+}
+
+/* 触屏 / 粗指针：可点元素保证 ≥44px 命中高度 */
+@media (pointer: coarse) {
+  .admin-intimacy-member,
+  .admin-intimacy-modes button,
+  .admin-intimacy-submit.primary-btn {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-intimacy-spin {
+    animation: none;
+  }
+
+  .admin-intimacy-track i {
+    transition: none;
+  }
+}
+
+/* 深色 / 毛玻璃下提高一点点描边与层次对比 */
+:root[data-resolved-appearance="dark"] .admin-intimacy-card,
+:root[data-resolved-appearance="dark"] .admin-intimacy-picker,
+:root[data-resolved-appearance="dark"] .admin-intimacy-search,
+:root[data-resolved-appearance="dark"] .admin-intimacy-amount-shell,
+:root[data-resolved-appearance="dark"] .admin-intimacy-note-shell {
+  background: color-mix(in srgb, var(--surface-2) 72%, transparent);
+}
+
+:root[data-skin="glass"] .admin-intimacy-card {
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+}

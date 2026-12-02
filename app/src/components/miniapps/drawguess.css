@@ -1,0 +1,816 @@
+/* ============================================================
+   你画我猜 · 画板 / 工具栏 / 回合结算
+   颜色和阴影全部走 theme.css token，画布本身固定暖白。
+   类名统一 drawguess- 前缀，不改公共 party- 样式。
+   ============================================================ */
+
+.drawguess-game {
+  --drawguess-accent: #ff9f0a;
+  --drawguess-accent-2: #ff375f;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  color: var(--ink);
+  padding-bottom: max(4px, env(safe-area-inset-bottom));
+}
+
+.drawguess-layout {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.drawguess-main {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  align-content: start;
+}
+
+.drawguess-side {
+  min-width: 0;
+  padding-bottom: max(0px, env(safe-area-inset-bottom));
+}
+
+/* 让画板、工具栏、结算卡在同一条 640px 内容轴上。 */
+.drawguess-meta,
+.drawguess-word,
+.drawguess-board,
+.drawguess-tools,
+.drawguess-result,
+.drawguess-final,
+.drawguess-side {
+  width: 100%;
+  max-width: 640px;
+  margin-inline: auto;
+  min-width: 0;
+}
+
+/* ---------- 轮次 / 阶段 / 倒计时 ---------- */
+
+.drawguess-meta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  padding: 0 2px;
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.drawguess-round-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  padding: 3px 9px;
+  border-radius: var(--r-pill);
+  background: var(--fill-1);
+  color: var(--ink-soft);
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+
+.drawguess-round-pill svg {
+  color: var(--drawguess-accent-2);
+}
+
+.drawguess-phase {
+  flex: 1 1 120px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+/* ---------- 词条 ---------- */
+
+.drawguess-word {
+  display: grid;
+  gap: 5px;
+  padding: 10px 14px;
+  border-radius: 15px;
+  border: 1px solid
+    color-mix(in srgb, var(--drawguess-accent) 26%, var(--line));
+  background:
+    radial-gradient(
+      130% 160% at 100% 0%,
+      color-mix(in srgb, var(--drawguess-accent) 15%, transparent),
+      transparent 58%
+    ),
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--drawguess-accent) 8%, var(--surface)),
+      var(--surface)
+    );
+  box-shadow: var(--shadow-xs);
+  overflow: hidden;
+}
+
+.drawguess-word.is-drawer {
+  border-color: color-mix(
+    in srgb,
+    var(--drawguess-accent-2) 32%,
+    var(--line)
+  );
+}
+
+.drawguess-word.is-answer {
+  border-color: color-mix(in srgb, var(--green) 34%, var(--line));
+  background:
+    radial-gradient(
+      130% 160% at 100% 0%,
+      color-mix(in srgb, var(--green) 16%, transparent),
+      transparent 58%
+    ),
+    var(--surface);
+}
+
+.drawguess-word-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.drawguess-word-badge {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  border-radius: var(--r-pill);
+  background: color-mix(
+    in srgb,
+    var(--drawguess-accent-2) 13%,
+    transparent
+  );
+  color: color-mix(in srgb, var(--drawguess-accent-2) 76%, var(--ink));
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.drawguess-word.is-answer .drawguess-word-badge {
+  background: color-mix(in srgb, var(--green) 14%, transparent);
+  color: color-mix(in srgb, var(--green-ink) 82%, var(--ink));
+}
+
+.drawguess-word-hint {
+  min-width: 0;
+  flex: 1 1 130px;
+  font-size: 10px;
+  line-height: 1.4;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.drawguess-word-value {
+  color: var(--ink);
+  font-size: clamp(21px, 3.4vw, 29px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.16em;
+  overflow-wrap: anywhere;
+}
+
+.drawguess-word.is-mask .drawguess-word-value {
+  color: var(--ink-soft);
+  letter-spacing: 0.09em;
+}
+
+.drawguess-word.is-answer .drawguess-word-value {
+  color: color-mix(in srgb, var(--green-ink) 78%, var(--ink));
+  letter-spacing: 0.12em;
+}
+
+/* ---------- 画布 ---------- */
+
+.drawguess-board {
+  position: relative;
+  aspect-ratio: 640 / 420;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid
+    color-mix(in srgb, var(--line-strong) 72%, transparent);
+  background: #fffdf7;
+  box-shadow:
+    var(--shadow-sm),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.68);
+  touch-action: none;
+  isolation: isolate;
+}
+
+.drawguess-board.is-drawable {
+  cursor: crosshair;
+  box-shadow:
+    0 0 0 3px
+      color-mix(in srgb, var(--drawguess-accent) 17%, transparent),
+    var(--shadow-sm),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.68);
+}
+
+.drawguess-board.is-readonly .drawguess-canvas {
+  cursor: default;
+}
+
+.drawguess-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #fffdf7;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- 画手工具栏 ---------- */
+
+.drawguess-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  border-radius: 15px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 74%, var(--fill-1));
+  box-shadow: var(--shadow-xs);
+}
+
+.drawguess-tools::-webkit-scrollbar {
+  display: none;
+}
+
+.drawguess-colors,
+.drawguess-widths,
+.drawguess-tool-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.drawguess-widths {
+  gap: 2px;
+  padding: 2px;
+  border-radius: 10px;
+  background: var(--fill-1);
+}
+
+.drawguess-tool-actions {
+  margin-left: auto;
+}
+
+.drawguess-color {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--drawguess-swatch);
+  border: 2px solid color-mix(in srgb, #fff 72%, transparent);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.08),
+    0 1px 3px rgba(0, 0, 0, 0.14);
+  transition:
+    transform 120ms var(--ease),
+    box-shadow 120ms var(--ease);
+}
+
+.drawguess-color[aria-pressed="true"] {
+  transform: scale(1.08);
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--drawguess-swatch),
+    0 2px 7px rgba(0, 0, 0, 0.2);
+}
+
+.drawguess-color:disabled {
+  opacity: 0.45;
+}
+
+.drawguess-width-btn,
+.drawguess-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 7px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    background 120ms var(--ease),
+    color 120ms var(--ease);
+}
+
+.drawguess-width-btn[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-xs);
+}
+
+.drawguess-width-dot {
+  display: block;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.drawguess-tool-btn {
+  background: var(--fill-1);
+}
+
+.drawguess-tool-btn[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--surface);
+  border-color: transparent;
+}
+
+.drawguess-tool-btn:disabled {
+  opacity: 0.4;
+}
+
+.drawguess-tool-btn svg {
+  flex: 0 0 auto;
+}
+
+@media (hover: hover) {
+  .drawguess-color:hover {
+    transform: scale(1.06);
+  }
+
+  .drawguess-width-btn:hover,
+  .drawguess-tool-btn:hover {
+    color: var(--ink);
+    background: var(--fill-2);
+  }
+
+  .drawguess-tool-btn[aria-pressed="true"]:hover {
+    background: var(--ink);
+    color: var(--surface);
+  }
+}
+
+.drawguess-game button:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--blue) 52%, transparent);
+  outline-offset: 2px;
+}
+
+/* ---------- 回合结算 ---------- */
+
+.drawguess-result {
+  display: grid;
+  gap: 9px;
+  padding: 12px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--green) 26%, var(--line));
+  background:
+    radial-gradient(
+      120% 150% at 100% 0%,
+      color-mix(in srgb, var(--green) 12%, transparent),
+      transparent 58%
+    ),
+    var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+
+.drawguess-result-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.drawguess-result-label,
+.drawguess-round-title {
+  color: var(--muted);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.drawguess-result-word {
+  color: color-mix(in srgb, var(--green-ink) 82%, var(--ink));
+  font-size: 22px;
+  font-weight: 750;
+  line-height: 1.1;
+  letter-spacing: 0.12em;
+  overflow-wrap: anywhere;
+}
+
+.drawguess-result-next {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 10px;
+  font-style: normal;
+  white-space: nowrap;
+}
+
+.drawguess-round-scores {
+  display: grid;
+  gap: 5px;
+}
+
+.drawguess-round-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.drawguess-round-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: var(--fill-1);
+  font-size: 10.5px;
+}
+
+.drawguess-round-row.scored {
+  background: color-mix(in srgb, var(--green) 9%, transparent);
+}
+
+.drawguess-round-row.is-drawer {
+  background: color-mix(in srgb, var(--drawguess-accent) 9%, transparent);
+}
+
+.drawguess-round-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.drawguess-round-note {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-size: 9.5px;
+}
+
+.drawguess-round-points {
+  flex: 0 0 auto;
+  min-width: 34px;
+  color: color-mix(in srgb, var(--green-ink) 82%, var(--ink));
+  font-family: var(--mono);
+  font-size: 10.5px;
+  text-align: right;
+}
+
+.drawguess-round-row.is-drawer .drawguess-round-points {
+  color: color-mix(in srgb, var(--drawguess-accent) 78%, var(--ink));
+}
+
+/* ---------- 整局结算 ---------- */
+
+.drawguess-final {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(
+      130% 160% at 100% 0%,
+      color-mix(in srgb, var(--drawguess-accent) 12%, transparent),
+      transparent 60%
+    ),
+    var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.drawguess-final-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.drawguess-final-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  border-radius: 12px;
+  background: linear-gradient(
+    135deg,
+    var(--drawguess-accent),
+    var(--drawguess-accent-2)
+  );
+  color: #fff;
+  box-shadow: 0 6px 15px rgba(255, 89, 70, 0.24);
+}
+
+.drawguess-final-copy {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  flex: 1;
+}
+
+.drawguess-final-copy b {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.drawguess-final-copy small {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.drawguess-final-word {
+  flex: 0 0 auto;
+  padding: 3px 8px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--green) 13%, transparent);
+  color: color-mix(in srgb, var(--green-ink) 84%, var(--ink));
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.drawguess-ranking {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.drawguess-ranking li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 8px;
+  border-radius: 9px;
+  background: var(--fill-1);
+  font-size: 11px;
+}
+
+.drawguess-ranking li.me {
+  background: var(--blue-soft);
+}
+
+.drawguess-rank-index {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  border-radius: 6px;
+  background: var(--fill-2);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 9px;
+}
+
+.drawguess-ranking li:nth-child(1) .drawguess-rank-index {
+  background: linear-gradient(135deg, #ffcc00, #ff9f0a);
+  color: #4a2c00;
+}
+
+.drawguess-ranking li:nth-child(2) .drawguess-rank-index {
+  background: color-mix(in srgb, var(--muted-2) 22%, var(--surface));
+  color: var(--ink-soft);
+}
+
+.drawguess-ranking li:nth-child(3) .drawguess-rank-index {
+  background: color-mix(in srgb, #cd7f32 24%, var(--surface));
+  color: color-mix(in srgb, #8a4b17 82%, var(--ink));
+}
+
+.drawguess-rank-dot {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+.drawguess-rank-name {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink-soft);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.drawguess-rank-name em {
+  flex: 0 0 auto;
+  padding: 1px 4px;
+  border-radius: 5px;
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-size: 8px;
+  font-style: normal;
+  font-weight: 650;
+}
+
+.drawguess-rank-score {
+  flex: 0 0 auto;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.drawguess-final-round {
+  display: grid;
+  gap: 5px;
+  padding-top: 2px;
+  border-top: 1px solid var(--hairline);
+}
+
+.drawguess-final-round .drawguess-round-title {
+  padding-top: 8px;
+}
+
+.drawguess-exit {
+  width: 100%;
+  min-height: 42px;
+  margin-top: 2px;
+}
+
+/* ---------- 手机 ---------- */
+
+@media (max-width: 919px) {
+  .drawguess-game {
+    gap: 8px;
+  }
+
+  .drawguess-layout {
+    gap: 10px;
+  }
+
+  .drawguess-main {
+    gap: 8px;
+  }
+
+  .drawguess-color {
+    width: 40px;
+    height: 40px;
+  }
+
+  .drawguess-width-btn,
+  .drawguess-tool-btn {
+    min-width: 40px;
+    height: 40px;
+  }
+
+  .drawguess-tools {
+    gap: 7px;
+    padding: 6px;
+  }
+
+  .drawguess-word {
+    padding: 9px 11px;
+  }
+
+  .drawguess-word-value {
+    font-size: clamp(19px, 5.8vw, 26px);
+  }
+
+  .drawguess-result,
+  .drawguess-final {
+    padding: 11px;
+  }
+
+  .drawguess-exit {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 640px) {
+  .drawguess-meta {
+    font-size: 10px;
+  }
+
+  .drawguess-phase {
+    flex-basis: 80px;
+  }
+
+  .drawguess-board {
+    aspect-ratio: 4 / 3;
+    border-radius: 15px;
+  }
+
+  .drawguess-word-value {
+    font-size: clamp(19px, 7vw, 24px);
+  }
+
+  .drawguess-result-word {
+    font-size: 20px;
+  }
+
+  .drawguess-final-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+  }
+
+  .drawguess-final-copy b {
+    font-size: 14px;
+  }
+
+  .drawguess-result-next {
+    margin-left: 0;
+  }
+}
+
+/* 短屏横屏：别让画板把工具栏挤出首屏。 */
+@media (max-height: 540px) and (max-width: 919px) {
+  .drawguess-board {
+    max-width: min(100%, calc((100dvh - 250px) * 4 / 3));
+    aspect-ratio: 4 / 3;
+  }
+}
+
+/* Lead 的移动端/桌面收口：画板与聊天并排；工具在窄列内换行。 */
+.drawguess-tools {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+
+@media (min-width: 900px) {
+  .drawguess-layout {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    align-items: start;
+    gap: 14px;
+  }
+
+  .drawguess-side {
+    position: sticky;
+    top: 8px;
+    max-width: none;
+  }
+
+  .drawguess-side .party-chat {
+    height: min(560px, calc(100dvh - 260px));
+    min-height: 300px;
+  }
+
+  .drawguess-side .party-chat-list {
+    max-height: none;
+  }
+
+  .drawguess-tool-actions {
+    margin-left: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .drawguess-colors {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+  }
+
+  .drawguess-tool-actions {
+    flex: 1 1 auto;
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 640px) {
+  /* 8 个颜色在 390px 内单行放得下，触控区仍有 36px。 */
+  .drawguess-color {
+    width: 36px;
+    height: 36px;
+  }
+}

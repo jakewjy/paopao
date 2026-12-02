@@ -1,0 +1,3310 @@
+/* ============================================================
+   朋友圈 · Apple HIG 样式
+   颜色 / 圆角 / 阴影 / 动效全部使用 theme.css 的 token，
+   深色模式跟随 token 自动成立。
+   本文件在 theme.css / apple.css 之前加载，不覆盖任何全局组件。
+   ============================================================ */
+
+/* ---------- 页面骨架 ---------- */
+
+.app-shell.moments-open .chat {
+  display: none;
+}
+
+.app-shell.moments-open .couple-panel {
+  display: none;
+}
+
+.moments-view {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* ---------- 顶部工具条 ---------- */
+
+.moments-head {
+  position: relative;
+  z-index: 5;
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--hairline);
+  background: var(--material-bar);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+}
+
+.moments-back {
+  display: none;
+}
+
+/* 桌面端普通朋友圈靠侧栏切换；个人朋友圈是二级页面，必须始终能返回。 */
+.moments-view.profile .moments-back {
+  display: inline-grid;
+}
+
+.moments-head-title {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* 工具条只保留一个 17–20px 的标题，去掉杂志感的英文小标。 */
+.moments-head-title .eyebrow {
+  display: none;
+}
+
+.moments-head-title h1 {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 19px;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.moments-head-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.moments-publish {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  border: 0;
+  background: var(--blue);
+  color: #fff; /* on-accent：与 apple.css 的 primary-btn 一致 */
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transition:
+    background var(--dur) var(--ease),
+    opacity var(--dur) var(--ease);
+}
+
+.moments-publish:hover:not(:disabled) {
+  background: var(--blue-hover);
+}
+
+.moments-publish:disabled {
+  opacity: 0.45;
+}
+
+.moments-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 20px 24px 36px;
+}
+
+.moments-hero,
+.moments-square-hero,
+.moments-scope-bar,
+.moments-feed,
+.moments-footnote {
+  width: min(620px, 100%);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* ---------- 好友 / 广场切换 ---------- */
+
+.moments-scope-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px;
+}
+
+.moments-scope-switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--r-sm);
+  background: var(--fill-1);
+}
+
+.moments-scope-switch button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--r-xs);
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transition:
+    background var(--dur) var(--ease),
+    color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
+}
+
+.moments-scope-switch button:hover {
+  color: var(--ink);
+}
+
+.moments-scope-switch button.active {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: var(--shadow-xs);
+}
+
+.moments-scope-hint {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- 个人封面 ---------- */
+
+.moments-hero {
+  position: relative;
+  overflow: hidden;
+  margin-top: 14px;
+  padding: 20px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+
+/* 关掉 motion.css 的倾斜 / 反光，封面保持平面。 */
+.moments-view .moments-hero {
+  transform: none;
+  transition: none;
+}
+
+.moments-hero .tilt-glare {
+  display: none;
+}
+
+.moments-hero-glow {
+  position: absolute;
+  right: -80px;
+  top: -120px;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--blue) 12%, transparent) 0%,
+    transparent 68%
+  );
+}
+
+.moments-hero-main {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.moments-hero-main .avatar {
+  flex: 0 0 auto;
+  box-shadow: 0 0 0 1px var(--hairline);
+}
+
+.moments-hero-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.moments-hero-meta h2 {
+  margin: 0 0 4px;
+  font-family: var(--font);
+  font-size: 20px;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.moments-hero-meta p {
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.5;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.moments-hero-write {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  min-height: 32px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background var(--dur) var(--ease),
+    color var(--dur) var(--ease);
+}
+
+.moments-hero-write:hover {
+  background: var(--blue-soft-2);
+  color: var(--blue);
+}
+
+.moments-hero-foot {
+  position: relative;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--hairline);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted-2);
+}
+
+.moments-hero-foot span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.moments-hero-couple {
+  color: var(--couple);
+  font-weight: 500;
+}
+
+/* ---------- 好友个人朋友圈 ---------- */
+
+.moments-profile-hero .moments-hero-main {
+  flex-wrap: wrap;
+}
+
+.moments-profile-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 5px 10px;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  background: var(--fill-1);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.moments-profile-chip.friend {
+  color: var(--blue);
+  border-color: color-mix(in srgb, var(--blue) 24%, transparent);
+  background: color-mix(in srgb, var(--blue) 9%, transparent);
+}
+
+.moments-profile-chip.self {
+  color: var(--ink);
+  border-color: color-mix(in srgb, var(--ink) 16%, transparent);
+  background: var(--fill-2);
+}
+
+.moments-profile-chip.stranger {
+  color: var(--muted-2);
+}
+
+/* ---------- 广场封面 ---------- */
+
+.moments-square-hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 14px;
+  padding: 20px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+
+.moments-square-icon {
+  width: 48px;
+  height: 48px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-md);
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+.moments-square-hero > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.moments-square-hero .eyebrow {
+  display: none;
+}
+
+.moments-square-hero h2 {
+  margin: 0 0 4px;
+  font-family: var(--font);
+  font-size: 20px;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.moments-square-hero p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.moments-square-hero .moments-publish {
+  flex: 0 0 auto;
+}
+
+/* ---------- 动态卡片 ---------- */
+
+.moments-feed {
+  margin-top: 16px;
+  display: grid;
+  gap: 12px;
+}
+
+.moment-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+  transition:
+    border-color var(--dur) var(--ease),
+    background var(--dur) var(--ease);
+}
+
+/* motion.css 的弹性入场对朋友圈卡片不适用，这里用更高优先级关掉。 */
+.moments-view .moments-feed .moment-card {
+  animation: none;
+}
+
+.moment-card > .avatar {
+  flex: 0 0 auto;
+}
+
+.moment-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.moment-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.moment-head-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.moment-author {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.moment-time {
+  flex: 0 0 auto;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--muted-2);
+  white-space: nowrap;
+}
+
+.moment-delete {
+  width: 28px;
+  height: 28px;
+  margin: -2px -2px 0 0;
+  border-radius: var(--r-xs);
+  display: grid;
+  place-items: center;
+  color: var(--muted-2);
+  opacity: 0.5;
+  transition:
+    opacity var(--dur) var(--ease),
+    color var(--dur) var(--ease),
+    background var(--dur) var(--ease);
+}
+
+.moment-delete:hover {
+  opacity: 1;
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 8%, transparent);
+}
+
+.moment-text {
+  margin: 8px 0 0;
+  font-size: 15px;
+  line-height: 1.55;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  word-break: break-word;
+}
+
+/* ---------- 图片九宫格 / 视频 ---------- */
+
+.moment-images {
+  margin-top: 10px;
+  display: grid;
+  gap: 6px;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.moment-images.count-1 {
+  grid-template-columns: minmax(0, 300px);
+}
+
+.moment-images.count-2,
+.moment-images.count-4 {
+  grid-template-columns: repeat(2, 132px);
+}
+
+.moment-images.count-3,
+.moment-images.count-5 {
+  grid-template-columns: repeat(3, 132px);
+}
+
+.moment-photo {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-sm);
+  overflow: hidden;
+  background: var(--fill-1);
+  transition: opacity var(--dur) var(--ease);
+}
+
+.moment-photo:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.moment-photo:disabled {
+  cursor: default;
+}
+
+.moment-photo.single {
+  max-width: 300px;
+  border-radius: var(--r-md);
+}
+
+.moment-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.moment-photo-loading,
+.moment-photo-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px;
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--muted-2);
+}
+
+.moment-photo-loading i {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--fill-3);
+  border-top-color: var(--blue);
+  animation: moment-spin 0.8s linear infinite;
+}
+
+.moment-images.has-video {
+  grid-template-columns: minmax(0, 340px);
+  width: 100%;
+}
+
+.moment-video {
+  position: relative;
+  width: 100%;
+  border: 0;
+  border-radius: var(--r-md);
+  overflow: hidden;
+  background: var(--fill-1);
+}
+
+.moment-video video {
+  display: block;
+  width: 100%;
+  max-height: 420px;
+}
+
+.moment-video-loading,
+.moment-video-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 160px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--muted-2);
+}
+
+.moment-video-loading i {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--fill-3);
+  border-top-color: var(--blue);
+  animation: moment-spin 0.8s linear infinite;
+}
+
+.moment-video-duration {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 3px 7px;
+  border-radius: var(--r-xs);
+  background: color-mix(in srgb, var(--ink) 52%, transparent);
+  color: var(--surface);
+  font-size: 11px;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+/* ---------- 位置标签 ---------- */
+
+.moment-location {
+  margin-top: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  padding: 4px 9px;
+  border-radius: var(--r-xs);
+  background: var(--fill-1);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.moment-location svg {
+  flex: 0 0 auto;
+  color: var(--muted-2);
+}
+
+/* ---------- 链接卡片 ---------- */
+
+.moment-link {
+  margin-top: 10px;
+  display: flex;
+  gap: 10px;
+  max-width: 380px;
+  padding: 10px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  color: inherit;
+  text-decoration: none;
+  transition:
+    background var(--dur) var(--ease),
+    border-color var(--dur) var(--ease);
+}
+
+.moment-link:hover {
+  background: var(--fill-1);
+  border-color: var(--line-strong);
+}
+
+.moment-link-thumb {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  flex: 0 0 auto;
+  border-radius: var(--r-xs);
+  overflow: hidden;
+  background: var(--fill-1);
+}
+
+.moment-link-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.moment-link-thumb.loading i {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid var(--fill-3);
+  border-top-color: var(--blue);
+  animation: moment-spin 0.8s linear infinite;
+}
+
+.moment-link-body {
+  min-width: 0;
+  display: grid;
+  align-content: center;
+  gap: 3px;
+}
+
+.moment-link-body b {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.moment-link-body span {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.moment-link-body small {
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--muted-2);
+}
+
+/* ---------- 赞 / 评论 / 举报 ---------- */
+
+.moment-actions {
+  margin-top: 12px;
+  padding-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border-top: 1px solid var(--hairline);
+}
+
+.moment-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 4px 9px;
+  border: 0;
+  border-radius: var(--r-xs);
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+  transition:
+    background var(--dur) var(--ease),
+    color var(--dur) var(--ease);
+}
+
+.moment-action:hover {
+  background: var(--fill-1);
+  color: var(--blue);
+}
+
+.moment-action.active,
+.moment-action.liked {
+  color: var(--blue);
+}
+
+.moment-action.liked:hover,
+.moment-action.active:hover {
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+/* 互动区：统一的浅填充 + 10px 圆角。 */
+.moment-social {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  background: var(--fill-1);
+  display: grid;
+  gap: 8px;
+}
+
+.moment-likes {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  word-break: break-word;
+}
+
+.moment-likes svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: var(--blue);
+}
+
+.moment-comments {
+  display: grid;
+  gap: 6px;
+}
+
+.moment-likes + .moment-comments {
+  padding-top: 8px;
+  border-top: 1px solid var(--hairline);
+}
+
+.moment-comment {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.moment-comment-text {
+  flex: 1;
+  min-width: 0;
+  word-break: break-word;
+}
+
+.moment-comment-text b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.moment-comment-sep {
+  color: var(--muted-2);
+}
+
+/* 「A 回复 B」中间那两个字：浅色、不加粗。 */
+.moment-comment-reply-label {
+  color: var(--muted-2);
+  font-weight: 400;
+}
+
+/* 正在回复的那一行：浅蓝底提示，负外边距让文字仍和其他行对齐。 */
+.moment-comment.replying {
+  margin: -2px -6px;
+  padding: 2px 6px;
+  border-radius: var(--r-xs);
+  background: var(--blue-soft);
+}
+
+.moment-comment-delete,
+.moment-comment-report,
+.moment-comment-reply {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--r-xs);
+  display: grid;
+  place-items: center;
+  color: var(--muted-2);
+  opacity: 0;
+  transition:
+    opacity var(--dur) var(--ease),
+    color var(--dur) var(--ease),
+    background var(--dur) var(--ease);
+}
+
+/* 「回复」是文字按钮，和图标按钮共用上面的显隐规则。 */
+.moment-comment-reply {
+  width: auto;
+  padding: 0 5px;
+  font-size: 12px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.moment-comment:hover .moment-comment-delete,
+.moment-comment-delete:focus-visible,
+.moment-comment:hover .moment-comment-report,
+.moment-comment-report:focus-visible,
+.moment-comment:hover .moment-comment-reply,
+.moment-comment-reply:focus-visible {
+  opacity: 1;
+}
+
+.moment-comment-delete:hover,
+.moment-comment-report:hover,
+.moment-comment-reply:hover {
+  color: var(--blue);
+  background: var(--blue-soft);
+}
+
+@media (hover: none) {
+  .moment-comment-delete,
+  .moment-comment-report,
+  .moment-comment-reply {
+    opacity: 0.55;
+  }
+}
+
+/* ---------- 评论输入 ---------- */
+
+.moment-comment-form {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 回复对象提示条：独占一行，输入框和发送按钮换到下一行。 */
+.moment-comment-replying {
+  flex: 0 0 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: var(--r-xs);
+  background: var(--blue-soft);
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.moment-comment-replying b {
+  color: var(--blue);
+  font-weight: 600;
+}
+
+.moment-comment-reply-cancel {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--r-xs);
+  display: grid;
+  place-items: center;
+  color: var(--muted-2);
+  transition:
+    color var(--dur) var(--ease),
+    background var(--dur) var(--ease);
+}
+
+.moment-comment-reply-cancel:hover {
+  color: var(--blue);
+  background: var(--surface);
+}
+
+.moment-comment-form input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: var(--r-xs);
+  background: var(--fill-1);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.4;
+  transition:
+    background var(--dur) var(--ease),
+    border-color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
+}
+
+.moment-comment-form input::placeholder {
+  color: var(--muted-2);
+}
+
+.moment-comment-form input:focus {
+  background: var(--surface);
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px var(--blue-soft);
+}
+
+.moment-comment-send {
+  flex: 0 0 auto;
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--r-xs);
+  background: var(--blue);
+  color: #fff; /* on-accent */
+  font-size: 13px;
+  font-weight: 600;
+  transition: background var(--dur) var(--ease);
+}
+
+.moment-comment-send:hover:not(:disabled) {
+  background: var(--blue-hover);
+}
+
+.moment-comment-send:disabled {
+  opacity: 0.4;
+}
+
+/* ---------- 审核状态 / 可见范围 ---------- */
+
+.moment-status {
+  margin-top: 10px;
+  padding: 8px 10px;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-xs);
+  background: var(--fill-1);
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.moment-status svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+}
+
+.moment-status.pending svg {
+  color: var(--orange);
+}
+
+.moment-status.rejected svg {
+  color: var(--red);
+}
+
+.moment-status.rejected {
+  color: var(--ink-soft);
+}
+
+.moment-visibility {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 3px 8px;
+  border-radius: var(--r-pill);
+  background: var(--fill-1);
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.moment-visibility.public {
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+/* ---------- 空状态 / 骨架 / 页脚 ---------- */
+
+.moments-empty {
+  padding: 48px 24px;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-xs);
+}
+
+.moments-empty p {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 20px;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.moments-empty small {
+  max-width: 320px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted-2);
+}
+
+.moment-skeleton {
+  align-items: flex-start;
+}
+
+.skeleton-avatar {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--fill-1);
+}
+
+.skeleton-line {
+  display: block;
+  height: 12px;
+  margin-bottom: 10px;
+  border-radius: var(--r-xs);
+  background: var(--fill-1);
+}
+
+.skeleton-line.short {
+  width: 24%;
+}
+
+.skeleton-line.medium {
+  width: 62%;
+}
+
+.moments-more {
+  display: grid;
+  place-items: center;
+  padding: 8px 0 2px;
+  font-size: 13px;
+  color: var(--muted-2);
+}
+
+.moments-footnote {
+  margin-top: 20px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted-2);
+  text-align: center;
+}
+
+/* ---------- 发布器 ---------- */
+
+.moment-compose {
+  display: grid;
+  /* textarea 默认 cols=20 的 min-content 约 315px，窄屏（≤380）会把弹窗内容
+     撑出卡片、右侧被裁；显式给一列 minmax(0,1fr)，子项才肯收缩。 */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.moment-compose-field {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+
+.moment-compose-field textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 128px;
+  padding: 14px 14px 30px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.55;
+  letter-spacing: -0.01em;
+  resize: vertical;
+  transition:
+    border-color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
+}
+
+.moment-compose-field textarea::placeholder {
+  color: var(--muted-2);
+}
+
+.moment-compose-field textarea:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px var(--blue-soft);
+}
+
+.moment-compose-counter {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--muted-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.moment-compose-images {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.moment-compose-tile {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: var(--r-sm);
+  overflow: hidden;
+  background: var(--fill-1);
+}
+
+.moment-compose-tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.moment-compose-remove {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--ink) 52%, transparent);
+  color: var(--surface);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition:
+    background var(--dur) var(--ease),
+    opacity var(--dur) var(--ease);
+}
+
+.moment-compose-remove:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--danger) 82%, transparent);
+}
+
+.moment-compose-remove:disabled {
+  opacity: 0.5;
+}
+
+.moment-compose-add {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 4px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-sm);
+  background: var(--fill-1);
+  color: var(--muted);
+  font-size: 12px;
+  transition:
+    background var(--dur) var(--ease),
+    border-color var(--dur) var(--ease),
+    color var(--dur) var(--ease);
+}
+
+.moment-compose-add:hover:not(:disabled) {
+  background: var(--fill-2);
+  border-color: var(--line-strong);
+  color: var(--blue);
+}
+
+.moment-compose-tools {
+  display: flex;
+  gap: 8px;
+}
+
+.moment-compose-tools button {
+  flex: 1;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 14px;
+  transition:
+    background var(--dur) var(--ease),
+    border-color var(--dur) var(--ease),
+    color var(--dur) var(--ease);
+}
+
+.moment-compose-tools button:hover:not(:disabled) {
+  background: var(--fill-1);
+  border-color: var(--line-strong);
+  color: var(--blue);
+}
+
+/* ---------- 位置输入 ---------- */
+
+.moment-compose-location {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 6px 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--muted-2);
+  transition:
+    border-color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease),
+    background var(--dur) var(--ease);
+}
+
+.moment-compose-location:focus-within {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px var(--blue-soft);
+}
+
+.moment-compose-location[data-status="located"] {
+  border-color: color-mix(in srgb, var(--blue) 30%, transparent);
+  background: color-mix(in srgb, var(--blue-soft) 55%, var(--surface));
+}
+
+.moment-compose-location[data-status="located"] > svg {
+  color: var(--blue);
+}
+
+.moment-compose-location input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.moment-compose-location input::placeholder {
+  color: var(--muted-2);
+}
+
+.moment-location-count {
+  flex: 0 0 auto;
+  font-size: 11px;
+  color: var(--muted-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.moment-location-clear {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--muted-2);
+  transition:
+    background var(--dur) var(--ease),
+    color var(--dur) var(--ease);
+}
+
+.moment-location-clear:hover {
+  background: var(--fill-2);
+  color: var(--ink-soft);
+}
+
+.moment-locate-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--r-xs);
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background var(--dur) var(--ease),
+    opacity var(--dur) var(--ease);
+}
+
+.moment-locate-btn:hover:not(:disabled) {
+  background: var(--blue-soft-2);
+}
+
+.moment-locate-btn:disabled {
+  opacity: 0.5;
+}
+
+.moment-locate-hint {
+  margin: -8px 2px 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--muted-2);
+}
+
+.moment-locate-hint.warn {
+  color: color-mix(in srgb, var(--orange) 70%, var(--ink));
+}
+
+.moment-locate-retry {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.moment-locate-retry:hover {
+  color: var(--blue-hover);
+}
+
+.moment-locate-btn .spin {
+  animation: moment-spin 1s linear infinite;
+}
+
+@keyframes moment-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.moment-compose-note {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--muted-2);
+}
+
+.moment-compose-note svg {
+  flex: 0 0 auto;
+}
+
+.moment-compose-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.moment-compose-hint {
+  font-size: 12px;
+  color: var(--muted-2);
+}
+
+.moment-compose-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---------- 链接卡片草稿 / 视频草稿 ---------- */
+
+.moment-video-draft {
+  position: relative;
+  border-radius: var(--r-md);
+  overflow: hidden;
+  background: var(--fill-1);
+}
+
+.moment-video-draft video {
+  display: block;
+  width: 100%;
+  max-height: 300px;
+}
+
+.moment-video-draft .moment-compose-remove {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+
+.moment-video-draft-meta {
+  position: absolute;
+  left: 10px;
+  top: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: var(--r-xs);
+  background: color-mix(in srgb, var(--ink) 52%, transparent);
+  color: var(--surface);
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+.moment-link-draft {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+
+.moment-link-draft > img {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--r-xs);
+  object-fit: cover;
+  flex: 0 0 auto;
+  background: var(--fill-1);
+}
+
+.moment-link-draft-body {
+  min-width: 0;
+  display: grid;
+  align-content: center;
+  gap: 3px;
+  padding-right: 24px;
+}
+
+.moment-link-draft-body b {
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.moment-link-draft-body p {
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.moment-link-draft-body small {
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--muted-2);
+}
+
+.moment-link-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 8px 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--muted-2);
+  transition:
+    border-color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
+}
+
+.moment-link-input:focus-within {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px var(--blue-soft);
+}
+
+.moment-link-input input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.moment-link-input input::placeholder {
+  color: var(--muted-2);
+}
+
+/* ---------- 可见范围（发布器内） ---------- */
+
+.moment-audience {
+  display: grid;
+  gap: 8px;
+}
+
+.moment-audience-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 14px;
+  text-align: left;
+  transition:
+    background var(--dur) var(--ease),
+    border-color var(--dur) var(--ease);
+}
+
+.moment-audience-toggle:hover {
+  background: var(--fill-1);
+  border-color: var(--line-strong);
+}
+
+.moment-audience-toggle > svg:first-child {
+  flex: 0 0 auto;
+  color: var(--muted-2);
+}
+
+.moment-audience-toggle b {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.moment-audience-toggle svg {
+  flex: 0 0 auto;
+  transition: transform 180ms var(--ease);
+}
+
+.moment-audience-toggle svg.flip {
+  transform: rotate(180deg);
+}
+
+.moment-audience-panel {
+  padding: 12px;
+  display: grid;
+  gap: 10px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  background: var(--fill-1);
+}
+
+.moment-audience-modes {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.moment-audience-modes button {
+  flex: 1;
+  min-width: 0;
+  min-height: 34px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-xs);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+  transition:
+    background var(--dur) var(--ease),
+    border-color var(--dur) var(--ease),
+    color var(--dur) var(--ease);
+}
+
+.moment-audience-modes button:hover {
+  color: var(--ink);
+}
+
+.moment-audience-modes button.active {
+  border-color: color-mix(in srgb, var(--blue) 38%, transparent);
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-weight: 600;
+}
+
+.moment-group-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted-2);
+}
+
+.moment-group-chips button {
+  padding: 4px 9px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 12px;
+  transition:
+    background var(--dur) var(--ease),
+    border-color var(--dur) var(--ease),
+    color var(--dur) var(--ease);
+}
+
+.moment-group-chips button:hover {
+  border-color: var(--line-strong);
+}
+
+.moment-group-chips button.active {
+  border-color: color-mix(in srgb, var(--blue) 38%, transparent);
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+.moment-friend-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 8px;
+  max-height: 176px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.moment-friend-list label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 6px;
+  border-radius: var(--r-xs);
+  font-size: 13px;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: background var(--dur) var(--ease);
+}
+
+.moment-friend-list label:hover {
+  background: var(--fill-2);
+}
+
+/* 自绘复选框：深色下不再出现系统白块，选中态统一为系统蓝。 */
+.moment-friend-list input[type="checkbox"],
+.moment-group-picker input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  flex: 0 0 auto;
+  display: grid;
+  place-content: center;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 5px;
+  background: var(--surface);
+  cursor: pointer;
+  transition:
+    background var(--dur) var(--ease),
+    border-color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
+}
+
+.moment-friend-list input[type="checkbox"]:checked,
+.moment-group-picker input[type="checkbox"]:checked {
+  border-color: var(--blue);
+  background: var(--blue);
+}
+
+.moment-friend-list input[type="checkbox"]:checked::after,
+.moment-group-picker input[type="checkbox"]:checked::after {
+  content: "";
+  width: 4px;
+  height: 8px;
+  margin-top: -1px;
+  border: solid #fff; /* on-accent */
+  border-width: 0 2px 2px 0;
+  transform: rotate(43deg);
+}
+
+.moment-friend-list input[type="checkbox"]:focus-visible,
+.moment-group-picker input[type="checkbox"]:focus-visible {
+  box-shadow: 0 0 0 3px var(--blue-soft);
+}
+
+.moment-audience-hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--muted-2);
+}
+
+.moment-audience-hint.public {
+  padding: 9px 11px;
+  border-radius: var(--r-xs);
+  background: var(--blue-soft);
+  color: var(--blue);
+  line-height: 1.6;
+}
+
+.moment-group-create {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.moment-group-create input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-xs);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.moment-group-create input::placeholder {
+  color: var(--muted-2);
+}
+
+.moment-group-new {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--blue);
+  font-size: 12.5px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.moment-group-new:hover {
+  color: var(--blue-hover);
+}
+
+@media (max-width: 560px) {
+  .moment-location-count {
+    display: none;
+  }
+}
+
+/* ---------- 朋友圈设置 ---------- */
+
+.moment-settings {
+  display: grid;
+  gap: 16px;
+}
+
+.moment-settings-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--r-sm);
+  background: var(--fill-1);
+}
+
+.moment-settings-tabs button {
+  flex: 1;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--r-xs);
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+  transition:
+    background var(--dur) var(--ease),
+    color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
+}
+
+.moment-settings-tabs button:hover {
+  color: var(--ink);
+}
+
+.moment-settings-tabs button.active {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: var(--shadow-xs);
+}
+
+.moment-visibility-list {
+  display: grid;
+  gap: 8px;
+}
+
+.moment-visibility-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  text-align: left;
+  transition:
+    background var(--dur) var(--ease),
+    border-color var(--dur) var(--ease);
+}
+
+.moment-visibility-option:hover:not(:disabled) {
+  background: var(--fill-1);
+}
+
+.moment-visibility-option.active {
+  border-color: color-mix(in srgb, var(--blue) 34%, transparent);
+  background: var(--blue-soft);
+}
+
+.moment-visibility-option:disabled {
+  opacity: 0.6;
+}
+
+.moment-visibility-radio {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  transition: border-color var(--dur) var(--ease);
+}
+
+.moment-visibility-option.active .moment-visibility-radio {
+  border-color: var(--blue);
+}
+
+.moment-visibility-option.active .moment-visibility-radio::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--blue);
+}
+
+.moment-visibility-body {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.moment-visibility-body b {
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.moment-visibility-body small {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.moment-visibility-option > svg {
+  flex: 0 0 auto;
+  color: var(--blue);
+}
+
+.moment-settings-note {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted-2);
+}
+
+/* ---------- 分组 ---------- */
+
+.moment-groups {
+  display: grid;
+  gap: 10px;
+}
+
+.moment-groups-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.moment-group-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+
+.moment-group-main {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.moment-group-main b {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.moment-group-members {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+
+.moment-group-members .avatar {
+  margin-right: -6px;
+  border: 2px solid var(--surface);
+  box-shadow: none;
+}
+
+.moment-group-members small {
+  margin-left: 12px;
+  font-size: 12px;
+  color: var(--muted-2);
+}
+
+.moment-groups-empty {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 28px 12px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--muted-2);
+  text-align: center;
+}
+
+.moment-groups-empty p {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.moment-groups-empty small {
+  max-width: 260px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.moment-group-form {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+
+.moment-group-form > input {
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-xs);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.moment-group-form > input::placeholder {
+  color: var(--muted-2);
+}
+
+.moment-group-picker {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 8px;
+  max-height: 190px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.moment-group-picker label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 6px;
+  border-radius: var(--r-xs);
+  font-size: 13px;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: background var(--dur) var(--ease);
+}
+
+.moment-group-picker label:hover {
+  background: var(--fill-2);
+}
+
+.moment-group-form-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.moment-group-form-actions .muted {
+  margin-right: auto;
+  font-size: 12.5px;
+}
+
+/* ---------- 先审后发 ---------- */
+
+.moment-review-settings {
+  display: grid;
+  gap: 12px;
+}
+
+.moment-review-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+
+.moment-review-row > div {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.moment-review-row b {
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.moment-review-row small {
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.moment-review-stats {
+  display: flex;
+  gap: 8px;
+}
+
+.moment-review-stats span {
+  flex: 1;
+  padding: 12px;
+  border-radius: var(--r-sm);
+  background: var(--fill-1);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.moment-review-stats b {
+  font-family: var(--font);
+  font-size: 20px;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.moment-switch {
+  position: relative;
+  width: 44px;
+  height: 26px;
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--fill-3);
+  transition: background var(--dur) var(--ease);
+}
+
+.moment-switch i {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff; /* switch thumb：与 apple.css 的开关一致，深浅色都保持白色 */
+  box-shadow: var(--shadow-xs);
+  transition: transform var(--dur) var(--ease);
+}
+
+.moment-switch.on {
+  background: var(--blue);
+}
+
+.moment-switch.on i {
+  transform: translateX(18px);
+}
+
+.moment-switch:disabled {
+  opacity: 0.5;
+}
+
+/* ---------- 审核中心 ---------- */
+
+.moderation {
+  display: grid;
+  gap: 14px;
+}
+
+.moderation-topbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.moderation-tabs {
+  flex: 1;
+}
+
+.moderation-tabs button {
+  position: relative;
+}
+
+.tab-badge {
+  min-width: 16px;
+  height: 16px;
+  padding: 0 5px;
+  border-radius: var(--r-pill);
+  background: var(--blue);
+  color: #fff; /* on-accent */
+  font-size: 10px;
+  line-height: 16px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.moderation-review-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  font-size: 14px;
+}
+
+.moderation-review-toggle > span {
+  display: grid;
+  gap: 3px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.moderation-review-toggle small {
+  font-size: 12px;
+  line-height: 1.5;
+  font-weight: 400;
+  color: var(--muted-2);
+}
+
+.moderation-list {
+  display: grid;
+  gap: 10px;
+  max-height: 56vh;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.moderation-card {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+
+.moderation-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.moderation-card-head > div {
+  display: grid;
+  gap: 2px;
+}
+
+.moderation-card-head b {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.moderation-card-head small {
+  font-size: 12px;
+  color: var(--muted-2);
+}
+
+.moderation-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+
+.moderation-reason {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--r-xs);
+  background: color-mix(in srgb, var(--orange) 12%, transparent);
+  color: color-mix(in srgb, var(--orange) 62%, var(--ink));
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.moderation-target {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border-radius: var(--r-sm);
+  background: var(--fill-1);
+}
+
+.moderation-target > span {
+  font-size: 12px;
+  color: var(--muted-2);
+}
+
+.moderation-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.moderation-card-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.moderation-empty {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 34px 16px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--muted-2);
+  text-align: center;
+}
+
+.moderation-empty p {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.moderation-empty small {
+  max-width: 280px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* ---------- 审核缩略图 ---------- */
+
+.moment-thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.moment-thumb {
+  position: relative;
+  flex: 0 0 auto;
+  border-radius: var(--r-xs);
+  overflow: hidden;
+  background: var(--fill-1);
+}
+
+.moment-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.moment-thumb > i {
+  position: absolute;
+  inset: 0;
+}
+
+.moment-thumb-play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--ink) 32%, transparent);
+  color: var(--surface);
+}
+
+.moment-thumb-more {
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-xs);
+  background: var(--fill-2);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* ---------- 杂项 ---------- */
+
+.moments-moderation-btn {
+  position: relative;
+}
+
+.moments-moderation-dot {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: var(--r-pill);
+  background: var(--blue);
+  color: #fff; /* on-accent */
+  font-size: 10px;
+  line-height: 16px;
+  text-align: center;
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+/* 兼容设置弹窗里的说明文字（全局 .small 已有基础字号）。 */
+.moment-settings small,
+.moderation small,
+.moment-settings .small,
+.moderation .small {
+  font-size: 12px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- 响应式 ---------- */
+
+@media (max-width: 1179px) {
+  .moments-scroll {
+    padding: 16px 16px 28px;
+  }
+}
+
+@media (max-width: 919px) {
+  .moments-view {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+  }
+
+  .moments-head {
+    min-height: 56px;
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  .moments-back {
+    display: inline-grid;
+  }
+
+  .moments-head-title h1 {
+    font-size: 18px;
+  }
+
+  .moments-head-actions {
+    gap: 4px;
+  }
+
+  .moments-publish {
+    min-height: 32px;
+    padding: 0 12px;
+    font-size: 13px;
+  }
+
+  .moments-scroll {
+    padding: 14px 12px calc(24px + env(safe-area-inset-bottom));
+  }
+
+  .moments-hero,
+  .moments-square-hero {
+    padding: 16px;
+  }
+
+  .moments-hero-meta h2,
+  .moments-square-hero h2 {
+    font-size: 19px;
+  }
+
+  .moment-card {
+    gap: 10px;
+    padding: 14px;
+    border-radius: var(--r-lg);
+  }
+
+  .moment-images.count-1 {
+    grid-template-columns: minmax(0, 260px);
+  }
+
+  .moment-images.count-2,
+  .moment-images.count-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .moment-images.count-3,
+  .moment-images.count-5 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .moment-images.count-1,
+  .moment-images.count-2,
+  .moment-images.count-3,
+  .moment-images.count-4,
+  .moment-images.count-5 {
+    width: 100%;
+  }
+
+  .moment-images.has-video {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .moment-video video {
+    max-height: 320px;
+  }
+
+  .moment-compose-images {
+    gap: 6px;
+  }
+
+  .moment-friend-list,
+  .moment-group-picker {
+    grid-template-columns: 1fr;
+  }
+
+  .moment-audience-modes button {
+    flex: 1 1 auto;
+  }
+
+  .moderation-list {
+    max-height: none;
+  }
+
+  .moment-settings-tabs {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .moment-settings-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .moment-settings-tabs button {
+    flex: 1 0 auto;
+    padding: 0 8px;
+    font-size: 12.5px;
+  }
+
+  .moments-scope-bar {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .moments-scope-switch {
+    width: 100%;
+  }
+
+  .moments-scope-switch button {
+    flex: 1;
+  }
+
+  .moments-scope-hint {
+    padding-left: 2px;
+    white-space: normal;
+  }
+
+  .moments-square-hero {
+    gap: 12px;
+  }
+
+  .moments-square-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--r-sm);
+  }
+
+  .moments-square-hero .moments-publish {
+    order: 3;
+  }
+
+  .moment-compose-foot {
+    flex-wrap: wrap;
+  }
+
+  .moment-compose-hint {
+    width: 100%;
+  }
+}
+
+@media (max-width: 520px) {
+  .moments-hero-main {
+    flex-wrap: wrap;
+  }
+
+  .moments-hero-write {
+    order: 3;
+    margin-left: auto;
+  }
+
+  .moments-square-hero {
+    flex-wrap: wrap;
+  }
+
+  .moments-square-hero .moments-publish {
+    margin-left: auto;
+  }
+
+  .moment-head-meta {
+    flex-wrap: wrap;
+    gap: 2px 8px;
+  }
+
+  .moment-images {
+    gap: 6px;
+  }
+
+  .moment-video video {
+    max-height: 280px;
+  }
+
+  .moment-link {
+    max-width: 100%;
+  }
+
+  .moment-compose-tools {
+    gap: 6px;
+  }
+
+  .moment-compose-tools button {
+    font-size: 13px;
+  }
+
+  .moment-audience-toggle b {
+    max-width: 46%;
+  }
+
+  .moment-settings-tabs button svg {
+    display: none;
+  }
+
+  .moment-review-stats {
+    flex-direction: column;
+  }
+
+  .moment-review-stats span {
+    padding: 10px 12px;
+  }
+}
+
+/* ---------- 音乐卡片（朋友圈 / 选歌弹窗 / 听歌面板） ---------- */
+
+.album-art {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  overflow: hidden;
+  color: #fff;
+  background: #1f2937;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+
+.album-art svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.album-art-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.album-art.sm {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+}
+
+.album-art.xl {
+  width: 168px;
+  height: 168px;
+  border-radius: 26px;
+  margin: 0 auto;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.2),
+    0 20px 44px -20px rgba(0, 0, 0, 0.55);
+}
+
+.album-art-glyph {
+  position: relative;
+  z-index: 1;
+  font-size: 22px;
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.24);
+}
+
+.album-art.sm .album-art-glyph {
+  font-size: 17px;
+}
+
+/* 听歌面板的大封面：底部压一层暗角给专辑名/歌手当背景。 */
+.album-art.xl::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 52%, rgba(0, 0, 0, 0.46) 100%);
+  pointer-events: none;
+}
+
+.album-art.xl .album-art-glyph {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 58px;
+}
+
+.album-art-meta {
+  position: absolute;
+  z-index: 1;
+  left: 10px;
+  right: 10px;
+  bottom: 11px;
+  display: none;
+  gap: 2px;
+  text-align: center;
+}
+
+.album-art.xl .album-art-meta {
+  display: grid;
+}
+
+.album-art-meta b {
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.94);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.album-art-meta small {
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.72);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* 有真实封面时，不再叠程序化封面的首字/专辑名和暗角。 */
+.album-art.has-image .album-art-glyph,
+.album-art.has-image .album-art-meta {
+  display: none;
+}
+
+.album-art.has-image::after {
+  display: none;
+}
+
+.moment-music {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 420px;
+  padding: 10px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background var(--dur) var(--ease),
+    border-color var(--dur) var(--ease),
+    transform var(--dur) var(--ease);
+}
+
+.moment-music:hover {
+  background: var(--fill-1);
+  border-color: var(--line-strong);
+}
+
+.moment-music:active {
+  transform: scale(0.995);
+}
+
+.moment-music-body {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.moment-music-title {
+  font-size: 14.5px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.moment-music-artist {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.moment-music-source {
+  font-size: 11px;
+  color: var(--muted-2);
+}
+
+.moment-music-play {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--fill-2);
+  color: var(--blue);
+  transition:
+    background var(--dur) var(--ease),
+    color var(--dur) var(--ease);
+}
+
+.moment-music:hover .moment-music-play {
+  background: var(--blue);
+  color: #fff;
+}
+
+/* 发布框里的音乐草稿 */
+.moment-music-draft {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 10px 40px 10px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+
+.moment-music-draft-body {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.moment-music-draft-body b {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.moment-music-draft-body span {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.moment-music-draft-body small {
+  font-size: 11px;
+  color: var(--muted-2);
+}
+
+.moment-music-draft .moment-compose-remove {
+  top: 50%;
+  right: 10px;
+  margin-top: -12px;
+}
+
+/* 选歌弹窗 */
+.music-picker {
+  display: grid;
+  gap: 10px;
+}
+
+.music-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 8px 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--muted-2);
+}
+
+.music-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+.music-search input::placeholder {
+  color: var(--muted-2);
+}
+
+.music-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.music-filter {
+  min-height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition:
+    background var(--dur) var(--ease),
+    border-color var(--dur) var(--ease),
+    color var(--dur) var(--ease);
+}
+
+.music-filter:hover {
+  border-color: var(--line-strong);
+  color: var(--ink-soft);
+}
+
+.music-filter.active {
+  border-color: transparent;
+  background: var(--blue);
+  color: #fff;
+}
+
+.music-pick-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--muted-2);
+}
+
+.music-pick-count {
+  margin-left: 8px;
+  font-style: normal;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--muted-2);
+  opacity: 0.8;
+}
+
+.music-pick-list {
+  max-height: 348px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  gap: 2px;
+  padding-right: 2px;
+}
+
+.music-pick-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--dur) var(--ease);
+}
+
+.music-pick-row:hover {
+  background: var(--fill-1);
+}
+
+.music-pick-body {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.music-pick-body b {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.music-pick-body span {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.music-pick-source {
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--fill-1);
+  color: var(--muted-2);
+  font-size: 10.5px;
+  white-space: nowrap;
+}
+
+.music-pick-add {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  color: var(--muted-2);
+}
+
+.music-pick-empty {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 30px 12px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.music-pick-empty p {
+  margin: 0;
+  font-size: 13.5px;
+}
+
+.music-pick-empty small {
+  color: var(--muted-2);
+  font-size: 12px;
+}
+
+.music-pick-note {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--muted-2);
+}
+
+.music-pick-note svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+.music-pick-loading {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  border: 2px solid var(--fill-3);
+  border-top-color: var(--blue);
+  animation: moment-spin 0.8s linear infinite;
+}
+
+/* 听歌面板 */
+.music-player {
+  display: grid;
+  gap: 16px;
+  justify-items: center;
+  text-align: center;
+  padding: 6px 0 2px;
+}
+
+.music-player-meta h3 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.music-player-meta p {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.music-player-meta small {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 11.5px;
+  color: var(--muted-2);
+}
+
+.music-cover-credit {
+  display: block;
+  margin-top: 4px;
+  font-size: 10.5px;
+  color: var(--muted-2);
+  opacity: 0.85;
+}
+
+.music-player-audio {
+  width: 100%;
+  display: grid;
+  gap: 8px;
+}
+
+.music-player-audio audio {
+  width: 100%;
+  height: 38px;
+}
+
+.music-official-player {
+  width: 100%;
+  display: grid;
+  gap: 8px;
+}
+
+.music-official-player iframe {
+  width: 100%;
+  height: 96px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--fill-1);
+}
+
+.music-player-note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted-2);
+}
+
+.music-open-link {
+  text-decoration: none;
+}
+
+@media (max-width: 640px) {
+  .moment-music {
+    max-width: none;
+  }
+
+  .music-pick-list {
+    max-height: 42vh;
+  }
+
+  .album-art.xl {
+    width: 148px;
+    height: 148px;
+    border-radius: 22px;
+  }
+
+  .music-pick-source {
+    display: none;
+  }
+}
+
+
+/* 320–380px 窄屏：发朋友圈的四个工具按钮改 2×2，图标 + 文字才放得下 */
+@media (max-width: 380px) {
+  .moment-compose-tools {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* ============================================================
+   手机朋友圈首屏优化：收起范围说明行、压缩个人封面，
+   让第一条动态卡进入首屏（原来手机首屏 251px 不是动态流）。
+   ============================================================ */
+@media (max-width: 919px) {
+  .moments-scope-bar {
+    padding: 6px 12px;
+    gap: 8px;
+  }
+
+  /* 「只看和你单聊过的好友」是补充说明；手机上收进 scope 切换的 title，不占一行。 */
+  .moments-scope-hint {
+    display: none;
+  }
+
+  .moments-hero {
+    margin-top: 6px;
+    padding: 10px 12px;
+  }
+
+  .moments-hero-main {
+    gap: 10px;
+  }
+
+  /* 顶栏已有「+ 发动态」，封面里的「+ 写下此刻」是重复主操作，手机收起。 */
+  .moments-hero-write {
+    display: none;
+  }
+
+  /* 手机首屏优先给动态流：签名两行与「可见范围/在一起天数」收进个人页。 */
+  .moments-hero-meta p {
+    display: none;
+  }
+
+  .moments-hero-foot {
+    display: none;
+  }
+}

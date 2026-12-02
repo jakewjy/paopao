@@ -1,0 +1,67 @@
+import type { StickerPackSeed } from "./types.ts";
+
+/**
+ * 网言网语 · 网上冲浪高频词。
+ *
+ * 一半是缩写和弹幕/评论区黑话（xswl、u1s1、前方高能、火钳刘明），一半是
+ * 这几年一直有人在用的网络热词（尊嘟假嘟、松弛感的亲戚们、已老实、真香）。
+ * 都是聊天里能直接当反应发出去的短句，不是词典解释。
+ */
+export const SLANG_PACK: StickerPackSeed = {
+  id: "slang",
+  name: "网言网语",
+  cover: "💬",
+  blurb: "网上冲浪高频词",
+  seeds: [
+    ["😅", "栓Q", "butter", "dots"],
+    ["😂", "xswl", "sky", "rings"],
+    ["🤔", "u1s1", "slate", "waves"],
+    ["🗣️", "srds", "rose", "spark"],
+    ["✅", "nsdd", "mint", "dots"],
+    ["❓", "bdjw", "lilac", "rings"],
+    ["🐑", "尊嘟假嘟", "rose", "waves"],
+    ["🎤", "泰裤辣", "butter", "spark"],
+    ["🥴", "蚌埠住了", "slate", "dots"],
+    ["🫠", "破大防", "sky", "rings"],
+    ["🐒", "吗喽本人", "cocoa", "waves"],
+    ["🌊", "网上冲浪", "ocean", "spark"],
+    ["🗿", "太抽象了", "slate", "dots"],
+    ["🏆", "赢麻了", "butter", "rings"],
+    ["😵", "人麻了", "lilac", "waves"],
+    ["🫧", "柔软力", "rose", "spark"],
+    ["🎀", "氛围感", "peach", "dots"],
+    ["🧵", "网感很好", "sky", "rings"],
+    ["🙋", "我的嘴替", "mint", "waves"],
+    ["📺", "名场面", "plum", "spark"],
+    ["🎞️", "整活", "cocoa", "dots"],
+    ["🚀", "上大分", "lime", "rings"],
+    ["🧓", "爷青回", "sand", "waves"],
+    ["🐦", "鸽王本王", "teal", "spark"],
+    ["📚", "课代表", "indigo", "dots"],
+    ["🤿", "潜水员", "ocean", "rings"],
+    ["👋", "冒个泡", "teal", "waves"],
+    ["💬", "评论区见", "slate", "spark"],
+    ["📝", "记笔记", "butter", "dots"],
+    ["🧠", "大脑宕机", "plum", "rings"],
+    ["🖥️", "CPU烧了", "night", "waves"],
+    ["🔥", "火钳刘明", "cherry", "spark"],
+    ["🎬", "前方高能", "peach", "dots"],
+    ["🎁", "一键三连", "lime", "rings"],
+    ["🚩", "立flag", "slate", "waves"],
+    ["🪞", "照镜子", "sky", "spark"],
+    ["🦑", "有点上头", "lilac", "dots"],
+    ["👍", "拿捏了", "mint", "rings"],
+    ["💡", "主打一个", "butter", "waves"],
+    ["💖", "一整个爱住", "rose", "spark"],
+    ["🫥", "已老实", "sand", "dots"],
+    ["🥲", "我酸了", "lime", "rings"],
+    ["🐸", "蛙趣", "teal", "waves"],
+    ["🗒️", "细思极恐", "night", "spark"],
+    ["🔍", "破案了", "indigo", "dots"],
+    ["🪟", "刷新三观", "ocean", "rings"],
+    ["📖", "懂的都懂", "cocoa", "waves"],
+    ["🫳", "先摆为敬", "slate", "spark"],
+    ["🫡", "瑞思拜", "sand", "dots"],
+    ["😋", "真香了", "butter", "rings"],
+  ],
+};

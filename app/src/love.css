@@ -1,0 +1,2043 @@
+/* ============================================================
+   love.css · 恋爱空间（情侣专属二级页）
+   ------------------------------------------------------------
+   只服务 LoveSpaceView 与四个 tab：顶部工具条 / 关系横幅 / tab /
+   恋爱报告 / 默契测试 / 纪念日海报 / 异地恋打卡，以及侧栏三个入口。
+
+   颜色一律走 theme.css 的语义 token；页面强调色由 LoveSpaceView 根据
+   情侣关系主题（玫瑰 / 深海 / 晨雾）写成行内 --love-accent / --love-accent-2，
+   所以浅色、深色、毛玻璃主题都不用（也不允许）写死颜色。
+
+   分层：
+   1. 页面壳（隐藏聊天区 / 右栏）
+   2. 顶部工具条
+   3. 滚动区 / 骨架屏 / 错误 / 空状态 / 锁定态
+   4. 关系横幅 + 分页 tab
+   5. 共用卡片 / 数字 / 分段控件 / 标签
+   6. 恋爱报告
+   7. 情侣默契测试
+   8. 纪念日海报
+   9. 异地恋打卡
+   10. 侧栏入口（桌面快捷栏 / 收起图标条 / 手机发现页）
+   11. 响应式 / 深色 / 毛玻璃 / 减少动效
+   ============================================================ */
+
+/* ============================================================
+   1. 页面壳：和朋友圈 / 附近的人 / 小程序同级的整页视图
+   ============================================================ */
+
+.app-shell.love-open .chat {
+  display: none;
+}
+
+/*
+ * 只隐藏右侧信息栏那份关系面板：它是 .app-shell 的直接子元素。
+ * 抽屉里的那份同样是 .couple-panel，但锁定页「去绑定情侣关系」要靠它，
+ * 不能用后代选择器一起隐藏（用户报的「点了没反应」就是这个）。
+ */
+.app-shell.love-open > .couple-panel {
+  display: none;
+}
+
+/* 兜底：恋爱空间打开时，抽屉里的关系面板必须保持可见、可滚动。 */
+.app-shell.love-open .drawer .couple-panel {
+  display: flex;
+}
+
+/*
+ * ≥1180px 时关系面板由右侧信息栏承担，.drawer-overlay 默认 display:none。
+ * 从恋爱空间锁定页打开关系面板时，App 会给 overlay 加 .forced 强制显示；
+ * class+class 的特异性高于媒体查询里的单 class，不改变其它入口的既有行为。
+ */
+.app-shell .drawer-overlay.forced {
+  display: flex;
+}
+
+.love-view {
+  /* 强调色兜底（情侣玫瑰）：LoveSpaceView 会用关系主题色覆盖它。 */
+  --love-accent: #d23662;
+  --love-accent-2: #ef6c93;
+  /* 半透明强调底 + 深一档的强调文字（和 --ink 混合，深浅色都能读）。 */
+  --love-accent-soft: color-mix(in srgb, var(--love-accent) 10%, transparent);
+  --love-accent-ink: color-mix(in srgb, var(--love-accent) 78%, var(--ink));
+  --love-edge: color-mix(in srgb, var(--love-accent) 20%, var(--line));
+  /* 分段 / tab 选中块的底色：深色下改用更亮的填充，避免「选中的反而更暗」。 */
+  --love-raised: var(--surface);
+
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  color: var(--ink);
+  background:
+    radial-gradient(
+      120% 62% at 50% -12%,
+      color-mix(in srgb, var(--love-accent) 9%, transparent) 0%,
+      transparent 62%
+    ),
+    var(--cream);
+}
+
+:root[data-appearance="dark"] .love-view {
+  --love-raised: var(--fill-3);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-appearance="light"]) .love-view {
+    --love-raised: var(--fill-3);
+  }
+}
+
+/* ============================================================
+   2. 顶部工具条：← 返回 · 恋爱空间 / COUPLE SPACE · 另一半 ·（关闭）
+   ============================================================ */
+
+.love-head {
+  flex: 0 0 auto;
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--line);
+  background: var(--material-bar);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  backdrop-filter: blur(24px) saturate(140%);
+  z-index: 5;
+}
+
+.love-back {
+  display: inline-grid;
+}
+
+.love-head-title {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.love-head-title .eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  color: var(--love-accent-ink);
+}
+
+.love-head-title h1 {
+  font-family: var(--font);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.love-head-partner {
+  margin-left: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px 0 4px;
+  border-radius: var(--r-pill);
+  background: var(--fill-1);
+  color: var(--muted);
+  font-size: 12px;
+  min-width: 0;
+}
+
+.love-head-partner b {
+  font-weight: 600;
+  color: var(--ink);
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.love-head-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+/* ============================================================
+   3. 滚动区 / 骨架屏 / 错误 / 空状态 / 锁定态
+   ============================================================ */
+
+.love-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 18px 22px 32px;
+  overscroll-behavior: contain;
+}
+
+.love-inner {
+  width: min(980px, 100%);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.love-loading {
+  display: grid;
+  gap: 14px;
+}
+
+.love-skeleton,
+.love-skeleton-banner {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+
+.love-skeleton-banner {
+  min-height: 128px;
+}
+
+.love-skeleton-card {
+  display: grid;
+  gap: 10px;
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+
+.love-skeleton-line {
+  display: block;
+  height: 12px;
+  border-radius: var(--r-pill);
+  background: var(--fill-2);
+  animation: love-pulse 1.4s ease-in-out infinite;
+}
+
+.love-skeleton-line.short {
+  width: 38%;
+}
+
+.love-skeleton-line.medium {
+  width: 68%;
+}
+
+@keyframes love-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.love-state {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 56px 24px;
+  text-align: center;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-xl);
+  background: var(--surface);
+}
+
+.love-state-icon {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  margin-bottom: 4px;
+  background: var(--love-accent-soft);
+  color: var(--love-accent-ink);
+}
+
+.love-state b {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.love-state p {
+  margin: 0;
+  max-width: 380px;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+.love-state .primary-btn,
+.love-state .ghost-btn {
+  margin-top: 10px;
+}
+
+.love-lock {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: clamp(40px, 12vh, 96px) 24px;
+  text-align: center;
+  border: 1px solid var(--line);
+  border-radius: var(--r-2xl);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+
+.love-lock-icon {
+  width: 72px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--love-accent-2) 26%, transparent), transparent 70%),
+    var(--love-accent-soft);
+  color: var(--love-accent-ink);
+}
+
+.love-lock h2 {
+  margin: 4px 0 0;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.love-lock p {
+  margin: 0;
+  max-width: 420px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.love-lock .primary-btn {
+  margin-top: 8px;
+}
+
+.love-inline-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--orange) 12%, transparent);
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.love-inline-error > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.love-error-inline {
+  margin: 0;
+  font-size: 12px;
+  color: var(--danger);
+}
+
+.love-note {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--muted-2);
+}
+
+.love-footnote {
+  margin: 2px 2px 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--muted-2);
+}
+
+/* ============================================================
+   4. 关系横幅 + 分页 tab
+   ============================================================ */
+
+.love-banner {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 20px;
+  border: 1px solid var(--love-edge);
+  border-radius: var(--r-xl);
+  background:
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--love-accent) 9%, var(--surface)) 0%,
+      var(--surface) 58%
+    );
+  box-shadow: var(--shadow-xs);
+}
+
+.love-banner::after {
+  content: "";
+  position: absolute;
+  right: -46px;
+  top: -70px;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--love-accent) 12%, transparent) 0%,
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+.love-banner-avatars {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.love-banner-heart {
+  width: 26px;
+  height: 26px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--love-accent);
+  box-shadow: var(--shadow-xs);
+}
+
+.love-banner-text {
+  min-width: 0;
+}
+
+.love-eyebrow {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--love-accent-ink);
+}
+
+.love-banner-text h2 {
+  margin: 2px 0 4px;
+  font-size: clamp(20px, 1.4vw + 14px, 26px);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+.love-banner-sub {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 12px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.love-banner-milestone {
+  color: var(--love-accent-ink);
+  font-weight: 500;
+}
+
+.love-banner-stats {
+  display: flex;
+  gap: 8px;
+}
+
+.love-banner-pill {
+  min-width: 80px;
+  padding: 8px 12px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--fill-1);
+  text-align: center;
+}
+
+.love-banner-pill b {
+  display: block;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.love-banner-pill b em {
+  font-style: normal;
+  font-size: 11px;
+  margin-left: 1px;
+  color: var(--muted);
+}
+
+.love-banner-pill span {
+  font-size: 10.5px;
+  color: var(--muted-2);
+}
+
+.love-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--material-panel);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.love-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.love-tab {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--r-sm);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+  transition:
+    background var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
+}
+
+.love-tab:hover {
+  background: var(--fill-1);
+  color: var(--ink);
+}
+
+.love-tab.active {
+  background: var(--love-raised);
+  color: var(--love-accent-ink);
+  font-weight: 600;
+  box-shadow: var(--shadow-xs);
+}
+
+.love-tab:focus-visible {
+  outline: 2px solid var(--love-accent-ink);
+  outline-offset: 1px;
+}
+
+.love-panel {
+  min-width: 0;
+}
+
+.love-tab-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: love-rise var(--dur) var(--ease);
+}
+
+@keyframes love-rise {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.love-tab-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.love-tab-toolbar-hint {
+  font-size: 11.5px;
+  color: var(--muted-2);
+}
+
+/* ============================================================
+   5. 共用卡片 / 数字 / 分段控件 / 标签 / 表单
+   ============================================================ */
+
+.love-seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--r-md);
+  background: var(--fill-2);
+}
+
+.love-seg-btn {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: calc(var(--r-md) - 3px);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  transition:
+    background var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
+}
+
+.love-seg-btn.active {
+  background: var(--love-raised);
+  color: var(--ink);
+  box-shadow: var(--shadow-xs);
+}
+
+.love-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+  min-width: 0;
+}
+
+.love-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.love-card-icon {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--love-accent-soft);
+  color: var(--love-accent-ink);
+}
+
+.love-card-title {
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+
+.love-card-title b {
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.love-card-title small {
+  font-size: 11px;
+  color: var(--muted-2);
+}
+
+.love-card-toolbar {
+  margin-left: auto;
+}
+
+.love-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.love-stat {
+  display: grid;
+  gap: 2px;
+  padding: 9px 10px;
+  border-radius: var(--r-sm);
+  background: var(--fill-1);
+  min-width: 0;
+}
+
+.love-stat-value {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.love-stat-value em {
+  font-style: normal;
+  font-size: 11px;
+  margin-left: 1px;
+  color: var(--muted-2);
+}
+
+.love-stat-label {
+  font-size: 10.5px;
+  line-height: 1.3;
+  color: var(--muted-2);
+}
+
+.love-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.love-chip {
+  padding: 5px 11px;
+  border: 1px solid transparent;
+  border-radius: var(--r-pill);
+  background: var(--fill-1);
+  font-size: 11.5px;
+  color: var(--muted);
+  transition:
+    background var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
+}
+
+.love-chip:hover {
+  background: var(--fill-2);
+  color: var(--ink);
+}
+
+.love-chip.active {
+  background: var(--love-accent-soft);
+  border-color: color-mix(in srgb, var(--love-accent) 40%, transparent);
+  color: var(--love-accent-ink);
+  font-weight: 600;
+}
+
+.love-input {
+  width: 100%;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 13px;
+  font-family: inherit;
+}
+
+.love-input:focus {
+  outline: none;
+  border-color: color-mix(in srgb, var(--love-accent) 55%, var(--line));
+  box-shadow: 0 0 0 3px var(--love-accent-soft);
+}
+
+/* 恋爱空间里的主按钮换成关系主题色，和页头 / tab / 卡片强调色是同一套。 */
+.love-view .primary-btn {
+  background: var(--love-accent);
+}
+
+.love-view .primary-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--love-accent) 86%, #ffffff);
+}
+
+.love-view .primary-btn:active:not(:disabled) {
+  background: color-mix(in srgb, var(--love-accent) 86%, #000000);
+}
+
+/* ============================================================
+   6. 恋爱报告
+   ============================================================ */
+
+.love-report-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.love-report-total {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.love-report-total-number {
+  font-size: clamp(34px, 2.8vw + 18px, 46px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--love-accent-ink);
+}
+
+.love-report-total-label {
+  font-size: 12px;
+  color: var(--muted-2);
+}
+
+.love-report-split {
+  display: flex;
+  gap: 14px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.love-report-split b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.love-report-first {
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  background: var(--fill-1);
+  border-left: 2px solid color-mix(in srgb, var(--love-accent) 48%, transparent);
+}
+
+.love-report-first-label {
+  font-size: 10.5px;
+  color: var(--muted-2);
+}
+
+.love-report-first p {
+  margin: 3px 0 2px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  word-break: break-word;
+}
+
+.love-report-first small {
+  font-size: 10.5px;
+  color: var(--muted-2);
+}
+
+.love-report-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 11.5px;
+  color: var(--muted-2);
+}
+
+.love-report-subtitle {
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.love-emoji-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.love-emoji {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: var(--r-sm);
+  background: var(--fill-1);
+  font-size: 15px;
+}
+
+.love-emoji small {
+  font-size: 10.5px;
+  color: var(--muted-2);
+}
+
+.love-keyword-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.love-keyword {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--r-pill);
+  background: var(--love-accent-soft);
+  font-size: 12px;
+}
+
+.love-keyword b {
+  font-weight: 600;
+  color: var(--love-accent-ink);
+}
+
+.love-keyword small {
+  font-size: 10.5px;
+  color: var(--muted-2);
+}
+
+.love-report-longest {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted-2);
+}
+
+.love-report-longest b {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* ============================================================
+   7. 情侣默契测试
+   ============================================================ */
+
+.love-quiz-stack {
+  display: grid;
+  gap: 12px;
+  width: min(720px, 100%);
+  margin: 0 auto;
+}
+
+.love-quiz-intro-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.75;
+  color: var(--ink-soft);
+}
+
+.love-quiz-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.love-quiz-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.love-quiz-progress-text {
+  flex: 0 0 auto;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--love-accent-ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.love-quiz-progress {
+  flex: 1;
+  height: 6px;
+  border-radius: var(--r-pill);
+  background: var(--fill-2);
+  overflow: hidden;
+}
+
+.love-quiz-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--love-accent), var(--love-accent-2));
+  transition: width var(--dur) var(--ease);
+}
+
+.love-quiz-question {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: -0.015em;
+}
+
+.love-quiz-options {
+  display: grid;
+  gap: 8px;
+}
+
+.love-quiz-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  text-align: left;
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
+}
+
+.love-quiz-option:hover {
+  border-color: var(--love-edge);
+  background: var(--fill-1);
+}
+
+.love-quiz-option:active {
+  transform: scale(0.995);
+}
+
+.love-quiz-option.selected {
+  border-color: color-mix(in srgb, var(--love-accent) 58%, var(--line));
+  background: var(--love-accent-soft);
+  color: var(--ink);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--love-accent) 30%, transparent);
+}
+
+.love-quiz-option-letter {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--fill-2);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.love-quiz-option.selected .love-quiz-option-letter {
+  background: var(--love-accent);
+  color: #ffffff;
+}
+
+.love-quiz-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.love-quiz-answered {
+  font-size: 11.5px;
+  color: var(--muted-2);
+}
+
+.love-quiz-history {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.love-quiz-history-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: var(--r-sm);
+  background: var(--fill-1);
+  font-size: 12px;
+}
+
+.love-quiz-history-index {
+  min-width: 54px;
+  color: var(--muted-2);
+}
+
+.love-quiz-history-item b {
+  color: var(--love-accent-ink);
+  font-weight: 600;
+}
+
+.love-quiz-history-tier {
+  color: var(--ink-soft);
+}
+
+.love-quiz-history-item small {
+  margin-left: auto;
+  font-size: 10.5px;
+  color: var(--muted-2);
+}
+
+.love-quiz-score-wrap {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+  padding-top: 6px;
+}
+
+.love-quiz-score {
+  font-size: clamp(56px, 5.6vw + 30px, 76px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--love-accent-ink);
+}
+
+.love-quiz-score-unit {
+  font-size: 16px;
+  color: var(--muted);
+}
+
+.love-quiz-tier {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  text-align: center;
+}
+
+.love-quiz-tier b {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.love-quiz-tier small {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.love-quiz-details {
+  display: grid;
+  gap: 8px;
+}
+
+.love-quiz-detail {
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  background: var(--fill-1);
+}
+
+.love-quiz-detail.matched {
+  border-color: color-mix(in srgb, var(--green) 22%, transparent);
+  background: color-mix(in srgb, var(--green) 9%, transparent);
+}
+
+.love-quiz-detail-head {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.love-quiz-detail-index {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--fill-2);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.love-quiz-detail-head p {
+  flex: 1;
+  min-width: 0;
+  margin: 1px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.love-quiz-detail-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--muted-2);
+  white-space: nowrap;
+}
+
+.love-quiz-detail.matched .love-quiz-detail-mark {
+  color: var(--green-ink);
+}
+
+.love-quiz-detail-same {
+  margin: 6px 0 0 28px;
+  font-size: 12px;
+  color: var(--ink);
+}
+
+.love-quiz-detail-pair {
+  margin: 6px 0 0 28px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.love-quiz-detail-pair span {
+  min-width: 0;
+  word-break: break-word;
+}
+
+.love-quiz-waiting-body {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+
+.love-quiz-waiting-pulse {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--love-accent-ink);
+}
+
+.love-quiz-waiting-pulse span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--love-accent);
+  animation: love-pulse 1.2s ease-in-out infinite;
+}
+
+.love-quiz-my-answers {
+  display: grid;
+  gap: 7px;
+}
+
+.love-quiz-my-answer {
+  display: grid;
+  gap: 2px;
+  padding: 8px 11px;
+  border-radius: var(--r-sm);
+  background: var(--fill-1);
+  font-size: 12px;
+}
+
+.love-quiz-my-answer span {
+  color: var(--muted);
+}
+
+.love-quiz-my-answer b {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* ============================================================
+   8. 纪念日海报
+   ============================================================ */
+
+.love-poster-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.love-poster-preview {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+
+.love-poster-canvas {
+  display: block;
+  width: min(100%, 360px);
+  height: auto;
+  aspect-ratio: 3 / 4;
+  border-radius: var(--r-lg);
+  background: var(--surface-2);
+  box-shadow: var(--shadow-md);
+}
+
+.love-poster-caption {
+  margin: 0;
+  text-align: center;
+  font-size: 11.5px;
+  color: var(--muted-2);
+}
+
+.love-poster-controls {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.love-poster-templates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.love-poster-template {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  font-size: 12px;
+  color: var(--ink-soft);
+  text-align: left;
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease);
+}
+
+.love-poster-template:hover {
+  background: var(--fill-1);
+}
+
+.love-poster-template.active {
+  border-color: color-mix(in srgb, var(--love-accent) 52%, var(--line));
+  background: var(--love-accent-soft);
+  color: var(--ink);
+}
+
+.love-poster-swatch {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+
+.love-poster-template b {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.love-poster-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ============================================================
+   9. 异地恋打卡
+   ============================================================ */
+
+.love-checkin-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.love-checkin-col {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  align-content: start;
+}
+
+.love-checkin-today {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.love-today-card {
+  padding: 13px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+  min-width: 0;
+}
+
+.love-today-card.done {
+  border-color: var(--love-edge);
+  background:
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--love-accent) 6%, var(--surface)) 0%,
+      var(--surface) 62%
+    );
+}
+
+.love-today-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.love-today-who {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.love-today-who b {
+  font-size: 13px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.love-today-who small {
+  font-size: 10.5px;
+  color: var(--muted-2);
+}
+
+.love-today-mood {
+  margin-left: auto;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.love-today-mood-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 9px;
+}
+
+.love-today-mood-line b {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.love-city-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: var(--r-pill);
+  background: var(--fill-1);
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+.love-today-note {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  word-break: break-word;
+}
+
+.love-today-note.quiet {
+  color: var(--muted-2);
+}
+
+.love-today-empty {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--muted-2);
+}
+
+.love-mood-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.love-mood {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 9px 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  font-size: 11px;
+  color: var(--muted);
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease);
+}
+
+.love-mood:hover {
+  background: var(--fill-1);
+}
+
+.love-mood.active {
+  border-color: color-mix(in srgb, var(--love-accent) 52%, var(--line));
+  background: var(--love-accent-soft);
+  color: var(--love-accent-ink);
+  font-weight: 600;
+}
+
+.love-mood-emoji {
+  font-size: 20px;
+  line-height: 1.1;
+}
+
+.love-field {
+  display: grid;
+  gap: 6px;
+}
+
+.love-field-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.love-field-label small {
+  font-size: 10.5px;
+  font-weight: 400;
+  color: var(--muted-2);
+}
+
+.love-select,
+.love-textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 13px;
+  font-family: inherit;
+}
+
+.love-select {
+  height: 38px;
+  padding: 0 10px;
+}
+
+.love-textarea {
+  min-height: 58px;
+  padding: 9px 11px;
+  line-height: 1.55;
+  resize: vertical;
+}
+
+.love-select:focus,
+.love-textarea:focus {
+  outline: none;
+  border-color: color-mix(in srgb, var(--love-accent) 55%, var(--line));
+  box-shadow: 0 0 0 3px var(--love-accent-soft);
+}
+
+.love-field-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: -4px;
+  font-size: 10.5px;
+  color: var(--muted-2);
+}
+
+.love-note-count {
+  font-variant-numeric: tabular-nums;
+}
+
+.love-note-count.full {
+  color: var(--orange);
+}
+
+.love-checkin-submit {
+  align-self: flex-start;
+}
+
+.love-distance {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: var(--r-md);
+  background: var(--love-accent-soft);
+}
+
+.love-distance-icon {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--love-accent-ink);
+}
+
+.love-distance-text {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.love-distance-label {
+  font-size: 10.5px;
+  color: var(--muted-2);
+}
+
+.love-distance-text b {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--love-accent-ink);
+}
+
+.love-distance-text p {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.love-distance-text small {
+  font-size: 10.5px;
+  color: var(--muted-2);
+}
+
+/* ---- 30 天打卡日历 ---- */
+
+.love-cal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 10.5px;
+  color: var(--muted-2);
+}
+
+.love-cal-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.love-cal-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  background: var(--fill-2);
+}
+
+.love-cal-swatch.both {
+  background: linear-gradient(135deg, var(--love-accent), var(--love-accent-2));
+}
+
+.love-cal-swatch.mine {
+  background: linear-gradient(90deg, var(--love-accent) 50%, var(--fill-2) 50%);
+}
+
+.love-cal-swatch.partner {
+  background: linear-gradient(90deg, var(--fill-2) 50%, var(--love-accent-2) 50%);
+}
+
+.love-cal-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+  font-size: 10px;
+  color: var(--muted-2);
+  text-align: center;
+}
+
+.love-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.love-cal-blank {
+  min-height: 34px;
+}
+
+.love-cal-day {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  border-radius: 9px;
+  background: var(--fill-1);
+  font-size: 11px;
+  color: var(--muted-2);
+}
+
+.love-cal-day.both {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--love-accent) 84%, var(--surface)),
+    color-mix(in srgb, var(--love-accent-2) 84%, var(--surface))
+  );
+  color: #ffffff;
+}
+
+.love-cal-day.mine {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--love-accent) 32%, var(--fill-1)) 50%,
+    var(--fill-1) 50%
+  );
+  color: var(--ink-soft);
+}
+
+.love-cal-day.partner {
+  background: linear-gradient(
+    90deg,
+    var(--fill-1) 50%,
+    color-mix(in srgb, var(--love-accent-2) 32%, var(--fill-1)) 50%
+  );
+  color: var(--ink-soft);
+}
+
+.love-cal-day.today {
+  outline: 2px solid var(--love-accent);
+  outline-offset: 1px;
+  font-weight: 600;
+}
+
+.love-cal-num {
+  line-height: 1;
+}
+
+.love-cal-mark {
+  height: 9px;
+  font-size: 8px;
+  line-height: 1;
+  color: inherit;
+}
+
+/* ============================================================
+   10. 侧栏入口：桌面快捷栏 / 收起图标条 / 手机发现页
+   ============================================================ */
+
+/* 关系面板里的「恋爱空间」入口卡：整卡可点（E2E 也按整卡命中的 one-shot）。 */
+.relationship-panel .love-space-entry {
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease);
+}
+
+.relationship-panel .love-space-entry:hover {
+  border-color: color-mix(in srgb, var(--couple) 26%, var(--line));
+}
+
+.relationship-panel .love-space-entry:focus-visible {
+  outline: 2px solid var(--couple);
+  outline-offset: 2px;
+}
+
+/* 底部快捷栏从 5 格变 7 格后，10px 字号下「附近的人 / 好友心情」会被省略。
+   这里按 Lead 建议收到 9px + 更紧字距，并把格内左右留白 / 格间距压小，
+   给 4 个汉字留出余量；选择器比 native.css 收口层多一级，才能盖住它的
+   10px + ellipsis 规则（native.css 在 love.css 之后加载）。 */
+@media (min-width: 920px) {
+  .app-shell .sidebar-foot.sidebar-dock {
+    gap: 1px;
+  }
+
+  .app-shell .sidebar-dock .discover-link,
+  .app-shell .sidebar-dock .mood-entry,
+  .app-shell .sidebar-dock .friends-mood-entry {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .app-shell .sidebar-dock .discover-label {
+    font-size: 9px;
+    letter-spacing: -0.03em;
+  }
+
+  .app-shell .sidebar-dock .friends-mood-entry .discover-label,
+  .app-shell .sidebar-dock .mood-entry .discover-label {
+    font-size: 9px;
+    letter-spacing: -0.03em;
+  }
+
+  /* 审核员多一格「审核中心」（8 格）：4 字标签还差约 2px，只对管理员再收一档。
+     :has() 在 Electron / 现代浏览器都支持；不支持时退回 9px（仅审核员内部视角略窄）。 */
+  .app-shell .sidebar-dock:has(.discover-link.admin) .discover-label {
+    font-size: 8.5px;
+    letter-spacing: -0.04em;
+  }
+}
+
+.sidebar-dock .discover-icon.love {
+  background: color-mix(in srgb, var(--couple) 14%, transparent);
+  color: var(--couple);
+}
+
+.rail-discover .rail-btn.love {
+  color: var(--couple);
+}
+
+.rail-discover .rail-btn.love.active {
+  color: var(--couple);
+  background: var(--couple-soft);
+}
+
+/* 发现页第三块「恋爱空间」tile：两列网格里占满一行，横排图标 + 文案。 */
+.discover-tile.love {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  min-height: 72px;
+  background:
+    radial-gradient(
+      circle at 88% 12%,
+      color-mix(in srgb, var(--couple) 16%, transparent),
+      transparent 58%
+    ),
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--couple) 9%, var(--surface)),
+      var(--surface)
+    );
+}
+
+.discover-tile.love .discover-tile-icon {
+  margin-bottom: 0;
+  background: var(--couple-soft);
+  color: var(--couple);
+}
+
+.discover-tile.love .discover-tile-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.discover-tile.love::after {
+  content: "♥";
+  position: absolute;
+  right: 10px;
+  bottom: 2px;
+  font-size: 32px;
+  line-height: 1;
+  color: color-mix(in srgb, var(--couple) 14%, transparent);
+  pointer-events: none;
+}
+
+/* ============================================================
+   11. 响应式 / 深色 / 毛玻璃 / 减少动效
+   ============================================================ */
+
+/* 桌面宽屏：报告 / 打卡两栏，海报左预览右设置（spec §3：≥1080px）。 */
+@media (min-width: 1080px) {
+  .love-report-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .love-poster-layout {
+    grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .love-poster-preview {
+    position: sticky;
+    top: 4px;
+    align-self: start;
+  }
+
+  .love-checkin-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+@media (min-width: 640px) {
+  .love-checkin-today {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .love-stat-grid.four {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* 手机 / 窄窗口（≤919px）：整页浮层，压在聊天区之上，和附近的人一致。 */
+@media (max-width: 919px) {
+  .love-view {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+  }
+
+  .love-head {
+    min-height: 56px;
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  .love-head-title h1 {
+    font-size: 18px;
+  }
+
+  .love-head-partner {
+    display: none;
+  }
+
+  .love-scroll {
+    padding: 12px 12px calc(24px + env(safe-area-inset-bottom));
+  }
+
+  .love-inner {
+    gap: 12px;
+  }
+
+  .love-banner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .love-banner-avatars {
+    justify-content: flex-start;
+  }
+
+  .love-banner-stats {
+    justify-content: space-between;
+  }
+
+  .love-banner-pill {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 7px 8px;
+  }
+
+  .love-tabs {
+    padding: 3px;
+    gap: 2px;
+  }
+
+  .love-tab {
+    height: 34px;
+    padding: 0 11px;
+    font-size: 12.5px;
+  }
+
+  .love-quiz-stack {
+    width: 100%;
+  }
+
+  .love-card {
+    padding: 14px;
+  }
+
+  .love-poster-canvas {
+    width: min(100%, 320px);
+  }
+}
+
+/* 手机竖屏（≤640px）：全单栏、tab 横向滚动、日历格更紧凑。 */
+@media (max-width: 640px) {
+  .love-head-title .eyebrow {
+    display: none;
+  }
+
+  .love-report-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .love-quiz-question {
+    font-size: 17px;
+  }
+
+  .love-quiz-nav {
+    gap: 8px;
+  }
+
+  .love-quiz-nav .ghost-btn,
+  .love-quiz-nav .primary-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .love-quiz-answered {
+    order: 3;
+    flex: 1 1 100%;
+    text-align: center;
+  }
+
+  .love-cal-grid,
+  .love-cal-weekdays {
+    gap: 4px;
+  }
+
+  .love-cal-day,
+  .love-cal-blank {
+    min-height: 31px;
+  }
+
+  .love-poster-templates {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .love-poster-actions .primary-btn,
+  .love-poster-actions .ghost-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}
+
+/* 深色：卡片本身用 surface 已经成立，这里只补毛玻璃工具条和分段控件的高光。 */
+:root[data-appearance="dark"] .love-head {
+  background: rgba(20, 21, 27, 0.82);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-appearance="light"]) .love-head {
+    background: rgba(20, 21, 27, 0.82);
+  }
+}
+
+/* 毛玻璃主题：卡片 / 横幅 / 锁定页换成磨砂面，颜色仍走 glass.css 的 token。 */
+:root[data-skin="glass"] .love-card,
+:root[data-skin="glass"] .love-today-card,
+:root[data-skin="glass"] .love-banner,
+:root[data-skin="glass"] .love-state,
+:root[data-skin="glass"] .love-lock,
+:root[data-skin="glass"] .love-skeleton-card,
+:root[data-skin="glass"] .love-skeleton-banner {
+  border-color: var(--glass-edge-soft, var(--line));
+  background: color-mix(
+    in srgb,
+    var(--love-accent) 4%,
+    var(--glass-fill, var(--surface))
+  );
+  box-shadow:
+    0 14px 34px rgba(17, 19, 24, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+:root[data-appearance="dark"][data-skin="glass"] .love-card,
+:root[data-appearance="dark"][data-skin="glass"] .love-today-card,
+:root[data-appearance="dark"][data-skin="glass"] .love-banner,
+:root[data-appearance="dark"][data-skin="glass"] .love-state,
+:root[data-appearance="dark"][data-skin="glass"] .love-lock {
+  box-shadow:
+    0 18px 44px rgba(0, 0, 0, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* 减少动效：入口淡入 / 进度条 / 等待脉冲全部停掉。 */
+@media (prefers-reduced-motion: reduce) {
+  .love-tab-body {
+    animation: none;
+  }
+
+  .love-quiz-progress > span {
+    transition: none;
+  }
+
+  .love-quiz-waiting-pulse span,
+  .love-skeleton-line {
+    animation: none;
+  }
+
+  .love-quiz-option:active {
+    transform: none;
+  }
+}

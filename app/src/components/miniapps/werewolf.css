@@ -1,0 +1,1140 @@
+/* ============================================================
+   狼人杀 · 月夜牌桌
+   所有样式都以 werewolf- 前缀收口，颜色走 theme.css token。
+   手机单栏：身份 → 玩家 → 行动 → 聊天；桌面双栏：牌桌 / 聊天。
+   ============================================================ */
+
+.werewolf-game {
+  --werewolf-accent: #8d8aff;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  color: var(--ink);
+  container: werewolf / inline-size;
+}
+
+.werewolf-game-lobby {
+  container-type: normal;
+}
+
+/* ---------- 公开信息条 ---------- */
+
+.werewolf-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+  padding: 1px 2px;
+}
+
+.werewolf-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: var(--r-pill);
+  background: var(--fill-1);
+  color: var(--ink-soft);
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.werewolf-meta-item svg {
+  color: var(--muted);
+}
+
+.werewolf-meta-item b {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink);
+}
+
+.werewolf-meta-note {
+  margin-left: auto;
+  font-size: 9px;
+  color: var(--muted-2);
+}
+
+/* ---------- 双栏骨架 ---------- */
+
+.werewolf-layout,
+.werewolf-main,
+.werewolf-side {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.werewolf-side {
+  align-self: start;
+}
+
+.werewolf-players,
+.werewolf-actions {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 13px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.werewolf-section-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.werewolf-section-head > div {
+  min-width: 0;
+}
+
+.werewolf-section-head .eyebrow {
+  font-size: 8.5px;
+  letter-spacing: 0.15em;
+  color: var(--muted-2);
+}
+
+.werewolf-section-head h3 {
+  margin: 1px 0 0;
+  font-size: 14px;
+  line-height: 1.35;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+
+.werewolf-public-note {
+  flex: 0 0 auto;
+  padding: 3px 8px;
+  border-radius: var(--r-pill);
+  background: var(--fill-1);
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.4;
+}
+
+.werewolf-countdown {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+  padding: 3px 8px;
+  border-radius: var(--r-pill);
+  background: var(--ink);
+  color: var(--surface);
+  font-family: var(--mono);
+  font-size: 10px;
+  line-height: 1.3;
+}
+
+.werewolf-countdown.urgent {
+  background: var(--red);
+  color: #fff;
+  animation: werewolf-pulse 1s ease-in-out infinite;
+}
+
+/* ---------- 私密身份卡 ---------- */
+
+.werewolf-role {
+  --werewolf-accent: #9a97ff;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  background:
+    radial-gradient(120% 95% at 94% -16%, rgba(154, 151, 255, 0.42), transparent 58%),
+    radial-gradient(85% 80% at -8% 110%, rgba(255, 96, 120, 0.18), transparent 62%),
+    linear-gradient(152deg, #211d3d 0%, #17142c 52%, #100e20 100%);
+  color: #f7f5ff;
+  box-shadow:
+    0 16px 32px rgba(16, 12, 38, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.werewolf-role.wolf {
+  --werewolf-accent: #ff7a8b;
+}
+
+.werewolf-role.seer {
+  --werewolf-accent: #a9a6ff;
+}
+
+.werewolf-role.villager {
+  --werewolf-accent: #57d98a;
+}
+
+.werewolf-role.is-dead {
+  filter: saturate(0.68);
+}
+
+.werewolf-role::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -86px;
+  right: -46px;
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 38% 38%,
+    rgba(255, 255, 255, 0.2),
+    rgba(163, 160, 255, 0.08) 52%,
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+.werewolf-role.is-dead::before {
+  opacity: 0.4;
+}
+
+.werewolf-role-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.werewolf-role-badge {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  flex: 0 0 auto;
+  border-radius: 14px;
+  color: var(--werewolf-accent);
+  background: color-mix(in srgb, var(--werewolf-accent) 17%, transparent);
+  border: 1px solid color-mix(in srgb, var(--werewolf-accent) 38%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.werewolf-role-copy {
+  display: grid;
+  gap: 2px;
+  flex: 1 1 150px;
+  min-width: 0;
+}
+
+.werewolf-role-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(244, 242, 255, 0.6);
+}
+
+.werewolf-role h3 {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: #fff;
+}
+
+.werewolf-role-copy p {
+  margin: 0;
+  font-size: 10.5px;
+  line-height: 1.6;
+  color: rgba(244, 242, 255, 0.6);
+  overflow-wrap: anywhere;
+}
+
+.werewolf-role-camp {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+  padding: 4px 8px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--werewolf-accent) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--werewolf-accent) 34%, transparent);
+  color: var(--werewolf-accent);
+  font-size: 9.5px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.werewolf-role-camp em {
+  font-style: normal;
+  padding: 1px 5px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.13);
+  color: #fff;
+  font-size: 8px;
+  font-weight: 600;
+}
+
+.werewolf-role-extra {
+  display: grid;
+  gap: 7px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  min-width: 0;
+}
+
+.werewolf-extra-label {
+  font-size: 8.5px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--muted-2);
+  font-weight: 650;
+}
+
+.werewolf-role .werewolf-extra-label {
+  color: rgba(244, 242, 255, 0.5);
+}
+
+.werewolf-role-hint {
+  margin: 0;
+  font-size: 10px;
+  line-height: 1.6;
+  color: rgba(244, 242, 255, 0.58);
+  overflow-wrap: anywhere;
+}
+
+.werewolf-teammates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.werewolf-teammate {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 3px 8px 3px 3px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 10px;
+}
+
+.werewolf-teammate b {
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #f7f5ff;
+}
+
+.werewolf-teammate em {
+  font-style: normal;
+  padding: 1px 4px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 8px;
+  white-space: nowrap;
+}
+
+.werewolf-teammate.dead {
+  opacity: 0.55;
+}
+
+.werewolf-teammate.dead b {
+  text-decoration: line-through;
+}
+
+.werewolf-seer-result {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  color: #fff;
+}
+
+.werewolf-seer-result.is-wolf {
+  background: rgba(255, 90, 110, 0.14);
+  border-color: rgba(255, 90, 110, 0.36);
+  color: #ff9eaa;
+}
+
+.werewolf-seer-result.is-good {
+  background: rgba(87, 217, 138, 0.12);
+  border-color: rgba(87, 217, 138, 0.32);
+  color: #7fe6a6;
+}
+
+.werewolf-seer-result > span {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.werewolf-seer-result small {
+  font-size: 8.5px;
+  color: rgba(244, 242, 255, 0.52);
+}
+
+.werewolf-seer-result b {
+  font-size: 11.5px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- 玩家 / 出局记录 ---------- */
+
+.werewolf-players .party-players {
+  flex-wrap: wrap;
+  overflow: visible;
+  padding: 0;
+}
+
+.werewolf-deaths {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  padding-top: 9px;
+  border-top: 1px dashed var(--line);
+}
+
+.werewolf-deaths-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 9.5px;
+  color: var(--muted);
+}
+
+.werewolf-deaths-head > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.werewolf-deaths-head small {
+  font-size: 8.5px;
+  color: var(--muted-2);
+}
+
+.werewolf-death-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-width: 0;
+}
+
+.werewolf-death {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  padding: 4px 8px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--fill-1);
+  color: var(--ink-soft);
+  font-size: 9.5px;
+}
+
+.werewolf-death b {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.werewolf-death-role {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.werewolf-death-kind {
+  flex: 0 0 auto;
+  padding: 1px 5px;
+  border-radius: 5px;
+  font-size: 8px;
+  font-weight: 650;
+}
+
+.werewolf-death-kind.night {
+  background: color-mix(in srgb, var(--blue) 14%, transparent);
+  color: color-mix(in srgb, var(--blue) 78%, var(--ink));
+}
+
+.werewolf-death-kind.vote {
+  background: color-mix(in srgb, var(--red) 12%, transparent);
+  color: color-mix(in srgb, var(--red) 78%, var(--ink));
+}
+
+/* ---------- 阶段行动 ---------- */
+
+.werewolf-actions.night {
+  --werewolf-accent: #8d8aff;
+}
+
+.werewolf-actions.day {
+  --werewolf-accent: var(--orange);
+}
+
+.werewolf-actions.vote {
+  --werewolf-accent: var(--red);
+}
+
+.werewolf-actions.ended {
+  --werewolf-accent: var(--green);
+}
+
+.werewolf-phase {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+}
+
+.werewolf-phase-copy h4 {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.4;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.werewolf-phase-copy p {
+  margin: 2px 0 0;
+  font-size: 10px;
+  line-height: 1.65;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.werewolf-selected-note {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 7px 9px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--werewolf-accent) 11%, transparent);
+  color: color-mix(in srgb, var(--werewolf-accent) 80%, var(--ink));
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.werewolf-selected-note svg {
+  flex: 0 0 auto;
+}
+
+.werewolf-selected-note b {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.werewolf-extra-hint {
+  margin: 0;
+  font-size: 9.5px;
+  line-height: 1.6;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.werewolf-empty {
+  margin: 0;
+  padding: 7px 0;
+  font-size: 10px;
+  line-height: 1.65;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.werewolf-target-list {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.werewolf-target {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 7px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.16s ease,
+    background 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+.werewolf-target:hover {
+  border-color: color-mix(
+    in srgb,
+    var(--werewolf-accent, var(--blue)) 42%,
+    var(--line)
+  );
+  background: var(--fill-1);
+}
+
+.werewolf-target.selected {
+  border-color: color-mix(
+    in srgb,
+    var(--werewolf-accent, var(--blue)) 62%,
+    var(--line)
+  );
+  background: color-mix(
+    in srgb,
+    var(--werewolf-accent, var(--blue)) 10%,
+    var(--surface)
+  );
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--werewolf-accent, var(--blue)) 28%, transparent);
+}
+
+.werewolf-target:focus-visible {
+  outline: 2px solid
+    color-mix(in srgb, var(--werewolf-accent, var(--blue)) 55%, transparent);
+  outline-offset: 2px;
+}
+
+.werewolf-target-main {
+  display: grid;
+  gap: 1px;
+  flex: 1;
+  min-width: 0;
+}
+
+.werewolf-target-main b {
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.werewolf-target-main small {
+  font-size: 9px;
+  line-height: 1.3;
+  color: var(--muted);
+}
+
+.werewolf-target-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: 0 0 auto;
+  padding: 4px 8px;
+  border-radius: var(--r-pill);
+  background: var(--fill-1);
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.werewolf-target.selected .werewolf-target-state {
+  background: color-mix(
+    in srgb,
+    var(--werewolf-accent, var(--blue)) 16%,
+    transparent
+  );
+  color: color-mix(
+    in srgb,
+    var(--werewolf-accent, var(--blue)) 84%,
+    var(--ink)
+  );
+}
+
+/* ---------- 夜晚等待 ---------- */
+
+.werewolf-waiting {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  padding: 13px;
+  border-radius: 13px;
+  border: 1px dashed var(--line);
+  background:
+    radial-gradient(
+      circle at 100% 0%,
+      color-mix(in srgb, var(--blue) 9%, transparent),
+      transparent 52%
+    ),
+    var(--fill-1);
+}
+
+.werewolf-waiting-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--blue) 14%, transparent);
+  color: var(--blue);
+  animation: werewolf-float 5.2s ease-in-out infinite;
+}
+
+.werewolf-waiting h4 {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  font-weight: 650;
+}
+
+.werewolf-waiting p {
+  margin: 2px 0 0;
+  font-size: 10px;
+  line-height: 1.6;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- 白天公告 ---------- */
+
+.werewolf-bulletin {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  min-width: 0;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--orange) 22%, var(--line));
+  background: color-mix(in srgb, var(--orange) 8%, var(--surface-2));
+}
+
+.werewolf-bulletin-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--orange) 15%, transparent);
+  color: var(--orange);
+}
+
+.werewolf-bulletin b {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.werewolf-bulletin p {
+  margin: 1px 0 0;
+  font-size: 10px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- 票数 ---------- */
+
+.werewolf-tally {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  padding-top: 9px;
+  border-top: 1px dashed var(--line);
+}
+
+.werewolf-tally-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-width: 0;
+}
+
+.werewolf-tally-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: var(--fill-1);
+  font-size: 9.5px;
+}
+
+.werewolf-tally-item b {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.werewolf-tally-item em {
+  font-style: normal;
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.werewolf-tally-item.me {
+  background: color-mix(in srgb, var(--werewolf-accent) 11%, transparent);
+}
+
+.werewolf-tally-item.me em {
+  color: color-mix(in srgb, var(--werewolf-accent) 78%, var(--ink));
+}
+
+/* ---------- 结算 ---------- */
+
+.werewolf-result {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+}
+
+.werewolf-result-hero {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  min-width: 0;
+  padding: 12px;
+  border-radius: 13px;
+  border: 1px solid var(--line);
+  background: var(--fill-1);
+}
+
+.werewolf-result.win .werewolf-result-hero {
+  border-color: color-mix(in srgb, var(--green) 30%, var(--line));
+  background: color-mix(in srgb, var(--green) 9%, var(--surface));
+}
+
+.werewolf-result.loss .werewolf-result-hero {
+  border-color: color-mix(in srgb, var(--red) 22%, var(--line));
+  background: color-mix(in srgb, var(--red) 6%, var(--surface));
+}
+
+.werewolf-result-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  border-radius: 13px;
+  background: var(--fill-2);
+  color: var(--muted);
+}
+
+.werewolf-result.win .werewolf-result-icon {
+  background: color-mix(in srgb, var(--green) 14%, transparent);
+  color: var(--green);
+}
+
+.werewolf-result.loss .werewolf-result-icon {
+  background: color-mix(in srgb, var(--red) 12%, transparent);
+  color: var(--red);
+}
+
+.werewolf-result-hero > div {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.werewolf-result-hero .eyebrow {
+  font-size: 8.5px;
+  letter-spacing: 0.15em;
+  color: var(--muted-2);
+}
+
+.werewolf-result-hero h4 {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.35;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.werewolf-result-hero p {
+  margin: 2px 0 0;
+  font-size: 10px;
+  line-height: 1.55;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.werewolf-result-list {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.werewolf-result-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 5px 7px;
+  border-radius: 9px;
+  background: var(--fill-1);
+  font-size: 10px;
+}
+
+.werewolf-result-row.me {
+  background: var(--blue-soft);
+}
+
+.werewolf-result-row > b {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.werewolf-result-role {
+  flex: 0 0 auto;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 8.5px;
+  white-space: nowrap;
+}
+
+.werewolf-result-role.role-wolf {
+  background: color-mix(in srgb, var(--red) 12%, transparent);
+  color: color-mix(in srgb, var(--red) 80%, var(--ink));
+}
+
+.werewolf-result-role.role-seer,
+.werewolf-result-role.role-villager {
+  background: color-mix(in srgb, var(--green) 11%, transparent);
+  color: color-mix(in srgb, var(--green) 72%, var(--ink));
+}
+
+.werewolf-result-state {
+  flex: 0 0 auto;
+  font-family: var(--mono);
+  font-size: 8.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.werewolf-result-note {
+  margin: 0;
+  font-size: 8.5px;
+  line-height: 1.65;
+  color: var(--muted-2);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- 聊天 ---------- */
+
+.werewolf-chat {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+}
+
+.werewolf-chat .party-chat-list {
+  max-height: 230px;
+}
+
+.werewolf-chat .party-chat-form input {
+  height: 40px;
+}
+
+/* ---------- 桌面双栏 ---------- */
+
+@container werewolf (min-width: 660px) {
+  .werewolf-layout {
+    grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.85fr);
+    align-items: start;
+  }
+
+  .werewolf-side {
+    position: sticky;
+    top: 0;
+  }
+
+  .werewolf-chat .party-chat-list {
+    max-height: min(46vh, 430px);
+  }
+}
+
+/* 不支持容器查询的浏览器兜底：宽屏时也切成双栏。 */
+@media (min-width: 1200px) {
+  .werewolf-layout {
+    grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.85fr);
+    align-items: start;
+  }
+
+  .werewolf-side {
+    position: sticky;
+    top: 0;
+  }
+
+  .werewolf-chat .party-chat-list {
+    max-height: min(46vh, 430px);
+  }
+}
+
+/* ---------- 手机 ---------- */
+
+@media (max-width: 640px) {
+  .werewolf-game {
+    gap: 8px;
+  }
+
+  .werewolf-layout,
+  .werewolf-main,
+  .werewolf-side {
+    gap: 8px;
+  }
+
+  .werewolf-meta-note {
+    display: none;
+  }
+
+  .werewolf-role {
+    padding: 14px;
+    border-radius: 16px;
+  }
+
+  .werewolf-role-head {
+    gap: 9px;
+  }
+
+  .werewolf-role-badge {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+  }
+
+  .werewolf-role h3 {
+    font-size: 20px;
+  }
+
+  .werewolf-role-camp {
+    padding: 3px 7px;
+    font-size: 8.5px;
+  }
+
+  .werewolf-players,
+  .werewolf-actions {
+    padding: 11px;
+    border-radius: 14px;
+  }
+
+  .werewolf-target {
+    min-height: 50px;
+  }
+
+  .werewolf-chat .party-chat-list {
+    max-height: 240px;
+  }
+}
+
+/* ---------- 动效降级 ---------- */
+
+@keyframes werewolf-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes werewolf-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--red) 28%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--red) 0%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .werewolf-waiting-icon,
+  .werewolf-countdown.urgent {
+    animation: none;
+  }
+
+  .werewolf-target {
+    transition: none;
+  }
+}
+
+/* 行动优先：身份卡之后先看到「今晚刀谁 / 查验谁 / 投谁」，玩家列表放后面。 */
+.werewolf-role {
+  order: 1;
+}
+
+.werewolf-actions {
+  order: 2;
+}
+
+.werewolf-players {
+  order: 3;
+}
+
+@media (max-width: 640px) {
+  .werewolf-role {
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .werewolf-role h3 {
+    font-size: 19px;
+  }
+
+  .werewolf-role p {
+    font-size: 10.5px;
+  }
+
+  .werewolf-actions {
+    padding: 11px;
+  }
+
+  .werewolf-target-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .werewolf-target-btn {
+    min-height: 48px;
+  }
+}

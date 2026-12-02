@@ -1,0 +1,431 @@
+/* ============================================================
+   customRelationship.css · 自建关系弹窗（CustomRelationshipModal）
+   ------------------------------------------------------------
+   只有 .crm- 前缀的类名；颜色一律走全局语义 token（--surface / --ink /
+   --muted / --line / --fill-*），深浅主题与毛玻璃皮肤自动适配。
+   自建关系的主色由组件写成行内变量 --crm-accent，本文件只负责派生。
+   加载顺序：main.tsx 里跟在 relationship.css 之后、shortcuts.css 之前。
+   ============================================================ */
+
+.crm-modal {
+  display: grid;
+  gap: 14px;
+  padding-top: 2px;
+}
+
+/* ---------- 顶部预览：放大版关系卡 ---------- */
+
+.crm-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid color-mix(in srgb, var(--crm-accent, #d23662) 32%, var(--line));
+  border-radius: 16px;
+  background:
+    radial-gradient(
+      120% 100% at 0% 0%,
+      color-mix(in srgb, var(--crm-accent, #d23662) 16%, transparent) 0%,
+      transparent 62%
+    ),
+    linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--crm-accent, #d23662) 9%, var(--surface)),
+      color-mix(in srgb, var(--crm-accent, #d23662) 3%, var(--surface))
+    );
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--crm-accent, #d23662) 14%, transparent);
+  transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+.crm-preview-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 auto;
+  border-radius: 15px;
+  color: #fff;
+  background: linear-gradient(
+    145deg,
+    var(--crm-accent, #d23662),
+    color-mix(in srgb, var(--crm-accent, #d23662) 68%, #fff)
+  );
+  box-shadow: 0 6px 14px color-mix(in srgb, var(--crm-accent, #d23662) 30%, transparent);
+}
+
+.crm-preview-text {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.crm-preview-text strong {
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.crm-preview-text small {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* ---------- 名称输入 ---------- */
+
+.crm-field {
+  gap: 7px;
+}
+
+.crm-input-shell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--muted);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.crm-input-shell:focus-within {
+  border-color: color-mix(in srgb, var(--crm-accent, #d23662) 55%, var(--line));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--crm-accent, #d23662) 14%, transparent);
+}
+
+.crm-input-shell.invalid {
+  border-color: color-mix(in srgb, #e11d48 60%, var(--line));
+}
+
+.crm-input-shell input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 14px;
+  font-family: inherit;
+}
+
+.crm-input-shell input::placeholder {
+  color: var(--muted-2, var(--muted));
+}
+
+.crm-counter {
+  font-style: normal;
+  font-size: 10px;
+  color: var(--muted);
+  flex: 0 0 auto;
+}
+
+/* ---------- 图标栅格 ---------- */
+
+.crm-section {
+  display: grid;
+  gap: 8px;
+}
+
+.crm-section-title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.crm-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.crm-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--fill-1, rgba(120, 120, 128, 0.08));
+  color: var(--ink-soft, var(--ink));
+  cursor: pointer;
+  transition: transform 0.14s, border-color 0.14s, background 0.14s, color 0.14s;
+}
+
+.crm-icon:hover {
+  border-color: color-mix(in srgb, var(--crm-accent, #d23662) 42%, var(--line));
+  color: var(--crm-accent, #d23662);
+}
+
+.crm-icon:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--crm-accent, #d23662) 60%, transparent);
+  outline-offset: 1px;
+}
+
+.crm-icon.selected {
+  border-color: color-mix(in srgb, var(--crm-accent, #d23662) 72%, var(--ink));
+  background: color-mix(in srgb, var(--crm-accent, #d23662) 14%, var(--surface));
+  color: var(--crm-accent, #d23662);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--crm-accent, #d23662) 16%, transparent);
+}
+
+/* ---------- 颜色色点 ---------- */
+
+.crm-color-row {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px 10px;
+  justify-items: start;
+}
+
+.crm-color {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: var(--crm-swatch, #d23662);
+  color: #fff;
+  cursor: pointer;
+  transition: transform 0.14s, box-shadow 0.14s;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+}
+
+.crm-color:hover {
+  transform: translateY(-1px) scale(1.06);
+}
+
+.crm-color:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--crm-swatch, #d23662) 55%, var(--ink));
+  outline-offset: 2px;
+}
+
+.crm-color.selected {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px color-mix(in srgb, var(--crm-swatch, #d23662) 55%, transparent);
+}
+
+/* ---------- 已有模板列表 ---------- */
+
+.crm-mode-list {
+  display: grid;
+  gap: 7px;
+  margin-top: 2px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.crm-mode-list-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.crm-mode-list-head small {
+  font-weight: 500;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.crm-mode-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+}
+
+.crm-mode-row-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  border-radius: 9px;
+  color: #fff;
+  background: linear-gradient(
+    145deg,
+    var(--crm-accent, #d23662),
+    color-mix(in srgb, var(--crm-accent, #d23662) 66%, #fff)
+  );
+}
+
+.crm-mode-row-label {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.crm-row-btn {
+  flex: 0 0 auto;
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--fill-1, rgba(120, 120, 128, 0.08));
+  color: var(--ink-soft, var(--ink));
+  font-size: 11px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.14s, color 0.14s, border-color 0.14s;
+}
+
+.crm-row-btn:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--ink) 24%, var(--line));
+  color: var(--ink);
+}
+
+.crm-row-btn.danger:hover:not(:disabled) {
+  border-color: color-mix(in srgb, #e11d48 45%, var(--line));
+  color: #be123c;
+  background: color-mix(in srgb, #e11d48 8%, var(--surface));
+}
+
+.crm-row-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.crm-limit-hint {
+  margin: 2px 0 0;
+  font-size: 10.5px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+/* ---------- 底部按钮 ---------- */
+
+.crm-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* 保存按钮跟随当前选中的自建关系主色，而不是全站玫瑰色。
+   底色是往墨色压暗过的 --crm-save-bg（组件按 WCAG 对比度算好），
+   渐变再掺 14% 原色做一点高光，白字对比度仍 ≥ 4.5。 */
+.primary-btn.crm-save {
+  color: #fff;
+  background: linear-gradient(
+    135deg,
+    var(--crm-save-bg, var(--crm-accent, #d23662)),
+    color-mix(
+      in srgb,
+      var(--crm-save-bg, var(--crm-accent, #d23662)) 86%,
+      var(--crm-accent, #d23662)
+    )
+  );
+  /* 写在渐变后面：getComputedStyle 的 backgroundColor 仍是压暗后的实色，
+     方便对比度检查（渐变只是上面的一层高光）。 */
+  background-color: var(--crm-save-bg, var(--crm-accent, #d23662));
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--crm-accent, #d23662) 26%, transparent);
+}
+
+.primary-btn.crm-save:hover:not(:disabled) {
+  box-shadow: 0 14px 28px color-mix(in srgb, var(--crm-accent, #d23662) 32%, transparent);
+}
+
+/* ---------- 手机 / 深色 / 毛玻璃 ---------- */
+
+@media (max-width: 440px) {
+  .crm-preview {
+    padding: 12px;
+  }
+
+  .crm-preview-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+  }
+
+  .crm-preview-text strong {
+    font-size: 15px;
+  }
+
+  .crm-icon-grid {
+    gap: 5px;
+  }
+
+  .crm-icon {
+    height: 36px;
+    border-radius: 10px;
+  }
+
+  .crm-row-btn {
+    padding: 0 8px;
+  }
+}
+
+/* 深色：预览卡底保持半透明 accent 混合，避免出现一块发白的面板。 */
+:root[data-appearance="dark"] .crm-preview,
+:root[data-resolved-appearance="dark"] .crm-preview {
+  background:
+    radial-gradient(
+      120% 100% at 0% 0%,
+      color-mix(in srgb, var(--crm-accent, #d23662) 22%, transparent) 0%,
+      transparent 62%
+    ),
+    linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--crm-accent, #d23662) 12%, var(--surface)),
+      color-mix(in srgb, var(--crm-accent, #d23662) 5%, var(--surface))
+    );
+}
+
+:root[data-appearance="dark"] .crm-mode-row,
+:root[data-resolved-appearance="dark"] .crm-mode-row {
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+}
+
+/* 毛玻璃：列表行用半透明填充，不要盖住弹窗的磨砂底。 */
+:root[data-skin="glass"] .crm-mode-row {
+  background: var(--fill-1, rgba(120, 120, 128, 0.08));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crm-preview,
+  .crm-icon,
+  .crm-color,
+  .crm-row-btn {
+    transition: none;
+  }
+
+  .crm-color:hover {
+    transform: none;
+  }
+}
+
+/* ---------- 弹窗遮罩定位修正 ----------
+   弹窗由关系面板渲染，是 .couple-panel 的直接子元素；native.css 里的
+   `.couple-panel > * { position: relative }` 会把 .modal-overlay 的
+   position: fixed 覆盖成 relative，遮罩和弹窗被缩进 320px 右栏。
+   这里用更高优先级（两个类）把遮罩重新钉回整个视口。 */
+.couple-panel > .modal-overlay,
+.relationship-panel > .modal-overlay {
+  position: fixed;
+  inset: 0;
+}

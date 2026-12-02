@@ -1,0 +1,241 @@
+/* 2026-11-13 三端 UX 十条优化 · ux10-device
+ * 只放本次新增/覆盖样式；加载顺序在 main.tsx 所有皮肤层之后，确保能覆盖固定像素规则。
+ * 颜色走语义 token（--ink/--muted/--surface/--line/--blue/--red 等），深浅色与主题自动跟随。
+ *
+ * B 组（device-nav）负责的两件事：
+ *   I-01/I-02  iPad 竖屏双栏 + 去掉手机底部标签栏
+ *   平板（data-device=tablet）主要触控目标 ≥40
+ */
+
+/* ============================================================
+ * 1. iPad 竖屏双栏骨架（I-01 / I-02）
+ * ------------------------------------------------------------
+ * 断点由 shared/device.ts 决定：width ≥920，或「平板且 ≥700」→ data-two-pane=true。
+ * 这里只补 ≤919 这一段的新布局；≥920 的桌面双栏由既有层（styles/apple/familiar/
+ * dock.css）负责，不改桌面一分一毫。手机 data-two-pane=false，一条都不会命中。
+ *
+ * React 侧已经先行切换：Sidebar 的 singlePane=!twoPane，双栏时渲染顶栏 dock
+ * （7 项）而不是 .sidebar-tabs，所以「底部标签栏消失」不需要 CSS 再藏。
+ * ============================================================ */
+
+@media (max-width: 919px) {
+  /* ---------- 1.1 会话列表：从「铺满整屏」变成固定宽度左栏 ---------- */
+
+  /*
+   * 单栏时这里是 width:100%，并且平板单栏那套规则（device.css 第 5 节）会用
+   * clamp(20px, 9vw, 96px) 的左右内边距把列表收窄居中；双栏时左侧要真的是一栏，
+   * 宽度 300±20（默认跟桌面一样取 --sidebar-w=304，拖宽后最多占 46vw / 360px），
+   * 内边距回到 14px，否则 810 宽下内容会被 clamp 内边距挤到只剩 154px。
+   */
+  :root[data-two-pane="true"] .app-shell > .sidebar,
+  :root[data-two-pane="true"] .app-shell > .sidebar.collapsed {
+    position: relative;
+    display: flex;
+    width: clamp(264px, var(--sidebar-w, 300px), min(360px, 46vw));
+    flex: 0 0 clamp(264px, var(--sidebar-w, 300px), min(360px, 46vw));
+    border-right: 1px solid var(--line);
+    border-bottom: 0;
+    padding: 14px 14px calc(10px + env(safe-area-inset-bottom));
+    padding-top: calc(14px + env(safe-area-inset-top));
+    overflow: clip;
+  }
+
+  /*
+   * 平板双栏不提供「收起成 68px 窄轨」形态：单栏手机没有折叠，平板双栏收起后
+   * 会和桌面小窗混淆，而且 700–919 宽度下窄轨只剩图标、会话列表没了意义。
+   * 即使本机在桌面记过折叠状态，双栏平板也强制展开（侧栏头部的折叠按钮在
+   * ≤919 本来就隐藏，用户没有别的入口）。
+   */
+  :root[data-two-pane="true"] .app-shell .sidebar.collapsed .sidebar-full {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  :root[data-two-pane="true"] .app-shell .sidebar.collapsed .sidebar-rail {
+    display: none;
+  }
+
+  /* 品牌头（泡泡 / 已连接）在单栏手机让位给会话列表，双栏平板放回来，和桌面一致。 */
+  :root[data-two-pane="true"] .app-shell .sidebar-head {
+    display: flex;
+  }
+
+  /*
+   * 「消息 / 联系人」分段控件：它的完整样式只写在 ≥920 的桌面层里，平板双栏
+   * 复用了桌面的标题行结构（singlePane=false），不补样式就会渲染成两个
+   * 23px 高的裸按钮。这里给一套和桌面同语义的样式，顺便把热区抬到 40px。
+   */
+  :root[data-two-pane="true"] .app-shell .sidebar-view-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px;
+    border-radius: 10px;
+    background: var(--fill-1);
+  }
+
+  :root[data-two-pane="true"] .app-shell .sidebar-view-tab {
+    position: relative;
+    min-height: 40px;
+    padding: 0 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 510;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  :root[data-two-pane="true"] .app-shell .sidebar-view-tab.active {
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 590;
+    box-shadow:
+      0 1px 2px rgba(16, 24, 40, 0.06),
+      inset 0 0 0 1px var(--line);
+  }
+
+  :root[data-two-pane="true"] .app-shell .sidebar-view-count {
+    min-width: 15px;
+    height: 15px;
+    padding: 0 4px;
+    display: inline-grid;
+    place-items: center;
+    border-radius: 999px;
+    background: var(--blue);
+    color: #fff;
+    font-size: 9.5px;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  :root[data-two-pane="true"] .app-shell .sidebar-view-tab:not(.active) .sidebar-view-count {
+    background: var(--fill-2);
+    color: var(--muted);
+  }
+
+  /* 双栏时不会渲染 .sidebar-tabs，这条只是兜底：万一以后单栏标签栏被条件渲染漏掉。 */
+  :root[data-two-pane="true"] .app-shell .sidebar-tabs {
+    display: none;
+  }
+
+  /* ---------- 1.2 聊天右栏：从「fixed 全屏覆盖」回到 flex 右栏 ---------- */
+
+  /*
+   * 单栏时 .chat 是 position:fixed; inset:0; display:none，靠 .app-shell.chat-open
+   * 才显示、整屏盖住列表。双栏把它还原成「右栏 flex 子项」：正常的聊天头 / 消息区 /
+   * 输入条纵向布局，消息区和输入条因此自动落在右栏内部（不贴左栏、不压侧栏）。
+   */
+  :root[data-two-pane="true"] .app-shell > .chat,
+  :root[data-two-pane="true"] .app-shell > .chat.empty-chat {
+    position: relative;
+    inset: auto;
+    z-index: auto;
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: auto;
+  }
+
+  :root[data-two-pane="true"] .app-shell > .chat.empty-chat {
+    display: grid;
+  }
+
+  /*
+   * 双栏里聊天始终在右栏，会话列表就在左边，不需要聊天头左上角的「返回」。
+   * .mobile-only 是单栏专用的返回按钮（聊天头 / 一些页面头部都用它）。
+   */
+  :root[data-two-pane="true"] .app-shell .chat-head .mobile-only {
+    display: none !important;
+  }
+
+  /*
+   * 整页二级视图（朋友圈 / 附近的人 / 小程序 / 恋爱空间）打开时，聊天右栏要让位——
+   * 和桌面 `moments.css` / `nearby.css` 的 `.app-shell.moments-open .chat{display:none}`
+   * 同一语义。这里用更高特异性重写，避免上面的 display:flex 把它们又打开。
+   */
+  :root[data-two-pane="true"] .app-shell:is(.moments-open, .nearby-open, .mini-open, .love-open)
+    > .chat,
+  :root[data-two-pane="true"] .app-shell:is(.moments-open, .nearby-open, .mini-open, .love-open)
+    > .chat.empty-chat {
+    display: none;
+  }
+
+  /*
+   * 二级视图本体：单栏时 position:fixed; inset:0; z-index:20 整屏盖住列表；
+   * 双栏时占用右侧剩余宽度，左侧会话列表仍然可见可点（与桌面布局一致）。
+   * 页面内部的返回按钮（.moments-back 等）保留，作为「回到聊天」的入口。
+   */
+  :root[data-two-pane="true"] .app-shell .moments-view,
+  :root[data-two-pane="true"] .app-shell .nearby-view,
+  :root[data-two-pane="true"] .app-shell .miniapps-view,
+  :root[data-two-pane="true"] .app-shell .love-view {
+    position: relative;
+    inset: auto;
+    z-index: auto;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: auto;
+  }
+
+}
+
+/* ============================================================
+ * 2. 平板：主要触控目标 ≥40px（I-06 的导航侧部分）
+ * ------------------------------------------------------------
+ * iPad 竖屏 / 横屏 / 分屏都是触屏，但很多「桌面样式」的图标按钮只有 30–38px；
+ * 这里只抬导航骨架上的主要控件（列表头图标 / 子页返回 / 弹层关闭 / 会话行 /
+ * dock 项），不动聊天输入条（composer 由 ux10-chat 负责，避免和 impl-chat 打架）。
+ * 手机（data-device=phone）与桌面（data-device=desktop）完全不命中。
+ * ============================================================ */
+
+/* 列表头 / 聊天头 / 子页返回 / 弹层关闭：统一 40×40 热区（图标本身不放大）。 */
+:root[data-device="tablet"] .sidebar-head .icon-btn,
+:root[data-device="tablet"] .sidebar-head-tools .icon-btn,
+:root[data-device="tablet"] .sidebar-title-row .icon-btn,
+:root[data-device="tablet"] .chat-head .icon-btn,
+:root[data-device="tablet"] .chat-head .mobile-only,
+:root[data-device="tablet"] .moments-back,
+:root[data-device="tablet"] .nearby-back,
+:root[data-device="tablet"] .love-back,
+:root[data-device="tablet"] .miniapps-back,
+:root[data-device="tablet"] .modal-head .icon-btn,
+:root[data-device="tablet"] .photo-lightbox-action,
+:root[data-device="tablet"] .avatar-preview-close {
+  min-width: 40px;
+  min-height: 40px;
+}
+
+/* 搜索结果 / 添加好友这类列表头部的「搜索框按钮」：38px 高在平板上偏小。 */
+:root[data-device="tablet"] .search-box {
+  min-height: 40px;
+}
+
+/* 会话行本身在平板上更高一档，行内小按钮（置顶 / 静音 / 未读）也保证 40 的可点区。 */
+:root[data-device="tablet"] .conversation {
+  min-height: 60px;
+}
+
+/* 侧栏底部 dock（双栏 7 项，2 行网格）：每格热区 ≥44。 */
+:root[data-device="tablet"] .sidebar-dock > button {
+  min-height: 44px;
+}
+
+/*
+ * 平板竖屏双栏时左栏只有 300±20：会话行右侧的时间 / 未读气泡和名字更容易挤在一起，
+ * 名字列允许收缩，时间戳保持完整（和桌面窄侧栏的既有处理一致）。
+ */
+:root[data-device="tablet"][data-two-pane="true"] .sidebar .conversation-main,
+:root[data-device="tablet"][data-two-pane="true"] .sidebar .conversation-top,
+:root[data-device="tablet"][data-two-pane="true"] .sidebar .conversation-bottom,
+:root[data-device="tablet"][data-two-pane="true"] .sidebar .conversation-name {
+  min-width: 0;
+}

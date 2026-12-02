@@ -1,0 +1,153 @@
+/* 2026-11-13 三端 UX 十条优化 · 应用内确认框 + 收藏页
+ * 只放本次新增/覆盖样式；加载顺序在 main.tsx 所有皮肤层之后。
+ * 颜色走语义 token，深浅色与主题自动跟随。
+ */
+
+/* ---------- 应用内确认框（D-03，app/src/confirm.tsx） ---------- */
+.confirm-body {
+  padding: 2px 0 6px;
+}
+.confirm-body p {
+  margin: 0;
+  color: var(--text-2, var(--muted));
+  font-size: 14.5px;
+  line-height: 1.7;
+  white-space: pre-line;
+}
+.modal-foot .ghost-btn,
+.modal-foot .primary-btn {
+  min-height: 40px;
+}
+
+/* ---------- 收藏页（D-08，app/src/components/FavoritesModal.tsx） ---------- */
+.favorites {
+  display: flex;
+  flex-direction: column;
+  min-height: 280px;
+}
+.favorites-search {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 12px;
+  margin: 0 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--surface-2, var(--fill-1, #f2f2f5));
+  color: var(--muted);
+}
+.favorites-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+  font-size: 16px;
+}
+.favorites-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.favorites-list li + li {
+  border-top: 1px solid var(--line);
+}
+.favorite-item {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+}
+.favorite-open {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 6px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+}
+.favorite-open:hover {
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+}
+.favorite-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+  min-width: 0;
+}
+.favorite-meta b {
+  color: var(--ink);
+  font-size: 13.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.favorite-preview {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-2, var(--muted));
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+}
+.favorite-remove {
+  flex: 0 0 auto;
+  width: 44px;
+  min-height: 44px;
+  align-self: center;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.favorite-remove:hover {
+  background: color-mix(in srgb, var(--red, #e0242b) 10%, transparent);
+  color: var(--red, #e0242b);
+}
+.favorites-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 36px 16px;
+  text-align: center;
+  color: var(--muted);
+}
+.favorites-state p {
+  margin: 0;
+  color: var(--ink);
+  font-size: 15px;
+}
+.favorites-state small {
+  max-width: 320px;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+.favorites-state-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--blue, #0071e3) 10%, transparent);
+  color: var(--blue, #0071e3);
+}
