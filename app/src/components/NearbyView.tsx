@@ -307,7 +307,7 @@ export function NearbyView({ me, onClose, onOpenChat, onNotice }: Props) {
             </span>
             <h2>先选一个位置</h2>
             <p>
-              泡泡用你的大致位置计算距离，找到身边的人。位置只保存在本机服务端，
+              paoapo 用你的大致位置计算距离，找到身边的人。位置只保存在本机服务端，
               不会把经纬度展示给任何人，也可以随时关闭。
             </p>
             <div className="nearby-onboarding-actions">

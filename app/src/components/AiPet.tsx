@@ -3925,7 +3925,7 @@ export function AiPet(props: AiPetProps) {
                           type="button"
                           className="ai-pet-icon-btn"
                           data-testid="ai-pet-wardrobe-entry"
-                          aria-label="打开泡泡衣橱"
+                          aria-label="打开 paoapo衣橱"
                           title="泡泡衣橱"
                           onClick={() => openWardrobe()}
                         >

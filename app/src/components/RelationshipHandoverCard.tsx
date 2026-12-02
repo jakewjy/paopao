@@ -214,7 +214,7 @@ export function RelationshipHandoverCard({
 
   /**
    * 粘贴整段承接语时自己把 6 位码抠出来：输入框 maxLength=6，交给浏览器先截断
-   * 只会留下「我在泡泡里给」这种前缀，用户以为承接码没粘进去。
+   * 只会留下「我在 paoapo 里给」这种前缀，用户以为承接码没粘进去。
    */
   const handleCodePaste = (event: ReactClipboardEvent<HTMLInputElement>) => {
     const text = event.clipboardData?.getData("text") ?? "";

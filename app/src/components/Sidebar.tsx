@@ -1045,7 +1045,7 @@ export function Sidebar({
               <i />
               <i />
             </span>
-            <span className="brand-name">泡泡</span>
+            <span className="brand-name">paoapo</span>
           </div>
           <div className="sidebar-head-tools">
             <div className={`connection${wsStatus === "open" ? " ok" : ""}`}>

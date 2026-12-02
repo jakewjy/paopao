@@ -59,7 +59,7 @@ export function InstallShortcut({ variant, onNotice }: Props) {
     if (installed) return;
     const outcome = await promptInstall();
     if (outcome === "accepted") {
-      onNotice?.(`已加入${guide.target}，下次点泡泡图标直接打开`);
+      onNotice?.(`已加入${guide.target}，下次点paoapo 图标直接打开`);
       return;
     }
     // 用户主动取消系统安装框时不打扰，也不算失败。
@@ -90,7 +90,7 @@ export function InstallShortcut({ variant, onNotice }: Props) {
               <b>安装到{guide.target}</b>
               <small>
                 {installed
-                  ? `已安装，可从${guide.target}的泡泡图标直接打开`
+                  ? `已安装，可从${guide.target}的paoapo 图标直接打开`
                   : `${guide.hint}${install.promptReady ? "" : " · 按步骤操作"}`}
               </small>
             </div>
@@ -131,7 +131,7 @@ export function InstallShortcut({ variant, onNotice }: Props) {
             <b>{installed ? `已安装到${guide.target}` : `安装到${guide.target}`}</b>
             <small>
               {installed
-                ? `从${guide.target}的泡泡图标直接打开`
+                ? `从${guide.target}的paoapo 图标直接打开`
                 : guide.hint}
             </small>
           </span>

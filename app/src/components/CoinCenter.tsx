@@ -703,7 +703,7 @@ export function CoinCenter({ open, onClose, summary, onSummaryChange }: Props) {
             </section>
 
             <p className="coin-foot-note">
-              {coinName}是虚拟奖励：只能通过在泡泡里聊天、分享、玩游戏和使用功能获得；
+              {coinName}是虚拟奖励：只能通过在 paoapo 里聊天、分享、玩游戏和使用功能获得；
               好友间可以通过送礼物附赠泡泡币互赠（每人每天有上限），不能提现，也不兑换现金或实物。
             </p>
           </>

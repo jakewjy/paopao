@@ -744,7 +744,7 @@ export function SettingsModal({
         const result = await enablePush();
         if (result.ok) {
           const hint =
-            "已开启：页面关闭或锁屏后，来电和新消息都会用系统通知提醒；点通知回到泡泡对应会话";
+            "已开启：页面关闭或锁屏后，来电和新消息都会用系统通知提醒；点通知回到 paoapo对应会话";
           setPushHint(hint);
           onNotice("离线提醒已开启");
         } else {
@@ -811,25 +811,25 @@ export function SettingsModal({
    */
   const pushStatusText = (() => {
     if (desktopApp) {
-      return "桌面版已内置系统通知：窗口关闭后仍会弹提醒，点通知回到泡泡";
+      return "桌面版已内置系统通知：窗口关闭后仍会弹提醒，点通知回到 paoapo";
     }
     // iOS / iPadOS 的 Safari 标签页没有 Web Push 能力，先给安装引导。
     if (iosNeedsHomeScreen) {
-      return "iPhone / iPad 需要先用 Safari「添加到主屏幕」，再从主屏幕图标打开泡泡，才能开启离线提醒（iOS 16.4+）";
+      return "iPhone / iPad 需要先用 Safari「添加到主屏幕」，再从主屏幕图标打开 paoapo，才能开启离线提醒（iOS 16.4+）";
     }
     if (pushHint) return pushHint;
     if (!pushState.supported) return pushUnsupportedReason();
     if (pushState.enabled) {
       return iosDevice
-        ? "已开启：页面关闭或锁屏后，来电和新消息都会用系统通知提醒；请始终从主屏幕图标打开泡泡（Safari 标签页收不到离线推送）"
-        : "已开启：页面关闭或锁屏后，来电和新消息都会用系统通知提醒；点通知回到泡泡对应会话";
+        ? "已开启：页面关闭或锁屏后，来电和新消息都会用系统通知提醒；请始终从主屏幕图标打开 paoapo（Safari 标签页收不到离线推送）"
+        : "已开启：页面关闭或锁屏后，来电和新消息都会用系统通知提醒；点通知回到 paoapo对应会话";
     }
     if (pushState.permission === "denied") {
-      return "通知权限被拒绝：请在浏览器的网站设置里允许泡泡通知，再打开开关";
+      return "通知权限被拒绝：请在浏览器的网站设置里允许paoapo 通知，再打开开关";
     }
     return iosDevice
-      ? "开启后页面关闭或锁屏也能收到来电和新消息提醒；需要从主屏幕图标打开泡泡"
-      : "开启后页面关闭或锁屏也能收到来电和新消息提醒；点通知回到泡泡对应会话";
+      ? "开启后页面关闭或锁屏也能收到来电和新消息提醒；需要从主屏幕图标打开 paoapo"
+      : "开启后页面关闭或锁屏也能收到来电和新消息提醒；点通知回到 paoapo对应会话";
   })();
 
   const pickAvatar = async (file: File | undefined) => {
@@ -1854,8 +1854,8 @@ export function SettingsModal({
             <small>
               {notifyPrefs.callAlerts
                 ? desktopApp
-                  ? "来电响铃；窗口在后台时弹系统通知，点通知回到泡泡接听"
-                  : "来电响铃；页面不在前台时弹系统通知，点通知回到泡泡接听"
+                  ? "来电响铃；窗口在后台时弹系统通知，点通知回到 paoapo接听"
+                  : "来电响铃；页面不在前台时弹系统通知，点通知回到 paoapo接听"
                 : "已关闭：来电不响铃、不弹通知，只在页面内显示来电界面"}
             </small>
           </div>
@@ -2008,7 +2008,7 @@ export function SettingsModal({
               </p>
             )}
             <p>
-              没看到通知时：打开「系统设置 → 通知 → 泡泡」允许通知，并开启「在屏幕锁定时显示通知」和「在显示器睡眠时显示通知」。
+              没看到通知时：打开「系统设置 → 通知 → paoapo」允许通知，并开启「在屏幕锁定时显示通知」和「在显示器睡眠时显示通知」。
             </p>
             <button
               className="ghost-btn compact"
@@ -2263,7 +2263,7 @@ export function SettingsModal({
             <Icon name="spark" size={17} />
           </span>
           <div>
-            <b>关于泡泡</b>
+            <b>关于 paoapo</b>
             <small>版本 0.1.0 · 个人开发者演示版</small>
           </div>
           <span className="settings-value">PAOPAO</span>

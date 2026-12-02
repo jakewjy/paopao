@@ -334,12 +334,12 @@ function notificationText(alert: IncomingCallAlert): { title: string; body: stri
   if (alert.kind === "group") {
     return {
       title: `📞 ${alert.title}：${media}`,
-      body: `${alert.initiator ?? "群成员"} 邀请你加入 · 点击回到泡泡接听`,
+      body: `${alert.initiator ?? "群成员"} 邀请你加入 · 点击回到 paoapo接听`,
     };
   }
   return {
     title: `📞 ${alert.title} 来电`,
-    body: `${media} · 点击回到泡泡接听`,
+    body: `${media} · 点击回到 paoapo接听`,
   };
 }
 

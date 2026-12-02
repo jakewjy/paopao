@@ -78,10 +78,10 @@ function browserMenuSteps(
 ): string[] | null {
   if (platform === "ios") {
     return [
-      "用 Safari 打开泡泡（微信 / QQ 里先点右上角「⋯」→「在浏览器打开」）",
+      "用 Safari 打开 paoapo（微信 / QQ 里先点右上角「⋯」→「在浏览器打开」）",
       "点底部中间的「分享」按钮",
       "在菜单里往下找「添加到主屏幕」并点它",
-      "点右上角「添加」，主屏幕上就会出现泡泡图标",
+      "点右上角「添加」，主屏幕上就会出现paoapo 图标",
     ];
   }
 
@@ -90,21 +90,21 @@ function browserMenuSteps(
       return [
         "点浏览器右上角的「⋮」",
         "选「添加到主屏幕」",
-        "确认后，泡泡图标会出现在手机桌面",
+        "确认后，paoapo 图标会出现在手机桌面",
       ];
     }
     const menu = browser === "samsung" ? "「≡」" : "「⋮」";
     return [
       `点浏览器右上角的 ${menu}`,
       "选「安装应用」或「添加到主屏幕」",
-      "确认后，泡泡图标会出现在手机桌面",
+      "确认后，paoapo 图标会出现在手机桌面",
     ];
   }
 
   if (platform === "macos") {
     if (browser === "safari") {
       return [
-        "用 Safari 打开泡泡",
+        "用 Safari 打开 paoapo",
         "在屏幕顶部的菜单栏点「文件」",
         "选「添加到程序坞」（需要 Safari 17 及以上）",
         "泡泡会出现在程序坞和启动台里",
@@ -114,13 +114,13 @@ function browserMenuSteps(
       return [
         "点地址栏右侧的「安装」图标",
         "或点右上角「…」→「应用」→「安装此站点为应用」",
-        "装好后从「启动台」打开泡泡",
+        "装好后从「启动台」打开 paoapo",
       ];
     }
     return [
       "点地址栏右侧的安装图标（⊕ 或显示器形状）",
       "或者点右上角「⋮」→「投放、保存和共享」→「安装 泡泡」",
-      "装好后从「启动台」或「应用程序」打开泡泡",
+      "装好后从「启动台」或「应用程序」打开 paoapo",
     ];
   }
 
@@ -129,13 +129,13 @@ function browserMenuSteps(
       return [
         "点地址栏右侧的「安装」图标",
         "或点右上角「…」→「应用」→「安装此站点为应用」",
-        "装好后桌面和开始菜单都会有泡泡图标",
+        "装好后桌面和开始菜单都会有paoapo 图标",
       ];
     }
     return [
       "点地址栏右侧的安装图标",
       "或点右上角「⋮」→「安装 泡泡」",
-      "装好后桌面和开始菜单都会有泡泡图标",
+      "装好后桌面和开始菜单都会有paoapo 图标",
     ];
   }
 
@@ -163,7 +163,7 @@ export function buildInstallGuide(input: InstallGuideInput): InstallGuide {
       hint: "当前是微信 / 内置浏览器，先在浏览器打开",
       steps: [
         "点右上角「⋯」→「在浏览器打开」",
-        "在系统浏览器里打开泡泡后，再点「安装到" + target + "」",
+        "在系统浏览器里打开 paoapo后，再点「安装到" + target + "」",
         "按系统浏览器里的提示完成安装",
       ],
       needsBrowser,
@@ -178,7 +178,7 @@ export function buildInstallGuide(input: InstallGuideInput): InstallGuide {
       hint: "当前浏览器不支持安装，换 Chrome / Safari 试试",
       steps: [
         "Firefox 桌面版不支持把网页装成应用",
-        "改用 Chrome、Edge 或 Safari 打开泡泡",
+        "改用 Chrome、Edge 或 Safari 打开 paoapo",
         "在浏览器菜单里点「安装 泡泡」或「添加到程序坞」",
       ],
       needsBrowser: false,
@@ -195,9 +195,9 @@ export function buildInstallGuide(input: InstallGuideInput): InstallGuide {
     target,
     hint: "换 Chrome / Edge / Safari 打开就能安装",
     steps: [
-      "用 Chrome、Edge 或 Safari 打开泡泡",
+      "用 Chrome、Edge 或 Safari 打开 paoapo",
       "在浏览器菜单里找「安装应用」或「添加到主屏幕」",
-      "装好后从桌面图标直接打开泡泡",
+      "装好后从桌面图标直接打开 paoapo",
     ],
     needsBrowser: false,
     unsupported: true,

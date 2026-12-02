@@ -92,9 +92,9 @@ function errorText(error: unknown, fallback: string): string {
 /** 邀请语：保持产品文案一致，不出现「邀请好友 / 分享得奖励」。 */
 function buildInviteMessage(code: string): string {
   return [
-    "我在泡泡里给你留了一个位置——只属于你们两个人的空间。",
+    "我在 paoapo 里给你留了一个位置——只属于你们两个人的空间。",
     `邀请码：${code}（24 小时内有效）`,
-    "注册泡泡后输入邀请码，就能和我绑定。绑定成功我们各得 15 泡泡币 + 限定情侣主题。",
+    "注册 paoapo后输入邀请码，就能和我绑定。绑定成功我们各得 15 泡泡币 + 限定情侣主题。",
   ].join("\n");
 }
 
@@ -336,7 +336,7 @@ export function OnboardingInvite({
             <i />
             <i />
           </span>
-          <span className="onboarding-brand-name">泡泡</span>
+          <span className="onboarding-brand-name">paoapo</span>
         </span>
         {step === "invite" ? (
           revisiting ? (
@@ -446,7 +446,7 @@ export function OnboardingInvite({
                   两个人的空间
                 </h2>
                 <p className="onboarding-sub is-center" id="onboarding-desc">
-                  邀请你的另一半，开启泡泡的情侣模式。绑定后，情侣空间、纪念日和专属主题，都只属于你们。
+                  邀请你的另一半，开启 paoapo 的情侣模式。绑定后，情侣空间、纪念日和专属主题，都只属于你们。
                 </p>
 
                 <section
@@ -599,7 +599,7 @@ export function OnboardingInvite({
                     </div>
                   )}
                   <p className="onboarding-code-hint">
-                    点一下邀请码可复制 · 发给另一半，TA 在泡泡里输入即可
+                    点一下邀请码可复制 · 发给另一半，TA 在 paoapo 里输入即可
                   </p>
                   <button
                     type="button"

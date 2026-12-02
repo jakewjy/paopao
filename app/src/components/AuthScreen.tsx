@@ -36,7 +36,7 @@ const demoAccounts = [
   { phone: "13800000003", name: "陈默", color: "#0F766E", label: "普通好友" },
   {
     phone: "13800000004",
-    name: "泡泡审核",
+    name: "paoapo 审核",
     color: "#6D28D9",
     label: "审核员视角",
     localOnly: true,
@@ -52,7 +52,7 @@ const visibleDemoAccounts = demoAccounts.filter(
 );
 
 /**
- * 演示账号卡片默认不再出现在登录页 —— 公网访客只看得到泡泡的 logo。
+ * 演示账号卡片默认不再出现在登录页 —— 公网访客只看得到paoapo 的 logo。
  * 需要一键进入时只有两个内部入口（普通访客看不到）：
  *   1. 地址栏加 `?demo=1`：本机给自己 / 给朋友演示时用；
  *   2. Playwright 等自动化浏览器（`navigator.webdriver`）：回归脚本沿用旧入口，
@@ -529,7 +529,7 @@ export function AuthScreen({
       <section className="auth-brand">
         <div className="brand-lockup">
           <PaopaoLogo size={26} className="brand-lockup-logo" />
-          <span className="brand-name">泡泡</span>
+          <span className="brand-name">paoapo</span>
           <span className="brand-en">PAOPAO</span>
         </div>
 
@@ -580,12 +580,12 @@ export function AuthScreen({
 
       <section className="auth-panel">
         <div className="auth-card">
-          {/* 登录页品牌头图：泡泡的 logo（原来这里是「演示账号 · 一键进入」）。
+          {/* 登录页品牌头图：paoapo 的 logo（原来这里是「演示账号 · 一键进入」）。
               公网访客只看得到这张头图，登录页不再把演示账号摆出来。 */}
           {mode !== "reset" && (
             <div className="auth-brandmark">
               <PaopaoLogo size={62} className="auth-brandmark-logo" />
-              <span className="auth-brandmark-name">泡泡</span>
+              <span className="auth-brandmark-name">paoapo</span>
               <span className="auth-brandmark-en">PAOPAO</span>
               <span className="auth-brandmark-tag">一颗会陪你的泡泡。</span>
             </div>

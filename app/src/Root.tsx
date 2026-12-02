@@ -61,7 +61,7 @@ function ReloadScreen() {
         <i />
         <i />
       </span>
-      <h1>泡泡</h1>
+      <h1>paoapo</h1>
       <p className="boot-error-text">
         聊天主界面没有加载成功，可能是网络不稳定，或者页面刚好碰上版本更新。
       </p>

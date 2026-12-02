@@ -403,7 +403,7 @@ function BootErrorScreen({
         <i />
         <i />
       </span>
-      <h1>泡泡</h1>
+      <h1>paoapo</h1>
       <p className="boot-error-text">{message}</p>
       <div className="boot-error-actions">
         <button className="primary-btn" onClick={onRetry}>
@@ -1308,7 +1308,7 @@ export default function App() {
     void refreshPokeOverrides();
   }, [me?.id, refreshPokeOverrides]);
 
-  // ---------- AI 助手（AI 作为泡泡里的一个用户） ----------
+  // ---------- AI 助手（AI 作为paoapo 里的一个用户） ----------
 
   /**
    * 拉一次 `/api/ai/user/status`：可用性 + 今日额度 + 懒创建的 AI 会话 id。
@@ -2718,7 +2718,7 @@ export default function App() {
       if (now - notifyErrorToastAt.current < 30_000) return;
       notifyErrorToastAt.current = now;
       showToast(
-        `系统通知发送失败：${message}。请在「系统设置 → 通知 → 泡泡」里允许通知`,
+        `系统通知发送失败：${message}。请在「系统设置 → 通知 → paoapo」里允许通知`,
       );
     });
     const offResume = bridge.onSystemResume(() => {
@@ -3350,7 +3350,7 @@ export default function App() {
               announcements: [announcement, ...previous.announcements],
             };
           });
-          showToast(`泡泡更新 · ${announcement.title}`);
+          showToast(`paoapo 更新 · ${announcement.title}`);
           const windowActive =
             document.visibilityState === "visible" &&
             (getDesktopBridge()
@@ -4097,7 +4097,7 @@ export default function App() {
   useEffect(() => {
     const onVisible = () => {
       if (document.visibilityState !== "visible") return;
-      // 回到泡泡窗口时，当前会话的通知就没有必要继续留在通知中心了。
+      // 回到 paoapo窗口时，当前会话的通知就没有必要继续留在通知中心了。
       // 单栏布局停在会话列表（聊天页已收起）时不算「回来了在看这个会话」，保留通知。
       if (document.hasFocus() && isConversationOnScreen(activeIdRef.current)) {
         const id = activeIdRef.current;

@@ -423,7 +423,7 @@ function drawPoster(canvas: HTMLCanvasElement, options: DrawOptions) {
   // ---- 底部品牌 ----
   drawCenteredText(
     ctx,
-    "泡泡 · 两个人的秘密基地",
+    "paoapo · 两个人的秘密基地",
     1322,
     `500 28px ${POSTER_FONT}`,
     template.sub,

@@ -65,8 +65,8 @@ type NotifyPayload = {
   priority?: boolean;
   /**
    * 通知类型：
-   * - call 走独立分组，标题/正文是来电信息，点击回到泡泡接听；
-   * - 桌面版对 call 会额外让 Dock 图标弹跳，直到用户回到泡泡。
+   * - call 走独立分组，标题/正文是来电信息，点击回到 paoapo接听；
+   * - 桌面版对 call 会额外让 Dock 图标弹跳，直到用户回到 paoapo。
    */
   kind?: "message" | "reminder" | "announcement" | "call";
 };
@@ -85,7 +85,7 @@ export type NotifyState = {
   idleSeconds: number;
   historySupported: boolean;
   system: {
-    /** 系统设置里是否允许泡泡发通知。 */
+    /** 系统设置里是否允许 paoapo发通知。 */
     authorized: boolean | null;
     /** macOS 全局：息屏（显示器睡眠）时是否显示通知。 */
     displaySleep: boolean | null;
@@ -567,7 +567,7 @@ export type IncomingCallNotification = {
   conversationId: string;
   /** 通知标题，例如「📞 苏晚 来电」。 */
   title: string;
-  /** 通知正文，例如「语音通话 · 点击回到泡泡接听」。 */
+  /** 通知正文，例如「语音通话 · 点击回到 paoapo接听」。 */
   body: string;
   /**
    * 是否让系统通知静音。来电铃声能正常播放时传 true（避免两个声音叠在一起）；
@@ -657,7 +657,7 @@ export async function notifyReminder(
 ): Promise<NotifyResult> {
   const payload: NotifyPayload = {
     id: `reminder-${reminder.id}`,
-    title: "⏰ 泡泡提醒",
+    title: "⏰ paoapo 提醒",
     subtitle: reminder.title,
     body: reminder.note || "时间到了，记得处理这件事。",
     conversationId: "reminders",
@@ -687,7 +687,7 @@ export async function notifyAnnouncement(
 ): Promise<NotifyResult> {
   const payload: NotifyPayload = {
     id: "announcement",
-    title: `泡泡更新 · ${announcement.version}`,
+    title: `paoapo 更新 · ${announcement.version}`,
     subtitle: announcement.title,
     body: truncate(announcement.items[0] ?? "有新功能上线，点开看看。", 140),
     conversationId: "reminders",
@@ -785,7 +785,7 @@ export async function sendTestNotification(): Promise<TestResult> {
   // 自检也走 showWebNotification：这样 iPhone / iPad / Android 上按钮能验证
   // 真实兜底路径（Service Worker showNotification），而不是只验证构造器。
   const result = await showWebNotification({
-    title: "泡泡测试提醒",
+    title: "paoapo 测试提醒",
     body: "看到这条通知，就说明浏览器通知可以正常工作。",
     tag: "paopao-test",
     data: { conversationId: "", kind: "test" },

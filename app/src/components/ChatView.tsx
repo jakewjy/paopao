@@ -5214,7 +5214,7 @@ export function ChatView({
             className="secure-hint"
             title={
               window.location.protocol === "https:"
-                ? "浏览器到泡泡服务器之间用 HTTPS 加密传输；消息在服务器上仍以可读形式存储，不是端到端加密"
+                ? "浏览器到paoapo 服务器之间用 HTTPS 加密传输；消息在服务器上仍以可读形式存储，不是端到端加密"
                 : "当前是本机 / 局域网 HTTP 连接，正式站点使用 HTTPS"
             }
           >
