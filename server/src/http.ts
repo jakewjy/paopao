@@ -314,6 +314,7 @@ import {
 } from "./db.ts";
 import type { DB } from "./db.ts";
 import { AppError } from "./errors.ts";
+import { isDemoCodeEnabled } from "./demoCode.ts";
 import {
   broadcastCoinsSafe,
   broadcastCoinsSpent,
@@ -420,6 +421,8 @@ type Options = {
    * 生产路径不传，不影响现有 AI 行为。
    */
   aiUserComplete?: CompleteForUser;
+  /** 测试用：覆盖固定验证码开关；生产默认关闭。 */
+  demoCodeEnabled?: boolean;
 };
 
 type App = {
@@ -1241,7 +1244,10 @@ type PasswordGuard = {
   clear: (phone: string) => void;
 };
 
-/** 没设置密码的演示账号 / 老账号仍可用固定验证码 123456 登录。 */
+/**
+ * 没设置密码的演示账号 / 老账号在开发（或显式 PAOPAO_DEMO_CODE=1）环境
+ * 仍可用固定验证码 123456 登录；生产默认关闭，见 demoCode.ts。
+ */
 const DEMO_CODE = "123456";
 
 /**
@@ -1361,6 +1367,7 @@ function createRateLimiter(): RateLimiter {
 
 export function createApp(options: Options): App {
   const db = openDb(options.dbPath);
+  const allowDemoCode = options.demoCodeEnabled ?? isDemoCodeEnabled();
   const realtime = new Realtime(db, {
     completeForUser: options.aiUserComplete,
   });
@@ -1638,6 +1645,14 @@ export function createApp(options: Options): App {
           return;
         }
         if (code) {
+          // P0 修复：生产环境固定验证码通道默认关闭。之前只判断 isAdmin，
+          // 任何猜到手机号的人都能用 123456 登录 35 个无密码账号。
+          if (!allowDemoCode) {
+            throw new AppError(
+              403,
+              "演示验证码已关闭，请用密码登录；忘记密码可通过密保问题或联系管理员获取恢复码",
+            );
+          }
           if (code !== DEMO_CODE) {
             throw new AppError(401, "验证码不正确（演示环境为 123456）");
           }
@@ -1699,6 +1714,12 @@ export function createApp(options: Options): App {
       // 别人的密码，进而看到对方的聊天和情侣空间。公网/局域网访客一律 403，
       // 由管理员在服务器上执行 scripts/reset-password.mjs 重置。
       if (pathname === "/api/auth/reset" && req.method === "POST") {
+        if (!allowDemoCode) {
+          throw new AppError(
+            403,
+            "演示验证码已关闭，请通过密保问题或联系管理员重置密码",
+          );
+        }
         const body = await readBody(req);
         if (!isLocalRequest(req)) {
           throw new AppError(
