@@ -1,0 +1,177 @@
+/* ============================================================
+   brandLogo.css · 顶栏品牌标（2026-12-02）
+
+   选定方案：G「蓝紫 → 青蓝」+ Helvetica Neue。
+   构图与主屏图标一致：圆润方形底 + 白色对话气泡 + 青粉两点。
+   字体：Helvetica Neue（品牌名专用，不碰正文）。
+
+   主题配色（每套主题一个颜色，跟 themes.css 的 data-skin 对应）：
+   - 默认：蓝 → 青蓝
+   - glass：亮蓝 → 靛紫
+   - paper：纸棕 → 暖金
+   - midnight：午夜蓝 → 深海蓝
+   - sakura：玫瑰 → 樱粉
+   - mint：薄荷绿 → 青绿
+   - sunset：落日橙 → 暖橘
+   - mono：石墨 → 银灰
+
+   注意：iPhone 已添加到主屏幕的旧图标由 iOS 系统缓存，
+   网页无法远程替换；用户需长按删除后重新「添加到主屏幕」。
+   ============================================================ */
+
+:root {
+  --brand-logo-a: #2e76ec;
+  --brand-logo-b: #1ec8ec;
+  --brand-dot-1: #5ae1ff;
+  --brand-dot-2: #ff69af;
+}
+
+:root[data-skin="glass"] {
+  --brand-logo-a: #0a84ff;
+  --brand-logo-b: #5e5ce6;
+  --brand-dot-1: #64d2ff;
+  --brand-dot-2: #ff9f0a;
+}
+
+:root[data-skin="paper"] {
+  --brand-logo-a: #8a6f5a;
+  --brand-logo-b: #c09b72;
+  --brand-dot-1: #d8b08c;
+  --brand-dot-2: #c2185b;
+}
+
+:root[data-skin="midnight"] {
+  --brand-logo-a: #0b1020;
+  --brand-logo-b: #1e2a55;
+  --brand-dot-1: #4f80e8;
+  --brand-dot-2: #ff6b9a;
+}
+
+:root[data-skin="sakura"] {
+  --brand-logo-a: #c2185b;
+  --brand-logo-b: #e8618c;
+  --brand-dot-1: #ffd1dc;
+  --brand-dot-2: #7aa7ff;
+}
+
+:root[data-skin="mint"] {
+  --brand-logo-a: #1f7a5c;
+  --brand-logo-b: #3f9d78;
+  --brand-dot-1: #a7f3d0;
+  --brand-dot-2: #f9a8d4;
+}
+
+:root[data-skin="sunset"] {
+  --brand-logo-a: #b4562f;
+  --brand-logo-b: #e08a3c;
+  --brand-dot-1: #ffd6a5;
+  --brand-dot-2: #ff8fa3;
+}
+
+:root[data-skin="mono"] {
+  --brand-logo-a: #3a3a3a;
+  --brand-logo-b: #6e6e6e;
+  --brand-dot-1: #f5f5f5;
+  --brand-dot-2: #c7c7c7;
+}
+
+#root .brand-mark,
+#root .brand-mark.large {
+  position: relative;
+  display: inline-block;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: linear-gradient(140deg, var(--brand-logo-a), var(--brand-logo-b));
+  box-shadow: 0 2px 8px rgba(10, 60, 140, 0.18);
+  overflow: visible;
+}
+
+#root .brand-mark::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 7px;
+  width: 18px;
+  height: 12px;
+  border-radius: 6px;
+  background: #fff;
+}
+
+#root .brand-mark::after {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: 17px;
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 6px solid #fff;
+  transform: rotate(-18deg);
+}
+
+#root .brand-mark i {
+  position: absolute;
+  top: 10.5px;
+  width: 5px;
+  height: 5px;
+  border: 0;
+  border-radius: 50%;
+  z-index: 1;
+}
+
+#root .brand-mark i:first-child {
+  left: 10px;
+  background: var(--brand-dot-1);
+}
+
+#root .brand-mark i:last-child {
+  left: 17px;
+  background: var(--brand-dot-2);
+}
+
+#root .brand-mark.large {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+}
+
+#root .brand-mark.large::before {
+  left: 9px;
+  top: 10px;
+  width: 25px;
+  height: 17px;
+  border-radius: 8px;
+}
+
+#root .brand-mark.large::after {
+  left: 13px;
+  top: 25px;
+  border-left-width: 7px;
+  border-right-width: 7px;
+  border-top-width: 8px;
+}
+
+#root .brand-mark.large i {
+  top: 15px;
+  width: 7px;
+  height: 7px;
+}
+
+#root .brand-mark.large i:first-child {
+  left: 14px;
+}
+
+#root .brand-mark.large i:last-child {
+  left: 24px;
+}
+
+/* 品牌名统一用 Helvetica Neue，正文不受影响 */
+#root .brand-name,
+#root .auth-brandmark-name,
+#root .onboarding-brand-name {
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}

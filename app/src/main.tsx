@@ -80,6 +80,7 @@ import "./accountSwitch.css";
 import "./ai.css";
 // AI 助手（AI 作为用户）：侧栏特殊行、聊天页 AI 模式、✦ 头像与命令 chip；排在 ai.css 之后。
 import "./aiUser.css";
+import "./brandLogo.css";
 // AI 助手 3D 角色面板（接入手交包 paopao-avatar/）
 import "./aiAvatar3d.css";
 // 微信式单向拉黑：聊天页横幅 + 被拉黑方「发送尝试→本地失败气泡（红叉+文案）」；
