@@ -68,13 +68,42 @@ def neon_p() -> Image.Image:
 
 
 def two_dots() -> Image.Image:
-    im = canvas((46, 118, 236), (92, 62, 210))
-    mask = bubble_mask(S, (190, 255, 840, 690), 190)
-    paste_shadow(im, mask, 0.42)
-    im.paste(gradient_patch((S, S), (255, 255, 255), (232, 240, 252)), (0, 0), mask)
+    """更圆润版：背景更圆，气泡接近胶囊，尾巴用贝塞尔收尖。"""
+    im = Image.new("RGBA", (S, S), (46, 118, 236, 255))
+    bg_mask = rounded_rect_mask(S, (0, 0, 1024, 1024), 300)
+    im.paste(gradient_patch((S, S), (46, 118, 236), (92, 62, 210), diagonal=True), (0, 0), bg_mask)
+
+    box = (185, 270, 855, 680)
+    mask = bubble_mask(S, box, 205, tail=False)
+    # 平滑尾巴：从主体左下缘圆弧上取点，再收到一个圆润的尖。
+    dmask = ImageDraw.Draw(mask)
+    x0, y0, x1, y1 = box
+    a = ((x0 + 130) * K, (y1 - 22) * K)
+    b = ((x0 + 78) * K, (y1 + 118) * K)
+    c = ((x0 + 272) * K, (y1 - 8) * K)
+    points = []
+    for i in range(31):
+        t = i / 30
+        points.append((
+            (1 - t) ** 2 * a[0] + 2 * (1 - t) * t * b[0] + t**2 * c[0],
+            (1 - t) ** 2 * a[1] + 2 * (1 - t) * t * b[1] + t**2 * c[1],
+        ))
+    dmask.polygon(points, fill=255)
+
+    paste_shadow(im, mask, 0.4)
+    im.paste(gradient_patch((S, S), (255, 255, 255), (235, 242, 252)), (0, 0), mask)
+
     d = ImageDraw.Draw(im, "RGBA")
-    d.ellipse((360 * K, 425 * K, 445 * K, 510 * K), fill=(90, 225, 255, 255))
-    d.ellipse((570 * K, 425 * K, 655 * K, 510 * K), fill=(255, 105, 175, 255))
+    for cx, cy, r, color in [
+        (385, 468, 44, (90, 225, 255, 255)),
+        (595, 468, 44, (255, 105, 175, 255)),
+    ]:
+        dot = Image.new("RGBA", im.size, (0, 0, 0, 0))
+        ImageDraw.Draw(dot).ellipse(((cx - r) * K, (cy - r) * K, (cx + r) * K, (cy + r) * K), fill=color)
+        halo = dot.filter(ImageFilter.GaussianBlur(16 * K))
+        halo.putalpha(halo.getchannel("A").point(lambda v: int(v * 0.35)))
+        im.paste(halo, (0, 0), halo)
+        im.paste(dot, (0, 0), dot)
     return im.convert("RGB")
 
 
