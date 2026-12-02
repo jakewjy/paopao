@@ -193,7 +193,7 @@ def main() -> None:
     # 联系表：4 个候选的 512 预览 + 名称 + 说明。
     cell_w, cell_h = 560, 640
     sheet = Image.new("RGB", (cell_w * 4, cell_h), (245, 245, 247))
-    font_path = Path("/System/Library/Fonts/PingFang.ttc")
+    font_path = Path("/System/Library/Fonts/STHeiti Medium.ttc")
     font = ImageFont.truetype(str(font_path), 28) if font_path.exists() else ImageFont.load_default()
     small_font = ImageFont.truetype(str(font_path), 18) if font_path.exists() else ImageFont.load_default()
     draw = ImageDraw.Draw(sheet)

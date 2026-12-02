@@ -190,7 +190,7 @@ def main() -> None:
     cols, cell_w, cell_h = 3, 480, 560
     rows = 2
     sheet = Image.new("RGB", (cell_w * cols, cell_h * rows), (245, 245, 247))
-    font_path = Path("/System/Library/Fonts/PingFang.ttc")
+    font_path = Path("/System/Library/Fonts/STHeiti Medium.ttc")
     font = ImageFont.truetype(str(font_path), 26) if font_path.exists() else ImageFont.load_default()
     small = ImageFont.truetype(str(font_path), 17) if font_path.exists() else ImageFont.load_default()
     d = ImageDraw.Draw(sheet)
