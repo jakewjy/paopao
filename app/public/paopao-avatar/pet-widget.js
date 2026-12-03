@@ -30741,7 +30741,7 @@ var HTML = `
     <button class="drawer-close" id="drawer-close" type="button" aria-label="\u5173\u95ED">\u2715</button>
   </header>
   <div class="drawer-body">
-    <div class="skin-head"><span>\u9009\u4E00\u4E2A\u89D2\u8272\u76AE\u80A4</span><i>10 \u4E2A</i></div>
+    <div class="skin-head"><span>\u9009\u4E00\u4E2A\u89D2\u8272\u76AE\u80A4</span><i>${CHARACTERS.length} \u4E2A</i></div>
     <div class="grid skins" id="char-grid"></div>
     <div class="drawer-foot" style="border:0;padding:12px 0 0;">
       <span>\u5C3A\u5BF8</span>

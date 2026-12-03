@@ -1389,7 +1389,7 @@ export function SettingsModal({
           <div>
             <b>3D 桌宠</b>
             <small>
-              小骸等 10 个角色皮肤 · 默认开启，所有人可见；可换装、拖动、对话
+              小骸、奶油双马尾等 11 个角色皮肤 · 默认开启，所有人可见；可换装、拖动、对话
             </small>
           </div>
         </div>

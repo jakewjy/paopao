@@ -1,7 +1,7 @@
 {
   "autoAnnounce": true,
-  "nextVersion": "0.9.56",
-  "lastSyncedAt": "2026-12-03T02:03:50.749Z",
+  "nextVersion": "0.9.57",
+  "lastSyncedAt": "2026-12-03T02:34:22.463Z",
   "syncedSpecs": {
     "APPLE_MESSAGES_SPEC.md": "2026-11-11T02:53:01.630Z",
     "ASR_SPEC.md": "2026-11-11T02:53:01.630Z",
@@ -953,7 +953,9 @@
         "动画全套：待机呼吸、走路、跳跃、打招呼（挥手）、被拖拽挣扎，落地自带小阴影。",
         "点击桌宠可以聊天，支持「跳一下」「挥挥手」等指令；在「皮肤·角色」抽屉里即可切换，所有人可用。"
       ],
-      "status": "pending"
+      "status": "published",
+      "version": "0.9.56",
+      "publishedAt": 1796265262416
     }
   ]
 }
