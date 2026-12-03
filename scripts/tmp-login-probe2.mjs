@@ -1,0 +1,14 @@
+import { chromium } from "playwright";
+const browser = await chromium.launch({ headless: true });
+const page = await (await browser.newContext({ viewport: { width: 1440, height: 960 } })).newPage();
+page.on("pageerror", (e) => console.log("PAGEERR", e.message));
+await page.goto("https://paopao0515.com", { waitUntil: "networkidle" });
+await page.waitForTimeout(1200);
+await page.getByRole("button", { name: /林一/ }).first().click();
+await page.waitForTimeout(2500);
+console.log("url:", page.url());
+console.log("shell:", await page.locator(".app-shell").count());
+console.log("dialogs:", await page.locator('[role="dialog"], .modal, .sheet').allInnerTexts());
+console.log("bodytext:", (await page.locator("body").innerText()).slice(0, 400));
+await page.screenshot({ path: "/tmp/live-after-click.png" });
+await browser.close();

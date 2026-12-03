@@ -97,6 +97,47 @@
   transform: translateY(-2px) rotate(-1.2deg);
 }
 
+/* 打游戏时自动隐藏：整层淡出、宠物不再响应点击，退出游戏即恢复。 */
+.ai-pet.is-game-hidden {
+  opacity: 0;
+  transition: opacity 0.18s linear;
+}
+.ai-pet.is-game-hidden .ai-pet-hit {
+  pointer-events: none;
+}
+
+/* 手机上打字时缩小，让出输入区与键盘。 */
+.ai-pet.is-typing .ai-pet-hit {
+  transform: scale(0.72);
+  transform-origin: top right;
+}
+
+/* 抚摸 / 连点冒出的爱心。 */
+.ai-pet-heart {
+  position: absolute;
+  bottom: 24%;
+  font-size: 16px;
+  line-height: 1;
+  pointer-events: none;
+  animation: ai-pet-heart-float 1.4s ease-out forwards;
+}
+.ai-pet-heart:nth-child(odd) {
+  animation-delay: 0.06s;
+}
+@keyframes ai-pet-heart-float {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(0) scale(0.5);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-46px) scale(1.15);
+  }
+}
+
 /* 拖动中禁止选中文字（也避免拖到其它组件上时选中文本）。 */
 body.ai-pet-dragging,
 body.ai-pet-dragging * {
@@ -159,8 +200,10 @@ body.ai-pet-dragging * {
 
 .ai-pet-say {
   z-index: 57;
-  max-width: min(250px, 64vw);
-  padding: 8px 11px;
+  /* 说话气泡只是展示：不接管鼠标，别挡下面的卡片点击与 hover。 */
+  pointer-events: none;
+  max-width: min(216px, 56vw);
+  padding: 7px 10px;
   border: 1px solid var(--pet-pop-line);
   border-radius: 14px;
   background: var(--pet-pop-bg);
@@ -218,7 +261,9 @@ body.ai-pet-dragging * {
 
 .ai-pet-hint {
   z-index: 56;
-  max-width: min(250px, 64vw);
+  /* 悬停提示同理：纯提示，穿透点击。 */
+  pointer-events: none;
+  max-width: min(216px, 56vw);
   padding: 6px 10px;
   border: 1px solid var(--pet-pop-line);
   border-radius: 99px;
@@ -435,6 +480,16 @@ body.ai-pet-dragging * {
 
 .ai-pet-grid-btn:active {
   transform: scale(0.97);
+}
+
+/* 问 AI 入口：占满整行，用宠物主色突出。 */
+.ai-pet-grid-btn.is-ask {
+  grid-column: 1 / -1;
+  color: var(--pet-face);
+  background: color-mix(in srgb, var(--pet-face) 10%, transparent);
+}
+.ai-pet-grid-btn.is-ask:hover {
+  background: color-mix(in srgb, var(--pet-face) 16%, transparent);
 }
 
 .ai-pet-grid-icon {
@@ -857,6 +912,158 @@ body.ai-pet-dragging * {
 
 .ai-pet-thinking-dots i:nth-child(3) {
   animation-delay: 0.28s;
+}
+
+/* ------------------------------------------------------------
+   9.5 问 AI（宠物精灵问答）
+   ------------------------------------------------------------ */
+
+.ai-pet-ask {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ai-pet-ask-attach {
+  display: flex;
+  gap: 8px;
+}
+
+.ai-pet-ask-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 99px;
+  border: 1px solid color-mix(in srgb, var(--pet-face) 28%, transparent);
+  background: color-mix(in srgb, var(--pet-face) 8%, transparent);
+  color: var(--pet-face);
+  font-size: 12px;
+  font-weight: 500;
+  transition: background 0.16s ease, transform 0.16s ease;
+}
+.ai-pet-ask-chip:hover {
+  background: color-mix(in srgb, var(--pet-face) 16%, transparent);
+}
+.ai-pet-ask-chip:active {
+  transform: scale(0.97);
+}
+
+.ai-pet-ask-preview {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--line, rgba(60, 60, 67, 0.12));
+}
+.ai-pet-ask-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.ai-pet-ask-preview-x {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  cursor: pointer;
+}
+
+.ai-pet-ask-docrow {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: var(--fill-1, rgba(120, 120, 128, 0.08));
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+.ai-pet-ask-docrow span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ai-pet-ask-docrow button {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.ai-pet-ask-input {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 60px;
+  padding: 9px 11px;
+  border: 1px solid var(--line, rgba(60, 60, 67, 0.12));
+  border-radius: 12px;
+  background: var(--fill-1, rgba(120, 120, 128, 0.08));
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 12.5px;
+  line-height: 1.5;
+  resize: none;
+  outline: none;
+}
+.ai-pet-ask-input:focus {
+  border-color: color-mix(in srgb, var(--pet-face) 55%, transparent);
+}
+
+.ai-pet-ask-send {
+  height: 36px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--pet-face);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+.ai-pet-ask-send:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+.ai-pet-ask-send:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.ai-pet-ask-send:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+
+.ai-pet-ask-answer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ai-pet-ask-answer-text {
+  margin: 0;
+  padding: 10px 11px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--pet-face) 8%, transparent);
+  color: var(--ink);
+  font-size: 12.5px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  word-break: break-word;
 }
 
 /* ------------------------------------------------------------

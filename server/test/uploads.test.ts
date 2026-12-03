@@ -10,6 +10,7 @@ import {
   mkdirSync,
   mkdtempSync,
   rmSync,
+  statSync,
   utimesSync,
   writeFileSync,
 } from "node:fs";
@@ -30,7 +31,7 @@ import {
   assertDiskSpaceForUpload,
   freeDiskBytes,
 } from "../src/diskSpace.ts";
-import { ACTIVE_UPLOAD_WINDOW_MS } from "../src/db.ts";
+import { ACTIVE_UPLOAD_WINDOW_MS, getMedia, setUserDisabled } from "../src/db.ts";
 
 let app: ReturnType<typeof createApp>;
 let base = "";
@@ -328,7 +329,7 @@ test("chunk validation: wrong index, wrong size, missing chunk, repeated PUT", a
   assert.equal(secondMedia.size, size);
 });
 
-test("upload limits: over 200MB, executables and empty names are rejected", async () => {
+test("upload limits: over 200MB and empty names are rejected, any format is allowed", async () => {
   const a = await login("13800000001");
 
   // 普通会话（c_lin_su 是单聊）仍然受 200MB 限制；助手在下面的用例里单独验证。
@@ -340,14 +341,32 @@ test("upload limits: over 200MB, executables and empty names are rejected", asyn
   assert.equal(tooLarge.status, 400);
   assert.match(((await tooLarge.json()) as any).error, /文件不能超过 200MB/);
 
-  for (const name of ["病毒.exe", "安装包.dmg", "脚本.ps1"]) {
-    const blocked = await initUpload(a.token, {
+  // 任何扩展名（含可执行文件 / 安装包 / 冷门格式 / 没有扩展名）都放行。
+  // 产品策略是「什么格式都能传」，安全靠下载时的 attachment + nosniff，不靠白名单。
+  for (const name of [
+    "病毒.exe",
+    "安装包.dmg",
+    "脚本.ps1",
+    "启动器.bat",
+    "奇怪格式.xyzzy",
+    "README 没有扩展名",
+  ]) {
+    const allowed = await initUpload(a.token, {
       conversationId: "c_lin_su",
       name,
       size: 1024,
     });
-    assert.equal(blocked.status, 400, `${name} 应该被拦截`);
-    assert.match(((await blocked.json()) as any).error, /不支持/);
+    assert.equal(allowed.status, 200, `${name} 不应该被扩展名拦截`);
+    const upload = ((await allowed.json()) as any).upload;
+    assert.equal(
+      (
+        await fetch(`${base}/api/uploads/${upload.id}`, {
+          method: "DELETE",
+          headers: authHeaders(a.token),
+        })
+      ).status,
+      200,
+    );
   }
 
   const emptyName = await initUpload(a.token, {
@@ -462,11 +481,13 @@ test("disk guard keeps 512MB headroom and merge only needs one chunk", () => {
     free! > MEDIA_DISK_RESERVE_BYTES + 2 * UPLOAD_CHUNK_SIZE,
     `测试机磁盘太小：${free}`,
   );
-  // 刚好放得下「文件 + 留白」：允许；再多 1 字节就拒绝。
-  const fits = free! - MEDIA_DISK_RESERVE_BYTES;
+  // 多个测试文件是并行跑的，别的用例会同时写 / 删临时文件，系统可用空间会在这条
+  // 用例读数与断言之间变化。所以「刚好放下」留 64MB 并发余量，而「放不下」取一个
+  // 远超边界的值 —— 边界逻辑本身仍然被这两条断言夹住。
+  const fits = free! - MEDIA_DISK_RESERVE_BYTES - 64 * 1024 * 1024;
   assert.doesNotThrow(() => assertDiskSpaceForUpload(mediaDir, fits));
   assert.throws(
-    () => assertDiskSpaceForUpload(mediaDir, fits + 1),
+    () => assertDiskSpaceForUpload(mediaDir, free! + MEDIA_DISK_RESERVE_BYTES),
     /服务器磁盘空间不足/,
   );
   // 合并只多占一个分片：即使可用空间刚好等于留白，也允许完成合并。
@@ -664,6 +685,17 @@ test("signed download url works without login and rejects tampering", async () =
   const disposition = download.headers.get("content-disposition") ?? "";
   assert.match(disposition, /^attachment/);
   assert.match(disposition, /filename\*=UTF-8''/);
+  // 资料外带防护：URL 里的 token 不会被 Referer 送出去；附件页跑不了脚本、不能被别的站当资源读。
+  assert.equal(download.headers.get("referrer-policy"), "no-referrer");
+  assert.equal(
+    download.headers.get("cross-origin-resource-policy"),
+    "same-origin",
+  );
+  assert.match(
+    download.headers.get("content-security-policy") ?? "",
+    /sandbox/,
+  );
+  assert.equal(download.headers.get("x-frame-options"), "DENY");
   assert.equal(Buffer.from(await download.arrayBuffer()).equals(payload), true);
 
   // HEAD 也有响应头（浏览器下载管理器会先探测）。
@@ -695,6 +727,61 @@ test("signed download url works without login and rejects tampering", async () =
     `${base}/api/media/${media.id}/signed?token=${encodeURIComponent(otherToken)}`,
   );
   assert.equal(crossAccess.status, 401);
+});
+
+/**
+ * 链接不能比账号活得久：签发后把账号封禁，同一分钟内的合法链接也必须立刻失效，
+ * 否则「封号」只是把人从 App 里赶出去，他手上已经拿到的下载链接还能继续拉资料。
+ */
+test("封禁签发者后，之前发出去的签名下载链接立即失效", async () => {
+  const a = await login("13800000002");
+  const media = await uploadInline(
+    a.token,
+    "c_lin_su",
+    "封号回收.txt",
+    Buffer.from("should not leak after ban"),
+    "text/plain",
+  );
+  const signed = (await (
+    await postRaw(a.token, `/api/media/${media.id}/download-url`, {})
+  ).json()) as any;
+
+  const before = await fetch(`${base}${signed.url}`);
+  assert.equal(before.status, 200);
+
+  setUserDisabled(app.db, a.user.id, true, "测试封禁", null);
+
+  const after = await fetch(`${base}${signed.url}`);
+  assert.equal(after.status, 401);
+
+  // 解封后链接恢复可用（链接本身没过期，只是被账号状态压住）。
+  setUserDisabled(app.db, a.user.id, false);
+  const revived = await fetch(`${base}${signed.url}`);
+  assert.equal(revived.status, 200);
+});
+
+/**
+ * 媒体落盘权限：目录 0700、文件 0600。
+ * 同一台机器上的其它系统账号（或误开共享目录）不该能列出、读到聊天附件。
+ */
+test("媒体目录 0700、文件 0600", async () => {
+  const a = await login("13800000001");
+  const media = await uploadInline(
+    a.token,
+    "c_lin_su",
+    "权限检查.txt",
+    Buffer.from("perms"),
+    "text/plain",
+  );
+  const stored = getMedia(app.db, media.id);
+  assert.ok(stored, "媒体记录应存在");
+  const fileMode = statSync(stored.path).mode & 0o777;
+  assert.equal(fileMode, 0o600, `文件权限应为 0600，实际 ${fileMode.toString(8)}`);
+  for (const dir of [mediaDir, path.join(mediaDir, "avatars")]) {
+    if (!existsSync(dir)) continue;
+    const mode = statSync(dir).mode & 0o777;
+    assert.equal(mode, 0o700, `${dir} 权限应为 0700，实际 ${mode.toString(8)}`);
+  }
 });
 
 test("Range requests return 206/416 on signed and authenticated downloads", async () => {

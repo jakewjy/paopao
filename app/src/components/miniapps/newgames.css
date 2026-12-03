@@ -1,0 +1,250 @@
+/* 新游四款（成语猜词 / 打字测速 / 六边形消消乐 / 恐龙跑酷）的专属样式。
+   命名统一用 ng- 前缀，避免和现有小游戏样式互相影响；
+   结算浮层复用 popular.css 的 pop-overlay / pop-btn 体系。 */
+
+.ng-board {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: center;
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+/* ---------- 成语猜词 ---------- */
+
+.ng-idiom-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ng-idiom-row {
+  display: flex;
+  gap: 8px;
+}
+
+.ng-idiom-cell {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  font-weight: 700;
+  border-radius: 12px;
+  border: 2px solid rgba(120, 120, 128, 0.28);
+  color: var(--text, #1c1c1e);
+  transition: transform 0.15s ease;
+}
+
+.ng-idiom-cell.ng-is-correct {
+  background: #6aaa64;
+  border-color: #6aaa64;
+  color: #fff;
+}
+
+.ng-idiom-cell.ng-is-present {
+  background: #d3a23c;
+  border-color: #d3a23c;
+  color: #fff;
+}
+
+.ng-idiom-cell.ng-is-absent {
+  background: rgba(120, 120, 128, 0.22);
+  border-color: rgba(120, 120, 128, 0.22);
+  color: rgba(60, 60, 67, 0.6);
+}
+
+.dark .ng-idiom-cell {
+  color: #f2f2f7;
+  border-color: rgba(120, 120, 128, 0.4);
+}
+
+.ng-idiom-cell.ng-shake {
+  animation: ng-shake 0.3s ease;
+}
+
+@keyframes ng-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+.ng-idiom-input-row {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  justify-content: center;
+}
+
+.ng-idiom-input {
+  flex: 1;
+  max-width: 260px;
+  text-align: center;
+  font-size: 18px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(120, 120, 128, 0.35);
+  background: transparent;
+  color: inherit;
+  outline: none;
+}
+
+.ng-idiom-input:focus {
+  border-color: #6aaa64;
+}
+
+/* ---------- 打字测速 ---------- */
+
+.ng-type-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.ng-type-stats {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.ng-type-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 84px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgba(120, 120, 128, 0.12);
+}
+
+.ng-type-stat b {
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ng-type-stat small {
+  color: rgba(120, 120, 128, 0.9);
+  font-size: 12px;
+}
+
+.ng-type-text {
+  font-size: 17px;
+  line-height: 1.9;
+  font-family: "SF Mono", Menlo, Consolas, monospace;
+  word-break: break-word;
+  border-radius: 14px;
+  padding: 14px 16px;
+  background: rgba(120, 120, 128, 0.1);
+  max-height: 220px;
+  overflow: hidden;
+}
+
+.ng-type-text .ng-ch-ok { color: inherit; }
+.ng-type-text .ng-ch-bad {
+  color: #ff453a;
+  text-decoration: underline;
+}
+.ng-type-text .ng-ch-todo { color: rgba(120, 120, 128, 0.45); }
+.ng-type-text .ng-ch-caret {
+  border-left: 2px solid #7dd3fc;
+  margin-left: -2px;
+}
+
+.ng-type-input {
+  width: 100%;
+  font-size: 16px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(120, 120, 128, 0.35);
+  background: transparent;
+  color: inherit;
+  outline: none;
+}
+
+.ng-type-input:focus { border-color: #7dd3fc; }
+
+/* ---------- 六边形消消乐 ---------- */
+
+.ng-hex-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.ng-hex-canvas {
+  border-radius: 16px;
+  touch-action: manipulation;
+}
+
+.ng-hex-controls {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.ng-hex-score {
+  display: flex;
+  gap: 10px;
+}
+
+.ng-hex-score span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 72px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: rgba(120, 120, 128, 0.12);
+}
+
+.ng-hex-score b {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ng-hex-score small {
+  font-size: 11px;
+  color: rgba(120, 120, 128, 0.9);
+}
+
+/* ---------- 恐龙跑酷 ---------- */
+
+.ng-trex-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.ng-trex-canvas {
+  border-radius: 16px;
+  width: 100%;
+  max-width: 640px;
+  touch-action: manipulation;
+}
+
+.ng-trex-bar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.ng-trex-bar b {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ng-trex-bar small {
+  color: rgba(120, 120, 128, 0.9);
+}
+
+.ng-trex-hint {
+  font-size: 12px;
+  color: rgba(120, 120, 128, 0.8);
+}

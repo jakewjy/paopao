@@ -794,6 +794,65 @@ export async function deleteMessagesForMe(
  * 只影响本人视图：服务端保留消息行，对方和群成员的记录、未读都不变；
  * 返回清掉的条数、新的清空水位和更新后的会话 summary。
  */
+/** 把会话设为「不显示」：状态存服务端，多设备一致；有新消息会自动恢复。 */
+export async function hideConversation(conversationId: string): Promise<void> {
+  await request<{ ok: boolean }>(
+    `/api/conversations/${encodeURIComponent(conversationId)}/hide`,
+    { method: "POST", body: JSON.stringify({}) },
+  );
+}
+
+/** 恢复显示（从联系人搜索打开 / 收到新消息时也会自动调用）。 */
+export async function unhideConversation(conversationId: string): Promise<void> {
+  await request<{ ok: boolean }>(
+    `/api/conversations/${encodeURIComponent(conversationId)}/hide`,
+    { method: "DELETE" },
+  );
+}
+
+/** 一条登录设备记录（服务端 user_sessions 的对外投影）。 */
+export type LoginSession = {
+  id: string;
+  label: string;
+  /** 已打码的 IP（只留前两段），用来判断「这是不是我」。 */
+  ip: string;
+  createdAt: number;
+  lastSeenAt: number;
+  revoked: boolean;
+  /** 这一行合并了几条登录（同一台机器开多个标签页时 > 1）。 */
+  sessions?: number;
+  /** 是不是当前这台设备。 */
+  current: boolean;
+};
+
+/** 我的登录设备列表。 */
+export async function listLoginSessions(): Promise<{
+  sessions: LoginSession[];
+  currentSessionId: string | null;
+}> {
+  return request(`/api/sessions`);
+}
+
+/** 下线指定设备；current=true 表示下线的是本机（前端应回登录页）。 */
+export async function revokeLoginSession(
+  sessionId: string,
+): Promise<{ ok: boolean; revoked: boolean; current: boolean }> {
+  return request(`/api/sessions/${encodeURIComponent(sessionId)}`, {
+    method: "DELETE",
+  });
+}
+
+/** 一键下线其它所有设备，保留当前这台。 */
+export async function revokeOtherLoginSessions(): Promise<{
+  ok: boolean;
+  revoked: number;
+}> {
+  return request(`/api/sessions/revoke-others`, {
+    method: "POST",
+    body: JSON.stringify({}),
+  });
+}
+
 export async function clearConversationHistory(
   conversationId: string,
 ): Promise<{

@@ -72,12 +72,13 @@ import {
   relationshipTheme,
 } from "../../../shared/relationships.ts";
 import {
+  EXECUTABLE_FILE_WARNING,
   FILE_TRANSFER_ASSISTANT_NAME,
   MAX_FILE_BYTES,
   MAX_FILE_SIZE_LABEL,
   MAX_FILES_PER_PICK,
   UNLIMITED_FILE_SIZE_LABEL,
-  isBlockedFileExtension,
+  isExecutableFileExtension,
 } from "../../../shared/fileTransfer.ts";
 import { prepareImage } from "../image.ts";
 import { primeStickerLibrary } from "../stickerLibrary.ts";
@@ -121,6 +122,15 @@ import {
   type VoiceContent,
   type VoiceTranscriptState,
 } from "./MediaMessage.tsx";
+import {
+  MessageTranslation,
+  type MessageTranslationState,
+} from "./MessageTranslation.tsx";
+import {
+  getTranslateAuto,
+  getTranslateTarget,
+  shouldAutoTranslate,
+} from "../translate.ts";
 import {
   fileCategory,
   formatFileSize,
@@ -302,6 +312,10 @@ type Props = {
   onTranscribeVoice: (mediaId: string, options?: { force?: boolean }) => void;
   /** 语音输入：App 负责转写，成功返回文本，失败返回 null（App 已 toast）。 */
   onDictate: (blob: Blob) => Promise<string | null>;
+  /** 每条文字消息的翻译状态，key 为 message.id。 */
+  translateState: MessageTranslationState;
+  /** 用户点「翻译」/「重新翻译」/自动翻译时调用，由 App 负责请求并写回状态。 */
+  onTranslateMessage: (message: Message) => void;
   /** 撤回自己发送的消息；App 负责调用接口、同步状态并 toast。 */
   onRecallMessage: (message: Message) => void;
 };
@@ -416,6 +430,8 @@ function MessageBubble({
   asrEnabled,
   transcriptState,
   onTranscribeVoice,
+  translateState,
+  onTranslateMessage,
   onRetryMessage,
   onDiscardMessage,
   onOpenMessageMenu,
@@ -444,6 +460,8 @@ function MessageBubble({
   asrEnabled: boolean;
   transcriptState: VoiceTranscriptState;
   onTranscribeVoice: (mediaId: string, options?: { force?: boolean }) => void;
+  translateState: MessageTranslationState;
+  onTranslateMessage: (message: Message) => void;
   onRetryMessage: (message: Message) => void;
   onDiscardMessage: (message: Message) => void;
   onOpenMessageMenu: (
@@ -487,6 +505,9 @@ function MessageBubble({
   const giftDef = gift ? giftById(gift.giftId) : null;
   const voice = message.type === "voice" && media ? (media as VoiceContent) : null;
   const transcriptEntry = voice ? transcriptState[voice.mediaId] : undefined;
+  // 文字消息的翻译状态（key = message.id）；只有纯文本消息有翻译卡片。
+  const translationEntry =
+    message.type === "text" ? translateState[message.id] : undefined;
   // 只有文字和语音气泡上材质；图片 / 文件 / 表情 / 聊天记录保持卡片原样。
   const skinnable =
     !sticker && !record && !isGift && (!media || message.type === "voice");
@@ -730,6 +751,12 @@ function MessageBubble({
             entry={transcriptEntry}
             asrEnabled={asrEnabled}
             onTranscribe={onTranscribeVoice}
+          />
+        )}
+        {message.type === "text" && (
+          <MessageTranslation
+            entry={translationEntry}
+            onTranslate={() => onTranslateMessage(message)}
           />
         )}
         {(media || sticker || record || isGift) && (
@@ -986,6 +1013,8 @@ export function ChatView({
   transcriptState,
   onTranscribeVoice,
   onDictate,
+  translateState,
+  onTranslateMessage,
   onRecallMessage,
 }: Props) {
   // D-03：应用内确认框（仅自己删除单条/批量、删除表情）。
@@ -999,14 +1028,13 @@ export function ChatView({
   /**
    * 什么时候把输入条的次要入口收进「＋」面板：
    * - 手机：所有尺寸都收（M-02 要求 4 个 44px 目标，320 下输入框还能 ≥120px）；
-   * - iPad 竖屏双栏（I-01 之后的 768/810/820）：聊天列只剩 ~460–520px，
-   *   7 个图标 + 发送一起放大到 40px 会把输入框压到 <100px，所以同样收进面板；
-   * - iPad 横屏 / 桌面双栏的聊天列足够宽，保持全部入口常驻。
-   * 不改桌面窄窗口（data-device=desktop）的既有布局。
+   * - 触屏 iPad 双栏（768/810/820 竖屏 + 1024+ 横屏，2026-12-03 全量收进）：
+   *   横屏之前套桌面双行布局（6 按钮 + composer 高 ~98px），纵向浪费大；
+   *   现在触屏平板统一 [表情][＋][输入框][发送] 单行，按钮行让给输入框；
+   * - 桌面（data-device=desktop，鼠标键鼠）保持全部入口常驻，不误伤窄窗口。
    */
   const needsPlusSheet =
-    isPhone ||
-    (device.kind === "tablet" && device.twoPane && device.width < 1024);
+    isPhone || (device.kind === "tablet" && device.twoPane);
   // 单栏（手机 / 窄窗口）：聊天「⋯」用底部 Sheet（M-05），双栏桌面保持 popover。
   const singlePane = !device.twoPane;
   const bubbleStyle = useBubbleStyle();
@@ -1020,6 +1048,29 @@ export function ChatView({
     chatBackgroundState,
     chatBackgroundChoice,
   );
+
+  // 自动翻译：设置里切换目标语言 / 开关时 SettingsModal 会派发事件，这里 +1 触发重查。
+  const [translateSettingsVersion, setTranslateSettingsVersion] = useState(0);
+  useEffect(() => {
+    const onChange = () => setTranslateSettingsVersion((version) => version + 1);
+    window.addEventListener("paopao:translate-settings-changed", onChange);
+    return () =>
+      window.removeEventListener("paopao:translate-settings-changed", onChange);
+  }, []);
+
+  // 收到非我方语言的文字消息时自动翻译（只翻对方发的，不翻自己的）。
+  useEffect(() => {
+    if (!getTranslateAuto()) return;
+    const target = getTranslateTarget();
+    for (const message of messages) {
+      if (message.type !== "text") continue;
+      if (message.senderId === me.id) continue;
+      if (translateState[message.id]) continue;
+      const content = message.content.trim();
+      if (!content || !shouldAutoTranslate(content, target)) continue;
+      onTranslateMessage(message);
+    }
+  }, [messages, me.id, translateState, onTranslateMessage, translateSettingsVersion]);
 
   const [text, setText] = useState("");
   // 消息命中「烟花 / 生日 / 庆祝」等关键词：每次 +1，Fireworks 按这个值重启动画。
@@ -1623,7 +1674,7 @@ export function ChatView({
     const input = inputRef.current;
     if (!input) return;
     input.style.height = "auto";
-    input.style.height = `${Math.min(input.scrollHeight, 120)}px`;
+    input.style.height = `${Math.min(input.scrollHeight, 168)}px`;
   }, [text]);
 
   useEffect(() => {
@@ -2877,7 +2928,9 @@ export function ChatView({
 
   /**
    * 把拖进聊天区的普通文件放进待发送区：只做本地校验，不上传。
-   * 扩展名黑名单/大小上限和回形针、服务端共用 shared/fileTransfer.ts 的一份常量。
+   *
+   * **没有扩展名白名单**：任何格式都能进待发送区（含 exe / msi / dmg / pkg / bat /
+   * ps1 等可执行文件和安装包）。可执行文件只额外给一句来源提示，不拦。
    */
   const stageFiles = (files: File[]) => {
     if (sendingPhotos || sendingFiles) {
@@ -2892,16 +2945,13 @@ export function ChatView({
     const accepted: PendingFile[] = [];
     let overflow = 0;
     let skipped = 0;
+    let executableCount = 0;
     let firstReason = "";
     const skip = (reason: string) => {
       skipped += 1;
       if (!firstReason) firstReason = reason;
     };
     for (const file of files) {
-      if (isBlockedFileExtension(fileExtension(file.name))) {
-        skip("该格式不支持发送");
-        continue;
-      }
       if (file.size === 0) {
         skip("空文件不能发送");
         continue;
@@ -2914,6 +2964,9 @@ export function ChatView({
       if (accepted.length >= room) {
         overflow += 1;
         continue;
+      }
+      if (isExecutableFileExtension(fileExtension(file.name))) {
+        executableCount += 1;
       }
       accepted.push({
         id: `file-${Date.now()}-${Math.random().toString(16).slice(2)}`,
@@ -2936,14 +2989,17 @@ export function ChatView({
       pendingFilesRef.current = next;
       return next;
     });
+    const notes: string[] = [];
     const totalSkipped = skipped + overflow;
     if (totalSkipped > 0) {
       const detail =
         overflow > 0 ? `一次最多 ${MAX_FILES_PER_PICK} 个` : firstReason;
-      onNotice(
+      notes.push(
         `已添加 ${accepted.length} 个文件，${totalSkipped} 个被跳过（${detail}）`,
       );
     }
+    if (executableCount > 0) notes.push(EXECUTABLE_FILE_WARNING);
+    if (notes.length) onNotice(notes.join(" · "));
   };
 
   const pickImage = (file: File | undefined) => {
@@ -3213,13 +3269,12 @@ export function ChatView({
     );
     try {
       if (photos.length) await sendPickedPhotos(photos);
+      // 可执行文件 / 安装包照样发，只提前提醒一句来源（不阻断）。
+      if (others.some((file) => isExecutableFileExtension(fileExtension(file.name)))) {
+        onNotice(EXECUTABLE_FILE_WARNING);
+      }
       // Upload one by one so the server receives them in the selected order.
       for (const file of others) {
-        const extension = fileExtension(file.name);
-        if (isBlockedFileExtension(extension)) {
-          onNotice("该格式不支持发送");
-          continue;
-        }
         // 文件传输助手不设单文件上限；普通会话仍按 200MB 拦截。
         if (!isAssistant && file.size > MAX_FILE_BYTES) {
           onNotice(`文件不能超过 ${MAX_FILE_SIZE_LABEL}`);
@@ -3534,7 +3589,7 @@ export function ChatView({
 
   /** 回形针按钮的提示：助手会话标明「不限大小」，其它会话保持原文案。 */
   const attachFileTitle = isAssistant
-    ? `发送文件（单个${UNLIMITED_FILE_SIZE_LABEL}，一次最多 ${MAX_FILES_PER_PICK} 个）`
+    ? `发送文件（单个${UNLIMITED_FILE_SIZE_LABEL}，一次最多 ${MAX_FILES_PER_PICK} 个，任何格式都行）`
     : "发送文件";
 
   /**
@@ -4549,6 +4604,8 @@ export function ChatView({
                     asrEnabled={asrEnabled}
                     transcriptState={transcriptState}
                     onTranscribeVoice={onTranscribeVoice}
+                    translateState={translateState}
+                    onTranslateMessage={onTranslateMessage}
                     onRetryMessage={(retry) => {
                       // 被对方拉黑：失败消息的「重发」也是发送入口，同样不允许。
                       if (peerBlockedMe) {
@@ -5269,6 +5326,16 @@ export function ChatView({
             <button role="menuitem" onClick={() => void copyMessage(menuMessage)}>
               <Icon name="copy" size={16} />
               复制
+            </button>
+          )}
+          {menuMessage.type === "text" && (
+            <button
+              role="menuitem"
+              data-testid="message-menu-translate"
+              onClick={() => onTranslateMessage(menuMessage)}
+            >
+              <Icon name="globe" size={16} />
+              翻译
             </button>
           )}
           <button role="menuitem" onClick={() => quoteMessage(menuMessage)}>

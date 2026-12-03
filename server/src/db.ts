@@ -909,6 +909,22 @@ CREATE TABLE IF NOT EXISTS message_favorites (
 CREATE INDEX IF NOT EXISTS idx_message_favorites_user
   ON message_favorites(user_id, created_at DESC);
 
+-- ── 会话在列表里「不显示」（多设备同步） ──────────────────────
+-- 以前这个状态只存在浏览器 localStorage：手机把聊天设为不显示，桌面版还挂着，
+-- 换台设备登录又全回来了。现在落到服务端，跟着账号走。
+-- 语义和微信一致：只影响本人视图、不动聊天记录；会话来了新消息就自动恢复显示。
+CREATE TABLE IF NOT EXISTS conversation_hidden (
+  user_id TEXT NOT NULL,
+  conversation_id TEXT NOT NULL,
+  hidden_at INTEGER NOT NULL,
+  PRIMARY KEY (user_id, conversation_id),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (conversation_id) REFERENCES conversations(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_conversation_hidden_conv
+  ON conversation_hidden(conversation_id);
+
 -- ── P1：仅自己删除 ───────────────────────────────────────────
 -- 只影响本人视图；别人的聊天记录和未读数不受影响。
 CREATE TABLE IF NOT EXISTS message_deletions (
@@ -1030,6 +1046,25 @@ CREATE TABLE IF NOT EXISTS push_subscriptions (
 
 CREATE INDEX IF NOT EXISTS idx_push_subscriptions_user
   ON push_subscriptions(user_id);
+
+-- ── 登录设备（多设备会话） ─────────────────────────────────
+-- 每台设备一次登录 = 一行；token 里带 sid，鉴权时按行校验。
+-- 这样「手机丢了」只下线那一台，不用改密码把 iPad / 桌面版一起踢掉。
+-- revoked_at 非空即失效；不物理删除，留着方便排查「上一次登录来自哪里」。
+CREATE TABLE IF NOT EXISTS user_sessions (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  label TEXT NOT NULL DEFAULT '',          -- 人类可读设备名，如「iPhone · Safari」
+  user_agent TEXT NOT NULL DEFAULT '',
+  ip TEXT NOT NULL DEFAULT '',
+  created_at INTEGER NOT NULL,
+  last_seen_at INTEGER NOT NULL,
+  revoked_at INTEGER,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_user_sessions_user
+  ON user_sessions(user_id, last_seen_at DESC);
 
 -- ── 金币（泡泡币）账本 ──────────────────────────────────────
 -- 币只能靠站内行为获得、只能买小程序付费游戏：没有充值 / 转赠 / 提现。
@@ -2204,6 +2239,270 @@ export function getUserSessionEpoch(db: DB, userId: string): number {
     .get(userId) as any;
   return Number(row?.session_epoch ?? 0);
 }
+
+/* ══════════════════ 登录设备（多设备会话） ══════════════════ */
+
+export type UserSessionRecord = {
+  id: string;
+  userId: string;
+  label: string;
+  userAgent: string;
+  ip: string;
+  createdAt: number;
+  lastSeenAt: number;
+  revokedAt: number | null;
+};
+
+function mapUserSession(row: any): UserSessionRecord {
+  return {
+    id: String(row.id),
+    userId: String(row.user_id),
+    label: String(row.label ?? ""),
+    userAgent: String(row.user_agent ?? ""),
+    ip: String(row.ip ?? ""),
+    createdAt: Number(row.created_at),
+    lastSeenAt: Number(row.last_seen_at),
+    revokedAt: row.revoked_at == null ? null : Number(row.revoked_at),
+  };
+}
+
+/** 新建设备会话，返回这次登录的 sid（会写进 token）。 */
+export function createUserSession(
+  db: DB,
+  input: {
+    userId: string;
+    label?: string;
+    userAgent?: string;
+    ip?: string;
+    now?: number;
+  },
+): UserSessionRecord {
+  const now = input.now ?? Date.now();
+  const record: UserSessionRecord = {
+    id: `sess_${randomUUID()}`,
+    userId: input.userId,
+    label: (input.label ?? "").slice(0, 60),
+    userAgent: (input.userAgent ?? "").slice(0, 300),
+    ip: (input.ip ?? "").slice(0, 64),
+    createdAt: now,
+    lastSeenAt: now,
+    revokedAt: null,
+  };
+  db.prepare(
+    `INSERT INTO user_sessions (id, user_id, label, user_agent, ip, created_at, last_seen_at, revoked_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, NULL)`,
+  ).run(
+    record.id,
+    record.userId,
+    record.label,
+    record.userAgent,
+    record.ip,
+    record.createdAt,
+    record.lastSeenAt,
+  );
+  return record;
+}
+
+export function getUserSession(db: DB, sessionId: string): UserSessionRecord | null {
+  const row = db
+    .prepare("SELECT * FROM user_sessions WHERE id = ?")
+    .get(sessionId) as any;
+  return row ? mapUserSession(row) : null;
+}
+
+/** 会话是否还能用：存在、属于这个用户、没被下线。 */
+export function isUserSessionActive(
+  db: DB,
+  sessionId: string,
+  userId: string,
+): boolean {
+  const row = db
+    .prepare(
+      "SELECT 1 AS ok FROM user_sessions WHERE id = ? AND user_id = ? AND revoked_at IS NULL",
+    )
+    .get(sessionId, userId) as any;
+  return Boolean(row?.ok);
+}
+
+/**
+ * 同一台设备的多条登录合成一组。
+ *
+ * 为什么需要：同一个人在同一台 Mac 上开两个标签页、或清过缓存又登录，
+ * 会产生多条「Mac · Chrome」——UA 和 IP 一模一样，用户根本分不清哪条是哪条。
+ * 列表里按「设备」展示、下线时把这一组一起下线，才符合直觉。
+ *
+ * 判据只看「标签 + IP」：换网络会分成两组，但那本来就可能是两次不同的登录，
+ * 让用户自己判断更安全（不替用户合并可能来自别处的会话）。
+ */
+export type UserSessionGroup = {
+  /** 组里最新那条的 id，前端拿它来下线整组。 */
+  id: string;
+  label: string;
+  ip: string;
+  createdAt: number;
+  lastSeenAt: number;
+  /** 组里有几条实际会话（多半是 1；同机多标签时会 > 1）。 */
+  sessions: number;
+  /** 这一组里是否有当前设备。 */
+  current: boolean;
+};
+
+export function listUserSessionGroups(
+  db: DB,
+  userId: string,
+  currentSessionId = "",
+): UserSessionGroup[] {
+  const groups = new Map<string, UserSessionGroup>();
+  for (const record of listUserSessions(db, userId)) {
+    if (record.revokedAt != null) continue;
+    const key = `${record.label}|${record.ip}`;
+    const existing = groups.get(key);
+    if (!existing) {
+      groups.set(key, {
+        id: record.id,
+        label: record.label,
+        ip: record.ip,
+        createdAt: record.createdAt,
+        lastSeenAt: record.lastSeenAt,
+        sessions: 1,
+        current: record.id === currentSessionId,
+      });
+      continue;
+    }
+    existing.sessions += 1;
+    existing.current = existing.current || record.id === currentSessionId;
+    // 组内取「最早创建 + 最近活跃」：界面上显示成一台一直存在的设备。
+    existing.createdAt = Math.min(existing.createdAt, record.createdAt);
+    existing.lastSeenAt = Math.max(existing.lastSeenAt, record.lastSeenAt);
+    if (record.id === currentSessionId) existing.id = record.id;
+  }
+  return [...groups.values()].sort((a, b) => b.lastSeenAt - a.lastSeenAt);
+}
+
+/**
+ * 下线「这台设备」：把同组（同标签 + 同 IP）的活跃会话一起下线。
+ * 只关一条的话，同一台机器上的另一个标签页还能继续收消息，用户会以为没生效。
+ */
+export function revokeUserSessionGroup(
+  db: DB,
+  sampleSessionId: string,
+  userId: string,
+  /** 发起这次操作的设备会话 id：用来判断「是不是把自己也下线了」。 */
+  currentSessionId = "",
+  now = Date.now(),
+): { revoked: number; current: boolean } {
+  const sample = getUserSession(db, sampleSessionId);
+  if (!sample || sample.userId !== userId) return { revoked: 0, current: false };
+  const rows = db
+    .prepare(
+      `SELECT id FROM user_sessions
+       WHERE user_id = ? AND revoked_at IS NULL AND label = ? AND ip = ?`,
+    )
+    .all(userId, sample.label, sample.ip) as any[];
+  const ids = rows.map((row) => String(row.id));
+  const result = db
+    .prepare(
+      `UPDATE user_sessions SET revoked_at = ?
+       WHERE user_id = ? AND revoked_at IS NULL AND label = ? AND ip = ?`,
+    )
+    .run(now, userId, sample.label, sample.ip);
+  return {
+    revoked: Number(result.changes ?? 0),
+    // 只有「当前设备也在这一组里」才算把自己下线了。
+    current: Boolean(currentSessionId) && ids.includes(currentSessionId),
+  };
+}
+
+/** 我的设备列表：被下线的也返回（前端可以只在展开时显示），按最近活跃排序。 */
+export function listUserSessions(db: DB, userId: string): UserSessionRecord[] {
+  const rows = db
+    .prepare(
+      "SELECT * FROM user_sessions WHERE user_id = ? ORDER BY revoked_at IS NOT NULL, last_seen_at DESC",
+    )
+    .all(userId) as any[];
+  return rows.map(mapUserSession);
+}
+
+/**
+ * 记录「这台设备还活着」。每个请求都写一次 SQLite 太浪费，所以由调用方节流
+ * （见 http.ts 的 TOUCH_INTERVAL_MS）；这里只负责写。
+ */
+export function touchUserSession(
+  db: DB,
+  sessionId: string,
+  now = Date.now(),
+): void {
+  db.prepare("UPDATE user_sessions SET last_seen_at = ? WHERE id = ?").run(
+    now,
+    sessionId,
+  );
+}
+
+/** 下线一台设备；只能下线自己的。返回是否真的改动了。 */
+export function revokeUserSession(
+  db: DB,
+  sessionId: string,
+  userId: string,
+  now = Date.now(),
+): boolean {
+  const result = db
+    .prepare(
+      "UPDATE user_sessions SET revoked_at = ? WHERE id = ? AND user_id = ? AND revoked_at IS NULL",
+    )
+    .run(now, sessionId, userId);
+  return Number(result.changes ?? 0) > 0;
+}
+
+/** 一键下线其它设备，保留当前这台；返回下线了几台。 */
+export function revokeOtherUserSessions(
+  db: DB,
+  userId: string,
+  keepSessionId: string,
+  now = Date.now(),
+): number {
+  const result = db
+    .prepare(
+      "UPDATE user_sessions SET revoked_at = ? WHERE user_id = ? AND id <> ? AND revoked_at IS NULL",
+    )
+    .run(now, userId, keepSessionId);
+  return Number(result.changes ?? 0);
+}
+
+/**
+ * 一键下线「其它设备」：保留当前这台所在的整组（同机多标签页都留着），
+ * 其它的全下线。返回下线了几条。
+ */
+export function revokeOtherSessionGroups(
+  db: DB,
+  userId: string,
+  currentSessionId: string,
+  now = Date.now(),
+): number {
+  const current = getUserSession(db, currentSessionId);
+  if (!current) return 0;
+  const result = db
+    .prepare(
+      `UPDATE user_sessions SET revoked_at = ?
+       WHERE user_id = ? AND revoked_at IS NULL
+         AND NOT (label = ? AND ip = ?)`,
+    )
+    .run(now, userId, current.label, current.ip);
+  return Number(result.changes ?? 0);
+}
+
+/** 清理太老的已下线记录，避免表无限增长（默认保留 90 天）。 */
+export function pruneRevokedUserSessions(
+  db: DB,
+  before = Date.now() - 90 * 24 * 60 * 60 * 1000,
+): number {
+  const result = db
+    .prepare(
+      "DELETE FROM user_sessions WHERE revoked_at IS NOT NULL AND revoked_at < ?",
+    )
+    .run(before);
+  return Number(result.changes ?? 0);
+}
+
 
 export type UserDisableState = {
   disabled: boolean;
@@ -4207,6 +4506,8 @@ export function getBootstrap(db: DB, userId: string): Bootstrap {
     customModes: listCustomRelationshipModes(db, userId),
     // 换机 / 新设备登录自动恢复的载体：关系档案跟着账号走，随 bootstrap 下发。
     archives: listRelationshipArchives(db, userId),
+    // 「不显示」的会话也跟着账号走，多设备一致。
+    hiddenConversationIds: listHiddenConversationIds(db, userId),
     onlineUserIds: [],
   };
 }
@@ -5818,6 +6119,11 @@ export function createMessage(
       replySnapshot ? JSON.stringify(replySnapshot) : null,
       now,
     );
+    // 有新消息 → 会话重新出现在所有人的列表里（微信同款语义）。
+    // 放在同一个事务里：不会出现「消息算成功但列表还藏着」的中间态。
+    db.prepare("DELETE FROM conversation_hidden WHERE conversation_id = ?").run(
+      conversationId,
+    );
     db.exec("COMMIT");
     return {
       id,
@@ -6993,6 +7299,64 @@ export function markRead(
     "UPDATE conversation_members SET last_read_seq = ? WHERE conversation_id = ? AND user_id = ?",
   ).run(target, conversationId, userId);
   return { seq: target, changed: true };
+}
+
+/* ══════════════════ 会话「不显示」（多设备同步） ══════════════════ */
+
+/**
+ * 把会话从我自己的列表里藏起来（不清记录、不退群、不影响对方）。
+ * 状态存服务端，所以手机藏了、桌面也跟着藏；换设备登录也一致。
+ */
+export function hideConversationForUser(
+  db: DB,
+  conversationId: string,
+  userId: string,
+  now = Date.now(),
+): void {
+  if (!getConversation(db, conversationId)) {
+    throw new AppError(404, "会话不存在");
+  }
+  if (!isMember(db, conversationId, userId)) {
+    throw new AppError(403, "你不在这个会话里");
+  }
+  db.prepare(
+    `INSERT INTO conversation_hidden (user_id, conversation_id, hidden_at)
+     VALUES (?, ?, ?)
+     ON CONFLICT(user_id, conversation_id) DO UPDATE SET hidden_at = excluded.hidden_at`,
+  ).run(userId, conversationId, now);
+}
+
+export function unhideConversationForUser(
+  db: DB,
+  conversationId: string,
+  userId: string,
+): void {
+  db.prepare(
+    "DELETE FROM conversation_hidden WHERE user_id = ? AND conversation_id = ?",
+  ).run(userId, conversationId);
+}
+
+/** 我的隐藏会话 id 列表（bootstrap 下发，客户端据此过滤列表）。 */
+export function listHiddenConversationIds(db: DB, userId: string): string[] {
+  const rows = db
+    .prepare(
+      "SELECT conversation_id FROM conversation_hidden WHERE user_id = ? ORDER BY hidden_at DESC",
+    )
+    .all(userId) as any[];
+  return rows.map((row) => String(row.conversation_id));
+}
+
+/**
+ * 会话来了新消息：把所有人的隐藏标记清掉（微信式「有新消息会重新出现」）。
+ * 只按 conversation_id 一条 DELETE，命中索引；表平时几乎是空的，开销可忽略。
+ */
+export function clearHiddenForConversation(
+  db: DB,
+  conversationId: string,
+): void {
+  db.prepare("DELETE FROM conversation_hidden WHERE conversation_id = ?").run(
+    conversationId,
+  );
 }
 
 /**

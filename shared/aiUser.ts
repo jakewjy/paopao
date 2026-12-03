@@ -17,7 +17,7 @@ export const AI_ASSISTANT_USER_ID = "u_ai_assistant";
  */
 export const AI_ASSISTANT_PHONE = "ai-assistant";
 export const AI_ASSISTANT_NAME = "泡泡 AI 助手";
-export const AI_ASSISTANT_AVATAR_COLOR = "#6C5CE7";
+export const AI_ASSISTANT_AVATAR_COLOR = "#0A84FF";
 export const AI_ASSISTANT_BIO =
   "泡泡里的 AI 小助手：可以陪你聊天，也能帮你查自己的未读、提醒、联系人、心情和聊天记录。每天有使用额度。";
 

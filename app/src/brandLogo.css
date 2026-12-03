@@ -33,48 +33,150 @@
   --brand-dot-2: #ff9f0a;
 }
 
-:root[data-skin="paper"] {
-  --brand-logo-a: #8a6f5a;
-  --brand-logo-b: #c09b72;
-  --brand-dot-1: #d8b08c;
-  --brand-dot-2: #c2185b;
+:root[data-skin="mist"] {
+  --brand-logo-a: #46648d;
+  --brand-logo-b: #728bad;
+  --brand-dot-1: #8fa3be;
+  --brand-dot-2: #dc5173;
 }
-
+:root[data-skin="pearl"] {
+  --brand-logo-a: #82735c;
+  --brand-logo-b: #a49785;
+  --brand-dot-1: #b6ad9e;
+  --brand-dot-2: #bf9683;
+}
+:root[data-skin="oat"] {
+  --brand-logo-a: #766851;
+  --brand-logo-b: #9a8f7b;
+  --brand-dot-1: #aea696;
+  --brand-dot-2: #b48d78;
+}
+:root[data-skin="stone"] {
+  --brand-logo-a: #515b66;
+  --brand-logo-b: #7b848c;
+  --brand-dot-1: #969da4;
+  --brand-dot-2: #ad8681;
+}
+:root[data-skin="fog"] {
+  --brand-logo-a: #46606c;
+  --brand-logo-b: #728892;
+  --brand-dot-1: #8fa0a8;
+  --brand-dot-2: #a98090;
+}
+:root[data-skin="graphite"] {
+  --brand-logo-a: #869bb4;
+  --brand-logo-b: #a8b9ce;
+  --brand-dot-1: #bac7d8;
+  --brand-dot-2: #de9aac;
+}
+:root[data-skin="mistblue"] {
+  --brand-logo-a: #416484;
+  --brand-logo-b: #6e8ba5;
+  --brand-dot-1: #8ca3b8;
+  --brand-dot-2: #af7a8e;
+}
+:root[data-skin="indigo"] {
+  --brand-logo-a: #38466b;
+  --brand-logo-b: #677291;
+  --brand-dot-1: #868fa8;
+  --brand-dot-2: #ad758d;
+}
+:root[data-skin="deepsea"] {
+  --brand-logo-a: #477a8b;
+  --brand-logo-b: #739eac;
+  --brand-dot-1: #90b2bd;
+  --brand-dot-2: #d79aaa;
+}
+:root[data-skin="navy"] {
+  --brand-logo-a: #60779c;
+  --brand-logo-b: #889bba;
+  --brand-dot-1: #a0b0c8;
+  --brand-dot-2: #d79aaa;
+}
+:root[data-skin="celadon"] {
+  --brand-logo-a: #4a7459;
+  --brand-logo-b: #769882;
+  --brand-dot-1: #92ad9c;
+  --brand-dot-2: #b27e8e;
+}
+:root[data-skin="moss"] {
+  --brand-logo-a: #657437;
+  --brand-logo-b: #8c9865;
+  --brand-dot-1: #a3ad85;
+  --brand-dot-2: #b27e8e;
+}
+:root[data-skin="sage"] {
+  --brand-logo-a: #3b765d;
+  --brand-logo-b: #699a85;
+  --brand-dot-1: #88ae9e;
+  --brand-dot-2: #b27e8e;
+}
+:root[data-skin="forest"] {
+  --brand-logo-a: #569776;
+  --brand-logo-b: #7fb69a;
+  --brand-dot-1: #99c5ae;
+  --brand-dot-2: #d79aaa;
+}
+:root[data-skin="sandstone"] {
+  --brand-logo-a: #91744d;
+  --brand-logo-b: #b09878;
+  --brand-dot-1: #c0ad94;
+  --brand-dot-2: #b27e8e;
+}
+:root[data-skin="dune"] {
+  --brand-logo-a: #a57854;
+  --brand-logo-b: #c19c7e;
+  --brand-dot-1: #cdb098;
+  --brand-dot-2: #b17586;
+}
+:root[data-skin="honey"] {
+  --brand-logo-a: #ac8138;
+  --brand-logo-b: #c7a367;
+  --brand-dot-1: #d2b686;
+  --brand-dot-2: #b17586;
+}
+:root[data-skin="terracotta"] {
+  --brand-logo-a: #a56446;
+  --brand-logo-b: #c18b72;
+  --brand-dot-1: #cda38f;
+  --brand-dot-2: #ad6878;
+}
+:root[data-skin="rose"] {
+  --brand-logo-a: #a55169;
+  --brand-logo-b: #c17b8f;
+  --brand-dot-1: #ce96a6;
+  --brand-dot-2: #ad566e;
+}
+:root[data-skin="lavender"] {
+  --brand-logo-a: #7364a4;
+  --brand-logo-b: #978bc0;
+  --brand-dot-1: #ada3cd;
+  --brand-dot-2: #ad758d;
+}
+:root[data-skin="mauve"] {
+  --brand-logo-a: #825976;
+  --brand-logo-b: #a4829a;
+  --brand-dot-1: #b69caf;
+  --brand-dot-2: #b4677f;
+}
 :root[data-skin="midnight"] {
-  --brand-logo-a: #0b1020;
-  --brand-logo-b: #1e2a55;
-  --brand-dot-1: #4f80e8;
-  --brand-dot-2: #ff6b9a;
+  --brand-logo-a: #6686aa;
+  --brand-logo-b: #8da8c5;
+  --brand-dot-1: #a4bad1;
+  --brand-dot-2: #ff8daa;
 }
-
-:root[data-skin="sakura"] {
-  --brand-logo-a: #c2185b;
-  --brand-logo-b: #e8618c;
-  --brand-dot-1: #ffd1dc;
-  --brand-dot-2: #7aa7ff;
+:root[data-skin="ink"] {
+  --brand-logo-a: #92a5da;
+  --brand-logo-b: #b1c1ed;
+  --brand-dot-1: #c1cef1;
+  --brand-dot-2: #d79aaa;
 }
-
-:root[data-skin="mint"] {
-  --brand-logo-a: #1f7a5c;
-  --brand-logo-b: #3f9d78;
-  --brand-dot-1: #a7f3d0;
-  --brand-dot-2: #f9a8d4;
+:root[data-skin="obsidian"] {
+  --brand-logo-a: #bd9164;
+  --brand-logo-b: #d5b08b;
+  --brand-dot-1: #dec0a3;
+  --brand-dot-2: #d79aaa;
 }
-
-:root[data-skin="sunset"] {
-  --brand-logo-a: #b4562f;
-  --brand-logo-b: #e08a3c;
-  --brand-dot-1: #ffd6a5;
-  --brand-dot-2: #ff8fa3;
-}
-
-:root[data-skin="mono"] {
-  --brand-logo-a: #3a3a3a;
-  --brand-logo-b: #6e6e6e;
-  --brand-dot-1: #f5f5f5;
-  --brand-dot-2: #c7c7c7;
-}
-
 #root .brand-mark,
 #root .brand-mark.large {
   position: relative;

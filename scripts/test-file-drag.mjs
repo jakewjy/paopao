@@ -20,7 +20,8 @@ import {
  * 覆盖 9 组用例：
  * 1. 拖入 PDF：遮罩出现 → 松手不发送 → 待发送区出现文件行 → 确认后对方实时收到；
  * 2. 一次拖入 PDF / DOCX / ZIP：按添加顺序进待发送区，确认后按顺序到达，下载字节一致；
- * 3. 超过单文件上限（shared/fileTransfer.ts 的 MAX_FILE_BYTES）、.exe、空文件：被拦截并提示；
+ * 3. 超过单文件上限（shared/fileTransfer.ts 的 MAX_FILE_BYTES）、空文件：被拦截并提示；
+ *    .exe 不再拦截（任何格式都能发），只提示「确认来源」，进待发送区后再移除；
  * 4. 混合拖入 1 张照片 + 1 个文件：分别进缩略图区和文件列表，确认后都到达；
  * 5. 移除单个文件、清空待发送区都正常，且不发送；
  * 6. 发送中再拖入被拒绝；上传 500 时失败行标红，重试成功；
@@ -613,6 +614,7 @@ try {
   const aBefore3 = await counts(a.page);
   const bBefore3 = await counts(b.page);
   const rejected = [];
+  const accepted = [];
 
   await dragAndDrop(a.page, [descriptor(fixtures.oversized)]);
   const oversizedToast = await waitForToast(
@@ -631,14 +633,18 @@ try {
     "超过单文件上限的文件不应该进入待发送区",
   );
 
+  // .exe 现在照常进入待发送区（任何格式都能发），只给一句来源提示；验证完移除，
+  // 免得影响下面「全部被拒后不应出现待发送区」的断言。
   await dragAndDrop(a.page, [descriptor(fixtures.exe)]);
-  const exeToast = await waitForToast(a.page, /该格式不支持发送/);
-  rejected.push({ case: ".exe", toast: exeToast.trim() });
+  const exeToast = await waitForToast(a.page, /确认来源/);
+  accepted.push({ case: ".exe", toast: exeToast.trim() });
+  await waitForFileRows(a.page, 1);
+  await a.page.locator(SELECTOR.fileRemove).first().click();
   await a.page.waitForTimeout(250);
   assert.equal(
     await a.page.locator(SELECTOR.fileItem).count(),
     0,
-    ".exe 不应该进入待发送区",
+    "移除后待发送区应为空",
   );
 
   await dragAndDrop(a.page, [descriptor(fixtures.empty)]);
@@ -669,7 +675,7 @@ try {
     path: shotPath("07-rejected"),
   });
   group3.ok = true;
-  group3.details = { rejected };
+  group3.details = { rejected, accepted };
 
   // ---------------------------------------------------------------------
   // 4) 混合拖入 1 张照片 + 1 个文件：分别进两个区，确认后都到达

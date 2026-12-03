@@ -13,15 +13,15 @@
    ============================================================ */
 
 :root[data-resolved-appearance="dark"]:not([data-skin]) {
-  --dd-window: #0b0b0d;
-  --dd-sidebar-top: #2a2a2c;
-  --dd-sidebar-bottom: #262628;
-  --dd-chat-top: #161618;
-  --dd-chat-bottom: #151517;
-  --dd-rail: #1e1e20;
-  --dd-card: #222124;
-  --dd-card-2: #2c2c2e;
-  --dd-card-quiet: #1c1c1e;
+  --dd-window: #000000;
+  --dd-sidebar-top: #2c2c2e;
+  --dd-sidebar-bottom: #242426;
+  --dd-chat-top: #1c1c1e;
+  --dd-chat-bottom: #1c1c1e;
+  --dd-rail: #242426;
+  --dd-card: #2c2c2e;
+  --dd-card-2: #3a3a3c;
+  --dd-card-quiet: #242426;
   --dd-line: rgba(255, 255, 255, 0.07);
   --dd-line-strong: rgba(255, 255, 255, 0.13);
   --dd-hover: rgba(255, 255, 255, 0.06);
@@ -57,7 +57,7 @@
   background-image:
     var(--dd-noise),
     radial-gradient(90% 60% at 50% -8%, rgba(255, 255, 255, 0.035), transparent 58%),
-    radial-gradient(120% 90% at 50% 0%, var(--dd-chat-top) 0%, #161618 46%, var(--dd-chat-bottom) 100%);
+    radial-gradient(120% 90% at 50% 0%, var(--dd-chat-top) 0%, #1c1c1e 46%, var(--dd-chat-bottom) 100%);
 }
 
 :root[data-resolved-appearance="dark"]:not([data-skin]) #root .chat.empty-chat {
@@ -65,12 +65,12 @@
   background-image:
     var(--dd-noise),
     radial-gradient(80% 60% at 50% 40%, rgba(255, 255, 255, 0.03), transparent 60%),
-    radial-gradient(120% 100% at 50% 0%, #18181a 0%, #151517 60%, #121214 100%);
+    radial-gradient(120% 100% at 50% 0%, #242426 0%, #1c1c1e 60%, #1c1c1e 100%);
 }
 
 :root[data-resolved-appearance="dark"]:not([data-skin]) #root .couple-panel,
 :root[data-resolved-appearance="dark"]:not([data-skin]) #root .info-panel {
-  background: linear-gradient(180deg, #15161c 0%, var(--dd-rail) 100%);
+  background: linear-gradient(180deg, #242426 0%, var(--dd-rail) 100%);
   border-left: 1px solid var(--dd-line);
   box-shadow:
     inset 1px 0 0 rgba(255, 255, 255, 0.03),
@@ -87,7 +87,7 @@
 :root[data-resolved-appearance="dark"]:not([data-skin]) #root .sidebar-head,
 :root[data-resolved-appearance="dark"]:not([data-skin]) #root .chat-head,
 :root[data-resolved-appearance="dark"]:not([data-skin]) #root .couple-panel-head {
-  background: rgba(20, 21, 27, 0.82);
+  background: rgba(28, 28, 30, 0.82);
   backdrop-filter: blur(24px) saturate(150%);
   -webkit-backdrop-filter: blur(24px) saturate(150%);
   border-bottom: 1px solid var(--dd-line);
@@ -102,7 +102,7 @@
 /* ---------------- 左栏：搜索 / 会话行 / 快捷栏 ---------------- */
 
 :root[data-resolved-appearance="dark"]:not([data-skin]) #root .search-box {
-  background: #1a1b22;
+  background: #2c2c2e;
   border: 1px solid var(--dd-line);
   box-shadow: var(--dd-inset-top);
   color: var(--muted-2);

@@ -1,0 +1,18 @@
+import { chromium } from "playwright";
+const b = await chromium.launch({ headless: true });
+const p = await (await b.newContext({ viewport: { width: 1440, height: 960 } })).newPage();
+const errs = [];
+p.on("pageerror", e => errs.push("pageerror: " + e.message));
+p.on("console", m => { if (m.type() === "error") errs.push("console: " + m.text().slice(0, 160)); });
+await p.goto("http://127.0.0.1:8788/", { waitUntil: "networkidle" });
+await p.waitForTimeout(1500);
+console.log("title:", await p.title());
+console.log("demo-account count:", await p.locator(".demo-account").count());
+console.log("app-shell count:", await p.locator(".app-shell").count());
+const btns = await p.evaluate(() => [...document.querySelectorAll("button,[role=button],a")].filter(e=>e.offsetParent).slice(0,25).map(e=>(e.className||"")+" | "+(e.textContent||"").trim().slice(0,18)));
+console.log("visible clickable:\n" + btns.join("\n"));
+console.log("PAOPAO_PET3D:", await p.evaluate(()=>!!window.PAOPAO_PET3D));
+console.log("localStorage keys:", await p.evaluate(()=>Object.keys(localStorage).slice(0,15).join(",")));
+console.log("errors:", errs.slice(0,6).join("\n"));
+await p.screenshot({ path: "/tmp/_diag.png" });
+await b.close();

@@ -41,8 +41,12 @@ import {
   listAiReplyMessageIds,
   saveAutoReplySettings,
   saveLeaveStatus,
+  translateText,
+  answerPetQuestion,
+  answerPetChat,
   type ComposeMode,
 } from "./service.ts";
+import { normalizeTranslateTarget } from "../../../shared/aiTranslate.ts";
 
 type Handler = (
   res: ServerResponse,
@@ -94,6 +98,51 @@ function allowTest(userId: string): boolean {
   return true;
 }
 
+/** 消息翻译限流：每用户每分钟最多 30 次（自动翻译可能连翻几条，比帮写放宽）。 */
+const translateHits = new Map<string, number[]>();
+function allowTranslate(userId: string): boolean {
+  const now = Date.now();
+  const windowStart = now - 60_000;
+  const hits = (translateHits.get(userId) ?? []).filter((at) => at > windowStart);
+  if (hits.length >= 30) {
+    translateHits.set(userId, hits);
+    return false;
+  }
+  hits.push(now);
+  translateHits.set(userId, hits);
+  return true;
+}
+
+/** 宠物问答限流：每用户每分钟最多 20 次（闲聊式，比翻译再放宽一点）。 */
+const petAskHits = new Map<string, number[]>();
+function allowPetAsk(userId: string): boolean {
+  const now = Date.now();
+  const windowStart = now - 60_000;
+  const hits = (petAskHits.get(userId) ?? []).filter((at) => at > windowStart);
+  if (hits.length >= 20) {
+    petAskHits.set(userId, hits);
+    return false;
+  }
+  hits.push(now);
+  petAskHits.set(userId, hits);
+  return true;
+}
+
+/** 3D 桌宠闲聊限流：每用户每分钟最多 15 句，防止被当成免费通用接口刷。 */
+const petChatHits = new Map<string, number[]>();
+function allowPetChat(userId: string): boolean {
+  const now = Date.now();
+  const windowStart = now - 60_000;
+  const hits = (petChatHits.get(userId) ?? []).filter((at) => at > windowStart);
+  if (hits.length >= 15) {
+    petChatHits.set(userId, hits);
+    return false;
+  }
+  hits.push(now);
+  petChatHits.set(userId, hits);
+  return true;
+}
+
 /** 把「用户当前生效的供应商」转成客户端可用的调用配置（测试/提示用）。 */
 function providerOf(provider: AiProvider): ProviderConfig {
   return {
@@ -101,6 +150,7 @@ function providerOf(provider: AiProvider): ProviderConfig {
     baseUrl: provider.baseUrl,
     model: provider.model,
     timeoutMs: provider.timeoutMs,
+    free: provider.free,
   };
 }
 
@@ -411,6 +461,57 @@ export async function handleAiRequest(context: Context): Promise<boolean> {
       json(res, 200, {
         messageIds: listAiReplyMessageIds(db, userId, conversationId),
       });
+      return true;
+    }
+
+    // 消息翻译：把一段文字翻成目标语言（auto = 中文⇄其它）。不落库、不依赖会话。
+    if (pathname === "/api/ai/message/translate" && method === "POST") {
+      if (!allowTranslate(userId)) {
+        throw new AppError(429, "翻译用得有点频繁，歇一分钟再试");
+      }
+      const body = await readBody(req);
+      const text = String(body.text ?? "").trim();
+      if (!text) throw new AppError(400, "没有可翻译的内容");
+      if (Array.from(text).length > 5000) throw new AppError(400, "内容太长了");
+      const target = normalizeTranslateTarget(body.target);
+      // 没有可用 AI 时 translateText 里的 completeForUser 会抛 503，这里交给 catch 统一处理。
+      const result = await translateText(db, userId, text, target);
+      json(res, 200, result);
+      return true;
+    }
+
+    // 3D 桌宠闲聊：本地命令没命中时，前端把整句转到这里，回一句短的、偶尔反问。
+    if (pathname === "/api/ai/pet/chat" && method === "POST") {
+      if (!allowPetChat(userId)) {
+        throw new AppError(429, "聊得有点快，歇一分钟再聊");
+      }
+      const body = await readBody(req);
+      const reply = await answerPetChat(db, userId, {
+        text: typeof body.text === "string" ? body.text : "",
+        history: Array.isArray(body.history)
+          ? (body.history as Array<{ role: "user" | "assistant"; content: string }>)
+          : undefined,
+        character:
+          body.character && typeof body.character === "object"
+            ? { slug: String((body.character as { slug?: unknown }).slug ?? "") }
+            : undefined,
+      });
+      json(res, 200, { reply });
+      return true;
+    }
+
+    // 宠物精灵问答：文字 + 照片（base64 data URL）+ 文档（前端已提取文字）。
+    if (pathname === "/api/ai/pet/ask" && method === "POST") {
+      if (!allowPetAsk(userId)) {
+        throw new AppError(429, "问得有点快，歇一分钟再问我吧");
+      }
+      const body = await readBody(req);
+      const text = typeof body.text === "string" ? body.text : "";
+      const image = typeof body.image === "string" ? body.image : undefined;
+      const docName = typeof body.docName === "string" ? body.docName.trim() : undefined;
+      const docText = typeof body.docText === "string" ? body.docText : undefined;
+      const answer = await answerPetQuestion(db, userId, { text, image, docName, docText });
+      json(res, 200, { answer });
       return true;
     }
 

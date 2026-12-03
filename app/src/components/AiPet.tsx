@@ -22,6 +22,7 @@ import {
 } from "react";
 import type {
   CSSProperties,
+  ChangeEvent as ReactChangeEvent,
   KeyboardEvent as ReactKeyboardEvent,
   MouseEvent as ReactMouseEvent,
   PointerEvent as ReactPointerEvent,
@@ -29,7 +30,8 @@ import type {
   RefObject,
 } from "react";
 import type { Conversation, Message } from "../types.ts";
-import { aiCompose, fetchAiStatus, type AiCandidate } from "../ai.ts";
+import { aiCompose, fetchAiStatus, aiPetAsk, type AiCandidate } from "../ai.ts";
+import { extractDocumentText } from "../files.ts";
 import { messagePreview } from "../notifications.ts";
 import { AI_ASSISTANT_NAME } from "../../../shared/aiUser.ts";
 import {
@@ -102,6 +104,15 @@ const ROAM_MARGIN = 12;
 const ROAM_DRAG_COOLDOWN_MS = 20000;
 const SLEEP_15_MS = 15 * 60 * 1000;
 const SLEEP_60_MS = 60 * 60 * 1000;
+/** 连点彩蛋时的俏皮话（随机抽一句）。 */
+const PET_PLAY_LINES = [
+  "嘿嘿，好玩吧～",
+  "今天心情不错嘛！",
+  "再逗我我就飞起来啦～",
+  "诶嘿，被你发现彩蛋了～",
+  "转圈圈！",
+  "最喜欢你啦！",
+] as const;
 const STORAGE_PREFIX = "paopao-ai-pet-v1";
 
 /** 宠物尺寸（高度 px）；spec §5.6：桌面 72/96/120，手机 56/68/80。 */
@@ -127,7 +138,7 @@ type PetExpression =
   | "talk"
   | "shy";
 
-type CardView = "home" | "time" | "who" | "reply" | "settings";
+type CardView = "home" | "time" | "who" | "reply" | "ask" | "settings";
 type CardSource = "pointer" | "keyboard" | "external";
 /** 助手性别（spec §十六）：女版沿用现有 v2 形象，男版由 PetMascot 内部按 gender 渲染。 */
 type PetGender = "female" | "male";
@@ -426,6 +437,76 @@ function roamRectsOverlap(a: RoamArea, b: RoamArea): boolean {
   return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 }
 
+/**
+ * 漫游时视为「真实内容」的元素：卡片、封面、列表行、按钮、标题正文都不许压。
+ * 只拦截这一类，布局容器（div/section/main）不拦，宠物仍能走空白缝隙。
+ */
+const ROAM_CONTENT_SELECTOR = [
+  "button",
+  "a[href]",
+  "input",
+  "textarea",
+  "select",
+  "img",
+  "canvas",
+  "video",
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+  "h6",
+  "p",
+  "li",
+  "table",
+  "[class*='card']",
+  "[class*='cover']",
+  "[class*='chip']",
+  "[class*='tile']",
+  "[class*='badge']",
+  "[class*='row']",
+  "[class*='item']",
+  "[class*='btn']",
+  "[class*='title']",
+  "[data-pet-avoid]",
+].join(",");
+
+/** 采样点是否压在内容上（宠物自己的 DOM 跳过，不算遮挡）。 */
+function roamPointBlocked(x: number, y: number, root: HTMLElement | null): boolean {
+  if (typeof document === "undefined" || typeof document.elementsFromPoint !== "function") {
+    return false;
+  }
+  const stack = document.elementsFromPoint(x, y);
+  for (const node of stack) {
+    if (root && root.contains(node)) continue;
+    if (!(node instanceof Element)) return false;
+    if (node === document.body || node === document.documentElement) return false;
+    return Boolean(node.closest(ROAM_CONTENT_SELECTOR));
+  }
+  return false;
+}
+
+/** 候选落点五点采样（中心 + 四个内缩角），任一点压内容就算这次落点不合格。 */
+function roamRectBlocked(area: RoamArea, root: HTMLElement | null): boolean {
+  const width = area.right - area.left;
+  const height = area.bottom - area.top;
+  const cx = area.left + width / 2;
+  const cy = area.top + height / 2;
+  const dx = width * 0.26;
+  const dy = height * 0.3;
+  const points: Array<[number, number]> = [
+    [cx, cy],
+    [cx - dx, cy - dy],
+    [cx + dx, cy - dy],
+    [cx - dx, cy + dy],
+    [cx + dx, cy + dy],
+  ];
+  for (const [x, y] of points) {
+    if (roamPointBlocked(x, y, root)) return true;
+  }
+  return false;
+}
+
 /** getUserMedia 失败 → 语音面板可读文案（保留「麦克风被拒绝」这个关键词）。 */
 function micVoiceError(error: unknown): string {
   const message = error instanceof Error ? error.message : "";
@@ -619,6 +700,8 @@ export type AiPetProps = {
   aiTyping: boolean;
   /** ASR 能力是否开启（App 传 asrFeature.enabled）：语音面板「听你说」需要它。 */
   asrEnabled: boolean;
+  /** 是否正在玩小游戏（App 传 miniGamePlayingId 非空）：true 时宠物自动隐藏，退出恢复。 */
+  inGame?: boolean;
   /** 用户自定义的虚拟形象名（默认「小泡泡」）：宠物卡标题 / 无障碍标签都用它。 */
   avatarName: string;
   /** 金币余额；null = 还没加载出来（显示占位符，入口仍然可点）。 */
@@ -661,6 +744,7 @@ export function AiPet(props: AiPetProps) {
     onOpenCoinCenter,
     onCoinBalanceChange,
   } = props;
+  const inGame = props.inGame === true;
 
   // 用户可以把虚拟形象改名叫「团子」之类：所有面向用户的称呼都走 petName。
   const rawAvatarName = typeof props.avatarName === "string" ? props.avatarName.trim() : "";
@@ -691,6 +775,7 @@ export function AiPet(props: AiPetProps) {
   const canGaze = canHover && device.performance !== "low";
   const lowPerf = device.performance === "low";
   const safeAreaBottom = device.safeArea?.bottom ?? 0;
+  const safeAreaTop = device.safeArea?.top ?? 0;
 
   // ---- 持久化状态 ---------------------------------------------------------
   const initialStoreRef = useRef<{ state: PetStoredState; exists: boolean } | null>(
@@ -736,6 +821,15 @@ export function AiPet(props: AiPetProps) {
   const [notifyFlash, setNotifyFlash] = useState(false);
   const [curious, setCurious] = useState(false);
   const [bouncing, setBouncing] = useState(false);
+  /** 抚摸/连点冒出的小爱心（id 列表，动画结束后清掉）。 */
+  const [hearts, setHearts] = useState<number[]>([]);
+  /** 问 AI：输入与结果。 */
+  const [askText, setAskText] = useState("");
+  const [askImage, setAskImage] = useState<string | null>(null);
+  const [askDoc, setAskDoc] = useState<{ name: string; text: string } | null>(null);
+  const [askPhase, setAskPhase] = useState<"idle" | "loading" | "ready" | "error">("idle");
+  const [askAnswer, setAskAnswer] = useState("");
+  const [askError, setAskError] = useState("");
   const [hintVisible, setHintVisible] = useState(false);
   const [speech, setSpeech] = useState<{ id: number; text: string } | null>(null);
   const [typedCount, setTypedCount] = useState(0);
@@ -809,6 +903,10 @@ export function AiPet(props: AiPetProps) {
   const dizzyTimerRef = useRef(0);
   const happyTimerRef = useRef(0);
   const bounceTimerRef = useRef(0);
+  const heartsTimerRef = useRef(0);
+  const askImageInputRef = useRef<HTMLInputElement | null>(null);
+  const askDocInputRef = useRef<HTMLInputElement | null>(null);
+  const askEpochRef = useRef(0);
   const restoreTimerRef = useRef(0);
   const dragRafRef = useRef(0);
   /** 漫游：单个 setTimeout 排队（滑翔 / 停留），不用常驻 rAF。 */
@@ -859,6 +957,9 @@ export function AiPet(props: AiPetProps) {
     maxTop: number;
     x: number;
     y: number;
+    startX: number;
+    startY: number;
+    startAt: number;
   } | null>(null);
   const focusCardOnRenderRef = useRef(false);
   /** 只有键盘打开卡片时才允许把焦点送进卡片（spec §9.2：指针打开不抢）。 */
@@ -883,10 +984,13 @@ export function AiPet(props: AiPetProps) {
     posNorm,
     isMobile,
     safeAreaBottom,
+    safeAreaTop,
     size,
     voiceOpen: false,
     voicePhase: "idle" as PetVoicePhase,
     wardrobeOpen: false,
+    inputFocused: false,
+    inGame: false,
   });
   const propsRef = useRef({
     activeConversation,
@@ -958,6 +1062,7 @@ export function AiPet(props: AiPetProps) {
     !speech &&
     !hovering &&
     !inputFocused &&
+    !inGame &&
     !roamCooldown;
   roamAllowedRef.current = roamAllowed;
   // 单击分流：桌面 + 语音开 + TTS 可用 + ASR 可用 + 用户选了「语音对话」→ 语音面板；
@@ -1114,10 +1219,13 @@ export function AiPet(props: AiPetProps) {
     posNorm,
     isMobile,
     safeAreaBottom,
+    safeAreaTop,
     size,
     voiceOpen,
     voicePhase,
     wardrobeOpen,
+    inputFocused,
+    inGame,
   };
   voicePrefsRef.current = voicePrefs;
   genderRef.current = gender;
@@ -1210,6 +1318,113 @@ export function AiPet(props: AiPetProps) {
     }, DIZZY_COOLDOWN_MS);
     say("别戳啦，要晕了～");
   }, [later, say]);
+
+  /** 冒出几颗小爱心（抚摸 / 连点彩蛋），1.4 秒后自动消失。 */
+  const burstHearts = useCallback(
+    (count = 3) => {
+      const stamp = Date.now();
+      const ids = Array.from({ length: count }, (_, index) => stamp + index);
+      setHearts((previous) => [...previous, ...ids]);
+      if (heartsTimerRef.current) window.clearTimeout(heartsTimerRef.current);
+      heartsTimerRef.current = later(() => {
+        heartsTimerRef.current = 0;
+        setHearts((previous) => previous.filter((id) => !ids.includes(id)));
+      }, 1400);
+    },
+    [later],
+  );
+
+  // 摇一摇：手机加速度计检测到剧烈晃动 → 转晕 + 说话。
+  // 仅在能读到加速度的设备上生效（Android 直接可用；iOS 需用户手势授权，先静默跳过）。
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (!("DeviceMotionEvent" in window)) return;
+    let lastShakeAt = 0;
+    const onMotion = (event: DeviceMotionEvent) => {
+      const acc = event.accelerationIncludingGravity;
+      if (!acc) return;
+      const magnitude = Math.hypot(acc.x ?? 0, acc.y ?? 0, acc.z ?? 0);
+      const now = Date.now();
+      // 阈值 22（约等于猛甩一下），2 秒内只触发一次。
+      if (magnitude < 22 || now - lastShakeAt < 2000) return;
+      lastShakeAt = now;
+      if (stateRef.current.hidden) return;
+      triggerDizzy();
+      say("哎呀，别摇啦，头都晕啦～");
+    };
+    window.addEventListener("devicemotion", onMotion);
+    return () => window.removeEventListener("devicemotion", onMotion);
+  }, [say, triggerDizzy]);
+
+  // ---- 问 AI（宠物精灵问答） ---------------------------------------------
+  const resetAsk = useCallback(() => {
+    setAskText("");
+    setAskImage(null);
+    setAskDoc(null);
+    setAskPhase("idle");
+    setAskAnswer("");
+    setAskError("");
+  }, []);
+
+  const handleAskPickImage = useCallback((event: ReactChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      propsRef.current.onNotice("请选一张图片");
+      return;
+    }
+    if (file.size > 4 * 1024 * 1024) {
+      propsRef.current.onNotice("图片太大了，换一张 4MB 以内的");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const url = typeof reader.result === "string" ? reader.result : null;
+      if (url) setAskImage(url);
+    };
+    reader.readAsDataURL(file);
+  }, []);
+
+  const handleAskPickDoc = useCallback(async (event: ReactChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    try {
+      const text = await extractDocumentText(file);
+      setAskDoc({ name: file.name, text });
+      propsRef.current.onNotice(`读到了「${file.name}」，可以问我啦`);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "文档读不了";
+      setAskError(message);
+      propsRef.current.onNotice(message);
+    }
+  }, []);
+
+  const handleAskSubmit = useCallback(async () => {
+    const text = askText.trim();
+    if (!text && !askImage && !askDoc) return;
+    askEpochRef.current += 1;
+    const epoch = askEpochRef.current;
+    setAskPhase("loading");
+    setAskAnswer("");
+    setAskError("");
+    try {
+      const result = await aiPetAsk({
+        text,
+        image: askImage ?? undefined,
+        docName: askDoc?.name,
+        docText: askDoc?.text,
+      });
+      if (askEpochRef.current !== epoch) return;
+      setAskAnswer(result.answer);
+      setAskPhase("ready");
+    } catch (error) {
+      if (askEpochRef.current !== epoch) return;
+      setAskError(error instanceof Error ? error.message : "AI 暂时没接上");
+      setAskPhase("error");
+    }
+  }, [askText, askImage, askDoc]);
 
   const showNotice = useCallback(
     (next: PetNotice) => {
@@ -1911,17 +2126,24 @@ export function AiPet(props: AiPetProps) {
       left = clampNumber(rect.left, minLeft, maxLeft);
       top = clampNumber(rect.top, minTop, maxTop);
     } else {
-      const norm = stateRef.current.posNorm;
-      if (norm) {
-        left = minLeft + norm.x * (maxLeft - minLeft);
-        top = minTop + norm.y * (maxTop - minTop);
-      } else if (stateRef.current.isMobile) {
-        // spec §三：手机默认 right:14 / bottom: 84 + 安全区。
+      // 手机上打字时优先挪到顶部（即使之前手动拖过位置也要让位，打字结束再回原位）。
+      const typing = stateRef.current.isMobile && stateRef.current.inputFocused;
+      if (typing) {
         left = window.innerWidth - 14 - width;
-        top = window.innerHeight - (84 + stateRef.current.safeAreaBottom) - height;
+        top = stateRef.current.safeAreaTop + 8;
       } else {
-        left = window.innerWidth - 24 - width;
-        top = window.innerHeight - 110 - height;
+        const norm = stateRef.current.posNorm;
+        if (norm) {
+          left = minLeft + norm.x * (maxLeft - minLeft);
+          top = minTop + norm.y * (maxTop - minTop);
+        } else if (stateRef.current.isMobile) {
+          // spec §三：手机默认 right:14 / bottom: 84 + 安全区。
+          left = window.innerWidth - 14 - width;
+          top = window.innerHeight - (84 + stateRef.current.safeAreaBottom) - height;
+        } else {
+          left = window.innerWidth - 24 - width;
+          top = window.innerHeight - 110 - height;
+        }
       }
     }
     left = clampNumber(left, minLeft, maxLeft);
@@ -1935,7 +2157,7 @@ export function AiPet(props: AiPetProps) {
   useLayoutEffect(() => {
     if (hidden && !restoreVisible) return;
     applyPosition();
-  }, [applyPosition, hidden, restoreVisible, viewportVersion, posNorm, skin]);
+  }, [applyPosition, hidden, restoreVisible, viewportVersion, posNorm, skin, inputFocused, isMobile]);
 
   useEffect(() => {
     const anchor = anchorRef.current;
@@ -2029,20 +2251,52 @@ export function AiPet(props: AiPetProps) {
     const minTop = shell.top + ROAM_MARGIN;
     const maxTop = Math.max(minTop, shell.bottom - ROAM_MARGIN - height);
     const exclusions = roamExclusionAreas();
+    const spanX = Math.max(0, maxLeft - minLeft);
+    const spanY = Math.max(0, maxTop - minTop);
     let targetLeft = rect.left;
     let targetTop = rect.top;
     let found = false;
-    // 落进输入条 / 底部快捷栏 / 浮层的目标点重选，最多 12 次。
+    // 落进输入条 / 底部快捷栏 / 浮层，或者压到卡片、按钮、正文，都重选。
+    // 前 6 次全范围撒点，后 6 次贴着边缘撒（版面留白大多在边上）。
     for (let attempt = 0; attempt < 12; attempt += 1) {
-      const left = minLeft + Math.random() * Math.max(0, maxLeft - minLeft);
-      const top = minTop + Math.random() * Math.max(0, maxTop - minTop);
+      const edgeBiased = attempt >= 6;
+      const pick = (span: number) => {
+        if (!edgeBiased) return Math.random() * span;
+        const band = Math.min(span, Math.max(48, span * 0.18));
+        return Math.random() < 0.5 ? Math.random() * band : span - Math.random() * band;
+      };
+      const left = minLeft + pick(spanX);
+      const top = minTop + pick(spanY);
       const candidate: RoamArea = {
         left,
         top,
         right: left + width,
         bottom: top + height,
       };
-      if (!exclusions.some((area) => roamRectsOverlap(candidate, area))) {
+      if (exclusions.some((area) => roamRectsOverlap(candidate, area))) continue;
+      if (roamRectBlocked(candidate, root)) continue;
+      targetLeft = left;
+      targetTop = top;
+      found = true;
+      break;
+    }
+    if (!found) {
+      // 随机撒点全废（版面塞满卡片）：退一步试四个角落的留白，再不行就原地等。
+      const corners: Array<[number, number]> = [
+        [maxLeft, maxTop],
+        [minLeft, maxTop],
+        [maxLeft, minTop],
+        [minLeft, minTop],
+      ];
+      for (const [left, top] of corners) {
+        const candidate: RoamArea = {
+          left,
+          top,
+          right: left + width,
+          bottom: top + height,
+        };
+        if (exclusions.some((area) => roamRectsOverlap(candidate, area))) continue;
+        if (roamRectBlocked(candidate, root)) continue;
         targetLeft = left;
         targetTop = top;
         found = true;
@@ -2121,6 +2375,18 @@ export function AiPet(props: AiPetProps) {
       document.removeEventListener("focusout", update);
     };
   }, []);
+
+  // 打游戏时自动隐藏：进游戏收起卡片/气泡，退出游戏自动恢复（不落盘 hidden 偏好）。
+  useEffect(() => {
+    if (inGame) {
+      setCardOpen(false);
+      setMenuOpen(false);
+      setNotice(null);
+      setSpeech(null);
+      setHintVisible(false);
+      setCurious(false);
+    }
+  }, [inGame]);
 
   /** 拖动结束后 20 秒内不自行移动。 */
   const startRoamCooldown = useCallback(() => {
@@ -2876,6 +3142,9 @@ export function AiPet(props: AiPetProps) {
         maxTop: Math.max(shell.top + EDGE, shell.bottom - rect.height - EDGE),
         x: event.clientX,
         y: event.clientY,
+        startX: event.clientX,
+        startY: event.clientY,
+        startAt: Date.now(),
       };
       setDragging(true);
       setSpeech(null);
@@ -2900,6 +3169,17 @@ export function AiPet(props: AiPetProps) {
       dragRafRef.current = 0;
     }
     applyDrag();
+    // 抚摸检测：拖得慢、移动又小 → 当成「摸一摸」撒娇，而不是搬位置。
+    const drag = dragRef.current;
+    if (drag && typeof drag.startAt === "number") {
+      const distance = Math.hypot(drag.x - drag.startX, drag.y - drag.startY);
+      const duration = Date.now() - drag.startAt;
+      if (distance >= 8 && distance < 70 && duration >= 550) {
+        triggerHappy();
+        burstHearts(3);
+        say("好舒服呀，再摸摸～");
+      }
+    }
     const anchor = anchorRef.current;
     if (anchor) {
       const rect = anchor.getBoundingClientRect();
@@ -2920,7 +3200,7 @@ export function AiPet(props: AiPetProps) {
     setDragging(false);
     // 用户刚摆好的位置先尊重 20 秒（spec §14.2 第 5 条）。
     startRoamCooldown();
-  }, [applyDrag, startRoamCooldown]);
+  }, [applyDrag, burstHearts, say, startRoamCooldown, triggerHappy]);
 
   const handlePointerMove = useCallback(
     (event: ReactPointerEvent<HTMLButtonElement>) => {
@@ -2957,6 +3237,14 @@ export function AiPet(props: AiPetProps) {
     if (recent.length >= POKE_LIMIT) {
       pokRef.current = [];
       triggerDizzy();
+      return;
+    }
+    // 连点彩蛋：3 秒内快速点 3 下 → 开心转圈 + 冒爱心 + 一句俏皮话。
+    if (recent.length === 3) {
+      triggerHappy();
+      triggerBounce();
+      burstHearts(4);
+      say(PET_PLAY_LINES[Math.floor(Math.random() * PET_PLAY_LINES.length)]);
       return;
     }
     if (canHover) {
@@ -3014,6 +3302,7 @@ export function AiPet(props: AiPetProps) {
     dizzy,
     openCard,
     openVoicePanel,
+    burstHearts,
     triggerBounce,
     triggerDizzy,
     triggerHappy,
@@ -3375,9 +3664,11 @@ export function AiPet(props: AiPetProps) {
         ? "谁找我"
         : cardView === "reply"
           ? "帮我回复"
-          : cardView === "settings"
-            ? "设置"
-            : "";
+          : cardView === "ask"
+            ? "问问我"
+            : cardView === "settings"
+              ? "设置"
+              : "";
 
   const lastIncomingPreview = lastIncoming
     ? truncateText(
@@ -3506,13 +3797,17 @@ export function AiPet(props: AiPetProps) {
 
   return (
     <div
-      className={`ai-pet${dragging ? " is-dragging" : ""}`}
+      className={`ai-pet${dragging ? " is-dragging" : ""}${
+        isMobile && inputFocused ? " is-typing" : ""
+      }${inGame ? " is-game-hidden" : ""}`}
       data-expression={expression}
       data-quiet={quiet ? "true" : "false"}
       data-skin={skin}
       data-size={size}
       data-gender={gender}
       data-hidden={hidden ? "true" : "false"}
+      data-game={inGame ? "true" : "false"}
+      data-typing={isMobile && inputFocused ? "true" : "false"}
       data-roaming={roamingEnabled ? "true" : "false"}
       data-gliding={gliding ? "true" : "false"}
       data-voice={
@@ -3592,6 +3887,17 @@ export function AiPet(props: AiPetProps) {
                 </span>
               )}
             </button>
+
+            {hearts.map((id, index) => (
+              <span
+                key={id}
+                className="ai-pet-heart"
+                style={{ left: `${34 + (index % 3) * 16}%` }}
+                aria-hidden="true"
+              >
+                {index % 2 === 0 ? "💗" : "🩷"}
+              </span>
+            ))}
 
             {speech && !notice && (
               <div
@@ -3883,6 +4189,21 @@ export function AiPet(props: AiPetProps) {
                         </span>
                         <span>帮我回复</span>
                       </button>
+                      <button
+                        type="button"
+                        className="ai-pet-grid-btn is-ask"
+                        data-pet-action="ask"
+                        data-testid="ai-pet-ask-entry"
+                        onClick={() => {
+                          resetAsk();
+                          openCard("ask", "pointer");
+                        }}
+                      >
+                        <span className="ai-pet-grid-icon" aria-hidden="true">
+                          <Icon name="spark" size={16} />
+                        </span>
+                        <span>问问我（可发照片 / 文档）</span>
+                      </button>
                     </div>
 
                     <p className="ai-pet-status-line">{homeStatusLine}</p>
@@ -4154,6 +4475,119 @@ export function AiPet(props: AiPetProps) {
                         <p>我读了一下你们的聊天，选一句我帮你填进去。</p>
                       </div>
                     )}
+                  </div>
+                )}
+
+                {cardView === "ask" && (
+                  <div className="ai-pet-ask">
+                    {askPhase === "loading" ? (
+                      <div className="ai-pet-reply-loading">
+                        <span className="ai-pet-thinking-dots" aria-hidden="true">
+                          <i />
+                          <i />
+                          <i />
+                        </span>
+                        <span>让我想想…</span>
+                      </div>
+                    ) : askPhase === "error" ? (
+                      <div className="ai-pet-reply-empty">
+                        <p>{askError || "AI 暂时没接上。"}</p>
+                        <div className="ai-pet-reply-actions">
+                          <button type="button" onClick={() => void handleAskSubmit()}>
+                            <Icon name="refresh" size={13} /> 再试一次
+                          </button>
+                        </div>
+                      </div>
+                    ) : askPhase === "ready" && askAnswer ? (
+                      <div className="ai-pet-ask-answer">
+                        <p className="ai-pet-ask-answer-text">{askAnswer}</p>
+                        <div className="ai-pet-reply-actions">
+                          <button type="button" onClick={resetAsk}>
+                            再问一个
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="ai-pet-ask-attach">
+                          <button
+                            type="button"
+                            className="ai-pet-ask-chip"
+                            data-testid="ai-pet-ask-image"
+                            onClick={() => askImageInputRef.current?.click()}
+                          >
+                            <Icon name="image" size={14} />
+                            发照片
+                          </button>
+                          <button
+                            type="button"
+                            className="ai-pet-ask-chip"
+                            data-testid="ai-pet-ask-doc"
+                            onClick={() => askDocInputRef.current?.click()}
+                          >
+                            <Icon name="paperclip" size={14} />
+                            传文档
+                          </button>
+                        </div>
+                        {askImage && (
+                          <div className="ai-pet-ask-preview">
+                            <img src={askImage} alt="待发送的照片" />
+                            <button
+                              type="button"
+                              className="ai-pet-ask-preview-x"
+                              aria-label="移除照片"
+                              onClick={() => setAskImage(null)}
+                            >
+                              <Icon name="close" size={12} />
+                            </button>
+                          </div>
+                        )}
+                        {askDoc && (
+                          <div className="ai-pet-ask-docrow">
+                            <Icon name="file" size={14} />
+                            <span>{askDoc.name}</span>
+                            <button
+                              type="button"
+                              aria-label="移除文档"
+                              onClick={() => setAskDoc(null)}
+                            >
+                              <Icon name="close" size={12} />
+                            </button>
+                          </div>
+                        )}
+                        <textarea
+                          className="ai-pet-ask-input"
+                          data-testid="ai-pet-ask-input"
+                          placeholder="问我点什么吧…（可以配照片或文档）"
+                          value={askText}
+                          rows={3}
+                          onChange={(event) => setAskText(event.target.value)}
+                        />
+                        <button
+                          type="button"
+                          className="ai-pet-ask-send"
+                          data-testid="ai-pet-ask-send"
+                          disabled={!askText.trim() && !askImage && !askDoc}
+                          onClick={() => void handleAskSubmit()}
+                        >
+                          问{petName}
+                        </button>
+                      </>
+                    )}
+                    <input
+                      ref={askImageInputRef}
+                      type="file"
+                      accept="image/*"
+                      hidden
+                      onChange={handleAskPickImage}
+                    />
+                    <input
+                      ref={askDocInputRef}
+                      type="file"
+                      accept=".txt,.md,.csv,.json,.docx,.pdf,.log,.js,.ts,.py,.html,.xml,.yaml,.yml,.ini,.toml"
+                      hidden
+                      onChange={handleAskPickDoc}
+                    />
                   </div>
                 )}
 

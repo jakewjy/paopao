@@ -37,7 +37,7 @@
  *     offsetTop 残留、桌面无平移；
  *   - P2 键盘态弹层 49 条：消息长按菜单、头像预览（createPortal→body）、
  *     捏合缩放守卫（scale=2 不能当键盘平移）、搜索面板、高弹窗、
- *     iPad 竖屏单栏 / iPad 横屏双栏都要应用外壳平移、桌面双栏不应用、
+ *     iPad 竖屏双栏 / iPad 横屏双栏都要应用外壳平移、桌面双栏不应用、
  *     iOS 聚焦时系统自己滚页面 → 输入期间把页面滚动钉回 0；
  *   - 另有 6 条模拟器自检 + 1 条「全程无控制台错误」。
  *
@@ -1050,10 +1050,13 @@ try {
   }
 
   // =========================================================================
-  // 场景 6：iPad / 双栏 —— 单栏和双栏都要应用外壳平移；桌面不应用
+  // 场景 6：iPad / 双栏 —— 竖屏与横屏都是双栏，都要应用外壳平移；桌面不应用
   // =========================================================================
   try {
-    // 6a. iPad 768×1024 竖屏：单栏 + 触屏 → 仍应应用平移
+    // 6a. iPad 768×1024 竖屏：触屏 → 仍应应用平移
+    //     2026-11-30 起 product 决策（shared/device.ts）：平板竖屏 768/810/820
+    //     ≥700 即双栏（列表 300 + 聊天同屏），不再是「大号手机」单栏。
+    //     无论单栏/双栏，键盘弹出 + 可视视口平移时外壳都必须平移回可视视口。
     const ipadPortraitContext = await browser.newContext({
       viewport: { width: 768, height: 1024 },
       hasTouch: true,
@@ -1070,13 +1073,13 @@ try {
     ]);
     states.ipadPortraitKeyboard = ipadPortrait;
     eq(
-      "场景6a：iPad 768 是单栏（data-two-pane=false）",
+      "场景6a：iPad 768 平板竖屏走双栏（data-two-pane=true）",
       ipadPortrait.twoPane,
-      "false",
+      "true",
     );
     eq("场景6a：键盘态 data-keyboard=open", ipadPortrait.keyboard, "open");
     near(
-      "场景6a：单栏仍应用外壳平移 ty≈260",
+      "场景6a：双栏也应用外壳平移 ty≈260",
       ipadPortrait.shell?.parsed?.ty,
       KEYBOARD_OFFSET_TOP,
       0.5,

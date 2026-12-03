@@ -4,10 +4,15 @@
  */
 import process from "node:process";
 import { getAiConfig } from "./config.ts";
+import { acquireFreeEndpoint } from "./freeEndpoints.ts";
+
+export type ChatContentPart =
+  | { type: "text"; text: string }
+  | { type: "image_url"; image_url: { url: string } };
 
 export type ChatMessage = {
   role: "system" | "user" | "assistant";
-  content: string;
+  content: string | ChatContentPart[];
 };
 
 export class AiError extends Error {
@@ -34,6 +39,8 @@ export type ProviderConfig = {
   baseUrl: string;
   model: string;
   timeoutMs?: number;
+  /** 免费池占位配置：交给 complete() 在多个公共端点之间自动切换。 */
+  free?: boolean;
 };
 
 export async function complete(
@@ -43,7 +50,59 @@ export async function complete(
 ): Promise<string> {
   const config = provider ?? getAiConfig();
   if (!config) throw new AiError("AI 还没有配置密钥", 503);
+  // 免费池：不做单点调用，改走带限速/冷却/故障转移的调度器。
+  if (config.free) return completeViaFreePool(messages, options);
+  return completeOnce(messages, options, config);
+}
 
+/** 免费池最多尝试几个端点；每个端点单独限时，整体不超过调用方给的时间。 */
+const FREE_MAX_ATTEMPTS = 3;
+
+async function completeViaFreePool(
+  messages: ChatMessage[],
+  options: CompleteOptions,
+): Promise<string> {
+  const budget = Math.min(options.timeoutMs ?? 22_000, 22_000);
+  const deadline = Date.now() + budget + 2_000;
+  let lastError: AiError | null = null;
+  for (let attempt = 0; attempt < FREE_MAX_ATTEMPTS; attempt += 1) {
+    const remaining = deadline - Date.now();
+    if (remaining < 3_000) break;
+    const lease = acquireFreeEndpoint();
+    // 全都限速/冷却中：直接告诉前端「忙」，由界面降级成本地回复。
+    if (!lease) break;
+    try {
+      const text = await completeOnce(
+        messages,
+        { ...options, timeoutMs: Math.min(14_000, remaining) },
+        {
+          apiKey: lease.endpoint.apiKey,
+          baseUrl: lease.endpoint.baseUrl,
+          model: lease.endpoint.model,
+          timeoutMs: Math.min(14_000, remaining),
+        },
+      );
+      lease.ok();
+      return text;
+    } catch (error) {
+      const err =
+        error instanceof AiError
+          ? error
+          : new AiError("AI 服务连接失败，稍后再试", 502);
+      lease.fail(err.status);
+      lastError = err;
+      // 请求参数本身有问题（比如模型不支持该格式），换端点也没意义。
+      if (err.status === 400) throw err;
+    }
+  }
+  throw lastError ?? new AiError("AI 有点忙，稍后再试", 503);
+}
+
+async function completeOnce(
+  messages: ChatMessage[],
+  options: CompleteOptions,
+  config: ProviderConfig,
+): Promise<string> {
   const controller = new AbortController();
   const timeoutMs = options.timeoutMs ?? config.timeoutMs;
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -52,7 +111,8 @@ export async function complete(
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${config.apiKey}`,
+        // 免费公共端点（apiKey 为空）无需鉴权头。
+        ...(config.apiKey ? { Authorization: `Bearer ${config.apiKey}` } : {}),
       },
       body: JSON.stringify({
         model: config.model,

@@ -213,6 +213,15 @@ html[data-device="phone"] .composer textarea {
   min-width: 124px;
 }
 
+/* 打字时「＋」收起、输入框 +44px（微信同款）：必须用 textarea:focus 而不是
+   :focus-within —— 后者在点按钮的 pointerdown 期间成立，会把按钮闪隐吞掉点击；
+   用 textarea 聚焦态时，点「＋」本身会让 textarea 失焦、按钮在 click 前回来。
+   手机和触屏 iPad 双栏都生效（2026-12-03）。 */
+html[data-device="phone"] .composer:has(textarea:focus) > .composer-plus,
+html[data-device="tablet"] .composer:has(textarea:focus) > .composer-plus {
+  display: none;
+}
+
 /* 「＋」入口用和微信一致的圆形底色，和右边的发送键一眼区分。 */
 html[data-device="phone"] .composer .composer-plus {
   border: 1px solid var(--line);

@@ -7,8 +7,11 @@
  * - 超过 700KB 自动降一档（1600 / 1280），最多压三次；
  * - 大 PNG/WebP（截图常见）转成 WebP，保留透明、体积通常只有原来的 1/10；
  * - GIF 保留原样，避免把动图压成静帧；
- * - 小图（≤600KB 且 ≤2048）直接原样上传，不浪费 CPU。
+ * - 小图（≤600KB 且 ≤2048）直接原样上传，不浪费 CPU；
+ * - 凡是「原样上传」的图，上传前都会剥掉 EXIF（GPS / 设备 / 时间），见 withoutMetadata。
  */
+
+import { stripImageMetadataBytes } from "../../shared/imageMetadata.ts";
 
 // 照片压到 2048 足够聊天/大图预览；截图里常有文字，保留到 2560，
 // 靠 WebP 把体积降下来，而不是把字压糊。
@@ -16,6 +19,31 @@ const JPEG_MAX_SIDE = 2048;
 const IMAGE_MAX_SIDE = 2560;
 const KEEP_ORIGINAL_BYTES = 600 * 1024;
 const TARGET_BYTES = 700 * 1024;
+
+/**
+ * 原样上传之前再剥一遍元数据。手机原图的 EXIF 里带着 GPS 坐标、设备型号和
+ * 拍摄时间，发出去等于把「人在哪、用什么手机」一起发了；聊天用不到这些。
+ * 字节级删除，不动像素，画质和体积都不受影响（详见 shared/imageMetadata.ts）。
+ */
+async function withoutMetadata(file: File): Promise<File> {
+  try {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const stripped = stripImageMetadataBytes(bytes, file.type || "");
+    if (!stripped) return file;
+    // 明确切出独立的 ArrayBuffer：避免把 SharedArrayBuffer 类型带进 BlobPart。
+    const part = stripped.buffer.slice(
+      stripped.byteOffset,
+      stripped.byteOffset + stripped.byteLength,
+    ) as ArrayBuffer;
+    return new File([part], file.name, {
+      type: file.type,
+      lastModified: file.lastModified,
+    });
+  } catch {
+    // 读不出来就按原样发，不因为去元数据失败而挡住发图。
+    return file;
+  }
+}
 
 export function loadImage(file: File): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -142,13 +170,18 @@ export async function prepareImage(
     const height = decoded.height || undefined;
     const maxSide = Math.max(decoded.width, decoded.height);
 
-    // 动图保留原样，压成静帧不如不发。
-    if (gif || (await looksAnimated(file))) return { file, width, height };
+    // 动图保留原样，压成静帧不如不发（元数据照样剥掉，不影响动画）。
+    if (gif || (await looksAnimated(file))) {
+      return { file: await withoutMetadata(file), width, height };
+    }
 
     const sideLimit = isJpeg ? JPEG_MAX_SIDE : IMAGE_MAX_SIDE;
     const smallEnough =
       file.size <= KEEP_ORIGINAL_BYTES && maxSide <= sideLimit && !heic;
-    if (smallEnough) return { file, width, height };
+    // 小图直接原样上传，省一次重压；上传前只把 EXIF 剪掉。
+    if (smallEnough) {
+      return { file: await withoutMetadata(file), width, height };
+    }
 
     const type = isJpeg ? "image/jpeg" : "image/webp";
     const attempts = [
@@ -171,7 +204,7 @@ export async function prepareImage(
       best.height === decoded.height &&
       best.blob.size >= file.size
     ) {
-      return { file, width, height };
+      return { file: await withoutMetadata(file), width, height };
     }
 
     const extension = best.blob.type === "image/webp" ? "webp" : "jpg";

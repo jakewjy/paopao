@@ -1,0 +1,22 @@
+import { chromium } from "playwright";
+const SHOTS = "/Users/jakewang/WorkBuddy/2026-12-02-15-29-40/paopao/shots";
+const browser = await chromium.launch({ headless: true });
+const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+const page = await ctx.newPage();
+await page.addInitScript(() => {
+  window.localStorage.setItem("paopao-appearance", "dark");
+  window.localStorage.setItem("paopao-theme", "graphite");
+});
+await page.goto("http://127.0.0.1:8805", { waitUntil: "networkidle" });
+await page.locator(".demo-account", { hasText: "13800000001" }).first().click();
+await page.waitForSelector(".app-shell");
+await page.locator(".conversation-list .conversation", { hasText: "文件传输助手" }).first().click();
+await page.waitForTimeout(900);
+console.log("appearance:", await page.evaluate(() => document.documentElement.getAttribute("data-resolved-appearance")));
+await page.locator(".message-scroll").evaluate((el) => (el.scrollTop = 0));
+await page.waitForTimeout(400);
+await page.screenshot({ path: `${SHOTS}/all-file-formats-dark-info.png` });
+await page.locator(".message-scroll").evaluate((el) => (el.scrollTop = el.scrollHeight));
+await page.waitForTimeout(400);
+await page.screenshot({ path: `${SHOTS}/all-file-formats-dark.png` });
+await browser.close();

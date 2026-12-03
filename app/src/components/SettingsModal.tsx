@@ -12,6 +12,14 @@ import {
 } from "../api.ts";
 import { getAsrFeature, getAsrLang, languageLabel, setAsrLang } from "../asr.ts";
 import {
+  getTranslateAuto,
+  getTranslateTarget,
+  setTranslateAuto,
+  setTranslateTarget,
+  translateTargetLabel,
+} from "../translate.ts";
+import { TRANSLATE_TARGET_OPTIONS } from "../../../shared/aiTranslate.ts";
+import {
   getNotificationState,
   isDesktopApp,
   notificationPermission,
@@ -62,6 +70,7 @@ import { deviceDiagnostics } from "../device.ts";
 import { useDevice } from "../hooks/useDevice";
 import { Avatar } from "./Avatar";
 import { Icon } from "./Icon";
+import { LoginDevicesPanel } from "./LoginDevicesPanel";
 import { InstallShortcut } from "./InstallShortcut";
 import { MessageSoundModal } from "./MessageSoundModal";
 import { listMessageSounds } from "../messageSounds.ts";
@@ -157,6 +166,7 @@ const SETTINGS_SEARCH_ALIASES: Record<string, string[]> = {
   键盘: ["快捷键", "ctrl", "⌘"],
   快捷键: ["键盘", "ctrl", "⌘"],
   语音: ["转文字", "识别", "麦克风"],
+  翻译: ["语言", "译文", "英文", "中译", "英译", "自动"],
   金币: ["泡泡币", "形象", "余额"],
   宠物: ["小泡泡", "悬浮", "3D", "桌宠", "骷髅", "小骸"],
   关系: ["情侣", "恋爱", "绑定"],
@@ -325,6 +335,18 @@ export function SettingsModal({
   const chooseAsrLang = (lang: string) => {
     setAsrLang(lang);
     setAsrLangState(lang);
+  };
+  const [translateTarget, setTranslateTargetState] = useState(getTranslateTarget);
+  const [translateAuto, setTranslateAutoState] = useState(getTranslateAuto);
+  const chooseTranslateTarget = (target: string) => {
+    setTranslateTarget(target as Parameters<typeof setTranslateTarget>[0]);
+    setTranslateTargetState(target as Parameters<typeof setTranslateTarget>[0]);
+    window.dispatchEvent(new CustomEvent("paopao:translate-settings-changed"));
+  };
+  const toggleTranslateAuto = (enabled: boolean) => {
+    setTranslateAuto(enabled);
+    setTranslateAutoState(enabled);
+    window.dispatchEvent(new CustomEvent("paopao:translate-settings-changed"));
   };
   const [webPermission, setWebPermission] = useState<string>(() =>
     isDesktopApp() ? "granted" : notificationPermission(),
@@ -1607,6 +1629,8 @@ export function SettingsModal({
         )}
       </section>
 
+      <LoginDevicesPanel onNotice={onNotice} onLoggedOut={onLogout} />
+
       <section className="settings-group security-settings">
         <div className="settings-row">
           <span className="settings-icon">
@@ -2098,6 +2122,57 @@ export function SettingsModal({
           </div>
         </section>
       )}
+
+      <section
+        className="settings-group translate-settings"
+        data-testid="translate-settings"
+        data-settings-keywords="翻译 语言 译文 英文 中译 英译"
+      >
+        <div className="settings-row">
+          <span className="settings-icon">
+            <Icon name="globe" size={17} />
+          </span>
+          <div>
+            <b>消息翻译</b>
+            <small>长按消息点「翻译」，把不同语言翻成你能读的语言</small>
+          </div>
+          <span className="settings-value">{translateTargetLabel(translateTarget)}</span>
+        </div>
+        <div className="settings-row asr-lang-row">
+          <div>
+            <b>目标语言</b>
+            <small>「自动」= 中文消息翻英文、其它语言翻中文</small>
+          </div>
+        </div>
+        <div className="asr-lang-options" data-testid="translate-target-options">
+          {TRANSLATE_TARGET_OPTIONS.map((option) => (
+            <button
+              key={option.id}
+              type="button"
+              className={`ghost-btn small asr-lang-option${
+                translateTarget === option.id ? " active" : ""
+              }`}
+              onClick={() => chooseTranslateTarget(option.id)}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+        <div className="settings-row">
+          <div>
+            <b>自动翻译外语消息</b>
+            <small>收到不是你能读的语言时，自动在气泡下方显示译文</small>
+          </div>
+          <label className="switch" title="开启/关闭自动翻译">
+            <input
+              type="checkbox"
+              checked={translateAuto}
+              onChange={(event) => toggleTranslateAuto(event.target.checked)}
+            />
+            <span />
+          </label>
+        </div>
+      </section>
 
       <h3
         className="settings-section-title"

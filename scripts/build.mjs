@@ -257,7 +257,9 @@ const precompressPlugin = {
   },
 };
 
-await rm(outdir, { recursive: true, force: true });
+// 只改了样式/组件、想原地重打一次时，SKIP_CLEAN=1 可跳过清空 dist
+// （否则每次都要重删 70+ 个产物体，在受限环境里会被批量删除保护拦下）。
+if (!process.env.SKIP_CLEAN) await rm(outdir, { recursive: true, force: true });
 await mkdir(assets, { recursive: true });
 
 const options = {

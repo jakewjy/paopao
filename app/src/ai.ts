@@ -185,6 +185,35 @@ export async function aiCompose(
   });
 }
 
+/** 一条翻译结果：text 是译文，from / to 是检测出的源语言与目标语言。 */
+export type AiTranslateResult = { text: string; from: string; to: string };
+
+/** 翻译一段文字（auto = 中文⇄其它）。服务端用当前可用的 AI（本地模型/BYOK/平台 Key）。 */
+export async function aiTranslate(
+  text: string,
+  target?: string,
+): Promise<AiTranslateResult> {
+  return request<AiTranslateResult>("/api/ai/message/translate", {
+    method: "POST",
+    body: JSON.stringify({ text, target }),
+    timeoutMs: 40000,
+  });
+}
+
+/** 宠物精灵「问 AI」：文字 + 可选照片（base64 data URL）+ 可选文档（已提取文字）。 */
+export async function aiPetAsk(input: {
+  text: string;
+  image?: string;
+  docName?: string;
+  docText?: string;
+}): Promise<{ answer: string }> {
+  return request<{ answer: string }>("/api/ai/pet/ask", {
+    method: "POST",
+    body: JSON.stringify(input),
+    timeoutMs: 60000,
+  });
+}
+
 export async function fetchAiAutoReply(
   conversationId: string,
 ): Promise<AiAutoReplySettings> {

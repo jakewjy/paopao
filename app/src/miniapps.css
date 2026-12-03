@@ -15,10 +15,9 @@
   display: flex;
   flex-direction: column;
   position: relative;
-  background:
-    radial-gradient(circle at 92% -8%, rgba(94, 92, 230, 0.08), transparent 32%),
-    radial-gradient(circle at 4% 24%, rgba(48, 176, 199, 0.08), transparent 30%),
-    var(--cream);
+  /* 整页底色取中性 cream，不再叠紫/青彩色光晕：
+     65 张封面已经统一压暗，页面再飘两团彩色光，一下就回到「花哨」。 */
+  background: var(--cream);
   color: var(--ink);
 }
 
@@ -117,6 +116,7 @@
 
 /* ---------- Hero ---------- */
 
+/* 首页大卡走中性石墨，不放色相渐变；彩色只留给封面贴纸和按钮里的强调色。 */
 .mini-hero {
   position: relative;
   isolation: isolate;
@@ -129,14 +129,13 @@
   border-radius: 30px;
   overflow: hidden;
   background:
-    radial-gradient(circle at 76% 12%, rgba(52, 199, 89, 0.24), transparent 34%),
-    radial-gradient(circle at 92% 88%, rgba(94, 92, 230, 0.4), transparent 38%),
-    radial-gradient(circle at 10% 100%, rgba(255, 149, 0, 0.16), transparent 36%),
-    linear-gradient(138deg, #18213a 0%, #111a2d 52%, #0b1220 100%);
+    radial-gradient(circle at 78% 8%, rgba(255, 255, 255, 0.06), transparent 36%),
+    radial-gradient(circle at 94% 92%, rgba(255, 255, 255, 0.045), transparent 40%),
+    linear-gradient(138deg, #1e1f22 0%, #17181b 54%, #131417 100%);
   color: #fff;
   box-shadow:
-    0 30px 80px rgba(11, 18, 32, 0.28),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    0 26px 64px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
 }
 
 .mini-hero::before {
@@ -364,7 +363,7 @@
   top: -44px;
   width: 180px;
   height: 180px;
-  background: radial-gradient(circle, rgba(94, 92, 230, 0.5), transparent 66%);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.09), transparent 66%);
 }
 
 .mini-hero-orb.two {
@@ -372,7 +371,7 @@
   bottom: -70px;
   width: 200px;
   height: 200px;
-  background: radial-gradient(circle, rgba(52, 199, 89, 0.24), transparent 68%);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.05), transparent 68%);
 }
 
 /* ---------- 通用封面 ---------- */
@@ -382,19 +381,25 @@
   width: 100%;
   aspect-ratio: 16 / 10;
   overflow: hidden;
+  /* 底色仍是「本款色相」，但色值已在 look.ts 里统一压成暗调：
+     65 张卡并排时整体是一排安静的深色块，只靠色相轻轻区分，不再是霓虹灯。 */
   background:
-    radial-gradient(circle at 16% 12%, var(--cover-a), transparent 52%),
-    radial-gradient(circle at 86% 92%, var(--cover-b), transparent 56%),
-    linear-gradient(142deg, var(--cover-deep) 0%, #090c13 100%);
+    radial-gradient(120% 108% at 8% -6%, var(--cover-a) 0%, transparent 58%),
+    radial-gradient(130% 120% at 96% 106%, var(--cover-b) 0%, transparent 64%),
+    linear-gradient(150deg, var(--cover-a), var(--cover-b));
+  background-blend-mode: normal;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
 }
 
+/* 亮面 + 暗角：让高饱和底子有体积，同时把白描主体压出对比。 */
 .mini-cover::after {
   content: "";
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, transparent 52%, rgba(0, 0, 0, 0.34)),
-    radial-gradient(circle at 50% 120%, rgba(0, 0, 0, 0.3), transparent 60%);
+    linear-gradient(122deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.02) 34%, transparent 52%),
+    radial-gradient(115% 118% at 50% 118%, rgba(4, 6, 11, 0.42) 0%, rgba(4, 6, 11, 0.12) 54%, transparent 78%),
+    linear-gradient(180deg, rgba(4, 6, 11, 0.14) 0%, transparent 36%);
   pointer-events: none;
 }
 
@@ -405,8 +410,8 @@
   right: -12%;
   top: -26%;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.18);
-  filter: blur(28px);
+  background: rgba(255, 255, 255, 0.07);
+  filter: blur(30px);
 }
 
 .mini-cover-mini {
@@ -6315,13 +6320,32 @@
     letter-spacing: -0.03em;
   }
 
+  /* 手机上一句话会撑到 7 行，压掉；平板两行刚好，留着。 */
   .mini-hero-copy p {
-    display: none;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    margin-top: 10px;
+    font-size: 12px;
+    line-height: 1.6;
   }
 
   .mini-hero-actions {
-    margin-top: 12px;
+    margin-top: 14px;
     gap: 8px;
+    flex-wrap: nowrap;
+  }
+
+  .mini-hero-primary,
+  .mini-hero-ghost,
+  .mini-hero-coin {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  .mini-hero-coin {
+    padding: 0 12px;
   }
 
   .mini-hero-primary,
@@ -6343,6 +6367,80 @@
 
   .mini-hero-stats small {
     font-size: 9.5px;
+  }
+}
+
+/* 手机竖屏（≤600）：一行放下三个操作，金币只留数字 */
+@media (max-width: 600px) {
+  .mini-hero {
+    padding: 16px 14px;
+    border-radius: 20px;
+  }
+
+  .mini-hero-copy h2 {
+    font-size: 23px;
+  }
+
+  .mini-hero-copy p {
+    display: none;
+  }
+
+  .mini-hero-actions {
+    margin-top: 12px;
+    gap: 6px;
+  }
+
+  .mini-hero-primary,
+  .mini-hero-ghost {
+    gap: 5px;
+    padding: 0 11px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .mini-hero-coin {
+    padding: 0 10px;
+  }
+
+  .mini-hero-coin small {
+    display: none;
+  }
+
+  .mini-hero-stats {
+    gap: 8px 14px;
+    margin-top: 12px;
+    padding-top: 12px;
+  }
+
+  .mini-hero-stats > span {
+    min-width: 0;
+  }
+
+  .mini-hero-stats b {
+    font-size: 15px;
+  }
+
+  .mini-hero-stats small {
+    font-size: 9px;
+  }
+}
+
+/* 320–360 超小屏：再退一档，宁可字小也不许横向溢出 */
+@media (max-width: 360px) {
+  .mini-hero-primary,
+  .mini-hero-ghost {
+    padding: 0 9px;
+    font-size: 11.5px;
+  }
+
+  .mini-hero-primary svg,
+  .mini-hero-ghost svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .mini-hero-stats {
+    gap: 6px 10px;
   }
 }
 

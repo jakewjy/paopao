@@ -3,7 +3,7 @@
  *
  * 为什么放在 shared/：上传说明里标注的「最大多少 MB / 一次最多几个 / 支持哪些格式」
  * 必须和客户端拦截、服务端兜底校验用同一份数字，三处各写一份迟早会漂移。
- * 客户端只做提示与首次拦截，服务端仍然独立校验大小与扩展名黑名单。
+ * 客户端只做提示与首次拦截，服务端仍然独立校验大小、账号配额与磁盘余量。
  */
 
 /** 会话展示名。服务端建会话、客户端侧栏/聊天头都用这一份。 */
@@ -99,40 +99,87 @@ export const LARGE_FILE_UPLOAD_NOTE =
 
 
 /**
- * 不允许发送的扩展名：可执行文件、安装包、脚本启动器。
- * 与 server/src/http.ts 的服务端校验、app/src/components/ChatView.tsx 的客户端校验共用。
+ * 可执行文件 / 安装包 / 脚本启动器的扩展名。
+ *
+ * **这份清单不拦截任何文件**。产品策略是「任何格式都能传」：文件传输助手是自己的
+ * 中转站，普通会话里拦 exe 也防不住真想传的人（压成一个 zip 就绕过了），只会让
+ * 正常用户撞上一句说不清的「发不出去」。所以这里保留清单只用于两件事：
+ *   1. 客户端给这类文件加一个「运行前确认来源」的提示（`EXECUTABLE_FILE_WARNING`），
+ *      只提示、不阻断；
+ *   2. 上传说明卡里列出它们，让用户知道这类文件也能发。
+ *
+ * 安全性由服务端保证，不靠扩展名：非图片/音频一律 `Content-Disposition: attachment`
+ * + `X-Content-Type-Options: nosniff`（见 server/src/uploads.ts `streamFile`），
+ * 所以传了 .html / .svg / .exe 也不会在浏览器里被当页面执行。
  */
-export const BLOCKED_FILE_EXTENSIONS: ReadonlySet<string> = new Set([
+export const EXECUTABLE_FILE_EXTENSIONS: ReadonlySet<string> = new Set([
+  // Windows 可执行 / 安装包
   "exe",
   "msi",
   "msp",
   "msix",
   "msixbundle",
   "appx",
+  "appxbundle",
+  // Windows 脚本与启动器
   "bat",
   "cmd",
   "com",
   "scr",
   "pif",
   "cpl",
-  "dll",
-  "sys",
-  "drv",
   "vbs",
   "vbe",
   "wsf",
   "wsh",
   "ps1",
   "psm1",
+  "psd1",
+  "reg",
+  "lnk",
+  "url",
+  // 二进制库 / 驱动（传给自己留档时可以，但需要提醒）
+  "dll",
+  "sys",
+  "drv",
+  "ocx",
+  // macOS
   "dmg",
   "pkg",
   "mpkg",
+  "app",
+  "command",
+  // Linux / 移动端
+  "deb",
+  "rpm",
+  "appimage",
+  "snap",
+  "flatpak",
+  "apk",
+  "aab",
+  "ipa",
+  // 通用脚本 / 可执行容器
+  "sh",
+  "bash",
+  "zsh",
+  "fish",
+  "run",
+  "jar",
+  "crx",
+  "xpi",
 ]);
 
-/** 小写扩展名是否在禁止列表里；没有扩展名返回 false（允许无扩展名文件）。 */
-export function isBlockedFileExtension(extension: string): boolean {
-  return BLOCKED_FILE_EXTENSIONS.has(extension.trim().toLowerCase());
+/**
+ * 小写扩展名是否属于「可执行文件 / 安装包」。
+ * 只用于提示，不用于拦截；没有扩展名返回 false。
+ */
+export function isExecutableFileExtension(extension: string): boolean {
+  return EXECUTABLE_FILE_EXTENSIONS.has(extension.trim().toLowerCase());
 }
+
+/** 发送可执行文件时的提示文案（只提示、不阻断）。 */
+export const EXECUTABLE_FILE_WARNING =
+  "可执行文件 / 安装包，运行前请确认来源可信";
 
 export type FileFormatGroup = {
   /** 说明卡里的分组标题，例如「文档」。 */
@@ -143,7 +190,7 @@ export type FileFormatGroup = {
 
 /**
  * 上传说明卡里展示的支持格式清单（展示用）。
- * 真正放行规则是「除 BLOCKED_FILE_EXTENSIONS 外的扩展名都允许，未知扩展名按原文件下载」，
+ * 真正放行规则是「**任何扩展名都允许**，未知扩展名按原文件下载」，
  * 所以这里不需要也不可能穷举；分组只挑用户最常问的格式。
  */
 export const FILE_FORMAT_GROUPS: FileFormatGroup[] = [
@@ -168,11 +215,15 @@ export const FILE_FORMAT_GROUPS: FileFormatGroup[] = [
     items: ["JSON", "XML", "YAML", "JS", "TS", "Python", "Java", "Go", "SQL", "HTML", "CSS"],
   },
   {
+    label: "程序与安装包",
+    items: ["EXE", "MSI", "DMG", "PKG", "DEB", "RPM", "APK", "IPA", "APPIMAGE", "BAT", "PS1", "SH"],
+  },
+  {
     label: "其他",
-    items: ["没有列出的常见格式也可以发送，接收方按原文件名下载"],
+    items: ["没用列出来的、冷门的、甚至没有扩展名的文件都能发，接收方按原文件名下载"],
   },
 ];
 
-/** 明确不支持的格式说明（和 BLOCKED_FILE_EXTENSIONS 对应）。 */
-export const UNSUPPORTED_FILE_FORMATS_LABEL =
-  "exe / msi / dmg / pkg / bat / ps1 等可执行文件和安装包";
+/** 说明卡底部的一句总口径：没有格式白名单，任何文件都能发。 */
+export const ALL_FILE_FORMATS_LABEL =
+  "任何格式都能发（含 exe / msi / dmg / pkg / bat / ps1 等可执行文件与安装包）";

@@ -111,7 +111,7 @@ html:root #root:not([data-cb-guard]) :is(.chat, .cb-wall, .cb-preview)[data-chat
    画法同一处：环境光换成低透明度的高饱和色，底色压到近黑，再留一点中心微光。
    ============================================================ */
 
-:is(:root[data-appearance="dark"], :root[data-skin="midnight"]) #root:not([data-cb-guard])
+:is(:root[data-appearance="dark"], :root:is([data-skin="graphite"], [data-skin="deepsea"], [data-skin="navy"], [data-skin="forest"], [data-skin="midnight"], [data-skin="ink"], [data-skin="obsidian"])) #root:not([data-cb-guard])
   :is(.chat, .cb-wall, .cb-preview)[data-chatbg="mist"] {
   --cb-wall-base: #0f1219;
   --cb-wall-paint:
@@ -121,7 +121,7 @@ html:root #root:not([data-cb-guard]) :is(.chat, .cb-wall, .cb-preview)[data-chat
     linear-gradient(180deg, #151a25 0%, #0b0e15 100%);
 }
 
-:is(:root[data-appearance="dark"], :root[data-skin="midnight"]) #root:not([data-cb-guard])
+:is(:root[data-appearance="dark"], :root:is([data-skin="graphite"], [data-skin="deepsea"], [data-skin="navy"], [data-skin="forest"], [data-skin="midnight"], [data-skin="ink"], [data-skin="obsidian"])) #root:not([data-cb-guard])
   :is(.chat, .cb-wall, .cb-preview)[data-chatbg="sand"] {
   --cb-wall-base: #17120c;
   --cb-wall-paint:
@@ -131,7 +131,7 @@ html:root #root:not([data-cb-guard]) :is(.chat, .cb-wall, .cb-preview)[data-chat
     linear-gradient(180deg, #1d1710 0%, #120e09 100%);
 }
 
-:is(:root[data-appearance="dark"], :root[data-skin="midnight"]) #root:not([data-cb-guard])
+:is(:root[data-appearance="dark"], :root:is([data-skin="graphite"], [data-skin="deepsea"], [data-skin="navy"], [data-skin="forest"], [data-skin="midnight"], [data-skin="ink"], [data-skin="obsidian"])) #root:not([data-cb-guard])
   :is(.chat, .cb-wall, .cb-preview)[data-chatbg="mint"] {
   --cb-wall-base: #0e1612;
   --cb-wall-paint:
@@ -141,7 +141,7 @@ html:root #root:not([data-cb-guard]) :is(.chat, .cb-wall, .cb-preview)[data-chat
     linear-gradient(180deg, #131e18 0%, #0a120e 100%);
 }
 
-:is(:root[data-appearance="dark"], :root[data-skin="midnight"]) #root:not([data-cb-guard])
+:is(:root[data-appearance="dark"], :root:is([data-skin="graphite"], [data-skin="deepsea"], [data-skin="navy"], [data-skin="forest"], [data-skin="midnight"], [data-skin="ink"], [data-skin="obsidian"])) #root:not([data-cb-guard])
   :is(.chat, .cb-wall, .cb-preview)[data-chatbg="blossom"] {
   --cb-wall-base: #191016;
   --cb-wall-paint:
@@ -151,7 +151,7 @@ html:root #root:not([data-cb-guard]) :is(.chat, .cb-wall, .cb-preview)[data-chat
     linear-gradient(180deg, #1e151c 0%, #120c11 100%);
 }
 
-:is(:root[data-appearance="dark"], :root[data-skin="midnight"]) #root:not([data-cb-guard])
+:is(:root[data-appearance="dark"], :root:is([data-skin="graphite"], [data-skin="deepsea"], [data-skin="navy"], [data-skin="forest"], [data-skin="midnight"], [data-skin="ink"], [data-skin="obsidian"])) #root:not([data-cb-guard])
   :is(.chat, .cb-wall, .cb-preview)[data-chatbg="paper"] {
   --cb-wall-base: #17130e;
   --cb-wall-paint:
@@ -347,7 +347,7 @@ html:root #root:not([data-cb-guard]) :is(.chat, .cb-wall, .cb-preview)[data-chat
 }
 
 /* 深色外观 / 固定深色皮肤「极夜」：实色深 scrim（不依赖 --surface） */
-:is(:root[data-appearance="dark"], :root[data-skin="midnight"]) #root:not([data-cb-guard])
+:is(:root[data-appearance="dark"], :root:is([data-skin="graphite"], [data-skin="deepsea"], [data-skin="navy"], [data-skin="forest"], [data-skin="midnight"], [data-skin="ink"], [data-skin="obsidian"])) #root:not([data-cb-guard])
   :is(.chat, .cb-wall, .cb-preview)[data-chatbg="image"] {
   --cb-img-bubble-bg: rgba(30, 32, 38, 0.93);
   --cb-img-banner-bg: rgba(20, 22, 28, 0.88);

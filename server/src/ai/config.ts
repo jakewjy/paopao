@@ -10,6 +10,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import process from "node:process";
+import { freeEndpointAvailable, primaryFreeEndpoint } from "./freeEndpoints.ts";
 
 export type AiConfig = {
   apiKey: string;
@@ -17,11 +18,31 @@ export type AiConfig = {
   baseUrl: string;
   model: string;
   timeoutMs: number;
+  /**
+   * 是否是「免密钥公共接口池」的占位配置。
+   * true 时 complete() 会在整个免费池里做故障转移，而不是只打这一个地址。
+   */
+  free?: boolean;
 };
 
 let cachedConfig: AiConfig | null = null;
 let cachedAt = 0;
 const CACHE_MS = 30_000;
+
+/**
+ * 内置「免费公共端点」兜底：没配任何 Key 时，让用户开箱即用、先跑起来。
+ *
+ * 现在走 freeEndpoints.ts 的免费池（按优先级 + 限速 + 冷却自动切换），
+ * 这里保留常量是为了兼容旧引用与状态展示。运营方可以用 AI_PUBLIC_FALLBACK=0
+ * 关掉它，强制人人自带或配平台 Key。
+ */
+export const PUBLIC_FALLBACK_BASE_URL =
+  primaryFreeEndpoint()?.baseUrl ?? "https://api.apikeyfreellm.com/v1";
+export const PUBLIC_FALLBACK_MODEL = primaryFreeEndpoint()?.model ?? "free-ai";
+
+export function publicFallbackEnabled(): boolean {
+  return (process.env.AI_PUBLIC_FALLBACK ?? "1") !== "0";
+}
 
 function readConfigFile(): Partial<AiConfig> | null {
   const file = process.env.AI_CONFIG_PATH ?? path.join(process.cwd(), ".data", "ai.json");
@@ -47,8 +68,20 @@ export function getAiConfig(): AiConfig | null {
   const file = readConfigFile();
   const apiKey = (process.env.AI_API_KEY ?? file?.apiKey ?? "").trim();
   if (!apiKey) {
-    cachedConfig = null;
-    return null;
+    // 没配 Key：回落到内置免费池，让 AI 入口开箱即用（免鉴权 / 占位 Key）。
+    const primary = primaryFreeEndpoint();
+    if (!publicFallbackEnabled() || !primary || !freeEndpointAvailable()) {
+      cachedConfig = null;
+      return null;
+    }
+    cachedConfig = {
+      apiKey: primary.apiKey,
+      baseUrl: primary.baseUrl,
+      model: primary.model,
+      timeoutMs: 20_000,
+      free: true,
+    };
+    return cachedConfig;
   }
   const baseUrl =
     (process.env.AI_API_URL ?? file?.baseUrl ?? "").trim().replace(/\/+$/, "") ||
@@ -65,8 +98,19 @@ export function isAiEnabled(): boolean {
 }
 
 /** 只用于日志/状态展示，不要把密钥本身返回给前端。 */
-export function describeAi(): { available: boolean; model: string | null; baseUrl: string | null } {
+export function describeAi(): {
+  available: boolean;
+  model: string | null;
+  baseUrl: string | null;
+  /** 是否正在使用内置免费公共端点（而非平台配置的 Key）。 */
+  fallback: boolean;
+} {
   const config = getAiConfig();
-  if (!config) return { available: false, model: null, baseUrl: null };
-  return { available: true, model: config.model, baseUrl: config.baseUrl };
+  if (!config) return { available: false, model: null, baseUrl: null, fallback: false };
+  return {
+    available: true,
+    model: config.model,
+    baseUrl: config.baseUrl,
+    fallback: config.free === true,
+  };
 }

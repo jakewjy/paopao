@@ -1342,13 +1342,20 @@ export function mountGiftCanvas(canvas: HTMLCanvasElement, options: GiftCanvasOp
   const density = Number.isFinite(options.density) ? clamp(options.density, 0.05, 3) : 1;
   const accent = options.accent || "#E8A33D";
   const tint = options.tint || "#FFF6E3";
-  const count = clamp(Math.round(BASE_COUNTS[kind] * density), 6, MAX_PARTICLES);
+  // 平台差异：手机 / 平板（粗指针）和低性能档减少粒子量与画布像素密度，
+  // 保住帧率；桌面（鼠标 / 大屏）照旧跑满规格，不牺牲华丽度。
+  const compactFx =
+    window.matchMedia?.("(max-width: 720px), (pointer: coarse)").matches ?? false;
+  const lowPerf = document.documentElement.dataset.perf === "low";
+  const countCap = compactFx || lowPerf ? 260 : MAX_PARTICLES;
+  const dprCap = compactFx || lowPerf ? 1.5 : 2;
+  const count = clamp(Math.round(BASE_COUNTS[kind] * density), 6, countCap);
 
   let stage: Stage = { width: 0, height: 0, scale: 1 };
   let particles: Particle[] = [];
   let rockets: Rocket[] = [];
   let skyGradient: CanvasGradient | null = null;
-  let dpr = clamp(window.devicePixelRatio || 1, 1, 2);
+  let dpr = clamp(window.devicePixelRatio || 1, 1, dprCap);
   let rafId = 0;
   let disposed = false;
   let finished = false;
@@ -1389,7 +1396,7 @@ export function mountGiftCanvas(canvas: HTMLCanvasElement, options: GiftCanvasOp
     const rect = canvas.getBoundingClientRect();
     const cssWidth = rect.width >= 2 ? rect.width : window.innerWidth;
     const cssHeight = rect.height >= 2 ? rect.height : window.innerHeight;
-    const nextDpr = clamp(window.devicePixelRatio || 1, 1, 2);
+    const nextDpr = clamp(window.devicePixelRatio || 1, 1, dprCap);
     const pixelWidth = Math.max(1, Math.round(cssWidth * nextDpr));
     const pixelHeight = Math.max(1, Math.round(cssHeight * nextDpr));
     if (

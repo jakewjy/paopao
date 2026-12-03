@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<style>
+  :root { color-scheme: light; }
+  body { margin:0; padding:24px; background:#0b0d12; font-family:-apple-system,"PingFang SC",sans-serif; }
+  .grid { display:grid; grid-template-columns:repeat(6, 1fr); gap:16px; }
+  .cell { margin:0; }
+  .cell figcaption { display:flex; gap:6px; align-items:baseline; margin-top:8px; color:#e8eaee; font-size:12px; }
+  .cell figcaption small { color:#7d838f; font-size:10px; letter-spacing:.04em; }
+
+  /* 复刻 miniapps.css 的封面底 */
+  .mini-cover { position:relative; width:100%; aspect-ratio:16/10; overflow:hidden;
+    border-radius:12px;
+    background:
+      radial-gradient(circle at 16% 12%, var(--cover-a), transparent 52%),
+      radial-gradient(circle at 86% 92%, var(--cover-b), transparent 56%),
+      linear-gradient(142deg, var(--cover-deep) 0%, #090c13 100%);
+  }
+  .mini-cover::after { content:""; position:absolute; inset:0;
+    background: linear-gradient(180deg, transparent 52%, rgba(0,0,0,0.34)),
+                radial-gradient(circle at 50% 120%, rgba(0,0,0,0.3), transparent 60%);
+    pointer-events:none; }
+  .mini-cover-glow { position:absolute; width:66%; aspect-ratio:1; right:-12%; top:-26%; border-radius:50%;
+    background:rgba(255,255,255,0.18); filter:blur(28px); }
+</style>
+</head><body><div id="root"></div><link rel="stylesheet" href="./bundle.css">
+<script src="./bundle.js"></script></body></html>

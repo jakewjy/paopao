@@ -25,6 +25,8 @@ export type IconName =
   | "cameraOff"
   | "phoneOff"
   | "shield"
+  // 可执行文件 / 安装包的风险提示（三角感叹号），只做提示不做拦截。
+  | "alert"
   | "eyeOff"
   | "logout"
   | "trash"
@@ -297,6 +299,14 @@ export function Icon({ name, size = 18, ...rest }: Props) {
         <svg {...common}>
           <path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6L12 3Z" />
           <path d="m9 12 2 2 4-4" />
+        </svg>
+      );
+    case "alert":
+      return (
+        <svg {...common}>
+          <path d="M12 3.8 2.9 19.2a1 1 0 0 0 .9 1.5h16.4a1 1 0 0 0 .9-1.5L12 3.8Z" />
+          <path d="M12 9.5v4.6" />
+          <path d="M12 17.4v.2" />
         </svg>
       );
     case "logout":

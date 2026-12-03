@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Paopao · 主题设计看板（24 款候选）</title>
+<style>
+  :root {
+    --board-bg: #0e1013;
+    --board-panel: #16181d;
+    --board-line: #23262d;
+    --board-ink: #e8e9ed;
+    --board-muted: #8a8f99;
+    --board-accent: #5b8cff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--board-bg);
+    color: var(--board-ink);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 40px 28px 80px; }
+
+  /* ---- 顶部说明 ---- */
+  header h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.01em; }
+  header .sub { color: var(--board-muted); font-size: 14px; margin-top: 8px; max-width: 720px; }
+  header .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .chip {
+    font-size: 12px; padding: 5px 12px; border-radius: 999px;
+    background: var(--board-panel); border: 1px solid var(--board-line); color: var(--board-muted);
+  }
+  .chip b { color: var(--board-ink); font-weight: 600; }
+
+  /* ---- 分类过滤 ---- */
+  .filter { display: flex; flex-wrap: wrap; gap: 8px; margin: 26px 0 6px; }
+  .fbtn {
+    font-size: 13px; padding: 7px 15px; border-radius: 999px; cursor: pointer;
+    background: transparent; border: 1px solid var(--board-line); color: var(--board-muted);
+    transition: all .15s ease;
+  }
+  .fbtn:hover { color: var(--board-ink); border-color: #3a3f4a; }
+  .fbtn.active { background: var(--board-accent); border-color: var(--board-accent); color: #fff; font-weight: 600; }
+
+  /* ---- 主题卡片栅格 ---- */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; margin-top: 20px; }
+
+  .card {
+    background: var(--board-panel);
+    border: 1px solid var(--board-line);
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex; flex-direction: column;
+    transition: transform .15s ease, border-color .15s ease;
+  }
+  .card:hover { transform: translateY(-3px); border-color: #3a3f4a; }
+
+  /* ---- 预览窗口 ---- */
+  .pv { position: relative; height: 190px; }
+  .pv-bar {
+    height: 34px; display: flex; align-items: center; gap: 6px; padding: 0 12px;
+    border-bottom: 1px solid var(--pv-line, rgba(0,0,0,.08));
+  }
+  .pv-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--pv-dot, rgba(0,0,0,.14)); }
+  .pv-title { font-size: 11px; font-weight: 600; margin-left: 6px; opacity: .75; }
+  .pv-body { height: calc(190px - 34px - 40px); padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .pv-msg { max-width: 72%; padding: 7px 10px; font-size: 11px; line-height: 1.3; border-radius: 10px; }
+  .pv-msg.in { align-self: flex-start; border-radius: 10px 10px 10px 3px; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+  .pv-msg.out { align-self: flex-end; border-radius: 10px 10px 3px 10px; color: #fff; }
+  .pv-input {
+    height: 40px; display: flex; align-items: center; padding: 0 12px;
+    font-size: 11px; border-top: 1px solid var(--pv-line, rgba(0,0,0,.08));
+  }
+  .pv-input .ph { opacity: .4; }
+
+  /* ---- 深色版小条（自适应主题） ---- */
+  .pv-darkstrip { height: 0; overflow: hidden; }
+  .card.adaptive .pv-darkstrip {
+    height: 30px; display: flex; align-items: center; padding: 0 12px; gap: 8px;
+    font-size: 10px;
+  }
+  .pv-darkstrip .label { opacity: .6; white-space: nowrap; }
+  .pv-darkstrip .mini {
+    display: flex; gap: 4px; align-items: center;
+  }
+  .pv-darkstrip .mini i { width: 26px; height: 12px; border-radius: 4px; }
+
+  /* ---- 卡片信息区 ---- */
+  .info { padding: 16px 16px 18px; border-top: 1px solid var(--board-line); }
+  .info .row1 { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .info .name { font-size: 16px; font-weight: 700; }
+  .info .name small { font-weight: 500; color: var(--board-muted); margin-left: 8px; font-size: 12px; }
+  .info .desc { font-size: 12px; color: var(--board-muted); margin-top: 4px; }
+  .tone {
+    font-size: 10px; padding: 3px 8px; border-radius: 999px; font-weight: 600; white-space: nowrap;
+    border: 1px solid var(--board-line);
+  }
+  .tone.adaptive { color: #8ab4f8; background: rgba(138,180,248,.1); border-color: rgba(138,180,248,.25); }
+  .tone.dark { color: #c9a0ff; background: rgba(201,160,255,.1); border-color: rgba(201,160,255,.25); }
+
+  /* ---- 色板 ---- */
+  .swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 14px; }
+  .sw { text-align: center; }
+  .sw .chip-color { height: 30px; border-radius: 8px; border: 1px solid rgba(255,255,255,.08); margin-bottom: 5px; }
+  .sw .hex { font-size: 9.5px; color: var(--board-muted); font-family: "SF Mono", ui-monospace, Menlo, monospace; letter-spacing: -0.02em; }
+  .sw .role { font-size: 10px; color: var(--board-ink); opacity: .8; }
+
+  footer { margin-top: 44px; font-size: 12px; color: var(--board-muted); border-top: 1px solid var(--board-line); padding-top: 18px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Paopao 主题设计看板</h1>
+    <p class="sub">
+      参考 Chrome 的「中性底 + 单一克制强调色」思路重新设计：去纹理、去重渐变、统一明度区间，
+      解决「有的太深、有的太浅」。共 <b style="color:var(--board-ink)">24 款</b>，按色系分 6 组；每款都标注了浅色/深色与固定深色。
+      看到合适的记下编号或名字告诉我，我再落到 App 里。
+    </p>
+    <div class="badges">
+      <span class="chip"><b>设计原则</b> 高级 · 简约 · 平衡</span>
+      <span class="chip"><b>参考</b> Chrome / Google</span>
+      <span class="chip"><b>明度区间</b> 浅色 L≈90 · 深色 L≈16</span>
+    </div>
+  </header>
+
+  <div class="filter" id="filter">
+    <button class="fbtn active" data-f="all">全部 24</button>
+    <button class="fbtn" data-f="中性">中性 6</button>
+    <button class="fbtn" data-f="蓝">蓝 4</button>
+    <button class="fbtn" data-f="绿">绿 4</button>
+    <button class="fbtn" data-f="暖">暖 5</button>
+    <button class="fbtn" data-f="紫">紫 2</button>
+    <button class="fbtn" data-f="深色">固定深色 7</button>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <footer>
+    说明：色板 6 格依次为「背景墙 / 卡片 / 文字 / 强调 / 次要文字 / 情侣色」。自适应主题卡片底部的小条是它的深色版速览。
+    全部颜色为最终可落地的 token（--paper / --surface / --ink / --accent / --muted / --couple）。
+  </footer>
+</div>
+
+<script>
+const THEMES = [
+  /* ============ 中性 ============ */
+  { id:"mist", family:"中性", name:"云雾", en:"Mist", tone:"adaptive",
+    desc:"冷灰底 + 灰调石板蓝，克制耐看，去掉纯蓝的塑料感",
+    c:{ paper:"#f1f3f4", surface:"#ffffff", ink:"#202124", accent:"#4a6a96", muted:"#5f6368", couple:"#d6355c" },
+    d:{ paper:"#202124", surface:"#292a2d", ink:"#e8eaed", accent:"#8ba3c2", muted:"#9aa0a6", couple:"#f08ba0" } },
+  { id:"pearl", family:"中性", name:"珍珠", en:"Pearl", tone:"adaptive",
+    desc:"暖白底 + 灰褐强调，温和不偏冷，适合久看",
+    c:{ paper:"#f5f3ef", surface:"#fdfcf9", ink:"#29251f", accent:"#8a7a62", muted:"#7a7367", couple:"#b5856f" },
+    d:{ paper:"#1a1813", surface:"#232119", ink:"#ece9e1", accent:"#b8a689", muted:"#9a9488", couple:"#d69079" } },
+  { id:"oat", family:"中性", name:"燕麦", en:"Oat", tone:"adaptive",
+    desc:"米色燕麦底，暖而不黄，比旧「纸感」更轻盈",
+    c:{ paper:"#f1ede4", surface:"#faf8f1", ink:"#2b2720", accent:"#7d6f56", muted:"#7d7465", couple:"#a87a62" },
+    d:{ paper:"#1a1710", surface:"#23201a", ink:"#ece8de", accent:"#b09a78", muted:"#9a9386", couple:"#c98a72" } },
+  { id:"stone", family:"中性", name:"岩灰", en:"Stone", tone:"adaptive",
+    desc:"冷灰石色，蓝灰强调，商务感、干净利落",
+    c:{ paper:"#eef0f2", surface:"#fafafb", ink:"#232529", accent:"#56616c", muted:"#63676d", couple:"#a0726c" },
+    d:{ paper:"#17181a", surface:"#212326", ink:"#e8e9ea", accent:"#8b98a6", muted:"#8f949a", couple:"#c98a7c" } },
+  { id:"fog", family:"中性", name:"雾灰", en:"Fog", tone:"adaptive",
+    desc:"带一点蓝调的雾灰，青灰强调，安静清冷",
+    c:{ paper:"#eceff3", surface:"#f7fafc", ink:"#22272e", accent:"#4a6673", muted:"#5f6b78", couple:"#9b6b7e" },
+    d:{ paper:"#14171b", surface:"#1e2227", ink:"#e6ebf0", accent:"#6f8fa0", muted:"#8b98a4", couple:"#c98a97" } },
+  { id:"graphite", family:"中性", name:"石墨", en:"Graphite", tone:"dark",
+    desc:"暖调石墨黑 + 雾蓝灰强调，非纯黑不刺眼，最稳的深色",
+    c:{ paper:"#1b1b1e", surface:"#26262a", ink:"#ededef", accent:"#8fa5c0", muted:"#9a9aa0", couple:"#d98a9e" },
+    d:null },
+
+  /* ============ 蓝 ============ */
+  { id:"mistblue", family:"蓝", name:"雾蓝", en:"Mist Blue", tone:"adaptive",
+    desc:"柔雾蓝灰 + 雾霾蓝强调，灰调高级，耐看不刺眼",
+    c:{ paper:"#ebf0f6", surface:"#f7fbfe", ink:"#1f2b3a", accent:"#456a8c", muted:"#5c6b7e", couple:"#a2647c" },
+    d:{ paper:"#141a22", surface:"#1e2630", ink:"#e6edf5", accent:"#6f90b0", muted:"#8b98a8", couple:"#d08a9c" } },
+  { id:"indigo", family:"蓝", name:"黛蓝", en:"Indigo", tone:"adaptive",
+    desc:"深靛蓝（蓝染质感）+ 靛蓝灰底，知性有书卷气",
+    c:{ paper:"#edf0f6", surface:"#fafbfe", ink:"#23283a", accent:"#3c4a72", muted:"#5c6278", couple:"#a05f7a" },
+    d:{ paper:"#151827", surface:"#1f2333", ink:"#e8eaf5", accent:"#8793bd", muted:"#8f95b0", couple:"#d08a9c" } },
+  { id:"deepsea", family:"蓝", name:"深海", en:"Deep Sea", tone:"dark",
+    desc:"深青蓝底 + 灰青蓝强调，像深海的灰蓝微光，有层次",
+    c:{ paper:"#0c1a20", surface:"#15282f", ink:"#dae6ea", accent:"#4c8294", muted:"#7e949d", couple:"#d08a9c" },
+    d:null },
+  { id:"navy", family:"蓝", name:"靛青", en:"Navy", tone:"dark",
+    desc:"藏青深底 + 灰蓝强调，稳重高级的深色",
+    c:{ paper:"#0f1523", surface:"#19202f", ink:"#e6eaf3", accent:"#667fa6", muted:"#8a93a8", couple:"#d08a9c" },
+    d:null },
+
+  /* ============ 绿 ============ */
+  { id:"celadon", family:"绿", name:"青瓷", en:"Celadon", tone:"adaptive",
+    desc:"青瓷绿灰，柔和绿强调，清爽通透",
+    c:{ paper:"#ecf1ec", surface:"#f9fcf9", ink:"#222a25", accent:"#4f7b5f", muted:"#5f6e65", couple:"#a5697c" },
+    d:{ paper:"#131a15", surface:"#1c251f", ink:"#e2eae4", accent:"#6fa488", muted:"#84948a", couple:"#d08a9c" } },
+  { id:"moss", family:"绿", name:"苔绿", en:"Moss", tone:"adaptive",
+    desc:"苔藓橄榄绿，黄绿强调，复古有质感",
+    c:{ paper:"#eff0e4", surface:"#fafbf2", ink:"#272a1f", accent:"#6b7b3a", muted:"#6a6e5a", couple:"#a5697c" },
+    d:{ paper:"#17180f", surface:"#212318", ink:"#e8e9dd", accent:"#97a85c", muted:"#92957e", couple:"#d08a9c" } },
+  { id:"sage", family:"绿", name:"鼠尾草", en:"Sage", tone:"adaptive",
+    desc:"鼠尾草绿（旧薄荷的克制版），清透不腻",
+    c:{ paper:"#e9f1eb", surface:"#f9fcf9", ink:"#202b24", accent:"#3f7d63", muted:"#5f6f66", couple:"#a5697c" },
+    d:{ paper:"#101a14", surface:"#19241d", ink:"#e2ebe5", accent:"#6aa689", muted:"#85948b", couple:"#d08a9c" } },
+  { id:"forest", family:"绿", name:"森林", en:"Forest", tone:"dark",
+    desc:"深林绿底 + 柔和苔绿强调，自然沉静的深色",
+    c:{ paper:"#0e1a14", surface:"#15241c", ink:"#dee8e2", accent:"#5ba17d", muted:"#7e9186", couple:"#d08a9c" },
+    d:null },
+
+  /* ============ 暖 ============ */
+  { id:"sandstone", family:"暖", name:"砂岩", en:"Sandstone", tone:"adaptive",
+    desc:"砂岩暖灰，黄褐强调，比旧「日落」更内敛",
+    c:{ paper:"#f2ece2", surface:"#fbf8f0", ink:"#2a2520", accent:"#9a7b52", muted:"#786e5f", couple:"#a5697c" },
+    d:{ paper:"#191611", surface:"#232018", ink:"#ebe6dc", accent:"#c1a277", muted:"#999184", couple:"#d08a9c" } },
+  { id:"dune", family:"暖", name:"沙丘", en:"Dune", tone:"adaptive",
+    desc:"沙丘驼色，暖棕强调，温暖有氛围",
+    c:{ paper:"#f3ecdf", surface:"#fbf7ee", ink:"#2c251f", accent:"#af8059", muted:"#7a6d5c", couple:"#a45e72" },
+    d:{ paper:"#1a150f", surface:"#242018", ink:"#ece5da", accent:"#d1a172", muted:"#9a8f7e", couple:"#d08a9c" } },
+  { id:"honey", family:"暖", name:"蜜糖", en:"Honey", tone:"adaptive",
+    desc:"蜜糖琥珀，暖金强调，甜而不艳",
+    c:{ paper:"#f4eee1", surface:"#fbf7ed", ink:"#2b241c", accent:"#b7893c", muted:"#7c6f58", couple:"#a45e72" },
+    d:{ paper:"#191510", surface:"#23201a", ink:"#ece6d9", accent:"#d4a455", muted:"#9b8e76", couple:"#d08a9c" } },
+  { id:"terracotta", family:"暖", name:"陶土", en:"Terracotta", tone:"adaptive",
+    desc:"陶土砖红（旧日落的克制版），温暖高级",
+    c:{ paper:"#f3ebe4", surface:"#fbf6f1", ink:"#2c2420", accent:"#af6a4a", muted:"#7c6a60", couple:"#a04f62" },
+    d:{ paper:"#1a1410", surface:"#241d17", ink:"#ece3dc", accent:"#d18a66", muted:"#9a8b80", couple:"#c97883" } },
+  { id:"rose", family:"暖", name:"玫瑰", en:"Rose", tone:"adaptive",
+    desc:"玫瑰灰（旧樱花的克制版），柔而不俗",
+    c:{ paper:"#f3ebee", surface:"#fcf7f9", ink:"#2c2227", accent:"#b05670", muted:"#7a6470", couple:"#a03a56" },
+    d:{ paper:"#1a1317", surface:"#241b20", ink:"#eee1e6", accent:"#d17895", muted:"#9a8590", couple:"#c55f7a" } },
+
+  /* ============ 紫 ============ */
+  { id:"lavender", family:"紫", name:"薰衣草", en:"Lavender", tone:"adaptive",
+    desc:"薰衣草灰紫，柔紫强调，梦幻不刺眼",
+    c:{ paper:"#efeef5", surface:"#faf8fd", ink:"#262230", accent:"#7a6aae", muted:"#6c647c", couple:"#a05f7a" },
+    d:{ paper:"#17151e", surface:"#211e2a", ink:"#eae7f2", accent:"#9d8cd0", muted:"#938ba6", couple:"#d08a9c" } },
+  { id:"mauve", family:"紫", name:"灰紫", en:"Mauve", tone:"adaptive",
+    desc:"灰紫（莫兰迪），紫红强调，成熟低调",
+    c:{ paper:"#efe9f0", surface:"#faf6fb", ink:"#29222c", accent:"#8a5f7e", muted:"#756a7a", couple:"#a84e6a" },
+    d:{ paper:"#18141a", surface:"#221d25", ink:"#ece6ec", accent:"#b0819a", muted:"#978b9a", couple:"#d06a86" } },
+
+  /* ============ 深色 ============ */
+  { id:"midnight", family:"深色", name:"午夜", en:"Midnight", tone:"dark",
+    desc:"星夜深蓝灰 + 雾霾蓝强调（旧极夜去星点纹理，更简约）",
+    c:{ paper:"#0d1117", surface:"#161b22", ink:"#e6edf3", accent:"#6d8fb5", muted:"#8b949e", couple:"#ff7a9c" },
+    d:null },
+  { id:"ink", family:"深色", name:"墨色", en:"Ink", tone:"dark",
+    desc:"墨蓝黑 + 淡蓝灰强调，克制、有钢笔质感",
+    c:{ paper:"#121316", surface:"#1b1c20", ink:"#eceaea", accent:"#9bb0e8", muted:"#98969a", couple:"#d08a9c" },
+    d:null },
+  { id:"obsidian", family:"深色", name:"曜石", en:"Obsidian", tone:"dark",
+    desc:"曜石暖黑 + 琥珀金强调，低调奢华",
+    c:{ paper:"#141210", surface:"#1e1b18", ink:"#eee8e0", accent:"#c99a6a", muted:"#99928a", couple:"#d08a9c" },
+    d:null },
+];
+
+function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+function swatchHTML(c, dark){
+  const roles = ["背景墙","卡片","文字","强调","次要","情侣"];
+  const keys = ["paper","surface","ink","accent","muted","couple"];
+  let h = '';
+  keys.forEach((k,i)=>{
+    h += `<div class="sw">
+      <div class="chip-color" style="background:${c[k]}"></div>
+      <div class="role">${roles[i]}</div>
+      <div class="hex">${c[k]}</div>
+    </div>`;
+  });
+  return h;
+}
+
+function cardHTML(t){
+  const c = t.c;
+  const isDark = t.tone === "dark";
+  const line = isDark ? "rgba(255,255,255,.1)" : "rgba(0,0,0,.08)";
+  const dot = isDark ? "rgba(255,255,255,.22)" : "rgba(0,0,0,.14)";
+
+  let darkstrip = '';
+  if (t.d) {
+    darkstrip = `<div class="pv-darkstrip" style="background:${t.d.paper}; color:${t.d.ink}">
+      <span class="label">深色版</span>
+      <span class="mini">
+        <i style="background:${t.d.surface}"></i>
+        <i style="background:${t.d.accent}"></i>
+        <i style="background:${t.d.muted}"></i>
+      </span>
+    </div>`;
+  }
+
+  return `<div class="card ${t.tone}" data-family="${t.family}">
+    <div class="pv" style="--pv-line:${line}; --pv-dot:${dot}; background:${c.paper}">
+      <div class="pv-bar" style="background:${c.surface}; color:${c.ink}">
+        <span class="pv-dot"></span><span class="pv-dot"></span><span class="pv-dot"></span>
+        <span class="pv-title">Paopao</span>
+      </div>
+      <div class="pv-body">
+        <div class="pv-msg in" style="background:${c.surface}; color:${c.ink}">今晚一起吃饭吗？</div>
+        <div class="pv-msg out" style="background:${c.accent}">好呀，老地方见 🌸</div>
+      </div>
+      <div class="pv-input" style="background:${c.surface}; color:${c.ink}">
+        <span class="ph">输入消息…</span>
+      </div>
+      ${darkstrip}
+    </div>
+    <div class="info">
+      <div class="row1">
+        <div class="name">${t.name}<small>${t.en}</small></div>
+        <span class="tone ${t.tone}">${t.tone==="dark"?"固定深色":"浅/深自适应"}</span>
+      </div>
+      <div class="desc">${t.desc}</div>
+      <div class="swatches">${swatchHTML(c)}</div>
+    </div>
+  </div>`;
+}
+
+const grid = document.getElementById('grid');
+grid.innerHTML = THEMES.map(cardHTML).join('');
+
+/* 过滤 */
+const fbtns = document.querySelectorAll('.fbtn');
+fbtns.forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    fbtns.forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const f = btn.dataset.f;
+    document.querySelectorAll('.card').forEach(card=>{
+      let show;
+      if (f === 'all') show = true;
+      else if (f === '深色') show = card.classList.contains('dark');
+      else show = card.dataset.family === f;
+      card.style.display = show ? '' : 'none';
+    });
+  });
+});
+</script>
+</body>
+</html>

@@ -54,23 +54,41 @@
           // 只用于首屏 splash；正式界面颜色仍以 themes.css 为准。
           var splashPalettes = {
             glass: { light: ["#e9ebef", "#1d1d1f", "#007aff"], dark: ["#08080d", "#f5f5f7", "#0a84ff"] },
-            paper: { light: ["#f2ece1", "#2d2620", "#2f5d8a"], dark: ["#12100d", "#f2e9dc", "#4e84b4"] },
-            midnight: { dark: ["#06080f", "#e8f0ff", "#4f80e8"] },
-            sakura: { light: ["#fdf3f6", "#3a2830", "#c93a5f"], dark: ["#140d12", "#fbeaf1", "#d9537a"] },
-            mint: { light: ["#edf4ee", "#1f2b24", "#1f7a5c"], dark: ["#0d1511", "#e8f3ec", "#3f9d78"] },
-            sunset: { light: ["#faf0e4", "#35261c", "#b4562f"], dark: ["#17110d", "#f8ead9", "#c4663c"] },
-            mono: { light: ["#f1f1f1", "#111111", "#111111"], dark: ["#0c0c0c", "#f4f4f4", "#f0f0f0"] }
+            mist: { light: ["#f1f3f4", "#202124", "#4a6a96"], dark: ["#202124", "#e8eaed", "#8ba3c2"] },
+            pearl: { light: ["#f5f3ef", "#29251f", "#8a7a62"], dark: ["#1a1813", "#ece9e1", "#b8a689"] },
+            oat: { light: ["#f1ede4", "#2b2720", "#7d6f56"], dark: ["#1a1710", "#ece8de", "#b09a78"] },
+            stone: { light: ["#eef0f2", "#232529", "#56616c"], dark: ["#17181a", "#e8e9ea", "#8b98a6"] },
+            fog: { light: ["#eceff3", "#22272e", "#4a6673"], dark: ["#14171b", "#e6ebf0", "#6f8fa0"] },
+            graphite: { dark: ["#1b1b1e", "#ededef", "#8fa5c0"] },
+            mistblue: { light: ["#ebf0f6", "#1f2b3a", "#456a8c"], dark: ["#141a22", "#e6edf5", "#6f90b0"] },
+            indigo: { light: ["#edf0f6", "#23283a", "#3c4a72"], dark: ["#151827", "#e8eaf5", "#8793bd"] },
+            deepsea: { dark: ["#0c1a20", "#dae6ea", "#4c8294"] },
+            navy: { dark: ["#0f1523", "#e6eaf3", "#667fa6"] },
+            celadon: { light: ["#ecf1ec", "#222a25", "#4f7b5f"], dark: ["#131a15", "#e2eae4", "#6fa488"] },
+            moss: { light: ["#eff0e4", "#272a1f", "#6b7b3a"], dark: ["#17180f", "#e8e9dd", "#97a85c"] },
+            sage: { light: ["#e9f1eb", "#202b24", "#3f7d63"], dark: ["#101a14", "#e2ebe5", "#6aa689"] },
+            forest: { dark: ["#0e1a14", "#dee8e2", "#5ba17d"] },
+            sandstone: { light: ["#f2ece2", "#2a2520", "#9a7b52"], dark: ["#191611", "#ebe6dc", "#c1a277"] },
+            dune: { light: ["#f3ecdf", "#2c251f", "#af8059"], dark: ["#1a150f", "#ece5da", "#d1a172"] },
+            honey: { light: ["#f4eee1", "#2b241c", "#b7893c"], dark: ["#191510", "#ece6d9", "#d4a455"] },
+            terracotta: { light: ["#f3ebe4", "#2c2420", "#af6a4a"], dark: ["#1a1410", "#ece3dc", "#d18a66"] },
+            rose: { light: ["#f3ebee", "#2c2227", "#b05670"], dark: ["#1a1317", "#eee1e6", "#d17895"] },
+            lavender: { light: ["#efeef5", "#262230", "#7a6aae"], dark: ["#17151e", "#eae7f2", "#9d8cd0"] },
+            mauve: { light: ["#efe9f0", "#29222c", "#8a5f7e"], dark: ["#18141a", "#ece6ec", "#b0819a"] },
+            midnight: { dark: ["#0d1117", "#e6edf3", "#6d8fb5"] },
+            ink: { dark: ["#121316", "#eceaea", "#9bb0e8"] },
+            obsidian: { dark: ["#141210", "#eee8e0", "#c99a6a"] },
           };
           var paletteSet = splashPalettes[theme];
           if (paletteSet) {
             var isDark = saved === "dark" || (saved !== "light" &&
               window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
-            var palette = theme === "midnight" ? paletteSet.dark : paletteSet[isDark ? "dark" : "light"];
+            var palette = (!paletteSet.light) ? paletteSet.dark : paletteSet[isDark ? "dark" : "light"];
             if (palette) {
               root.style.setProperty("--splash-bg", palette[0]);
               root.style.setProperty("--splash-ink", palette[1]);
               root.style.setProperty("--splash-accent", palette[2]);
-              root.style.colorScheme = theme === "midnight" ? "dark" : (isDark ? "dark" : "light");
+              root.style.colorScheme = (!paletteSet.light) ? "dark" : (isDark ? "dark" : "light");
             }
           }
         }
@@ -216,6 +234,6 @@
       </div>
     </div>
     <!-- app:script -->
-    <script type="module" src="/paopao-avatar/pet-widget.js?v=6"></script>
+    <script type="module" src="/paopao-avatar/pet-widget.js?v=7"></script>
   </body>
 </html>

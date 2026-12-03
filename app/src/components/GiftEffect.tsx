@@ -37,6 +37,10 @@ export type GiftEffectRequest = {
   intimacy?: number;
   /** 是不是「预览特效」（弹窗里点预览）：只放动画，不写「已送达」。 */
   preview?: boolean;
+  /** 收礼方视角：对方送礼 / 打开会话补播时为 true，卡片文案改成「收到 …」。 */
+  incoming?: boolean;
+  /** 送礼人展示名（仅 incoming 时展示）。 */
+  fromName?: string;
 };
 
 type Props = {
@@ -50,6 +54,9 @@ const REDUCED_DURATION = 1200;
 const REDUCED_EXIT = 300;
 /** 演出结束后卡片多留的时间（ms）：让「已送出给 TA · 亲密度 +N」看得清。 */
 const GIFT_EFFECT_LINGER_MS = 2600;
+
+/** 演出期间让开底部 AI 宠物挂件（它的 z-index 比聊天浮层高，手机会压住卡片）。 */
+let activeEffectCount = 0;
 
 /**
  * 送礼特效浮层。
@@ -74,12 +81,40 @@ export function GiftEffect({ request, onDone }: Props) {
   const reducedRef = useRef(reduced);
   reducedRef.current = reduced;
 
+  // 演出期间隐藏 AI 宠物挂件：它在手机上固定停在底部中间，会挡住卡片文案。
+  useEffect(() => {
+    if (!request) return;
+    activeEffectCount += 1;
+    document.documentElement.classList.add("gift-fx-active");
+    return () => {
+      activeEffectCount = Math.max(0, activeEffectCount - 1);
+      if (activeEffectCount === 0) {
+        document.documentElement.classList.remove("gift-fx-active");
+      }
+    };
+  }, [request?.key]);
+
   // 一次请求 = 一轮演出：先复位退场态，再排「开始退场」和「回调卸载」两个定时器。
   useEffect(() => {
     if (!request || !spec) return;
     setLeaving(false);
     // 音效按档位递进：小惊喜「咻叮」→ 史诗五音号角（预览特效同样会响，帮用户先听再送）。
     playEffectSound(`gift-${spec.tier}` as EffectSoundKind);
+    // 收礼方在手机上收到礼物时轻震一下（Android/支持 vibrate 的浏览器；
+    // iOS Safari 和桌面没有这个 API，静默跳过，不影响演出）。
+    if (request.incoming) {
+      const patterns: Record<number, number[]> = {
+        1: [18, 50, 18],
+        2: [22, 60, 22, 60, 30],
+        3: [26, 70, 26, 70, 45],
+        4: [32, 90, 38, 90, 70],
+      };
+      try {
+        navigator.vibrate?.(patterns[spec.tier] ?? patterns[2]);
+      } catch {
+        /* 不支持震动：忽略 */
+      }
+    }
     // 演出结束后多停留一会儿（2026-11-30 用户要求「停留时间久一点」）：
     // 舞台动画照旧播 spec.duration，卡片和压暗的背景再留 LINGER_MS 让人看清楚。
     const playMs = reducedRef.current
@@ -129,12 +164,17 @@ export function GiftEffect({ request, onDone }: Props) {
   const note = (request.note ?? "").trim();
   const intimacy = Math.max(0, Math.round(request.intimacy ?? 0));
   const toName = (request.toName ?? "").trim();
+  const fromName = (request.fromName ?? "").trim();
 
   const metaText = preview
     ? "特效预览 · 实际送出时会放给好友看"
-    : intimacy > 0
-      ? `已送出${toName ? `给 ${toName}` : ""} · 亲密度 +${intimacy}`
-      : `已送出${toName ? `给 ${toName}` : ""}`;
+    : request.incoming
+      ? `收到${fromName ? ` ${fromName} ` : ""}的礼物${
+          intimacy > 0 ? ` · 亲密度 +${intimacy}` : ""
+        }`
+      : intimacy > 0
+        ? `已送出${toName ? `给 ${toName}` : ""} · 亲密度 +${intimacy}`
+        : `已送出${toName ? `给 ${toName}` : ""}`;
 
   return (
     <div
@@ -145,6 +185,7 @@ export function GiftEffect({ request, onDone }: Props) {
       data-gift-id={spec.giftId}
       data-tier={spec.tier}
       data-preview={preview ? "true" : "false"}
+      data-direction={request.incoming ? "incoming" : "outgoing"}
       data-reduced={reduced ? "true" : "false"}
       style={
         {

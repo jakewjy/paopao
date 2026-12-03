@@ -15,6 +15,7 @@ import {
   getUserById,
   getUserDisabled,
   getUserSessionEpoch,
+  isUserSessionActive,
   hasBlocked,
   isMember,
   listAdminIds,
@@ -61,6 +62,8 @@ import type {
 
 type Socket = WebSocket & {
   userId?: string;
+  /** 这条连接属于哪次登录（user_sessions.id）；下线某台设备时按它精确断开。 */
+  sessionId?: string;
   isAlive?: boolean;
   /** 页面隐藏超过 3 分钟后由客户端上报；多端时只要有一端活跃就不算离开。 */
   away?: boolean;
@@ -443,6 +446,25 @@ export class Realtime {
     }
   }
 
+  /**
+   * 下线某台设备：只断开属于这次登录的连接，其它设备不受影响。
+   * 不这样做的话，用户点了「下线」，那台设备的页面还会继续收消息 ——
+   * 只是下一次重连才 401，体验和安全都不成立。
+   */
+  disconnectSession(userId: string, sessionIds: string[]): void {
+    const set = this.sockets.get(userId);
+    if (!set || !sessionIds.length) return;
+    const targets = new Set(sessionIds);
+    for (const ws of [...set]) {
+      if (!ws.sessionId || !targets.has(ws.sessionId)) continue;
+      try {
+        ws.close(4001, "session revoked");
+      } catch {
+        ws.terminate();
+      }
+    }
+  }
+
   /** 管理员重置密码后强制断开这个用户所有在线连接，旧 token 同时失效。 */
   disconnectUser(userId: string): void {
     const set = this.sockets.get(userId);
@@ -805,7 +827,10 @@ export class Realtime {
       !details ||
       !user ||
       getUserDisabled(this.db, details.userId).disabled ||
-      details.sessionEpoch !== getUserSessionEpoch(this.db, details.userId)
+      details.sessionEpoch !== getUserSessionEpoch(this.db, details.userId) ||
+      // 设备被下线后，长连接也要能挂掉：下次重连就 401 了。
+      (details.sessionId &&
+        !isUserSessionActive(this.db, details.sessionId, details.userId))
     ) {
       socket.write("HTTP/1.1 401 Unauthorized\r\n\r\n");
       socket.destroy();
@@ -813,6 +838,7 @@ export class Realtime {
     }
     this.wss.handleUpgrade(req, socket, head, (ws: Socket) => {
       ws.userId = details.userId;
+      ws.sessionId = details.sessionId;
       this.wss.emit("connection", ws, req);
     });
   }

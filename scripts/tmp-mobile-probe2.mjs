@@ -1,0 +1,20 @@
+import { chromium } from "playwright";
+const browser = await chromium.launch({ headless: true });
+const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+const page = await ctx.newPage();
+await page.goto("http://127.0.0.1:8787", { waitUntil: "networkidle" });
+await page.waitForTimeout(900);
+const card = page.getByRole("button", { name: /林一/ }).first();
+if (await card.count()) { await card.click(); await page.waitForTimeout(1200); }
+await page.waitForSelector(".app-shell");
+await page.getByRole("button", { name: "发现", exact: true }).first().click();
+await page.waitForTimeout(700);
+await page.screenshot({ path: "/tmp/m1.png" });
+console.log("after discover:", (await page.locator("body").innerText()).replace(/\n+/g, " | ").slice(0, 500));
+const tile = page.locator("text=小程序").first();
+console.log("tile box:", await tile.boundingBox());
+await tile.click({ force: true });
+await page.waitForTimeout(900);
+console.log("hub?", await page.locator('[data-testid="miniapps-hub"]').count());
+await page.screenshot({ path: "/tmp/m2.png" });
+await browser.close();

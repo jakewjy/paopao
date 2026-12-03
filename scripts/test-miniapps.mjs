@@ -93,11 +93,11 @@ await login(pageB, "苏晚");
 await openMiniApps(pageA);
 
 // 目录与分类
-assert.equal(await pageA.locator(".mini-card").count(), 61);
+assert.equal(await pageA.locator(".mini-card").count(), 65);
 assert.equal(await pageA.locator(".mini-card-mahjong .mini-card-platform").innerText(), "仅电脑");
 await pageA.getByRole("tab", { name: "竞技" }).click();
 await pageA.waitForTimeout(250);
-assert.equal(await pageA.locator(".mini-card").count(), 38);
+assert.equal(await pageA.locator(".mini-card").count(), 40);
 await pageA.getByRole("tab", { name: "派对" }).click();
 await pageA.waitForTimeout(250);
 assert.equal(await pageA.locator(".mini-card").count(), 8);
@@ -180,7 +180,7 @@ const mobile = await (await browser.newContext({
 track(mobile, "mobile");
 await login(mobile, "陈默");
 await openMiniApps(mobile);
-assert.equal(await mobile.locator(".mini-card").count(), 60);
+assert.equal(await mobile.locator(".mini-card").count(), 64);
 assert.equal(await mobile.locator(".mini-card-mahjong").count(), 0);
 for (const [name, testId] of [
   ["猜单词", "wordguess-game"],
@@ -207,7 +207,7 @@ const tablet = await (await browser.newContext({
 track(tablet, "tablet");
 await login(tablet, "苏晚");
 await openMiniApps(tablet);
-assert.equal(await tablet.locator(".mini-card").count(), 60);
+assert.equal(await tablet.locator(".mini-card").count(), 64);
 assert.equal(await tablet.locator(".mini-card-mahjong").count(), 0);
 
 // 第二批补充 6 款
@@ -276,5 +276,5 @@ await pageA.waitForTimeout(600);
 await pageA.screenshot({ path: "shots/mini-54-trivia.png" });
 
 assert.deepEqual(consoleErrors, [], `控制台报错：${consoleErrors.join("\n")}`);
-console.log("小程序端到端测试通过：61 个游戏（手机/平板 60，麻将仅电脑）、平台过滤与知识问答快速匹配");
+console.log("小程序端到端测试通过：65 个游戏（手机/平板 64，麻将仅电脑）、平台过滤与知识问答快速匹配");
 await browser.close();

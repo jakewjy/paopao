@@ -7,7 +7,7 @@ import { chromium } from "playwright";
 /**
  * 文件消息「更多格式」端到端回归：
  * 林一给苏晚发送 PDF / PPTX / Pages / 7Z / MP4，苏晚实时收到文件卡片并下载；
- * .exe 被拦截；图片消息不回归；侧栏显示［文件］。
+ * .exe 也能发（不再按扩展名拦截，只提示确认来源）；图片消息不回归；侧栏显示［文件］。
  *
  * 建议用独立端口和独立数据库跑，避免影响演示服务：
  *   mkdir -p /tmp/paopao-e2e/db && cp -R dist /tmp/paopao-e2e/dist
@@ -60,8 +60,8 @@ for (const file of FILES) {
   file.path = path.join(tmp, file.name);
   writeFileSync(file.path, file.bytes);
 }
-const exePath = path.join(tmp, "危险程序.exe");
-writeFileSync(exePath, Buffer.from("MZ blocked fixture"));
+const exePath = path.join(tmp, "小工具-1.0.exe");
+writeFileSync(exePath, Buffer.from("MZ installer fixture"));
 const pngPath = path.join(tmp, "回归图片.png");
 writeFileSync(
   pngPath,
@@ -155,14 +155,19 @@ try {
   const images = await b.page.locator(".image-message").count();
   assert.ok(images >= 1, "接收方没有收到图片消息");
 
-  // .exe 客户端拦截
+  // .exe 照样能发：只弹一句「确认来源」，接收方多一张文件卡片
   await a.page.setInputFiles('[data-testid="file-input"]', exePath);
   await a.page.waitForSelector(".toast", { timeout: 8000 });
   const toastText = await a.page.locator(".toast").textContent();
-  assert.match(toastText ?? "", /不支持/);
-  await a.page.waitForTimeout(800);
+  assert.match(toastText ?? "", /确认来源/);
+  await b.page.waitForFunction(
+    (count) =>
+      document.querySelectorAll('[data-testid="file-message"]').length === count,
+    expected + 1,
+    { timeout: 20000 },
+  );
   const afterExe = await b.page.locator('[data-testid="file-message"]').count();
-  assert.equal(afterExe, expected, ".exe 不应生成文件消息");
+  assert.equal(afterExe, expected + 1, ".exe 应该正常生成文件消息");
 
   await b.page.screenshot({ path: "shots/39-file-formats.png" });
   await a.page.screenshot({ path: "shots/39-file-formats-sender.png" });

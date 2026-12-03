@@ -271,13 +271,31 @@ const RECIPES: Record<EffectSoundKind, Recipe> = {
       }),
     );
   },
-  /* 炸弹：闷响 + 爆声 + 低空余震（和苹果打字机的「咚」一个思路，但不刺耳）。 */
+  /* 炸弹：引信「嘶」→ 落地「咚」→ BOOM（低频重击 + 宽带噪声爆发 + 高频爆裂）→ 余震。
+     爆炸是主角，要突然、有力量，但不刺耳。 */
   bomb: (ctx, at) => {
-    // 动画式炸弹：先「咻」一下往下掉的哨音，落地「咚」+ 爆声 + 余震，比通用爆炸更有卡通感。
-    tone(ctx, { type: "sine", from: 900, to: 200, at, dur: 0.16, peak: 0.05, attack: 0.02, release: 0.08 });
-    tone(ctx, { type: "sine", from: 160, to: 38, at: at + 0.14, dur: 0.3, peak: 0.22, release: 0.22 });
-    noise(ctx, { at: at + 0.14, dur: 0.3, peak: 0.15, filterType: "bandpass", fromFreq: 1900, toFreq: 180, q: 0.7 });
-    noise(ctx, { at: at + 0.26, dur: 0.6, peak: 0.06, fromFreq: 320, toFreq: 60, q: 0.6 });
+    // 引信火花：极轻的高频「嘶」，从炸弹掉下那一刻就开始烧。
+    noise(ctx, { at, dur: 0.82, peak: 0.022, filterType: "highpass", fromFreq: 5200, toFreq: 6800 });
+    // 落地闷响：炸弹砸到地面的一下。
+    tone(ctx, { type: "sine", from: 170, to: 58, at: at + 0.86, dur: 0.12, peak: 0.2, attack: 0.003, release: 0.1 });
+    // BOOM：低频重击 + 一记很宽的噪声爆发 + 高频爆裂，三路一起砸。
+    tone(ctx, { type: "sine", from: 120, to: 26, at: at + 0.9, dur: 0.36, peak: 0.25, attack: 0.004, release: 0.32 });
+    noise(ctx, { at: at + 0.9, dur: 0.42, peak: 0.22, filterType: "lowpass", fromFreq: 9000, toFreq: 120, q: 0.5 });
+    noise(ctx, { at: at + 0.92, dur: 0.13, peak: 0.12, filterType: "highpass", fromFreq: 4200, toFreq: 9000 });
+    // 余震：爆炸后低空轰鸣慢慢散掉。
+    noise(ctx, { at: at + 1.06, dur: 0.85, peak: 0.08, fromFreq: 300, toFreq: 50, q: 0.6 });
+    // 碎石火花：几颗高频短音错落飞溅。
+    for (let i = 0; i < 5; i += 1) {
+      tone(ctx, {
+        type: "square",
+        from: 900 + i * 420,
+        to: 320 + i * 180,
+        at: at + 0.98 + i * 0.06,
+        dur: 0.07,
+        peak: 0.024,
+        release: 0.05,
+      });
+    }
   },
 
   /* 屎掉下来：短促的「噗叽」。
@@ -289,25 +307,32 @@ const RECIPES: Record<EffectSoundKind, Recipe> = {
     tone(ctx, { type: "square", from: 720, to: 980, at: at + 0.12, dur: 0.09, peak: 0.025, release: 0.07 });
   },
 
-  /* 炸屎：更大的「噗叽」+ 闷响 + 余震，配合褐色四溅和绿烟。 */
+  /* 炸屎：屎落地「噗叽」→ 炸弹砸上来 BOOM → 余震 → 苍蝇。
+     时序和视觉对齐：屎约 0.9s 落地、炸弹约 1.4s 爆炸。 */
   splat: (ctx, at) => {
-    noise(ctx, { at, dur: 0.24, peak: 0.12, filterType: "bandpass", fromFreq: 900, toFreq: 120, q: 1 });
-    tone(ctx, { type: "sine", from: 420, to: 70, at, dur: 0.24, peak: 0.14, release: 0.16 });
-    tone(ctx, { type: "sine", from: 130, to: 45, at: at + 0.1, dur: 0.3, peak: 0.16, release: 0.22 });
-    noise(ctx, { at: at + 0.2, dur: 0.6, peak: 0.05, fromFreq: 260, toFreq: 60, q: 0.6 });
-    // 苍蝇：三声极轻的高频短音
-    [0.45, 0.62, 0.8].forEach((t, i) =>
+    // 屎落地「噗叽」
+    noise(ctx, { at: at + 0.9, dur: 0.2, peak: 0.1, filterType: "bandpass", fromFreq: 600, toFreq: 160, q: 1.1 });
+    tone(ctx, { type: "sine", from: 320, to: 90, at: at + 0.92, dur: 0.16, peak: 0.1, release: 0.1 });
+    // 炸弹爆炸 BOOM
+    tone(ctx, { type: "sine", from: 130, to: 30, at: at + 1.4, dur: 0.32, peak: 0.24, attack: 0.004, release: 0.3 });
+    noise(ctx, { at: at + 1.4, dur: 0.4, peak: 0.2, filterType: "lowpass", fromFreq: 8000, toFreq: 110, q: 0.5 });
+    noise(ctx, { at: at + 1.42, dur: 0.12, peak: 0.1, filterType: "highpass", fromFreq: 4000, toFreq: 8200 });
+    // 余震
+    noise(ctx, { at: at + 1.6, dur: 0.8, peak: 0.07, fromFreq: 280, toFreq: 55, q: 0.6 });
+    // 苍蝇：三声极轻的高频短音（爆炸之后）
+    [2.0, 2.18, 2.36].forEach((t, i) =>
       tone(ctx, { type: "square", from: 5200 + i * 280, to: 4800 + i * 240, at: at + t, dur: 0.06, peak: 0.012, release: 0.04 }),
     );
   },
 
   /* 爱心：两颗很轻的高音，像「啵」地冒出来。 */
   hearts: (ctx, at) => {
-    // 竖琴式上行滑音：四个音快速往上爬，甜甜的。
+    // 竖琴式上行滑音：四个音快速往上爬，每个音叠一个高八度泛音，更甜更亮。
     const notes = [784, 988, 1175, 1568];
-    notes.forEach((f, i) =>
-      tone(ctx, { type: "sine", from: f, to: f, at: at + i * 0.055, dur: 0.22, peak: 0.05, release: 0.2 }),
-    );
+    notes.forEach((f, i) => {
+      tone(ctx, { type: "triangle", from: f, to: f, at: at + i * 0.06, dur: 0.24, peak: 0.05, release: 0.2 });
+      tone(ctx, { type: "sine", from: f * 2, to: f * 2, at: at + i * 0.06 + 0.012, dur: 0.18, peak: 0.015, release: 0.14 });
+    });
   },
 
   /* 「爱你」大爱心：两下心跳 + 一串亮晶晶的上行铃，甜但不吵。 */
@@ -362,6 +387,10 @@ const RECIPES: Record<EffectSoundKind, Recipe> = {
     tone(ctx, { type: "triangle", from: 1200, to: 520, at, dur: 0.09, peak: 0.08, release: 0.07 });
     noise(ctx, { at, dur: 0.16, peak: 0.09, filterType: "bandpass", fromFreq: 900, toFreq: 2200, q: 0.8 });
     noise(ctx, { at: at + 0.1, dur: 0.4, peak: 0.05, filterType: "highpass", fromFreq: 2600, toFreq: 4600 });
+    // 欢快的上扬三连音，收一个「庆祝」的尾。
+    [1047, 1319, 1568].forEach((f, i) =>
+      tone(ctx, { type: "triangle", from: f, to: f, at: at + 0.12 + i * 0.05, dur: 0.16, peak: 0.03, release: 0.12 }),
+    );
   },
 };
 

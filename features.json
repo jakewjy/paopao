@@ -1,7 +1,7 @@
 {
   "autoAnnounce": true,
-  "nextVersion": "0.9.52",
-  "lastSyncedAt": "2026-12-02T09:26:10.703Z",
+  "nextVersion": "0.9.56",
+  "lastSyncedAt": "2026-12-03T02:03:50.749Z",
   "syncedSpecs": {
     "APPLE_MESSAGES_SPEC.md": "2026-11-11T02:53:01.630Z",
     "ASR_SPEC.md": "2026-11-11T02:53:01.630Z",
@@ -917,6 +917,43 @@
       "status": "published",
       "version": "0.9.50",
       "publishedAt": 1796203570615
+    },
+    {
+      "slug": "brand_header_logo",
+      "audience": "users",
+      "title": "顶栏品牌标换新 · 跟随主题变色",
+      "items": [
+        "登录页头图与桌面左上角的泡泡 logo 换成新设计：圆润方形底 + 白色对话气泡 + 青粉两点，品牌名用 Helvetica Neue。",
+        "logo 颜色跟随你选的主题自动变色，26 套主题每套都有自己的配色，深浅色都协调。",
+        "手机端登录页一屏布局更紧凑，无横向溢出。"
+      ],
+      "status": "published",
+      "version": "0.9.54",
+      "publishedAt": 1796263430649
+    },
+    {
+      "slug": "mobile_composer_space",
+      "audience": "users",
+      "title": "手机 / iPad 输入条空间优化",
+      "items": [
+        "iPad（横竖屏）输入条收敛成 [表情][＋][输入框][发送] 单行，高度从约 98px 压到约 58px，聊天记录一屏多显示两行。",
+        "手机和 iPad 打字时「＋」按钮自动收起，输入框即时加宽约 44px，回车发完字再点「＋」即可发图发文件。",
+        "「＋」面板里发图片、发文件、语音输入、AI 帮写等入口全部保留，功能没有减少。"
+      ],
+      "status": "published",
+      "version": "0.9.55",
+      "publishedAt": 1796263430724
+    },
+    {
+      "slug": "pet3d_sprite_girlcream",
+      "audience": "users",
+      "title": "新桌宠上架：奶油双马尾（手绘 2D）",
+      "items": [
+        "桌宠家族迎来第 11 位成员：奶油双马尾。手绘风格，双马尾+黑丝带+格纹裙，和 3D 小骸们站在一起也毫无违和。",
+        "动画全套：待机呼吸、走路、跳跃、打招呼（挥手）、被拖拽挣扎，落地自带小阴影。",
+        "点击桌宠可以聊天，支持「跳一下」「挥挥手」等指令；在「皮肤·角色」抽屉里即可切换，所有人可用。"
+      ],
+      "status": "pending"
     }
   ]
 }

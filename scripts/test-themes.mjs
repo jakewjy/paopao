@@ -381,9 +381,14 @@ function readPageState(page) {
           gridClientWidth: grid ? grid.clientWidth : 0,
           gridScrollWidth: grid ? grid.scrollWidth : 0,
           gridTemplateColumns: gridStyle ? gridStyle.gridTemplateColumns : "",
-          // 设置分组标题右侧的「当前：<label> · <hint>（固定深色/跟随深浅色）」说明
+          // 设置分组「主题」行右侧的「当前：<label> · <hint>（固定深色/跟随深浅色）」说明。
+          // 注意：分组里第一个 .settings-row 是后加的「聊天背景」行（最高优先级说明），
+          // 必须按 <b>主题</b> 定位主题行，不能用 querySelector 取第一个。
           settingsDescription:
-            group.querySelector(".settings-row small")?.textContent?.trim() ?? "",
+            [...(group?.querySelectorAll(".settings-row") ?? [])]
+              .find((row) => row.querySelector("b")?.textContent?.trim() === "主题")
+              ?.querySelector("small")
+              ?.textContent?.trim() ?? "",
           cards: cards.map((card) => {
             const preview = card.querySelector(".theme-choice-preview");
             const previewClass = preview

@@ -79,6 +79,10 @@ export type MiniGameId =
   | "2048"
   | "memory"
   | "slide"
+  | "idiomguess"
+  | "typingspeed"
+  | "hextris"
+  | "trexrun"
   | "empirestrikes";
 
 export type MiniGameCategory =
@@ -1591,6 +1595,115 @@ export const MINI_GAMES: readonly MiniGameDefinition[] = [
       title: "帝国反击胜场",
       unit: "胜",
       empty: "还没有人打完第一场战役，来当第一个指挥官。",
+    },
+  },
+  {
+    id: "idiomguess",
+    name: "成语猜词",
+    en: "IDIOM GUESS",
+    tagline: "成语版 Wordle，六次机会",
+    description:
+      "汉兜式猜成语：每次输入一个四字成语，绿/黄/灰告诉你每个字的位置是否正确。6 次机会猜中隐藏成语，内置常见成语词库与释义。",
+    categories: ["puzzle", "classic"],
+    accent: "#6AAA64",
+    accent2: "#F4A261",
+    deep: "#12240f",
+    cover: "wordguess",
+    players: 1,
+    online: false,
+    badge: "新游",
+    launchedAt: "2026-12-02T22:40:00+08:00",
+    variants: [{ id: "classic", label: "经典", note: "6 次机会" }],
+    defaultVariant: "classic",
+    leaderboard: {
+      metric: "time",
+      title: "最快猜中",
+      unit: "秒",
+      empty: "还没有人猜中隐藏成语。",
+    },
+  },
+  {
+    id: "typingspeed",
+    name: "打字测速",
+    en: "TYPING SPEED",
+    tagline: "30 秒，看看你能打多快",
+    description:
+      "Monkeytype 式打字测速：屏幕上滚动一串常见英文单词，照着打，空格切词。实时统计 WPM 与准确率，计时结束自动结算。",
+    categories: ["compete", "classic"],
+    accent: "#7DD3FC",
+    accent2: "#6366F1",
+    deep: "#0c1c2b",
+    cover: "wordsearch",
+    players: 1,
+    online: false,
+    badge: "新游",
+    launchedAt: "2026-12-02T22:40:00+08:00",
+    variants: [
+      { id: "t30", label: "30 秒", note: "短平快" },
+      { id: "t60", label: "60 秒", note: "马拉松" },
+    ],
+    defaultVariant: "t30",
+    leaderboard: {
+      metric: "score",
+      title: "最高 WPM",
+      unit: "WPM",
+      empty: "还没有人测过打字速度。",
+    },
+  },
+  {
+    id: "hextris",
+    name: "六边形消消乐",
+    en: "HEXTRIS",
+    tagline: "旋转六边形，三连消除",
+    description:
+      "Hextris 玩法：彩色小方块从六个方向落下，左右旋转六边形接住它们。同一侧三块同色就连成一线消除，叠太高就结束，连击分数翻倍。",
+    categories: ["classic", "puzzle"],
+    accent: "#FF6B6B",
+    accent2: "#FFD93D",
+    deep: "#26100f",
+    cover: "match3",
+    players: 1,
+    online: false,
+    badge: "新游",
+    launchedAt: "2026-12-02T22:40:00+08:00",
+    variants: [
+      { id: "classic", label: "经典", note: "速度渐进" },
+      { id: "chill", label: "慢速", note: "适合上手" },
+    ],
+    defaultVariant: "classic",
+    leaderboard: {
+      metric: "score",
+      title: "最高分",
+      unit: "分",
+      empty: "还没有人转过第一圈六边形。",
+    },
+  },
+  {
+    id: "trexrun",
+    name: "恐龙跑酷",
+    en: "T-REX RUN",
+    tagline: "断网小恐龙，越跑越快",
+    description:
+      "Chrome 断网小恐龙跑酷：点按或空格起跳躲开仙人掌，偶尔还要躲低飞的翼龙。速度越来越快，看你能跑多远。",
+    categories: ["classic", "compete"],
+    accent: "#8E8E93",
+    accent2: "#34C759",
+    deep: "#1d1d1f",
+    cover: "crossy",
+    players: 1,
+    online: false,
+    badge: "新游",
+    launchedAt: "2026-12-02T22:40:00+08:00",
+    variants: [
+      { id: "classic", label: "白天", note: "经典荒漠" },
+      { id: "night", label: "黑夜", note: "夜跑限定" },
+    ],
+    defaultVariant: "classic",
+    leaderboard: {
+      metric: "score",
+      title: "最远距离",
+      unit: "米",
+      empty: "还没有人跑出第一步。",
     },
   },
 ];

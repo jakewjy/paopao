@@ -3318,7 +3318,7 @@ test("deleting an account removes its sticker files", async () => {
   assert.equal(file.status, 404);
 });
 
-test("file messages support many document formats but reject executables", async () => {
+test("file messages support many document formats including executables", async () => {
   const a = await login("13800000001");
   const b = await login("13800000002");
 
@@ -3430,20 +3430,45 @@ test("file messages support many document formats but reject executables", async
   assert.equal(traversalContent.name.includes("/"), false);
   assert.equal(traversalContent.name.endsWith(".txt"), true);
 
-  for (const name of ["病毒.exe", "安装包.dmg", "脚本.ps1"]) {
-    const blocked = await fetch(
-      `${base}/api/conversations/c_lin_su/media?name=${encodeURIComponent(name)}`,
+  // 可执行文件 / 安装包也照收（产品策略：任何格式都能发），下载仍是 attachment + nosniff。
+  for (const item of [
+    { name: "病毒.exe", expectedMime: "application/vnd.microsoft.portable-executable" },
+    { name: "安装包.dmg", expectedMime: "application/x-apple-diskimage" },
+    { name: "脚本.ps1", expectedMime: "text/plain" },
+    { name: "奇怪格式.xyzzy", expectedMime: "application/octet-stream" },
+    // 边界：大写扩展名、带空格/括号的中文名、没有扩展名的文件都得原样收下，
+    // 否则用户拿到的是被改名或干脆发不出去的「冷门格式」。
+    { name: "X.EXE", expectedMime: "application/vnd.microsoft.portable-executable" },
+    { name: "安装 包 v1.2.pkg", expectedMime: "application/vnd.apple.installer+xml" },
+    { name: "简历-final(1).msi", expectedMime: "application/x-msi" },
+    { name: "无扩展名文件", expectedMime: "application/octet-stream" },
+  ]) {
+    const uploaded = await fetch(
+      `${base}/api/conversations/c_lin_su/media?name=${encodeURIComponent(item.name)}`,
       {
         method: "POST",
         headers: {
           Authorization: `Bearer ${a.token}`,
           "Content-Type": "application/octet-stream",
         },
-        body: Buffer.from("MZ blocked fixture"),
+        body: Buffer.from("MZ executable fixture"),
       },
     );
-    assert.equal(blocked.status, 400, `${name} 应该被拦截`);
-    assert.match(((await blocked.json()) as any).error, /不支持/);
+    assert.equal(uploaded.status, 200, `${item.name} 应该能上传`);
+    const uploadedMedia = ((await uploaded.json()) as any).media;
+    assert.equal(uploadedMedia.name, item.name);
+    assert.equal(uploadedMedia.mime, item.expectedMime);
+
+    const fileDownload = await fetch(`${base}/api/media/${uploadedMedia.id}`, {
+      headers: { Authorization: `Bearer ${a.token}` },
+    });
+    assert.equal(fileDownload.status, 200);
+    assert.match(
+      fileDownload.headers.get("content-disposition") ?? "",
+      /^attachment/,
+      `${item.name} 必须按附件下载，不能在浏览器里被当成页面`,
+    );
+    assert.equal(fileDownload.headers.get("x-content-type-options"), "nosniff");
   }
 });
 
@@ -3668,11 +3693,11 @@ test("single-request media upload accepts files above the old 50MB limit", async
   assert.equal(media.name, "超过旧上限.zip");
 });
 
-test("file transfer assistant still blocks executable formats", async () => {
+test("file transfer assistant accepts executables and installers", async () => {
   const a = await login("13800000001");
   const assistant = await assistantConversation(a.token);
   for (const name of ["病毒.exe", "安装包.dmg", "脚本.ps1"]) {
-    const blocked = await fetch(
+    const uploaded = await fetch(
       `${base}/api/conversations/${assistant.id}/media?name=${encodeURIComponent(name)}`,
       {
         method: "POST",
@@ -3680,11 +3705,22 @@ test("file transfer assistant still blocks executable formats", async () => {
           Authorization: `Bearer ${a.token}`,
           "Content-Type": "application/octet-stream",
         },
-        body: Buffer.from("MZ blocked fixture"),
+        body: Buffer.from("MZ executable fixture"),
       },
     );
-    assert.equal(blocked.status, 400, `${name} 应该被拦截`);
-    assert.match(((await blocked.json()) as any).error, /不支持/);
+    assert.equal(uploaded.status, 200, `${name} 应该能上传`);
+    const media = ((await uploaded.json()) as any).media;
+    assert.equal(media.name, name);
+    assert.ok(media.size > 0);
+    // 下载仍按附件返回，文件名保留原样，浏览器不会把它当页面打开。
+    const download = await fetch(`${base}/api/media/${media.id}`, {
+      headers: { Authorization: `Bearer ${a.token}` },
+    });
+    assert.equal(download.status, 200);
+    assert.match(
+      download.headers.get("content-disposition") ?? "",
+      /^attachment/,
+    );
   }
 });
 
@@ -4196,4 +4232,47 @@ test("admin can join a group and talk in it, normal users cannot", async () => {
     headers: { Authorization: `Bearer ${normal.token}` },
   });
   assert.equal(denied.status, 403);
+});
+
+test("server strips photo EXIF even when the client does not", async () => {
+  const a = await login("13800000001");
+  // 客户端已经会剥 EXIF，但接口能被直接调用，所以服务端必须再剥一次。
+  const exif = Buffer.from("Exif\0\0MM\0*GPS 31.2304,121.4737 iPhone 15 Pro", "latin1");
+  const app1 = Buffer.alloc(4);
+  app1.writeUInt16BE(0xffe1, 0);
+  app1.writeUInt16BE(exif.length + 2, 2);
+  const jpeg = Buffer.concat([
+    Buffer.from([0xff, 0xd8]),
+    app1,
+    exif,
+    Buffer.from([0xff, 0xd9]),
+  ]);
+
+  const upload = await fetch(`${base}/api/conversations/c_lin_su/media`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${a.token}`,
+      "Content-Type": "image/jpeg",
+    },
+    body: jpeg,
+  });
+  assert.equal(upload.status, 200);
+  const media = (await upload.json()) as any;
+  assert.ok(
+    media.media.size < jpeg.length,
+    `落库大小应小于原始 ${jpeg.length}，实到 ${media.media.size}`,
+  );
+
+  const download = await fetch(`${base}/api/media/${media.media.id}`, {
+    headers: { Authorization: `Bearer ${a.token}` },
+  });
+  assert.equal(download.status, 200);
+  const stored = Buffer.from(await download.arrayBuffer());
+  assert.equal(stored.length, media.media.size);
+  assert.ok(!stored.includes(Buffer.from("Exif\0\0", "latin1")), "不该留下 EXIF 段");
+  assert.ok(!stored.includes(Buffer.from("31.2304", "latin1")), "不该留下坐标");
+  // 像素段还在：JPEG 头尾没被剪掉。
+  assert.equal(stored[0], 0xff);
+  assert.equal(stored[1], 0xd8);
+  assert.equal(stored[stored.length - 1], 0xd9);
 });

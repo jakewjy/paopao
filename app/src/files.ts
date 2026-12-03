@@ -3,6 +3,9 @@
  * 预览（FilePreview）和聊天里的文件卡片（FileMessage）共用同一套规则，避免两处漂移。
  */
 
+import JSZip from "jszip";
+import { isExecutableFileExtension } from "../../shared/fileTransfer.ts";
+
 export type FileContent = {
   mediaId: string;
   name: string;
@@ -289,9 +292,22 @@ export function isXlsxFile(name: string, mime?: string): boolean {
   );
 }
 
+/**
+ * 取小写扩展名。上限 32 且允许 `-` / `_`：冷门格式的扩展名可以很长
+ * （`.msixbundle`、`.sublime-workspace`、`.tar.lz4`…），截断会让预览/图标
+ * 判断退化成「其他」，和服务端 `fileExtensionOf` 保持同一套规则。
+ */
 export function fileExtension(name: string): string {
-  const match = /\.([A-Za-z0-9]{1,12})$/.exec((name ?? "").trim());
+  const match = /\.([A-Za-z0-9_-]{1,32})$/.exec((name ?? "").trim());
   return match ? match[1].toLowerCase() : "";
+}
+
+/**
+ * 是否可执行文件 / 安装包（exe、dmg、pkg、bat、ps1…）。
+ * 只用于界面提示「运行前确认来源」，**不拦截**发送。
+ */
+export function isExecutableFile(name: string): boolean {
+  return isExecutableFileExtension(fileExtension(name));
 }
 
 export function fileCategory(extension: string): FileCategory {
@@ -410,4 +426,48 @@ export async function readTextPreview(blob: Blob): Promise<TextPreview> {
     }
   }
   return { text: text.replace(/^\uFEFF/, ""), truncated, encoding };
+}
+
+/**
+ * 从 .docx 的 OOXML 里提取纯文本：解开 zip，读 word/document.xml，把段落换行后去标签。
+ * 不做复杂排版还原，只要「能看懂的文字」喂给 AI。
+ */
+export async function extractDocxText(blob: Blob): Promise<string> {
+  const zip = await JSZip.loadAsync(blob);
+  const doc = zip.file("word/document.xml");
+  if (!doc) throw new Error("不是有效的 Word 文档");
+  const xml = await doc.async("string");
+  const text = xml
+    .replace(/<w:p[ >]/g, "\n<w:p ")
+    .replace(/<w:br[^>]*\/>/g, "\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+  if (!text) throw new Error("文档里没读到文字");
+  return text;
+}
+
+/**
+ * 把文件读成「能喂给 AI 的纯文本」：文本类直接读、docx 解包提取；
+ * PDF / 其它二进制格式给一句可读的错误提示（调用方展示给用户）。
+ */
+export async function extractDocumentText(file: File): Promise<string> {
+  const kind = filePreviewKind(file.name, file.type);
+  if (kind === "text") {
+    const preview = await readTextPreview(file);
+    return preview.text.trim();
+  }
+  if (kind === "docx") {
+    if (file.size > DOCX_PREVIEW_LIMIT) throw new Error("Word 文档太大了，发个小点的");
+    return extractDocxText(file);
+  }
+  if (kind === "pdf") {
+    throw new Error("PDF 暂时读不了文字，可以截图发照片给我");
+  }
+  throw new Error("这个格式我还读不了，试试 txt / md / docx");
 }

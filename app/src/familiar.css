@@ -27,12 +27,12 @@
   --fam-brand: #0a6de0;
   --fam-brand-soft: rgba(10, 109, 224, 0.1);
   --fam-rose: #b04a5f;
-  --fam-ai: #6c5ce7;
+  --fam-ai: #0a84ff;
   --fam-ok: #07c160;
   --fam-bubble-in: #fffdfb;
   --fam-bubble-in-ink: #24211d;
-  --fam-bubble-out: #d9e4f6;
-  --fam-bubble-out-ink: #1b3557;
+  --fam-bubble-out: var(--chat-own-bubble, #e5e5ea);
+  --fam-bubble-out-ink: var(--chat-own-bubble-ink, #1d1d1f);
   --fam-shadow-bubble: 0 1px 2px rgba(70, 58, 44, 0.035);
   --fam-shadow-sent: 0 1px 2px rgba(26, 53, 87, 0.04);
 }
@@ -55,8 +55,8 @@
   --fam-brand-soft: rgba(79, 155, 245, 0.16);
   --fam-bubble-in: #2a2a2a;
   --fam-bubble-in-ink: #ededed;
-  --fam-bubble-out: #2a4c7a;
-  --fam-bubble-out-ink: #e8f0ff;
+  --fam-bubble-out: var(--chat-own-bubble, #3a3a3c);
+  --fam-bubble-out-ink: var(--chat-own-bubble-ink, #f5f5f7);
   --fam-shadow-bubble: 0 1px 2px rgba(0, 0, 0, 0.18);
   --fam-shadow-sent: 0 1px 2px rgba(0, 0, 0, 0.22);
 }
@@ -793,6 +793,61 @@
     box-shadow: none;
   }
 
+  /* 触屏 iPad 横屏（宽 ≥920 的平板）不套微信桌面双行布局：::before 强制换行
+     会把工具图标单独排一行（composer ~98px），触屏上纵向浪费。
+     2026-12-03 起触屏平板双栏统一 [表情][＋][输入框][发送] 单行（needsPlusSheet 全收），
+     只有鼠标桌面（data-device=desktop）保留双行。
+     选择器带 #root：压过 controls-responsive.css 920 断点的
+     `#root .composer .icon-btn { height: var(--ctl-h-30) }`（ID 特异性更高）。 */
+  html[data-device="tablet"] #root .composer::before {
+    display: none;
+  }
+
+  html[data-device="tablet"] #root .composer {
+    flex-wrap: nowrap;
+    min-height: 52px;
+    padding: 5px 6px 5px 8px;
+    border-radius: 18px;
+  }
+
+  html[data-device="tablet"] #root .composer > .icon-btn {
+    order: 0;
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    flex: 0 0 40px;
+    border-radius: 50%;
+  }
+
+  html[data-device="tablet"] #root .composer > .send-btn,
+  html[data-device="tablet"] #root .composer .send-btn {
+    order: 0;
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    flex: 0 0 40px;
+    border-radius: 13px;
+    padding: 0;
+  }
+
+  html[data-device="tablet"] #root .composer textarea {
+    order: 0;
+    flex: 1 1 auto;
+    min-height: 40px;
+    max-height: 140px;
+    margin: 0 2px;
+    padding: 9px 6px !important;
+    font-size: 15px;
+  }
+
+  html[data-device="tablet"] #root .composer .send-btn::after {
+    content: none !important;
+  }
+
+  html[data-device="tablet"] #root .composer .send-btn svg {
+    display: block;
+  }
+
   /* 40px 热区（视觉不变，只扩大可点区域） */
   .icon-btn::before,
   .dock-item::before,
@@ -1013,15 +1068,15 @@
 
   /* ---- AI / 文件传输助手头像：安静的浅色方块 ---- */
   #root .conversation .ai-user-avatar {
-    background: #efebff !important;
-    color: #6c5ce7 !important;
+    background: #e5f2ff !important;
+    color: #0a84ff !important;
     border-radius: 7px !important;
     box-shadow: none !important;
   }
 
   :root[data-resolved-appearance="dark"] #root .conversation .ai-user-avatar {
-    background: #2e2a45 !important;
-    color: #c9bfff !important;
+    background: #1c2a3a !important;
+    color: #66b3ff !important;
   }
 
   #root .conversation .assistant-avatar {
@@ -1169,7 +1224,7 @@
   --fam-brand-text: var(--accent);
   --fam-bubble-in: var(--surface);
   --fam-bubble-in-ink: var(--ink);
-  --fam-bubble-out: color-mix(in srgb, var(--accent) 20%, var(--surface));
+  --fam-bubble-out: var(--chat-own-bubble, #e5e5ea);
   --fam-bubble-out-ink: var(--ink);
   --fam-shadow-bubble: none;
   --fam-shadow-sent: none;
@@ -1293,8 +1348,8 @@
 /* 深色下 AI / 文件传输头像：和面板同级的暗底，不再在深色里发亮 */
 @media (min-width: 920px) {
   :root[data-resolved-appearance="dark"] #root .conversation .ai-user-avatar {
-    background: #2e2a45 !important;
-    color: #c9bfff !important;
+    background: #1c2a3a !important;
+    color: #66b3ff !important;
     box-shadow: none !important;
   }
 

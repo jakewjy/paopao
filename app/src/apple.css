@@ -1887,8 +1887,8 @@
 
 .message-row.own .message-bubble {
   border-radius: 18px 18px 6px 18px;
-  background: var(--accent);
-  color: #fff;
+  background: var(--chat-own-bubble, var(--accent));
+  color: var(--chat-own-bubble-ink, #fff);
   box-shadow: none;
 }
 
@@ -2064,7 +2064,7 @@
 
 .composer {
   gap: 3px;
-  padding: 5px 6px;
+  padding: 7px 8px;
   background: var(--surface-2);
   border: 1px solid var(--line);
   border-radius: 22px;
@@ -2082,8 +2082,8 @@
 }
 
 .composer .icon-btn {
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   color: var(--muted);
 }
 
@@ -2097,10 +2097,11 @@
 }
 
 .composer textarea {
-  padding: 8px 6px;
+  padding: 9px 8px;
+  min-height: 34px;
   font-size: 15px;
   line-height: 1.45;
-  max-height: 132px;
+  max-height: 168px;
   color: var(--ink);
 }
 
@@ -2109,8 +2110,8 @@
 }
 
 .send-btn {
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   background: var(--accent);
   color: #fff;
@@ -2712,6 +2713,69 @@
   color: var(--muted-2);
   font-size: 11.5px;
   line-height: 1.5;
+}
+
+/* ---------- 登录设备（多设备同步 / 单设备下线） ---------- */
+.login-devices-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 14px 14px;
+}
+
+.login-device {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--r-sm, 10px);
+  background: var(--fill-1);
+}
+
+.login-device-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.login-device-text b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  /* 设备名可能很长（自定义名），单行省略而不是把按钮挤走 */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.login-device-text small {
+  color: var(--muted-2);
+  font-size: 11.5px;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 「本机」小标签：低饱和 accent，不抢按钮注意力 */
+.login-device-tag {
+  flex: 0 0 auto;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--accent);
+  background: var(--accent-soft, rgba(0, 122, 255, 0.12));
+}
+
+.login-devices-revoke-others {
+  margin-top: 4px;
 }
 
 /* 深色模式下设置里的说明块 */

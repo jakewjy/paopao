@@ -1,0 +1,32 @@
+/* 封面插画容器：铺满卡片，压在渐变底与泛光之上、暗角遮罩之下。 */
+
+.mini-cover-scene {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+/* mini 尺寸（1:1 小方块）里插画会被裁切，稍微放大主体更饱满。 */
+.mini-cover-mini .mini-cover-scene {
+  transform: scale(1.18);
+}
+
+/* hero 尺寸（游戏页大图）留出呼吸感。 */
+.mini-cover-hero .mini-cover-scene {
+  transform: scale(0.94);
+}
+
+/* 插画主体统一投影：把扁平图形从渐变底上「托」起来，轮廓更清楚。 */
+.mini-cover-art {
+  filter: drop-shadow(0 1.4px 1.6px rgba(0, 0, 0, 0.42));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mini-cover-art {
+    filter: none;
+  }
+}

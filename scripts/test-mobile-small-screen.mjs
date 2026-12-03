@@ -33,9 +33,11 @@ const check = (name, condition, detail) => {
   }
 };
 
-/** 打开一个「有消息的直接会话」，让 AI / 语音输入等按钮都参与布局。 */
+/** 打开一个「有消息的直接会话」，让 AI / 语音输入等按钮都参与布局。
+ *  跳过 AI 助手 / 文件传输助手：它们不是普通单聊（面板里没有 ai-entry 等
+ *  普通会话专属入口），否则一旦 AI 会话有历史消息就会停在上面误报。 */
 const openDirectChat = async (page) => {
-  const conversations = page.locator(".conversation");
+  const conversations = page.locator(".conversation:not(.ai-user):not(.assistant)");
   const total = await conversations.count();
   for (let index = 0; index < total; index += 1) {
     await conversations.nth(index).click();

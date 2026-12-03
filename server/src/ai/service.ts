@@ -30,10 +30,17 @@ import {
   complete,
   parseJsonObject,
   AiError,
+  type ChatContentPart,
   type ChatMessage,
   type CompleteOptions,
 } from "./client.ts";
 import { resolveAiProvider } from "./userConfig.ts";
+import { visionModelForBaseUrl } from "../../../shared/aiProviders.ts";
+import {
+  detectLanguage,
+  translateTargetPromptName,
+  type TranslateTarget,
+} from "../../../shared/aiTranslate.ts";
 
 export type ComposeMode = "reply" | "polish" | "shorten" | "translate";
 
@@ -607,6 +614,245 @@ export async function completeForUser(
   }
 }
 
+// ---------------------------------------------------------------------------
+// 宠物精灵问答（小泡泡的「问 AI」）：文字 + 照片（多模态）+ 文档（文字提取）。
+// ---------------------------------------------------------------------------
+
+/** 宠物精灵问答的 system prompt：亲切、简短、口语化，像会聊天的小宠物。 */
+const PET_ASK_SYSTEM_PROMPT =
+  "你是「泡泡」里的宠物精灵小泡泡，一只可爱又聪明的桌面宠物。用亲切、口语化、简短的语气回答用户的问题（中文为主）。" +
+  "回答要直接有用、不啰嗦、不说教；看不懂图片或文档内容时老实说「这个我没看明白」。" +
+  "不要输出 Markdown 标记，最多用简短的分点或换行。";
+
+/** 文档文本上限（太长就截断，避免把上下文和额度吃光）。 */
+const PET_DOC_TEXT_LIMIT = 8000;
+/** 图片（base64 data URL）上限：约 4MB 原始图。 */
+const PET_IMAGE_LIMIT = 4 * 1024 * 1024;
+
+export type PetAskInput = {
+  text: string;
+  image?: string;
+  docName?: string;
+  docText?: string;
+};
+
+export async function answerPetQuestion(
+  db: DB,
+  userId: string,
+  input: PetAskInput,
+): Promise<string> {
+  const text = String(input.text ?? "").trim();
+  const docText = String(input.docText ?? "").trim();
+  const image = String(input.image ?? "").trim();
+  if (!text && !docText && !image) {
+    throw new AppError(400, "说点什么，或者发张照片 / 传个文档给我吧");
+  }
+  if (Array.from(text).length > 4000) throw new AppError(400, "问题太长了，说短一点");
+  if (image && image.length > PET_IMAGE_LIMIT) throw new AppError(400, "图片太大了，换一张小点的");
+
+  const provider = resolveAiProvider(db, userId);
+  if (!provider) {
+    throw new AiError(
+      "还没有可用的 AI：请在「泡泡 AI 助手」会话点右上角「接入自己的 API」填入你自己的 Key。",
+      503,
+    );
+  }
+
+  const parts: ChatContentPart[] = [];
+  if (text) parts.push({ type: "text", text });
+  if (docText && input.docName) {
+    const trimmed = Array.from(docText).slice(0, PET_DOC_TEXT_LIMIT).join("");
+    parts.push({
+      type: "text",
+      text: `【文档「${input.docName}」的内容】\n${trimmed}\n请结合上面这份文档回答。`,
+    });
+  }
+
+  let model = provider.model;
+  if (image) {
+    // 发照片 → 自动切到该服务商的视觉模型；text-only 的模型看不了图。
+    const vision = visionModelForBaseUrl(provider.baseUrl);
+    if (!vision) {
+      throw new AiError(
+        "当前接入的模型看不了图片：换成智谱 GLM（免费）或 OpenAI 的模型就能发照片给我啦。",
+        400,
+      );
+    }
+    model = vision;
+    parts.push({ type: "image_url", image_url: { url: image } });
+  }
+
+  const messages: ChatMessage[] = [
+    { role: "system", content: PET_ASK_SYSTEM_PROMPT },
+    { role: "user", content: parts },
+  ];
+  try {
+    return await complete(
+      messages,
+      { maxTokens: 800, temperature: 0.8 },
+      { ...provider, model },
+    );
+  } catch (error) {
+    if (error instanceof AiError && error.status === 502 && provider.source === "own") {
+      throw new AiError("你的 API Key 可能无效、额度用完了，或模型名不对，请检查后重试", 502);
+    }
+    throw error;
+  }
+}
+
+/**
+ * 3D 桌宠闲聊：角色白名单与性格（slug 与 pet-widget.js 的 CHARACTERS 对齐）。
+ * 只接受白名单里的角色，避免前端传任意字符串做提示词注入。
+ */
+const PET_CHAT_CHARACTERS: Record<string, { name: string; traits: string }> = {
+  agnes: { name: "小骸", traits: "轻飘飘的女版小骷髅，温柔、慢半拍，偶尔自嘲骨头" },
+  drake: { name: "阿龙", traits: "男版小龙，话不多但稳，护着人，偶尔装酷" },
+  toaster: { name: "吐司", traits: "一片会走路的吐司，憨厚、贪吃、最怕被烤糊" },
+  lordpig: { name: "猪肉国王", traits: "戴王冠的猪王，傲娇、贪吃，自称「本王」，嘴上凶心里软" },
+  possum: { name: "负鼠", traits: "总想躺平的负鼠，困、慢吞吞、爱说再睡五分钟" },
+  yeti: { name: "雪怪", traits: "毛茸茸的雪怪，热情、爱撒娇、怕热" },
+  beachking: { name: "沙滩王", traits: "海边度假风的国王，爱晒太阳、爱喝椰子水" },
+  conehead: { name: "锥头", traits: "头顶尖锥、一根筋的小家伙，说话直来直去" },
+  bluepixie: { name: "蓝精灵", traits: "亮晶晶的小精灵，活泼、爱闪、好奇心重" },
+  megan: { name: "小狐狸", traits: "尾巴蓬松的小狐狸，机灵、爱打听、偶尔狡黠" },
+};
+
+/** 模型没主动提问时，按轮次补一句很轻的问题（保证「会问你点小事」）。 */
+const PET_CHAT_QUESTIONS = ["你今天过得怎么样？", "吃饭了没？", "在忙什么呢？", "要不要歇一会儿？"];
+
+const PET_CHAT_RULES = [
+  "说话规矩：",
+  "1. 用第一人称口语中文，像熟人闲聊；一次只说 1~2 句，最多 40 个字。",
+  "2. 保持角色性格，可以有口头禅和小情绪，但别演过头。",
+  "3. 不要用 Markdown、编号、括号旁白，不要输出表情包代码。",
+  "4. 绝对不要自称 AI、模型、助手、程序，也不要提 OpenAI、DeepSeek、智谱等公司或接口。",
+  "5. 回答完可以顺带问一个很简单的小问题（吃了没 / 累不累 / 在忙什么），但不要每句都问，也不要重复问同一个问题。",
+  "6. 不知道就说不知道，别编事实；遇到不适合聊的话题，用角色口吻轻轻带开。",
+  "7. 偶尔用角色自己的口吻自称（比如猪王说「本王」、小狐狸说「本狐」），但别每句都用。",
+  "8. 用户说累、烦、难过时，先用一句话接住情绪（比如「辛苦了」「那确实挺烦的」），再聊别的，别急着讲道理。",
+].join("\n");
+
+const PET_CHAT_SELF_REVEAL =
+  /(语言模型|人工智能|大模型|AI\s*(助手|模型|程序)|OpenAI|DeepSeek|智谱|通义|文心|Gemini|ChatGPT|Claude)/i;
+
+function sanitizePetReply(raw: string): string {
+  let text = String(raw || "").trim();
+  text = text.replace(/```[\s\S]*?```/g, " ").trim();
+  text = text.replace(/[*_`#>]+/g, "");
+  // 去掉「猪王：」「小骸:」这类前缀
+  text = text.replace(/^[\u4e00-\u9fa5A-Za-z]{1,8}\s*[:：]\s*/, "");
+  text = text.replace(/^["“「'']+|["”」'']+$/g, "");
+  text = text.replace(/\s+/g, " ").trim();
+  if (text.length > 90) text = `${text.slice(0, 88)}…`;
+  return text;
+}
+
+export type PetChatTurn = { role: "user" | "assistant"; content: string };
+export type PetChatInput = {
+  text: string;
+  history?: PetChatTurn[];
+  character?: { slug?: string };
+};
+
+/**
+ * 桌宠闲聊：短回复 + 偶尔主动提问。
+ * 和「宠物问答」不同：这里不带图片/文档，只做轻量陪伴聊天，输出限长，失败由前端降级。
+ */
+export async function answerPetChat(
+  db: DB,
+  userId: string,
+  input: PetChatInput,
+): Promise<string> {
+  const text = String(input.text ?? "").trim();
+  if (!text) throw new AppError(400, "说点什么吧");
+  if (Array.from(text).length > 400) throw new AppError(400, "一次说短一点，我记不住那么多");
+
+  const character =
+    PET_CHAT_CHARACTERS[String(input.character?.slug ?? "").trim()] ??
+    ({ name: "小宠", traits: "住在桌面上的小家伙，好奇、黏人、爱聊天" } as const);
+
+  const history: PetChatTurn[] = [];
+  for (const turn of Array.isArray(input.history) ? input.history : []) {
+    if (turn?.role !== "user" && turn?.role !== "assistant") continue;
+    const content = String(turn.content ?? "").trim().slice(0, 200);
+    if (content) history.push({ role: turn.role, content });
+  }
+  const recent = history.slice(-8);
+
+  const provider = resolveAiProvider(db, userId);
+  if (!provider) {
+    throw new AiError("AI 还没准备好，稍后再来找我聊吧", 503);
+  }
+
+  const system = [
+    `你在「泡泡」里扮演一只 3D 桌面宠物，名字叫「${character.name}」，性格：${character.traits}。`,
+    `用户是在桌面上随手点开你聊天，不是在写正式提问，所以别像客服，像朋友。`,
+    PET_CHAT_RULES,
+    // 给一两个语气样例，免费小模型更容易抓住「短 + 有人味」的感觉。
+    "语气示例（只学语气，不要照抄内容）：",
+    "用户：你在干嘛 → 你：本王在数今天的红烧肉呢。你吃了没？",
+    "用户：今天上班好累 → 你：辛苦了，先瘫一会儿。要不要吃点甜的？",
+  ].join("\n");
+
+  const messages: ChatMessage[] = [
+    { role: "system", content: system },
+    ...recent.map((turn) => ({ role: turn.role, content: turn.content })),
+    { role: "user", content: text },
+  ];
+
+  let reply = "";
+  try {
+    reply = await complete(
+      messages,
+      { maxTokens: 140, temperature: 0.9, timeoutMs: 20_000 },
+      provider,
+    );
+  } catch (error) {
+    if (error instanceof AiError && error.status === 502 && provider.source === "own") {
+      throw new AiError("你的 API Key 可能无效、额度用完了，或模型名不对，请检查后重试", 502);
+    }
+    throw error;
+  }
+
+  reply = sanitizePetReply(reply);
+
+  // 偶尔会「出戏」自称 AI：给它一次机会重说，仍不行就降级成一句含糊的话。
+  if (PET_CHAT_SELF_REVEAL.test(reply)) {
+    try {
+      reply = await complete(
+        [
+          { role: "system", content: system },
+          ...recent.map((turn) => ({ role: turn.role, content: turn.content })),
+          { role: "user", content: text },
+          { role: "assistant", content: reply },
+          {
+            role: "user",
+            content: "（重来：刚才那句提到 AI / 模型 / 公司了，完全用宠物身份再说一遍，别解释。）",
+          },
+        ],
+        { maxTokens: 120, temperature: 0.9, timeoutMs: 20_000 },
+        provider,
+      );
+      reply = sanitizePetReply(reply);
+    } catch {
+      // 重说失败就沿用第一版，下面统一兜底。
+    }
+  }
+
+  if (!reply || PET_CHAT_SELF_REVEAL.test(reply)) {
+    return character.name === "猪肉国王" ? "哼，本王刚才走神了，你再说一遍？" : "唔…我刚才走神了，你再说一遍？";
+  }
+
+  // 每两次回复里至少有一次带个很轻的问题，避免变成单方面输出。
+  const assistantTurns = recent.filter((turn) => turn.role === "assistant").length + 1;
+  const asksQuestion = /[?？]/.test(reply);
+  if (!asksQuestion && recent.length >= 2 && assistantTurns % 2 === 0 && reply.length <= 60) {
+    const question = PET_CHAT_QUESTIONS[assistantTurns % PET_CHAT_QUESTIONS.length];
+    reply = `${reply} ${question}`;
+  }
+  return reply;
+}
+
 export type ComposeResult = {
   mode: ComposeMode;
   contextCount: number;
@@ -710,6 +956,54 @@ ${history}`;
   const text = cleanOneLine(raw, 600);
   if (!text) throw new AppError(502, "AI 没有返回内容，稍后再试");
   return { mode, contextCount: context.lines.length, text, original: draftText };
+}
+
+// ---------------------------------------------------------------------------
+// 消息翻译
+// ---------------------------------------------------------------------------
+
+export type TranslateResult = {
+  text: string;
+  /** 检测出的源语言（zh-CN / en / ja / ko）。 */
+  from: string;
+  /** 实际翻成的目标语言。 */
+  to: string;
+};
+
+/**
+ * 翻译一段文字（不落库、不依赖会话上下文）：
+ * - `target = auto`：中文翻英文、其它语言翻中文；
+ * - 指定目标语言：直接翻译；目标语言和源语言一致时原样返回，省一次模型调用。
+ */
+export async function translateText(
+  db: DB,
+  userId: string,
+  text: string,
+  target: TranslateTarget,
+): Promise<TranslateResult> {
+  const from = detectLanguage(text);
+  const to: Exclude<TranslateTarget, "auto"> =
+    target === "auto" ? (from === "zh-CN" ? "en" : "zh-CN") : target;
+
+  if (to === from) {
+    return { text, from, to };
+  }
+
+  const instruction =
+    `你是翻译助手。把下面这段话翻译成${translateTargetPromptName(to)}，` +
+    `只输出译文本身，保留原来的语气（日常聊天，不要书面语、不要解释、不要加引号）。`;
+  const raw = await completeForUser(
+    db,
+    userId,
+    [
+      { role: "system", content: instruction },
+      { role: "user", content: text },
+    ],
+    { maxTokens: 500, temperature: 0.4 },
+  );
+  const translated = cleanOneLine(raw, 1000);
+  if (!translated) throw new AppError(502, "翻译没有返回内容，稍后再试");
+  return { text: translated, from, to };
 }
 
 // ---------------------------------------------------------------------------

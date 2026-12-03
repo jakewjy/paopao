@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { renderAsync } from "docx-preview";
 import { createMediaDownloadUrl, fetchMediaBlob } from "../api.ts";
-import { DIRECT_DOWNLOAD_THRESHOLD } from "../../../shared/fileTransfer.ts";
+import { sanitizeDocxDom } from "../docxSanitize.ts";
+import {
+  DIRECT_DOWNLOAD_THRESHOLD,
+  EXECUTABLE_FILE_WARNING,
+} from "../../../shared/fileTransfer.ts";
 import {
   DOCX_PREVIEW_LIMIT,
   downloadBlob,
@@ -9,6 +13,7 @@ import {
   fileExtension,
   filePreviewKind,
   formatFileSize,
+  isExecutableFile,
   readTextPreview,
   TEXT_PREVIEW_LIMIT,
   triggerNativeDownload,
@@ -274,6 +279,8 @@ export function FilePreview({
     })
       .then(() => {
         if (!alive) return;
+        // 先清洗再套字形：清洗会删掉部分节点，顺序反过来会白跑一遍。
+        sanitizeDocxDom(container);
         normalizeDocxGlyphs(container);
         const pages = container.querySelectorAll(".docx-wrapper > section.docx");
         setDocxPageCount(pages.length);
@@ -394,7 +401,13 @@ export function FilePreview({
     downloadBlob(load.blob, name);
   };
 
+  const executable = isExecutableFile(name);
   const fallback = fallbackCopy(kind, extension);
+  // 可执行文件 / 安装包：说明卡换成醒目的来源提醒，仍然只提示、不拦下载。
+  if (executable) {
+    fallback.title = "可执行文件 / 安装包";
+    fallback.description = EXECUTABLE_FILE_WARNING + "；下载后在系统里打开。";
+  }
   const mediaFallback = {
     title: "无法在当前应用内显示",
     description: "可能是浏览器不支持的编码格式，下载后用本地应用打开。",

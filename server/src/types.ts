@@ -433,6 +433,8 @@ export type Bootstrap = {  me: User;
    * 只含当前用户是成员、未删、未过期、非拉黑的档案，按解除时间倒序。
    */
   archives: RelationshipArchive[];
+  /** 列表里「不显示」的会话 id（服务端存，多设备一致）。 */
+  hiddenConversationIds: string[];
   onlineUserIds: string[];
   moments?: MomentsSummary;
   /** 服务端能力开关；前端据此显示/隐藏语音转文字入口。 */

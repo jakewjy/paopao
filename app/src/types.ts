@@ -831,6 +831,11 @@ export type Bootstrap = {
    * 老服务端没有这个字段，客户端兜底成空数组。
    */
   archives?: RelationshipArchive[];
+  /**
+   * 列表里「不显示」的会话 id（服务端存，多设备一致）。
+   * 老服务端没有这个字段：为 undefined 时客户端沿用本机 localStorage 的旧行为。
+   */
+  hiddenConversationIds?: string[];
   onlineUserIds: string[];
   moments?: MomentsSummary;
   features?: {

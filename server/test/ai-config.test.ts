@@ -22,15 +22,16 @@ import { validateApiKey, validateEndpoint } from "../src/ai/userConfig.ts";
  * 也保证服务端别把 http / 内网地址「自动纠正」成合法配置（SSRF 防护不能被绕过）。
  */
 
-test("服务商预设：默认 DeepSeek，每个预设都有地址 / 模型 / 拿 Key 的页面", () => {
-  assert.equal(DEFAULT_AI_PROVIDER_ID, "deepseek");
-  assert.equal(AI_PROVIDER_PRESETS.length, 3);
+test("服务商预设：默认智谱（免费），每个预设都有地址 / 模型 / 拿 Key 的页面", () => {
+  assert.equal(DEFAULT_AI_PROVIDER_ID, "zhipu");
+  assert.equal(AI_PROVIDER_PRESETS.length, 4);
   for (const preset of AI_PROVIDER_PRESETS) {
     assert.match(preset.baseUrl, /^https:\/\//, `${preset.id} 的接口地址必须是 https`);
     assert.ok(preset.models.length > 0, `${preset.id} 至少要有一个推荐模型`);
     assert.match(preset.keyUrl, /^https:\/\//, `${preset.id} 的拿 Key 页面必须是 https`);
-    // 拿 Key 的页面和接口地址不是一个域名，这本来就是用户最容易搞混的地方。
-    assert.notEqual(new URL(preset.keyUrl).hostname, new URL(preset.baseUrl).hostname);
+    // 拿 Key 的页面和接口地址不是同一个 URL —— 这正是用户最容易搞混的地方。
+    // （智谱两者同域名、只是路径不同，所以这里比 URL 而不是域名。）
+    assert.notEqual(preset.keyUrl, preset.baseUrl);
     assert.equal(findAiProviderPreset(preset.id)?.id, preset.id);
   }
   assert.equal(findAiProviderPreset("custom"), null);

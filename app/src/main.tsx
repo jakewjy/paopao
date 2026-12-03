@@ -147,6 +147,7 @@ import "./v5.css";
 // 必须排在 v5 之后，才能接住默认主题的顶栏；聊天壁纸透明度仍由 chatBackground.css 消费 --ch-wall-*。
 import "./chatHeaderTheme.css";
 import { initInstall } from "./install.ts";
+import { initPetAi } from "./petAi.ts";
 
 // 渲染前先套用深浅模式和主题皮肤，避免首屏闪一下默认样式。
 applyStoredAppearance();
@@ -158,6 +159,8 @@ applyStoredChatBackground();
 initDevice();
 // 接住浏览器的 beforeinstallprompt / appinstalled，并注册安装所需的 Service Worker。
 initInstall();
+// 3D 桌宠的 AI 闲聊（本地命令没命中时才走网络）。
+initPetAi();
 trackMorphOrigin();
 
 createRoot(document.getElementById("root")!).render(<Root />);

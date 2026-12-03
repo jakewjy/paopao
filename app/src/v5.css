@@ -36,7 +36,7 @@
   --hairline: rgba(255, 255, 255, 0.09);
   --rn-accent: #0a84ff;
   --rn-accent-ink: #4aa3ff;
-  --rn-bubble-in: #26262a;
+  --rn-bubble-in: #2c2c2e;
   --rn-rail: #000000;
   --rn-selected: rgba(10, 132, 255, 0.12);
   --rn-rose: #ff375f;
@@ -58,7 +58,7 @@
     --hairline: rgba(255, 255, 255, 0.09);
     --rn-accent: #0a84ff;
     --rn-accent-ink: #4aa3ff;
-    --rn-bubble-in: #26262a;
+    --rn-bubble-in: #2c2c2e;
     --rn-rail: #000000;
     --rn-selected: rgba(10, 132, 255, 0.12);
     --rn-rose: #ff375f;
@@ -373,7 +373,7 @@
   --muted: #a0a0a6;
   --muted-2: #7e7e85;
   --paper: #0a0a0c;
-  --surface: #16161a;
+  --surface: #1c1c1e;
   --surface-2: #1b1b20;
   --cream: #1b1b20;
   --line: rgba(255, 255, 255, 0.07);
@@ -384,8 +384,8 @@
   --fill-3: rgba(255, 255, 255, 0.1);
   --rn-accent: #0a84ff;
   --rn-accent-ink: #66b3ff;
-  --rn-bubble-in: #26262a;
-  --rn-rail: #0f0f12;
+  --rn-bubble-in: #2c2c2e;
+  --rn-rail: #2c2c2e;
   --rn-selected: rgba(10, 132, 255, 0.12);
   --rn-rose: #ff375f;
   --couple: #ff375f;
@@ -398,7 +398,7 @@
     --muted: #a0a0a6;
     --muted-2: #7e7e85;
     --paper: #0a0a0c;
-    --surface: #16161a;
+    --surface: #1c1c1e;
     --surface-2: #1b1b20;
     --cream: #1b1b20;
     --line: rgba(255, 255, 255, 0.07);
@@ -409,8 +409,8 @@
     --fill-3: rgba(255, 255, 255, 0.1);
     --rn-accent: #0a84ff;
     --rn-accent-ink: #66b3ff;
-    --rn-bubble-in: #26262a;
-    --rn-rail: #0f0f12;
+    --rn-bubble-in: #2c2c2e;
+    --rn-rail: #2c2c2e;
     --rn-selected: rgba(10, 132, 255, 0.12);
     --rn-rose: #ff375f;
     --couple: #ff375f;
@@ -423,12 +423,12 @@
 :root[data-appearance="dark"]:not([data-skin]) body,
 :root[data-appearance="dark"]:not([data-skin]) #root,
 :root[data-appearance="dark"]:not([data-skin]) .app-shell {
-  background: #0a0a0c !important;
+  background: #000000 !important;
 }
 
 :root[data-resolved-appearance="dark"]:not([data-skin]) #root .sidebar,
 :root[data-appearance="dark"]:not([data-skin]) #root .sidebar {
-  background: #0f0f12 !important;
+  background: #2c2c2e !important;
   background-image: none !important;
   border-right: 1px solid rgba(255, 255, 255, 0.06) !important;
   box-shadow:
@@ -440,19 +440,19 @@
 :root[data-resolved-appearance="dark"]:not([data-skin]) #root .chat.empty-chat:not([data-chatbg]),
 :root[data-appearance="dark"]:not([data-skin]) #root .chat:not([data-chatbg]),
 :root[data-appearance="dark"]:not([data-skin]) #root .chat.empty-chat:not([data-chatbg]) {
-  background: #0b0b0e !important;
+  background: #1c1c1e !important;
   background-image: none !important;
 }
 
 :root[data-resolved-appearance="dark"]:not([data-skin]) #root .chat:not([data-chatbg]) .composer-wrap,
 :root[data-appearance="dark"]:not([data-skin]) #root .chat:not([data-chatbg]) .composer-wrap {
-  background: #0b0b0e !important;
+  background: #1c1c1e !important;
   background-image: none !important;
 }
 
 :root[data-resolved-appearance="dark"]:not([data-skin]) #root .chat:not([data-chatbg]) .composer,
 :root[data-appearance="dark"]:not([data-skin]) #root .chat:not([data-chatbg]) .composer {
-  background: #141418 !important;
+  background: #2c2c2e !important;
   border-color: rgba(255, 255, 255, 0.08) !important;
   box-shadow:
     0 10px 30px rgba(0, 0, 0, 0.35),
@@ -824,15 +824,15 @@
   --fam-rose: #d6336c;
   --fam-bubble-in: #ececef;
   --fam-bubble-in-ink: #1d1d1f;
-  --fam-bubble-out: #0071e3;
-  --fam-bubble-out-ink: #ffffff;
+  --fam-bubble-out: var(--chat-own-bubble, #e5e5ea);
+  --fam-bubble-out-ink: var(--chat-own-bubble-ink, #1d1d1f);
   --fam-shadow-bubble: 0 1px 2px rgba(0, 0, 0, 0.03);
   --fam-shadow-sent: 0 1px 2px rgba(0, 0, 0, 0.04);
 }
 
 :root[data-resolved-appearance="dark"]:not([data-skin]),
 :root[data-appearance="dark"]:not([data-skin]) {
-  --fam-side: #0f0f12;
+  --fam-side: #2c2c2e;
   --fam-bg: #0a0a0c;
   --fam-surface: #16161a;
   --fam-surface-2: #1b1b20;
@@ -850,8 +850,8 @@
   --fam-rose: #ff375f;
   --fam-bubble-in: #26262a;
   --fam-bubble-in-ink: #f5f5f7;
-  --fam-bubble-out: #0a6cff;
-  --fam-bubble-out-ink: #ffffff;
+  --fam-bubble-out: var(--chat-own-bubble, #3a3a3c);
+  --fam-bubble-out-ink: var(--chat-own-bubble-ink, #f5f5f7);
   --fam-shadow-bubble: 0 1px 2px rgba(0, 0, 0, 0.2);
   --fam-shadow-sent: 0 1px 2px rgba(0, 0, 0, 0.24);
 }
@@ -1172,10 +1172,8 @@
 :root[data-resolved-appearance="dark"]:not([data-skin]) #root .chat.empty-chat:not([data-chatbg]),
 :root[data-appearance="dark"]:not([data-skin]) #root .chat:not([data-chatbg]),
 :root[data-appearance="dark"]:not([data-skin]) #root .chat.empty-chat:not([data-chatbg]) {
-  background-image:
-    radial-gradient(70% 45% at 16% 0%, rgba(10, 132, 255, 0.1), transparent 66%),
-    radial-gradient(55% 42% at 92% 100%, rgba(255, 55, 95, 0.055), transparent 72%) !important;
-  background-color: #0b0b0e !important;
+  background-image: none !important;
+  background-color: #1c1c1e !important;
 }
 
 :root:not([data-skin]) #root .sidebar {
@@ -1461,19 +1459,29 @@
 
 /* 自己气泡：轻微渐变 + 内高光 + 蓝色光晕 */
 :root:not([data-skin]):not([data-bskin]) #root .chat .message-row.own .message-bubble,
-:root:not([data-skin]) #root .chat.is-couple .message-row.own .message-bubble {
-  background-image: linear-gradient(180deg, #3aa0ff 0%, #0071e3 62%, #0064d0 100%) !important;
+:root:not([data-skin]):not([data-bskin]) #root .chat.is-couple .message-row.own .message-bubble {
+  background-image: none !important;
+  background-color: var(--chat-own-bubble, #e5e5ea) !important;
   box-shadow:
-    0 4px 16px rgba(0, 113, 227, 0.2),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+    0 1px 2px rgba(0, 0, 0, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5) !important;
 }
 
-:root[data-resolved-appearance="dark"]:not([data-skin]) #root .chat .message-row.own .message-bubble,
-:root[data-appearance="dark"]:not([data-skin]) #root .chat .message-row.own .message-bubble {
-  background-image: linear-gradient(180deg, #4aa8ff 0%, #0a84ff 62%, #0a6cff 100%) !important;
+:root[data-resolved-appearance="dark"]:not([data-skin]):not([data-bskin])
+  #root
+  .chat
+  .message-row.own
+  .message-bubble,
+:root[data-appearance="dark"]:not([data-skin]):not([data-bskin])
+  #root
+  .chat
+  .message-row.own
+  .message-bubble {
+  background-image: none !important;
+  background-color: var(--chat-own-bubble, #3a3a3c) !important;
   box-shadow:
-    0 4px 18px rgba(10, 132, 255, 0.28),
-    inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+    0 1px 2px rgba(0, 0, 0, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
 }
 
 /* 选中会话 / D 栏选中：更明显的蓝色光 */

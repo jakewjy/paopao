@@ -74,6 +74,10 @@ import { BreakoutGame } from "./BreakoutGame.tsx";
 import { FlappyGame } from "./FlappyGame.tsx";
 import { WhackGame } from "./WhackGame.tsx";
 import { WordGuessGame } from "./WordGuessGame.tsx";
+import { IdiomGuessGame } from "./IdiomGuessGame.tsx";
+import { TypingSpeedGame } from "./TypingSpeedGame.tsx";
+import { HextrisGame } from "./HextrisGame.tsx";
+import { TrexRunGame } from "./TrexRunGame.tsx";
 import { BlockPuzzleGame } from "./BlockPuzzleGame.tsx";
 import { WaterSortGame } from "./WaterSortGame.tsx";
 import { MahjongGame } from "./MahjongGame.tsx";
@@ -275,6 +279,22 @@ const RULES: Record<MiniGameId, string[]> = {
   wordguess: [
     "输入 5 字母单词，绿色=位置正确，黄色=字母存在但位置不对，灰色=没有。",
     "6 次机会猜中隐藏单词；每天/随机一局。",
+  ],
+  idiomguess: [
+    "输入四字成语，绿色=位置正确，黄色=成语里有但位置不对，灰色=没有。",
+    "6 次机会猜中隐藏成语；只能填词库里的成语，卡住可以看释义。",
+  ],
+  typingspeed: [
+    "屏幕上滚动一串常见英文单词，照着在输入框里打，空格分隔。",
+    "打对变亮、打错变红；时间一到自动结算 WPM 和准确率。",
+  ],
+  hextris: [
+    "方块从六个方向落下，左右旋转六边形接住它们。",
+    "同一侧三块同色就消除，连击分数翻倍；叠到上限就结束。",
+  ],
+  trexrun: [
+    "空格、↑ 或点击画面起跳，躲开仙人掌和低飞的翼龙。",
+    "速度越跑越快，成绩按距离记入排行榜。",
   ],
   blockpuzzle: [
     "把随机方块拖进 8×8 棋盘，填满整行或整列消除。",
@@ -1234,6 +1254,10 @@ export function MiniAppsView({
               {activeGame.id === "flappy" ? <FlappyGame {...gameProps} /> : null}
               {activeGame.id === "whack" ? <WhackGame {...gameProps} /> : null}
               {activeGame.id === "wordguess" ? <WordGuessGame {...gameProps} /> : null}
+              {activeGame.id === "idiomguess" ? <IdiomGuessGame {...gameProps} /> : null}
+              {activeGame.id === "typingspeed" ? <TypingSpeedGame {...gameProps} /> : null}
+              {activeGame.id === "hextris" ? <HextrisGame {...gameProps} /> : null}
+              {activeGame.id === "trexrun" ? <TrexRunGame {...gameProps} /> : null}
               {activeGame.id === "blockpuzzle" ? <BlockPuzzleGame {...gameProps} /> : null}
               {activeGame.id === "watersort" ? <WaterSortGame {...gameProps} /> : null}
               {activeGame.id === "mahjong" ? <MahjongGame {...gameProps} /> : null}

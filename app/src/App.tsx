@@ -55,6 +55,15 @@ import { GiftBoxModal } from "./components/GiftBoxModal";
 import { GiftAchievementsModal } from "./components/GiftAchievementsModal";
 import { newlyUnlockedAchievements, markAchievementsSeen } from "./giftAchievements";
 import { GiftEffect, type GiftEffectRequest } from "./components/GiftEffect";
+import {
+  collectUnseenGiftEffects,
+  giftEffectFromMessage,
+  loadPendingGiftEffects,
+  loadSeenGiftEffects,
+  savePendingGiftEffects,
+  saveSeenGiftEffects,
+  type PendingGiftEffect,
+} from "./incomingGiftEffects.ts";
 import { EdgeSwipe } from "./components/EdgeSwipe";
 import { PanelResizeHandle } from "./components/PanelResizeHandle";
 import { OnboardingInvite, type OnboardingFinish } from "./components/OnboardingInvite";
@@ -147,7 +156,9 @@ import {
   fetchAiUserStatus,
   postAiUserLocalReply,
   saveAiUserLocalMode,
+  aiTranslate,
 } from "./ai.ts";
+import { getTranslateTarget } from "./translate.ts";
 import {
   readAiLocalModelConfig,
   runLocalChat,
@@ -215,6 +226,15 @@ type TranscriptUiState = {
   error?: string;
   engine?: string;
   lang?: string;
+};
+
+/** 消息翻译在 UI 里的三态，供 ChatView 渲染。 */
+type TranslateUiState = {
+  status: "pending" | "done" | "error";
+  text?: string;
+  error?: string;
+  from?: string;
+  to?: string;
 };
 
 /** 处理过的本地推理 requestId：同一台设备只推理一次，多端派发时不会重复调用本地模型。 */
@@ -479,8 +499,11 @@ export default function App() {
    */
   const [giftOpen, setGiftOpen] = useState(false);
   /** 「不显示该聊天」：只在会话列表里隐藏，不删好友、不清聊天记录（2026-11-30，参考微信）。
-   *  按账号存在 localStorage；新消息到达 / 从联系人打开会话时自动恢复显示。 */
+   *  权威状态在服务端（多设备一致），localStorage 只做首屏缓存；
+   *  新消息到达 / 从联系人打开会话时自动恢复显示。 */
   const [hiddenConversationIds, setHiddenConversationIds] = useState<string[]>([]);
+  /** 同一份数据的 ref：乐观更新 / 回滚要读到"当前最新"，不能等下一次 render。 */
+  const hiddenConversationIdsRef = useRef<string[]>([]);
   /** 礼物成就面板（2026-11-30）：从送礼物弹窗进入。 */
   const [giftAchievementsOpen, setGiftAchievementsOpen] = useState(false);
   const [giftTarget, setGiftTarget] = useState<string | null>(null);
@@ -490,6 +513,18 @@ export default function App() {
    * onDone 里置空，浮层卸载后不影响弹窗 / 聊天等其它界面。
    */
   const [giftEffect, setGiftEffect] = useState<GiftEffectRequest | null>(null);
+  const giftEffectRef = useRef<GiftEffectRequest | null>(null);
+  giftEffectRef.current = giftEffect;
+  /**
+   * 收礼方特效队列：礼物是对方实时送来 / 我离线时送来两种情况，都先记下来，
+   * 等用户真的打开那个会话再播。seen 按 messageId 去重，刷新也不会重播。
+   */
+  const [pendingGiftEffects, setPendingGiftEffects] = useState<PendingGiftEffect[]>([]);
+  const [seenGiftEffectIds, setSeenGiftEffectIds] = useState<string[]>([]);
+  const pendingGiftEffectsRef = useRef<PendingGiftEffect[]>([]);
+  const seenGiftEffectIdsRef = useRef<string[]>([]);
+  pendingGiftEffectsRef.current = pendingGiftEffects;
+  seenGiftEffectIdsRef.current = seenGiftEffectIds;
   /**
    * 收到对方发来的生日口令：正开着该会话就马上播；没开着就等用户点进会话时补播一次。
    * 只靠消息文本在客户端识别，不新增消息类型 / 服务端字段。
@@ -588,6 +623,10 @@ export default function App() {
   const [notifyPrefs, setNotifyPrefs] = useState<NotifyPrefs>(() => loadNotifyPrefs());
   // 语音转文字进度以 mediaId 为 key：pending / done / error
   const [transcripts, setTranscripts] = useState<Record<string, TranscriptUiState>>({});
+  // 消息翻译进度以 message.id 为 key：pending / done / error
+  const [translations, setTranslations] = useState<Record<string, TranslateUiState>>({});
+  // 翻译去重：同一消息并发触发（自动翻译连翻）时只发一次请求。
+  const translateInFlight = useRef<Set<string>>(new Set());
   // 朋友圈：主视图在「聊天」和「朋友圈」之间切换，聊天组件保持挂载以保留输入草稿。
   const [view, setView] = useState<AppView>("chat");
   /**
@@ -699,6 +738,8 @@ export default function App() {
   const pokeOverridesRef = useRef<PokeOverride[]>([]);
   /** 当前账号的已隐藏会话（localStorage 键带用户 id）。 */
   const hiddenConversationsKey = me ? `paopao:hidden-conversations:${me.id}` : null;
+  /** 收礼方特效队列 / 已播记录同样按账号隔离，切号不串。 */
+  const giftFxStorageKey = me?.id ?? null;
 
   /** 金币 summary 的最新值镜像：ws 事件回调 / 定时器里读最新币名等字段。 */
   const coinSummaryRef = useRef<CoinSummary | null>(null);
@@ -834,24 +875,45 @@ export default function App() {
     toastTimer.current = window.setTimeout(() => setToast(null), duration);
   }, []);
 
-  // 切换账号：读出这个账号隐藏过的会话。
+  // 切换账号：先用本地缓存把首屏画对（服务端的权威值随 bootstrap 覆盖）。
   useEffect(() => {
     if (!hiddenConversationsKey) return;
     try {
       const raw = localStorage.getItem(hiddenConversationsKey);
       const parsed: unknown = raw ? JSON.parse(raw) : [];
-      setHiddenConversationIds(
-        Array.isArray(parsed)
-          ? parsed.filter((item): item is string => typeof item === "string")
-          : [],
-      );
+      const ids = Array.isArray(parsed)
+        ? parsed.filter((item): item is string => typeof item === "string")
+        : [];
+      hiddenConversationIdsRef.current = ids;
+      setHiddenConversationIds(ids);
     } catch {
+      hiddenConversationIdsRef.current = [];
       setHiddenConversationIds([]);
     }
   }, [hiddenConversationsKey]);
 
+  // state 是唯一事实来源：任何路径（bootstrap / 乐观更新 / 回滚）改了它，ref 都跟上。
+  useEffect(() => {
+    hiddenConversationIdsRef.current = hiddenConversationIds;
+  }, [hiddenConversationIds]);
+
+  // 切换账号：恢复这个账号还没播完的礼物特效队列与已播记录。
+  useEffect(() => {
+    if (!giftFxStorageKey) {
+      setPendingGiftEffects([]);
+      setSeenGiftEffectIds([]);
+      return;
+    }
+    setPendingGiftEffects(loadPendingGiftEffects(giftFxStorageKey));
+    setSeenGiftEffectIds(loadSeenGiftEffects(giftFxStorageKey));
+  }, [giftFxStorageKey]);
+
+  /**
+   * 本地缓存只负责「首屏不要跳一下」：真正的权威状态在服务端（conversation_hidden 表），
+   * 多设备才能一致。所以这里写 localStorage 不再顺带 setState ——
+   * bootstrap 已经用服务端结果更新过 state 了，再 set 一次反而会和刚拉到的值打架。
+   */
   const persistHiddenConversations = useCallback((ids: string[]) => {
-    setHiddenConversationIds(ids);
     try {
       if (hiddenConversationsKey) {
         localStorage.setItem(hiddenConversationsKey, JSON.stringify(ids));
@@ -861,42 +923,63 @@ export default function App() {
     }
   }, [hiddenConversationsKey]);
 
-  /** 不显示该聊天：只在列表里藏起来（不删好友、不清记录）。 */
-  const hideConversation = useCallback((conversationId: string) => {
-    setHiddenConversationIds((previous) => {
-      if (previous.includes(conversationId)) return previous;
-      const next = [...previous, conversationId];
-      try {
-        if (hiddenConversationsKey) {
-          localStorage.setItem(hiddenConversationsKey, JSON.stringify(next));
-        }
-      } catch {
-        /* 忽略 */
+  // applyBootstrap 在 useCallback 里定义得更早，用 ref 拿最新的写缓存函数。
+  const persistHiddenConversationsRef = useRef(persistHiddenConversations);
+  useEffect(() => {
+    persistHiddenConversationsRef.current = persistHiddenConversations;
+  }, [persistHiddenConversations]);
+
+  /**
+   * 不显示该聊天：只在列表里藏起来（不删好友、不清记录）。
+   *
+   * 状态写到服务端，所以手机藏了、桌面也会跟着藏。本地先乐观更新
+   * （点一下就消失，不用等网络），失败再回滚并提示，避免"看起来成功了其实没同步"。
+   */
+  const hideConversation = useCallback(
+    (conversationId: string) => {
+      const before = hiddenConversationIdsRef.current;
+      if (before.includes(conversationId)) return;
+      const next = [...before, conversationId];
+      hiddenConversationIdsRef.current = next;
+      setHiddenConversationIds(next);
+      persistHiddenConversations(next);
+      void api
+        .hideConversation(conversationId)
+        .catch((error: unknown) => {
+          hiddenConversationIdsRef.current = before;
+          setHiddenConversationIds(before);
+          persistHiddenConversations(before);
+          showToast(
+            error instanceof Error ? error.message : "设置失败，请稍后再试",
+          );
+        });
+      // 藏起来的同时退出这个会话（微信同样会关掉当前聊天）。
+      if (activeIdRef.current === conversationId) {
+        setActiveId(null);
       }
-      return next;
-    });
-    // 藏起来的同时退出这个会话（微信同样会关掉当前聊天）。
-    if (activeIdRef.current === conversationId) {
-      setActiveId(null);
-    }
-    showToast("已设为不显示；有新消息会重新出现");
-  }, [hiddenConversationsKey, showToast]);
+      showToast("已设为不显示；有新消息会重新出现");
+    },
+    [persistHiddenConversations, showToast],
+  );
 
   /** 恢复显示（从联系人搜索打开 / 收到新消息时自动调用）。 */
-  const unhideConversation = useCallback((conversationId: string) => {
-    setHiddenConversationIds((previous) => {
-      if (!previous.includes(conversationId)) return previous;
-      const next = previous.filter((item) => item !== conversationId);
-      try {
-        if (hiddenConversationsKey) {
-          localStorage.setItem(hiddenConversationsKey, JSON.stringify(next));
-        }
-      } catch {
-        /* 忽略 */
-      }
-      return next;
-    });
-  }, [hiddenConversationsKey]);
+  const unhideConversation = useCallback(
+    (conversationId: string) => {
+      const before = hiddenConversationIdsRef.current;
+      if (!before.includes(conversationId)) return;
+      const next = before.filter((item) => item !== conversationId);
+      hiddenConversationIdsRef.current = next;
+      setHiddenConversationIds(next);
+      persistHiddenConversations(next);
+      void api.unhideConversation(conversationId).catch(() => {
+        // 恢复显示失败不打扰用户：最坏情况是下次刷新列表还在，再点一次就好。
+        hiddenConversationIdsRef.current = before;
+        setHiddenConversationIds(before);
+        persistHiddenConversations(before);
+      });
+    },
+    [persistHiddenConversations],
+  );
 
   /** 左侧会话列表只显示「没被隐藏」的会话（搜索结果仍显示全部，方便找回）。 */
   const visibleConversations = useMemo(
@@ -1238,6 +1321,13 @@ export default function App() {
       );
       // 关系档案：换机 / 新设备登录时靠 bootstrap 恢复；老服务端没有这个字段。
       setArchives(data.archives ?? []);
+      // 「不显示」的会话也跟着账号走：别的设备藏了/恢复了，这里立刻对齐。
+      // 老服务端没有这个字段时返回 undefined，保留本机 localStorage 的旧行为。
+      if (Array.isArray(data.hiddenConversationIds)) {
+        hiddenConversationIdsRef.current = data.hiddenConversationIds;
+        setHiddenConversationIds(data.hiddenConversationIds);
+        persistHiddenConversationsRef.current?.(data.hiddenConversationIds);
+      }
       setOnline(new Set(data.onlineUserIds));
       // 好友改了资料/心情后，已经加载出来的朋友圈卡片也要跟着更新作者头像。
       const latestUsers = new Map<string, User>([[data.me.id, data.me]]);
@@ -1694,6 +1784,51 @@ export default function App() {
 
   /** 特效播完 / 被跳过：卸载浮层，回到送礼物弹窗继续送。 */
   const handleGiftEffectDone = useCallback(() => setGiftEffect(null), []);
+
+  /** 标记礼物已播：开始播放时就写，切走 / 刷新都不会再重播一次。 */
+  const markGiftEffectsSeen = useCallback(
+    (ids: string[]) => {
+      if (!giftFxStorageKey || ids.length === 0) return;
+      const next = Array.from(new Set([...seenGiftEffectIdsRef.current, ...ids]));
+      seenGiftEffectIdsRef.current = next;
+      setSeenGiftEffectIds(next);
+      saveSeenGiftEffects(giftFxStorageKey, next);
+    },
+    [giftFxStorageKey],
+  );
+
+  /** 从待播队列移除（播放开始时调用，seen 同时由 markGiftEffectsSeen 落盘）。 */
+  const dropPendingGiftEffect = useCallback(
+    (messageId: string) => {
+      const next = pendingGiftEffectsRef.current.filter(
+        (item) => item.messageId !== messageId,
+      );
+      pendingGiftEffectsRef.current = next;
+      setPendingGiftEffects(next);
+      if (giftFxStorageKey) savePendingGiftEffects(giftFxStorageKey, next);
+    },
+    [giftFxStorageKey],
+  );
+
+  /** 收到一条别人送的礼物：记账入队，真正播放交给「这个人打开了会话」。 */
+  const enqueueIncomingGiftEffect = useCallback(
+    (message: Message, senderName: string) => {
+      const meId = meRef.current?.id;
+      if (!meId || !giftFxStorageKey) return;
+      const pending = giftEffectFromMessage(message, meId, senderName);
+      if (!pending) return;
+      if (seenGiftEffectIdsRef.current.includes(pending.messageId)) return;
+      if (pendingGiftEffectsRef.current.some((item) => item.messageId === pending.messageId)) {
+        return;
+      }
+      const next = [...pendingGiftEffectsRef.current, pending];
+      pendingGiftEffectsRef.current = next;
+      setPendingGiftEffects(next);
+      savePendingGiftEffects(giftFxStorageKey, next);
+    },
+    [giftFxStorageKey],
+  );
+
   const handleIncomingBirthdayDone = useCallback((messageId: string) => {
     setIncomingBirthday((current) =>
       current && current.messageId === messageId ? null : current,
@@ -2945,6 +3080,9 @@ export default function App() {
                 giftContent ? `${giftContent.emoji}${giftContent.giftName}` : "礼物"
               }`,
             );
+            // 收礼方也要看到特效：若此刻正开着这个会话，下面的播放 effect 会
+            // 立刻播；否则入队，等用户点进来再播（刷新也丢不了）。
+            enqueueIncomingGiftEffect(message, senderName);
           }
           // 拍我的人 → 手机轻震动（不支持的设备静默跳过）；正好在这个聊天里看着时
           // 弹一句轻提示。自己拍自己（pokeFromMe）/ 群聊旁观者 / 页面不可见 /
@@ -3490,6 +3628,7 @@ export default function App() {
       applyMessageRecall,
       applyRelationship,
       call,
+      enqueueIncomingGiftEffect,
       groupCall,
       maybeNotifyMessage,
       refreshBootstrap,
@@ -4502,6 +4641,13 @@ export default function App() {
     setReportTarget(null);
     setMoodOpen(false);
     setMobileChat(false);
+    // 礼物特效队列也是账号数据，换号立刻丢弃，避免把上一个人的礼物播给下一个人看。
+    setPendingGiftEffects([]);
+    pendingGiftEffectsRef.current = [];
+    setSeenGiftEffectIds([]);
+    seenGiftEffectIdsRef.current = [];
+    setGiftEffect(null);
+    giftEffectRef.current = null;
     setModal(null);
     setAccountSwitchOpen(false);
     setBooting(false);
@@ -4512,6 +4658,86 @@ export default function App() {
 
   const activeConversation =
     conversations.find((conversation) => conversation.id === activeId) ?? null;
+
+  /**
+   * 收礼方特效：会话真的在屏幕上（桌面双栏 / 手机已展开聊天）才播。
+   * 单栏停在会话列表时 activeId 还指着上一条会话，但用户并没有在看，
+   * 这时播了等于白发一场动画。
+   */
+  const giftFxOnScreen = Boolean(activeId) && view === "chat" && (device.twoPane || mobileChat);
+
+  /** 打开会话拉到历史后，把「离线期间收到、还没播过」的礼物补进队列。 */
+  useEffect(() => {
+    if (!me?.id || !activeId || !giftFxOnScreen) return;
+    if (document.visibilityState !== "visible") return;
+    if (!historyLoadedRef.current.has(activeId)) return;
+    const list = messages[activeId];
+    if (!list) return;
+    const conversation = conversations.find((item) => item.id === activeId);
+    if (!conversation) return;
+    const giftMessage = list.find(
+      (item) => item.type === "gift" && item.senderId !== me.id,
+    );
+    const senderName =
+      conversation.kind === "direct"
+        ? conversation.peer.name
+        : (conversation.members?.find((member) => member.id === giftMessage?.senderId)?.name ??
+          "好友");
+    const { queue, skipIds } = collectUnseenGiftEffects(
+      list,
+      me.id,
+      senderName,
+      new Set(seenGiftEffectIds),
+      new Set(pendingGiftEffects.map((item) => item.messageId)),
+    );
+    if (skipIds.length > 0) markGiftEffectsSeen(skipIds);
+    if (queue.length === 0) return;
+    const next = [...pendingGiftEffectsRef.current, ...queue];
+    pendingGiftEffectsRef.current = next;
+    setPendingGiftEffects(next);
+    if (giftFxStorageKey) savePendingGiftEffects(giftFxStorageKey, next);
+  }, [
+    activeId,
+    giftFxOnScreen,
+    me?.id,
+    messages,
+    conversations,
+    seenGiftEffectIds,
+    pendingGiftEffects,
+    giftFxStorageKey,
+    markGiftEffectsSeen,
+  ]);
+
+  /** 队列里属于当前会话的第一条：延迟一点开播，让聊天页先落位；播过的不再播。 */
+  useEffect(() => {
+    if (!giftFxOnScreen || !activeId || document.visibilityState !== "visible") return;
+    if (giftEffectRef.current) return;
+    const next = pendingGiftEffects.find((item) => item.conversationId === activeId);
+    if (!next) return;
+    const timer = window.setTimeout(() => {
+      if (!isConversationOnScreen(activeId) || document.visibilityState !== "visible") return;
+      if (giftEffectRef.current || seenGiftEffectIdsRef.current.includes(next.messageId)) return;
+      markGiftEffectsSeen([next.messageId]);
+      dropPendingGiftEffect(next.messageId);
+      setGiftEffect({
+        key: Date.now(),
+        giftId: next.giftId,
+        note: next.note,
+        intimacy: next.intimacy,
+        incoming: true,
+        fromName: next.senderName,
+      });
+    }, 650);
+    return () => window.clearTimeout(timer);
+  }, [
+    activeId,
+    giftFxOnScreen,
+    pendingGiftEffects,
+    giftEffect,
+    isConversationOnScreen,
+    markGiftEffectsSeen,
+    dropPendingGiftEffect,
+  ]);
 
   /**
    * 当前屏幕上是否真的在看「泡泡 AI 助手」单聊：
@@ -5163,6 +5389,42 @@ export default function App() {
     },
     [showToast],
   );
+
+  /** 翻译一条文字消息：由「长按菜单 → 翻译」或「自动翻译」触发，结果写回 UI。 */
+  const handleTranslateMessage = useCallback((message: Message) => {
+    const id = message.id;
+    if (translateInFlight.current.has(id)) return;
+    translateInFlight.current.add(id);
+    setTranslations((previous) => {
+      const existing = previous[id];
+      if (existing && existing.status !== "error") return previous;
+      return { ...previous, [id]: { status: "pending" } };
+    });
+    void (async () => {
+      try {
+        const result = await aiTranslate(message.content, getTranslateTarget());
+        setTranslations((previous) => ({
+          ...previous,
+          [id]: {
+            status: "done",
+            text: result.text,
+            from: result.from,
+            to: result.to,
+          },
+        }));
+      } catch (error) {
+        setTranslations((previous) => ({
+          ...previous,
+          [id]: {
+            status: "error",
+            error: error instanceof Error ? error.message : "翻译失败",
+          },
+        }));
+      } finally {
+        translateInFlight.current.delete(id);
+      }
+    })();
+  }, []);
 
   /**
    * 自己发出的语音自动转一次：对方打开聊天就能直接读。
@@ -6584,6 +6846,8 @@ export default function App() {
           transcriptState={transcripts}
           onTranscribeVoice={handleTranscribeVoice}
           onDictate={handleDictate}
+          translateState={translations}
+          onTranslateMessage={handleTranslateMessage}
           onRecallMessage={handleRecallMessage}
         />
 
@@ -7200,6 +7464,7 @@ export default function App() {
           onFillDraft={fillChatDraft}
           onNotice={showToast}
           asrEnabled={Boolean(asrFeature?.enabled)}
+          inGame={Boolean(miniGamePlayingId)}
           avatarName={coinSummary?.avatarName ?? DEFAULT_AVATAR_NAME}
           coinBalance={coinSummary?.balance ?? null}
           coinName={coinSummary?.coinName ?? DEFAULT_COIN_NAME}

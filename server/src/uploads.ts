@@ -31,6 +31,18 @@ import {
 } from "./diskSpace.ts";
 import { AppError } from "./errors.ts";
 
+/**
+ * 媒体目录权限：0700。
+ *
+ * 聊天文件是「资料」，不只是数据：同一个 macOS / Linux 上的**其它系统账号**默认
+ * 能进 0755 的目录、能读 0644 的文件，等于把私聊文件、安装包、照片暴露给别的
+ * 本机用户（共用电脑、家人共用的 Mac mini 都可能）。所以媒体树只给服务进程自己。
+ */
+export const MEDIA_DIR_MODE = 0o700;
+
+/** 媒体文件权限：0600 —— 只有跑服务的那个账号能读。 */
+export const MEDIA_FILE_MODE = 0o600;
+
 /** 磁盘空间保护已抽到 diskSpace.ts；这里转出，保持现有 import 路径可用。 */
 export {
   MEDIA_DISK_RESERVE_BYTES,
@@ -57,7 +69,7 @@ function uploadDir(mediaDir: string, uploadId: string): string {
 /** 建好并返回某个上传会话的临时目录（`<mediaDir>/uploads/<uploadId>`）。 */
 export function uploadTempDir(mediaDir: string, uploadId: string): string {
   const dir = uploadDir(mediaDir, uploadId);
-  mkdirSync(dir, { recursive: true });
+  mkdirSync(dir, { recursive: true, mode: MEDIA_DIR_MODE });
   return dir;
 }
 
@@ -104,9 +116,9 @@ export function writeChunkToFile(
   filePath: string,
   maxBytes: number,
 ): Promise<number> {
-  mkdirSync(path.dirname(filePath), { recursive: true });
+  mkdirSync(path.dirname(filePath), { recursive: true, mode: MEDIA_DIR_MODE });
   return new Promise<number>((resolve, reject) => {
-    const out = createWriteStream(filePath);
+    const out = createWriteStream(filePath, { mode: MEDIA_FILE_MODE });
     let received = 0;
     let tooLarge = false;
     let settled = false;
@@ -171,8 +183,8 @@ export async function mergeChunksToMedia(
   filePath: string,
   chunks: UploadChunkRecord[],
 ): Promise<number> {
-  mkdirSync(path.dirname(filePath), { recursive: true });
-  const out = createWriteStream(filePath);
+  mkdirSync(path.dirname(filePath), { recursive: true, mode: MEDIA_DIR_MODE });
+  const out = createWriteStream(filePath, { mode: MEDIA_FILE_MODE });
   let outError: unknown = null;
   out.on("error", (error) => {
     outError = error;
@@ -361,6 +373,14 @@ export async function streamFile(
     "X-Content-Type-Options": "nosniff",
     "Cache-Control":
       options.cacheControl ?? "private, max-age=0, must-revalidate",
+    // 下面三条是「文件别把资料带出去」的兜底：
+    // 1. no-referrer：签名下载链接只在 URL 里带 token，一旦这页被导航到、页面里
+    //    还有外链，默认策略会把完整 URL（含 token）放进 Referer 送给第三方站点。
+    // 2. CORP same-origin：别的站点不能把这个响应当资源读走（配合 nosniff 防旁路）。
+    // 3. 附件统一加 sandbox CSP + 禁 iframe：上传的 html/svg/js 即便被直接打开，
+    //    也跑不了脚本、发不了请求，不可能借「聊天文件」这个域执行代码去读别的资料。
+    "Referrer-Policy": "no-referrer",
+    "Cross-Origin-Resource-Policy": "same-origin",
   };
   if (options.inline) {
     headers["Content-Disposition"] = "inline";
@@ -369,6 +389,8 @@ export async function streamFile(
     headers["Content-Disposition"] = options.name
       ? `attachment; filename="${fallback}"; filename*=UTF-8''${encodeRfc5987(options.name)}`
       : `attachment; filename="${fallback}"`;
+    headers["Content-Security-Policy"] = "default-src 'none'; sandbox";
+    headers["X-Frame-Options"] = "DENY";
   }
 
   const range = parseByteRange(req.headers.range, size);

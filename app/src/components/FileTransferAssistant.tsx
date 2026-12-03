@@ -1,13 +1,14 @@
 import { useState, type CSSProperties } from "react";
 import {
+  ALL_FILE_FORMATS_LABEL,
   ASSISTANT_FILE_SIZE_NOTE,
+  EXECUTABLE_FILE_WARNING,
   FILE_FORMAT_GROUPS,
   FILE_TRANSFER_ASSISTANT_BIO,
   FILE_TRANSFER_ASSISTANT_NAME,
   LARGE_FILE_UPLOAD_NOTE,
   MAX_FILES_PER_PICK,
   UNLIMITED_FILE_SIZE_LABEL,
-  UNSUPPORTED_FILE_FORMATS_LABEL,
 } from "../../../shared/fileTransfer.ts";
 import { Icon } from "./Icon";
 
@@ -117,9 +118,13 @@ export function FileTransferInfoCard() {
       </button>
 
       <footer className="ft-foot">
-        <p className="ft-blocked" data-testid="file-transfer-blocked">
+        <p className="ft-blocked" data-testid="file-transfer-formats-all">
           <Icon name="shield" size={12} />
-          <span>不支持 {UNSUPPORTED_FILE_FORMATS_LABEL}</span>
+          <span>{ALL_FILE_FORMATS_LABEL}</span>
+        </p>
+        <p className="ft-warn" data-testid="file-transfer-exec-warning">
+          <Icon name="alert" size={12} />
+          <span>{EXECUTABLE_FILE_WARNING}</span>
         </p>
         <p className="ft-privacy">
           <Icon name="lock" size={12} />

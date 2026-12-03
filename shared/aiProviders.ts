@@ -13,7 +13,7 @@
  */
 
 /** 预设服务商 id（custom 表示用户自己填任意 OpenAI 兼容接口）。 */
-export type AiProviderId = "deepseek" | "openai" | "kimi" | "custom";
+export type AiProviderId = "zhipu" | "deepseek" | "openai" | "kimi" | "custom";
 
 export type AiProviderPreset = {
   id: Exclude<AiProviderId, "custom">;
@@ -28,6 +28,13 @@ export type AiProviderPreset = {
 
 /** 预设列表；顺序就是表单里服务商按钮的顺序。 */
 export const AI_PROVIDER_PRESETS: readonly AiProviderPreset[] = [
+  {
+    id: "zhipu",
+    label: "智谱 GLM（免费）",
+    baseUrl: "https://open.bigmodel.cn/api/paas/v4",
+    models: ["glm-4-flash", "glm-4.7-flash", "glm-4-plus"],
+    keyUrl: "https://open.bigmodel.cn/usercenter/apikey",
+  },
   {
     id: "deepseek",
     label: "DeepSeek",
@@ -52,7 +59,28 @@ export const AI_PROVIDER_PRESETS: readonly AiProviderPreset[] = [
 ];
 
 /** 没保存过配置时默认选中的服务商。 */
-export const DEFAULT_AI_PROVIDER_ID: Exclude<AiProviderId, "custom"> = "deepseek";
+export const DEFAULT_AI_PROVIDER_ID: Exclude<AiProviderId, "custom"> = "zhipu";
+
+/**
+ * 服务商视觉模型映射：发照片提问时自动从「文本模型」切到「能看图的模型」。
+ * 空字符串表示该服务商没有推荐的免费/默认视觉模型（deepseek / kimi 纯文本）。
+ */
+const VISION_MODELS: Partial<Record<Exclude<AiProviderId, "custom">, string>> = {
+  zhipu: "glm-4v-flash",
+  openai: "gpt-4o-mini",
+  deepseek: "",
+  kimi: "",
+};
+
+/**
+ * 根据接口地址反推该服务商有没有可用的视觉模型；没有就返回 null，
+ * 调用方据此给出「当前接入的模型看不了图」的提示。
+ */
+export function visionModelForBaseUrl(baseUrl: string): string | null {
+  const provider = findProviderForBaseUrl(baseUrl);
+  if (!provider) return null;
+  return VISION_MODELS[provider] || null;
+}
 
 export function findAiProviderPreset(id: string): AiProviderPreset | null {
   return AI_PROVIDER_PRESETS.find((item) => item.id === id) ?? null;
@@ -76,6 +104,7 @@ const KEY_PAGE_HOSTS: Record<string, Exclude<AiProviderId, "custom">> = {
 
 /** 已知的「接口」域名：只写了域名 / 少了 /v1 时补成标准 baseURL。 */
 const API_HOSTS: Record<string, Exclude<AiProviderId, "custom">> = {
+  "open.bigmodel.cn": "zhipu",
   "api.deepseek.com": "deepseek",
   "api.openai.com": "openai",
   "api.moonshot.cn": "kimi",

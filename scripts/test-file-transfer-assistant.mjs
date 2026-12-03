@@ -6,7 +6,7 @@
  *  2. 打开助手 → 上传说明卡可见，含「单个文件不限大小」（助手不设单文件上限，只受
  *     服务器磁盘空间限制）/ 9 个 / PDF、Word、ZIP / exe 等关键文案；
  *  3. 一次选 PDF + PPTX + ZIP + MP4（4 个）→ 4 张文件卡片；侧栏预览出现「［文件］」；
- *  4. .exe 被拦截（toast「该格式不支持发送」），消息数不变；
+ *  4. .exe 照样发出（不再按扩展名拦截），只给一句「确认来源」提示，文件卡片带「可执行」标签；
  *  5. 普通单聊仍受 200MB 限制：给苏晚发 MAX_FILE_BYTES+1 的稀疏文件被客户端拦下
  *     （助手不拦，助手能传多大由独立的大文件 E2E 脚本验证）；
  *  6. 一次选 10 个 txt → 只发 9 个并出现「一次最多发送 9 个文件」提示；
@@ -454,11 +454,15 @@ try {
     );
   }
 
-  const blockedText = await visibleText(
-    a.page.locator('[data-testid="file-transfer-blocked"]'),
+  const allFormatsText = await visibleText(
+    a.page.locator('[data-testid="file-transfer-formats-all"]'),
   );
-  assert.match(blockedText, /exe/i, `不支持格式说明缺少 exe：${blockedText}`);
-  assert.ok(blockedText.includes("不支持"), `不支持格式文案不对：${blockedText}`);
+  assert.match(allFormatsText, /任何格式/i, `「任何格式都能发」文案缺失：${allFormatsText}`);
+  assert.match(allFormatsText, /exe/i, `格式说明缺少 exe：${allFormatsText}`);
+  const execWarnText = await visibleText(
+    a.page.locator('[data-testid="file-transfer-exec-warning"]'),
+  );
+  assert.match(execWarnText, /确认来源/, `可执行文件提示缺失：${execWarnText}`);
 
   // 聊天头部副标题、回形针 title、输入框 placeholder 与说明卡同一口径。
   const chatSubText = await visibleText(a.page.locator(".chat-sub"));
@@ -552,17 +556,26 @@ try {
   await shot(a.page, "file-transfer-03-files.png");
 
   // =========================================================================
-  // 4. .exe 被拦截
+  // 4. .exe 不再被拦截，正常发出（只提示确认来源）
   // =========================================================================
-  step("4. 发送 .exe 应被客户端拦下");
+  step("4. 发送 .exe 应成功并给出「确认来源」提示");
   const beforeExe = await countFileCards(a.page);
   await a.page.setInputFiles('[data-testid="file-input"]', [EXE_FILE.path]);
-  const exeToast = await waitToast(a.page, /该格式不支持发送/, "exe 拦截");
-  await a.page.waitForTimeout(700);
-  assert.equal(
-    await countFileCards(a.page),
-    beforeExe,
-    ".exe 不应生成文件消息",
+  const exeToast = await waitToast(a.page, /确认来源/, "exe 提示");
+  await a.page.waitForFunction(
+    (expected) =>
+      document.querySelectorAll('[data-testid="file-message"]').length ===
+      expected,
+    beforeExe + 1,
+    { timeout: 15000 },
+  );
+  assert.ok(
+    await a.page
+      .locator('[data-testid="file-message"]')
+      .last()
+      .locator(".file-warn")
+      .isVisible(),
+    ".exe 文件卡片应显示「可执行」标签",
   );
 
   // =========================================================================

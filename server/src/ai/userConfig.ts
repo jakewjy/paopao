@@ -42,6 +42,8 @@ export type AiProvider = {
   timeoutMs: number;
   /** own = 用户自己的 key；shared = 运营方配置的默认 key（可用 AI_SHARED_KEY=0 关闭）。 */
   source: "own" | "shared";
+  /** shared 且平台没配 Key 时，走免密钥公共接口池（自动故障转移）。 */
+  free?: boolean;
 };
 
 const SCHEMA = `

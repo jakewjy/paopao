@@ -117,7 +117,7 @@
 
 /* 深色 / 毛玻璃：粘贴按钮的浅蓝底在深色下会发灰，改用主题的 fill 打底。 */
 :root[data-appearance="dark"] .invite-code-paste,
-:root[data-skin="midnight"] .invite-code-paste {
+:root:is([data-skin="graphite"], [data-skin="deepsea"], [data-skin="navy"], [data-skin="forest"], [data-skin="midnight"], [data-skin="ink"], [data-skin="obsidian"]) .invite-code-paste {
   background: color-mix(in srgb, var(--blue) 18%, var(--surface));
   border-color: color-mix(in srgb, var(--blue) 34%, var(--line));
 }

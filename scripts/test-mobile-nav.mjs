@@ -2,12 +2,13 @@
  * 手机单栏底部标签栏回归测试。
  *
  * 覆盖：
- * - 390×664（iPhone Safari 可视区）、390×844、360×640、320×568、768×1024、
- *   800×900 窄窗口：底部标签栏只在单栏出现，消息页不再有朋友圈/心情/设置入口，
- *   一屏至少能看到 6 个联系人（会话足够多时 7 个），行高一致；
+ * - 390×664（iPhone Safari 可视区）、390×844、360×640、320×568、
+ *   800×900 窄窗口、932×430 紧凑横屏：底部标签栏只在单栏出现，消息页不再有
+ *   朋友圈/心情/设置入口，一屏至少能看到 6 个联系人（会话足够多时 7 个），行高一致；
+ * - 768×1024 iPad 竖屏：2026-11-30 起按产品决策走双栏（tablet ≥700），
+ *   断言 data-two-pane=true、无手机标签栏、侧栏 dock 入口齐全；
  * - 「发现」页：朋友圈 / 附近的人 / 小程序 / 审核中心，进去再返回仍停在发现页；
  * - 「我」页：资料卡、心情、提醒中心、账号与设置，设置弹窗能打开；
- * - 932×430 紧凑横屏（宽度超过 919 但 JS 判成单栏）也有标签栏，朋友圈能返回；
  * - 桌面 1440 双栏：没有手机那套标签栏，朋友圈/附近的人/恋爱/小程序/心情/好友心情/我
  *   收在底部快捷栏里；会话列表高度 ≥560px（2026-11-12 金币胶囊进入侧栏后从 655→594，
  *   原 ≥600 断言已过时，这里保留「别再变矮」的护栏；恋爱空间改动前后实测同为 594）。
@@ -279,11 +280,49 @@ await singlePaneScenario("se320", {
   isMobile: true,
   hasTouch: true,
 });
-await singlePaneScenario("ipad768", {
-  viewport: { width: 768, height: 1024 },
-  deviceScaleFactor: 2,
-  hasTouch: true,
-});
+// iPad 768×1024 竖屏：2026-11-30 产品决策（shared/device.ts）——平板竖屏
+// ≥700 即双栏（列表 300 + 聊天同屏），底部手机标签栏消失，入口改由侧栏 dock 承担。
+// （原「ipad768 单栏标签栏」场景随该决策过时，改为双栏断言。）
+{
+  const context = await browser.newContext({
+    viewport: { width: 768, height: 1024 },
+    deviceScaleFactor: 2,
+    hasTouch: true,
+    isMobile: true,
+  });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await login(page);
+  const ipad = await page.evaluate(() => {
+    const dock = document.querySelector(".sidebar-dock");
+    const dockItems = [...document.querySelectorAll(".sidebar-dock > button")];
+    return {
+      twoPane: document.documentElement.getAttribute("data-two-pane"),
+      device: document.documentElement.getAttribute("data-device"),
+      tabs: document.querySelectorAll(".sidebar-tabs").length,
+      dock: dock ? getComputedStyle(dock).display : "missing",
+      dockLabels: dockItems.map((node) => node.querySelector(".discover-label")?.textContent ?? ""),
+      overflowX: document.documentElement.scrollWidth > innerWidth,
+    };
+  });
+  check(
+    ipad.twoPane === "true",
+    `iPad 768 竖屏应走双栏（data-two-pane=true），实际 ${ipad.twoPane}`,
+  );
+  check(ipad.device === "tablet", `iPad 768 竖屏应识别为 tablet，实际 ${ipad.device}`);
+  check(ipad.tabs === 0, "iPad 768 竖屏双栏不应渲染手机底部标签栏");
+  check(ipad.dock === "flex", `iPad 768 竖屏双栏应有侧栏 dock，实际 ${ipad.dock}`);
+  check(
+    ["朋友圈", "附近的人", "小程序", "心情"].every((label) => ipad.dockLabels.includes(label)),
+    `iPad 768 竖屏 dock 缺少入口，实际 ${ipad.dockLabels.join("/")}`,
+  );
+  check(ipad.overflowX === false, "iPad 768 竖屏双栏不应横向溢出");
+  check(errors.length === 0, `iPad 768 竖屏双栏不应有页面错误：${errors.join(" | ")}`);
+  await page.screenshot({ path: `${shotDir}/mobile-nav-ipad768-twopane.png` });
+  summary.push({ name: "ipad768-twopane", ...ipad });
+  await context.close();
+}
 await singlePaneScenario("narrow800", { viewport: { width: 800, height: 900 }, deviceScaleFactor: 2 });
 await singlePaneScenario(
   "promax-landscape",

@@ -2,12 +2,16 @@ import { useEffect, useRef, useState } from "react";
 import { createMediaDownloadUrl, fetchMediaBlob } from "../api.ts";
 import { getCachedMediaUrl, rememberMediaBlob } from "../mediaCache.ts";
 import { languageLabel } from "../asr.ts";
-import { DIRECT_DOWNLOAD_THRESHOLD } from "../../../shared/fileTransfer.ts";
+import {
+  DIRECT_DOWNLOAD_THRESHOLD,
+  EXECUTABLE_FILE_WARNING,
+} from "../../../shared/fileTransfer.ts";
 import {
   downloadBlob,
   fileCategory,
   fileExtension,
   formatFileSize,
+  isExecutableFile,
   triggerNativeDownload,
   type FileContent,
 } from "../files.ts";
@@ -74,6 +78,8 @@ export function FileMessage({
   const name = content.name || "文件";
   const extension = fileExtension(name);
   const category = fileCategory(extension);
+  /** 可执行文件 / 安装包：只加一个「可执行」小标签提示来源，不拦发送。 */
+  const executable = isExecutableFile(name);
   const badge = extension ? extension.toUpperCase().slice(0, 4) : "FILE";
   /**
    * 大文件不再 fetch 成 Blob（200MB 手机端容易 OOM），先换 10 分钟签名短链，
@@ -101,32 +107,54 @@ export function FileMessage({
     }
   };
 
+  const badgeAndMeta = (
+    <>
+      <span className={`file-badge ${category}`} aria-hidden="true">
+        {badge}
+      </span>
+      <span className="file-meta">
+        <span className="file-name" title={name}>
+          {name}
+        </span>
+        <span className="file-size">
+          {executable ? (
+            <span className="file-warn" title={EXECUTABLE_FILE_WARNING}>
+              可执行
+            </span>
+          ) : null}
+          {formatFileSize(content.size)}
+          {executable ? null : <span className="file-open-hint"> · 打开</span>}
+        </span>
+      </span>
+    </>
+  );
+
   return (
     <div
       className={`file-message${downloading ? " loading" : ""}${error ? " error" : ""}`}
       data-testid="file-message"
     >
-      <button
-        type="button"
-        className="file-open"
-        data-testid="file-open"
-        title={`打开 ${name}`}
-        aria-label={`预览文件 ${name}`}
-        onClick={() => onOpen(content)}
-      >
-        <span className={`file-badge ${category}`} aria-hidden="true">
-          {badge}
-        </span>
-        <span className="file-meta">
-          <span className="file-name" title={name}>
-            {name}
-          </span>
-          <span className="file-size">
-            {formatFileSize(content.size)}
-            <span className="file-open-hint"> · 打开</span>
-          </span>
-        </span>
-      </button>
+      {/* 可执行文件/安装包不提供在线「打开」：预览无意义，且等于诱导用户直接运行 */}
+      {executable ? (
+        <div
+          className="file-open is-static"
+          data-testid="file-open-static"
+          title={EXECUTABLE_FILE_WARNING}
+        >
+          {badgeAndMeta}
+        </div>
+      ) : (
+        <button
+          type="button"
+          className="file-open"
+          data-testid="file-open"
+          title={`打开 ${name}`}
+          aria-label={`预览文件 ${name}`}
+          onClick={() => onOpen(content)}
+        >
+          {badgeAndMeta}
+        </button>
+      )}
       <button
         type="button"
         className="file-download"

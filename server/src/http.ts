@@ -30,7 +30,6 @@ import {
   isHandoverReason,
 } from "../../shared/relationshipHandover.ts";
 import {
-  BLOCKED_FILE_EXTENSIONS,
   MAX_ACCOUNT_MEDIA_BYTES,
   MAX_FILE_BYTES,
   MAX_FILE_SIZE_LABEL,
@@ -39,6 +38,13 @@ import {
 } from "../../shared/fileTransfer.ts";
 import { STICKER_LIMITS } from "../../shared/stickers.ts";
 import { MUSIC_LIMITS } from "../../shared/music.ts";
+import { stripImageMetadataBytes } from "../../shared/imageMetadata.ts";
+import {
+  deviceLabelFromUserAgent,
+  maskIp,
+  requestIp,
+  sanitizeDeviceLabel,
+} from "./deviceInfo.ts";
 import {
   MINIAPPS_LEADERBOARD_LIMIT,
   findMiniGame,
@@ -211,6 +217,17 @@ import {
   getUserDisabled,
   setUserMuted,
   getUserSessionEpoch,
+  createUserSession,
+  getUserSession,
+  isUserSessionActive,
+  listUserSessions,
+  touchUserSession,
+  revokeUserSession,
+  revokeUserSessionGroup,
+  revokeOtherSessionGroups,
+  listUserSessionGroups,
+  hideConversationForUser,
+  unhideConversationForUser,
   getUserMood,
   getUserMoodHistory,
   giftCoins,
@@ -337,6 +354,8 @@ import { getAiUserStatus } from "./ai/userEngine.ts";
 import { hasUsableAi } from "./ai/userConfig.ts";
 import type { CompleteForUser } from "./ai/service.ts";
 import {
+  MEDIA_DIR_MODE,
+  MEDIA_FILE_MODE,
   assertDiskSpaceForUpload,
   mergeChunksToMedia,
   removeUploadDir,
@@ -553,6 +572,68 @@ const FILE_MIME: Record<string, string> = {
   sh: "application/x-sh",
   apk: "application/vnd.android.package-archive",
   jar: "application/java-archive",
+  // 可执行文件与安装包：以前这些是被拦截的，现在照样收；给上真实 Content-Type
+  // 能让 Windows / macOS 下载后直接认出文件类型（Content-Disposition 仍是 attachment）。
+  exe: "application/vnd.microsoft.portable-executable",
+  msi: "application/x-msi",
+  msix: "application/msix",
+  appx: "application/appx",
+  msp: "application/x-msi",
+  dll: "application/vnd.microsoft.portable-executable",
+  sys: "application/octet-stream",
+  scr: "application/vnd.microsoft.portable-executable",
+  bat: "text/plain",
+  cmd: "text/plain",
+  ps1: "text/plain",
+  psm1: "text/plain",
+  psd1: "text/plain",
+  vbs: "text/plain",
+  reg: "text/plain",
+  dmg: "application/x-apple-diskimage",
+  pkg: "application/vnd.apple.installer+xml",
+  mpkg: "application/vnd.apple.installer+xml",
+  deb: "application/vnd.debian.binary-package",
+  rpm: "application/x-rpm",
+  appimage: "application/x-executable",
+  snap: "application/vnd.snap",
+  flatpak: "application/vnd.flatpak",
+  ipa: "application/octet-stream",
+  aab: "application/octet-stream",
+  crx: "application/x-chrome-extension",
+  xpi: "application/x-xpinstall",
+  whl: "application/zip",
+  // 冷门但常被当文件传的格式
+  avif: "image/avif",
+  jxl: "image/jxl",
+  m4b: "audio/mp4",
+  aiff: "audio/aiff",
+  mid: "audio/midi",
+  midi: "audio/midi",
+  wma: "audio/x-ms-wma",
+  flv: "video/x-flv",
+  wmv: "video/x-ms-wmv",
+  djvu: "image/vnd.djvu",
+  chm: "application/vnd.ms-htmlhelp",
+  xps: "application/oxps",
+  psd: "image/vnd.adobe.photoshop",
+  ai: "application/postscript",
+  sketch: "application/octet-stream",
+  fig: "application/octet-stream",
+  blend: "application/x-blender",
+  obj: "model/obj",
+  stl: "model/stl",
+  "3mf": "model/3mf",
+  glb: "model/gltf-binary",
+  gltf: "model/gltf+json",
+  "7zz": "application/x-7z-compressed",
+  lz4: "application/x-lz4",
+  zst: "application/zstd",
+  iso: "application/x-iso9660-image",
+  img: "application/octet-stream",
+  vmdk: "application/octet-stream",
+  sqlite: "application/vnd.sqlite3",
+  db: "application/vnd.sqlite3",
+  plist: "application/x-plist",
 };
 
 /** 朋友圈视频上传支持这三种容器；时长由客户端读取，服务端做上限校验。 */
@@ -577,8 +658,16 @@ function safeVideoDuration(value: number): boolean {
   return Number.isFinite(value) && value > 0 && value <= MOMENT_LIMITS.videoMaxDuration + 5;
 }
 
+/**
+ * 从文件名里取小写扩展名。
+ *
+ * 上限 32 而不是常见的 3~12：冷门格式的扩展名可以很长（例如 `.xcodeproj`、
+ * `.msixbundle`、`.tar.lz4`、`.sublime-workspace`），截断就会退化成
+ * `application/octet-stream` + 落盘 `.bin`，大文件下载时文件名也跟着变形。
+ * 只允许字母/数字/`_`/`-`，避免扩展名里混进路径分隔符。
+ */
 function fileExtensionOf(name: string): string {
-  const match = /\.([a-z0-9]{1,12})$/i.exec(name.trim());
+  const match = /\.([a-z0-9_-]{1,32})$/i.exec(name.trim());
   return match ? match[1].toLowerCase() : "";
 }
 
@@ -1343,6 +1432,86 @@ function banMessage(state: { until: number | null; reason: string }): string {
     : `账号已被管理员封禁${deadline}`;
 }
 
+/**
+ * 登录成功时签发 token：同时落一条设备会话，token 里带上 sid。
+ *
+ * 为什么要多这一层：token 是无状态的 HMAC，30 天有效。手机丢了只能改密码，
+ * 而改密码会把 iPad、桌面版一起踢掉。有了 sid，用户可以「只下线那一台」，
+ * 其余设备不受影响 —— 这既是多设备体验，也是安全底线。
+ *
+ * 老 token（没有 sid）继续可用，鉴权时按 epoch 老规矩处理，
+ * 升级不会把所有人踢下线；但下一次登录就会拿到带 sid 的新 token。
+ */
+function issueSessionToken(
+  db: DB,
+  req: IncomingMessage,
+  userId: string,
+  deviceName?: unknown,
+): string {
+  const userAgent = req.headers["user-agent"] ?? "";
+  const ip = requestIp(req);
+  // 这里不主动下线同设备的旧会话：同一台 Mac 开两个标签页不该互相踢。
+  // 「列表里看着乱」的问题交给 listUserSessionGroups 按设备分组解决。
+  const session = createUserSession(db, {
+    userId,
+    label: sanitizeDeviceLabel(deviceName) || deviceLabelFromUserAgent(userAgent),
+    userAgent,
+    ip,
+  });
+  return signToken(userId, getUserSessionEpoch(db, userId), session.id);
+}
+
+/**
+ * 每 5 分钟最多写一次 last_seen_at。
+ * 每个 API 请求都 UPDATE 一次 SQLite 没必要，而「最近活跃」精度到分钟足够用。
+ */
+const sessionTouchCache = new Map<string, number>();
+const SESSION_TOUCH_INTERVAL_MS = 5 * 60 * 1000;
+
+function touchSessionThrottled(db: DB, sessionId: string, now = Date.now()): void {
+  if (!sessionId) return;
+  const last = sessionTouchCache.get(sessionId) ?? 0;
+  if (now - last < SESSION_TOUCH_INTERVAL_MS) return;
+  sessionTouchCache.set(sessionId, now);
+  // 表大了以后 Map 会一直涨，顺手清掉过期项（只留最近一小时活跃的）。
+  if (sessionTouchCache.size > 512) {
+    for (const [id, at] of sessionTouchCache) {
+      if (now - at > 60 * 60 * 1000) sessionTouchCache.delete(id);
+    }
+  }
+  try {
+    touchUserSession(db, sessionId, now);
+  } catch {
+    // 记录活跃时间失败不该影响正常请求。
+  }
+}
+
+/** 设备会话对外的样子：不打码的只有标签和时间，IP 打码，UA 不返回。 */
+function userSessionJson(
+  record: {
+    id: string;
+    label: string;
+    ip: string;
+    createdAt: number;
+    lastSeenAt: number;
+    /** 这一组里合并了几条登录（同机多标签页）。 */
+    sessions?: number;
+  },
+  currentSessionId: string,
+) {
+  return {
+    id: record.id,
+    label: record.label || "未知设备",
+    ip: maskIp(record.ip),
+    createdAt: record.createdAt,
+    lastSeenAt: record.lastSeenAt,
+    sessions: record.sessions ?? 1,
+    revoked: false,
+    current: record.id === currentSessionId,
+  };
+}
+
+
 
 /** Tiny in-memory sliding-window limiter, enough for a single-process demo. */
 function createRateLimiter(): RateLimiter {
@@ -1419,12 +1588,25 @@ export function createApp(options: Options): App {
   const mediaDir = options.mediaDir
     ? path.resolve(options.mediaDir)
     : path.join(path.dirname(path.resolve(options.dbPath)), "media");
-  mkdirSync(mediaDir, { recursive: true });
-  mkdirSync(path.join(mediaDir, "avatars"), { recursive: true });
-  mkdirSync(path.join(mediaDir, "stickers"), { recursive: true });
-  mkdirSync(path.join(mediaDir, "music-covers"), { recursive: true });
+  // 媒体树一律 0700：同一台机器上的其它系统账号进不来、列不出、读不到聊天资料。
+  mkdirSync(mediaDir, { recursive: true, mode: MEDIA_DIR_MODE });
+  mkdirSync(path.join(mediaDir, "avatars"), {
+    recursive: true,
+    mode: MEDIA_DIR_MODE,
+  });
+  mkdirSync(path.join(mediaDir, "stickers"), {
+    recursive: true,
+    mode: MEDIA_DIR_MODE,
+  });
+  mkdirSync(path.join(mediaDir, "music-covers"), {
+    recursive: true,
+    mode: MEDIA_DIR_MODE,
+  });
   // 大文件分片上传的临时分片根目录（每个会话一个子目录，见 uploads.ts）。
-  mkdirSync(path.join(mediaDir, "uploads"), { recursive: true });
+  mkdirSync(path.join(mediaDir, "uploads"), {
+    recursive: true,
+    mode: MEDIA_DIR_MODE,
+  });
 
   const server = createServer(async (req, res) => {
     res.setHeader("Access-Control-Allow-Origin", req.headers.origin ?? "*");
@@ -1595,7 +1777,7 @@ export function createApp(options: Options): App {
         // 否则一注册就顶 3 个红点（提醒中心的角标语义是「需要你看的更新/提醒」）。
         markAllAnnouncementsRead(db, user.id);
         json(res, 200, {
-          token: signToken(user.id, getUserSessionEpoch(db, user.id)),
+          token: issueSessionToken(db, req, user.id),
           user,
         });
         return;
@@ -1639,7 +1821,7 @@ export function createApp(options: Options): App {
           }
           clearPasswordFailures(phone);
           json(res, 200, {
-            token: signToken(user.id, getUserSessionEpoch(db, user.id)),
+            token: issueSessionToken(db, req, user.id),
             user,
           });
           return;
@@ -1675,7 +1857,7 @@ export function createApp(options: Options): App {
             throw new AppError(403, banMessage(disabled));
           }
           json(res, 200, {
-            token: signToken(user.id, getUserSessionEpoch(db, user.id)),
+            token: issueSessionToken(db, req, user.id),
             user,
           });
           return;
@@ -1777,7 +1959,7 @@ export function createApp(options: Options): App {
           `[auth] ${phone.slice(0, 3)}****${phone.slice(-4)} 在服务器本机重置了登录密码`,
         );
         json(res, 200, {
-          token: signToken(user.id, epoch),
+          token: issueSessionToken(db, req, user.id),
           user: getUserById(db, user.id),
         });
         return;
@@ -1829,7 +2011,7 @@ export function createApp(options: Options): App {
           `[auth] ${phone.slice(0, 3)}****${phone.slice(-4)} 通过密保问题重置了登录密码`,
         );
         json(res, 200, {
-          token: signToken(user.id, epoch),
+          token: issueSessionToken(db, req, user.id),
           user: getUserById(db, user.id),
         });
         return;
@@ -1885,7 +2067,7 @@ export function createApp(options: Options): App {
           `[auth] ${phone.slice(0, 3)}****${phone.slice(-4)} 通过一次性恢复码重置了登录密码`,
         );
         json(res, 200, {
-          token: signToken(user.id, epoch),
+          token: issueSessionToken(db, req, user.id),
           user: getUserById(db, user.id),
         });
         return;
@@ -1951,6 +2133,11 @@ export function createApp(options: Options): App {
         if (!media || !existsSync(media.path)) {
           throw new AppError(404, "文件不存在");
         }
+        // 签发者被封禁（或被删号）后，之前发出去的链接也一并失效：
+        // 资料安全上「封号」必须等于「断掉它手上所有还能下载的入口」。
+        if (payload.ownerId && getUserDisabled(db, payload.ownerId).disabled) {
+          throw new AppError(401, "下载链接无效或已过期");
+        }
         // 签名链接短时有效，缓存策略也收紧；Range 由 streamFile 统一处理。
         await streamFile(req, res, media.path, media.mime, {
           name: payload.name || undefined,
@@ -1970,6 +2157,15 @@ export function createApp(options: Options): App {
         ) {
           throw new AppError(401, "登录已失效，请重新登录");
         }
+        // 设备会话：被「下线这台设备」之后立即失效。老 token 没有 sid 时跳过这一步
+        // （升级兼容），下一次登录就会拿到带 sid 的新 token。
+        if (
+          details.sessionId &&
+          !isUserSessionActive(db, details.sessionId, details.userId)
+        ) {
+          throw new AppError(401, "这台设备已退出登录，请重新登录");
+        }
+        touchSessionThrottled(db, details.sessionId);
         await handleApi(
           req,
           res,
@@ -1985,6 +2181,7 @@ export function createApp(options: Options): App {
           allowRate,
           passwordGuard,
           now,
+          details.sessionId,
         );
         return;
       }
@@ -2088,6 +2285,8 @@ async function handleApi(
   allowRate: RateLimiter,
   passwordGuard: PasswordGuard,
   now: () => number,
+  /** 当前请求所属的设备会话 id（老 token 为空字符串）。 */
+  sessionId = "",
 ): Promise<void> {
   const pathname = url.pathname;
   const method = req.method ?? "GET";
@@ -2152,6 +2351,71 @@ async function handleApi(
 
   if (pathname === "/api/me" && method === "GET") {
     json(res, 200, { user: getUserById(db, userId) });
+    return;
+  }
+
+  /* ── 登录设备（多设备同步 + 单设备下线） ─────────────────── */
+
+  if (pathname === "/api/sessions" && method === "GET") {
+    // 按「设备」分组返回：同机多标签页只出现一行，下线时整组一起下线。
+    const list = listUserSessionGroups(db, userId, sessionId).map((group) =>
+      userSessionJson(group, sessionId),
+    );
+    json(res, 200, { sessions: list, currentSessionId: sessionId || null });
+    return;
+  }
+
+  // 一键下线其它设备：换手机 / 怀疑被别人登录时用，保留当前这台。
+  if (pathname === "/api/sessions/revoke-others" && method === "POST") {
+    if (!allowRate(`revoke-sessions:${userId}`, 20, 60_000)) {
+      throw new AppError(429, "操作太频繁，请稍后再试");
+    }
+    // 老 token 没有 sid 时无法「保留当前这台」，直接拒绝，避免把自己也踢掉。
+    if (!sessionId || !isUserSessionActive(db, sessionId, userId)) {
+      throw new AppError(400, "请先重新登录，再管理登录设备");
+    }
+    // 先把要断开的 sid 记下来：revoke 之后列表里还查得到，但顺序更清楚。
+    // 保留「当前设备」整组（同机多标签页不该被自己的操作踢掉）。
+    const keep = getUserSession(db, sessionId);
+    const toDisconnect = listUserSessions(db, userId)
+      .filter(
+        (record) =>
+          record.revokedAt == null &&
+          record.id !== sessionId &&
+          !(keep && record.label === keep.label && record.ip === keep.ip),
+      )
+      .map((record) => record.id);
+    const revoked = revokeOtherSessionGroups(db, userId, sessionId);
+    realtime.disconnectSession(userId, toDisconnect);
+    json(res, 200, { ok: true, revoked });
+    return;
+  }
+
+  const sessionMatch = pathname.match(/^\/api\/sessions\/([^/]+)$/);
+  if (sessionMatch && method === "DELETE") {
+    const targetId = decodeURIComponent(sessionMatch[1]);
+    const target = getUserSession(db, targetId);
+    // 别人的会话一律 404，不暴露「这个 id 存在但不属于你」。
+    if (!target || target.userId !== userId) {
+      throw new AppError(404, "设备不存在或已下线");
+    }
+    // 整组下线：同一台设备上的其它标签页也一起失效，否则用户会以为没生效。
+    const result = revokeUserSessionGroup(db, targetId, userId, sessionId);
+    const siblings = listUserSessions(db, userId)
+      .filter(
+        (record) =>
+          record.revokedAt != null &&
+          record.label === target.label &&
+          record.ip === target.ip,
+      )
+      .map((record) => record.id);
+    realtime.disconnectSession(userId, [targetId, ...siblings]);
+    json(res, 200, {
+      ok: true,
+      revoked: result.revoked > 0,
+      // 下线的是当前设备：前端据此直接回登录页，不用再等下一次 401。
+      current: result.current,
+    });
     return;
   }
 
@@ -2939,7 +3203,7 @@ async function handleApi(
     json(res, 200, {
       ok: true,
       user: getUserById(db, userId),
-      token: signToken(userId, epoch),
+      token: issueSessionToken(db, req, userId),
     });
     return;
   }
@@ -2959,10 +3223,10 @@ async function handleApi(
       throw new AppError(400, "文件内容与类型不一致");
     }
     const avatarDir = path.join(mediaDir, "avatars");
-    mkdirSync(avatarDir, { recursive: true });
+    mkdirSync(avatarDir, { recursive: true, mode: MEDIA_DIR_MODE });
     const filePath = path.join(avatarDir, `${userId}.${mime}`);
     const oldPath = getAvatarPath(db, userId);
-    writeFileSync(filePath, buffer);
+    writeFileSync(filePath, buffer, { mode: MEDIA_FILE_MODE });
     try {
       const user = setUserAvatar(
         db,
@@ -3207,10 +3471,9 @@ async function handleApi(
           Date.now() - ACTIVE_UPLOAD_WINDOW_MS,
         ),
     );
+    // 任何扩展名都放行（含 exe / msi / dmg / pkg / bat / ps1）：产品策略是
+    // 「什么格式都能传」，安全性靠下载时的 attachment + nosniff，不靠扩展名白名单。
     const ext = fileExtensionOf(name);
-    if (ext && BLOCKED_FILE_EXTENSIONS.has(ext)) {
-      throw new AppError(400, "该格式不支持发送");
-    }
     const requestedMime = normalizeMime(
       typeof body.mime === "string" ? body.mime : "",
     );
@@ -3472,16 +3735,14 @@ async function handleApi(
     const knownMime = MIME_EXT[headerMime] ? headerMime : "";
     const requestedName = (url.searchParams.get("name") ?? "").trim();
     const fileExt = requestedName ? fileExtensionOf(requestedName) : "";
-    if (!knownMime && fileExt && BLOCKED_FILE_EXTENSIONS.has(fileExt)) {
-      throw new AppError(400, "该格式不支持发送");
-    }
+    // 同上：不按扩展名拦截，任何格式都收（含可执行文件与安装包）。
     const isFile = !knownMime && Boolean(requestedName);
     if (!knownMime && !isFile) {
       throw new AppError(400, "不支持的文件类型");
     }
     const mime =
       knownMime || FILE_MIME[fileExt] || "application/octet-stream";
-    const buffer = await readRawBody(req, MAX_MEDIA);
+    let buffer = await readRawBody(req, MAX_MEDIA);
     if (!buffer.length) throw new AppError(400, "文件为空");
     // 单请求路径的兜底上限：普通会话仍是 200MB；文件传输助手不设上限。
     // 助手的大文件（>30MB）客户端会走分片，这条路径实际只处理 ≤MAX_MEDIA(60MB)。
@@ -3504,6 +3765,11 @@ async function handleApi(
     if (knownMime && !looksLikeMime(knownMime, buffer)) {
       throw new AppError(400, "文件内容与类型不一致");
     }
+    // 纵深防御：客户端上传前已经剥过 EXIF，但客户端可以被改、接口可以被直接调，
+    // 所以服务端对 jpeg/png/webp 再剥一遍（只删元数据段，不动像素）。
+    // 放在配额/落盘之前，后面记录的 size 自然是剥离后的大小。
+    const stripped = stripImageMetadataBytes(buffer, mime);
+    if (stripped) buffer = Buffer.from(stripped);
     // 单请求上传也要计入账号配额（助手不占配额）；以前这条路径完全不受 5GB 上限约束（LOG-04）。
     if (
       !isAssistantConversation &&
@@ -3520,7 +3786,7 @@ async function handleApi(
     const filePath = path.join(mediaDir, `${mediaId}.${extension}`);
     try {
       // 用异步写盘：多张照片并行上传时不要阻塞事件循环。
-      await writeFile(filePath, buffer);
+      await writeFile(filePath, buffer, { mode: MEDIA_FILE_MODE });
       const record = createMedia(
         db,
         userId,
@@ -3660,7 +3926,8 @@ async function handleApi(
     }
     const body = await readBody(req);
     const name = sanitizeUploadName(String(body.name ?? ""));
-    const token = signMediaDownloadToken(media.id, name || undefined);
+    // 把签发者写进签名：链接一旦离开这个账号、或账号随后被封禁，下载时能立刻掐掉。
+    const token = signMediaDownloadToken(media.id, name || undefined, userId);
     json(res, 200, {
       url: `/api/media/${encodeURIComponent(media.id)}/signed?token=${encodeURIComponent(token)}`,
       expiresAt: Date.now() + SIGNED_DOWNLOAD_TTL_MS,
@@ -3763,7 +4030,7 @@ async function handleApi(
     const ext = isVideo ? videoExt : imageExt;
     const filePath = path.join(momentDir, `${mediaId}.${ext}`);
     try {
-      writeFileSync(filePath, buffer);
+      writeFileSync(filePath, buffer, { mode: MEDIA_FILE_MODE });
       const record = createMomentMedia(db, userId, {
         mime: headerMime,
         size: buffer.length,
@@ -4005,7 +4272,7 @@ async function handleApi(
             const ext = MIME_EXT[thumb.mime] ?? "jpg";
             const filePath = path.join(momentDir, `${thumbId}.${ext}`);
             try {
-              writeFileSync(filePath, thumb.buffer);
+              writeFileSync(filePath, thumb.buffer, { mode: MEDIA_FILE_MODE });
               createMomentMedia(db, userId, {
                 mime: thumb.mime,
                 size: thumb.buffer.length,
@@ -5091,7 +5358,7 @@ async function handleApi(
     const stickerId = `stk_${randomUUID()}`;
     const filePath = path.join(stickerDir, `${stickerId}.${ext}`);
     try {
-      writeFileSync(filePath, buffer);
+      writeFileSync(filePath, buffer, { mode: MEDIA_FILE_MODE });
       const record = createSticker(
         db,
         userId,
@@ -5204,7 +5471,7 @@ async function handleApi(
         .slice(0, STICKER_LIMITS.nameMax)
         .join("") || "网络表情";
     try {
-      writeFileSync(filePath, image.buffer);
+      writeFileSync(filePath, image.buffer, { mode: MEDIA_FILE_MODE });
       const record = createSticker(
         db,
         userId,
@@ -5546,6 +5813,23 @@ async function handleApi(
       clearedSeq: result.clearedSeq,
       conversation,
     });
+    return;
+  }
+
+  /* ───────────── 会话「不显示」（跟账号走，多设备一致） ───────────── */
+  const hideConversationMatch = pathname.match(
+    /^\/api\/conversations\/([^/]+)\/hide$/,
+  );
+  if (hideConversationMatch && (method === "POST" || method === "DELETE")) {
+    const conversationId = decodeURIComponent(hideConversationMatch[1]);
+    if (method === "POST") {
+      hideConversationForUser(db, conversationId, userId);
+    } else {
+      unhideConversationForUser(db, conversationId, userId);
+    }
+    // 只通知自己的其它设备：对方完全不受影响（不是退群、不是删记录）。
+    realtime.broadcastConversationUpdated([userId]);
+    json(res, 200, { ok: true, hidden: method === "POST" });
     return;
   }
 

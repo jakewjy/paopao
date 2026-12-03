@@ -1442,9 +1442,9 @@ button:disabled {
 .message-row.own .message-bubble {
   border: 0;
   border-radius: 17px 17px 5px 17px;
-  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
-  color: #fff;
-  box-shadow: 0 8px 18px rgba(194, 24, 91, 0.14);
+  background: var(--chat-own-bubble, #e5e5ea);
+  color: var(--chat-own-bubble-ink, #1d1d1f);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 }
 
 .message-row.own .message-bubble.failed {
@@ -1558,10 +1558,11 @@ button:disabled {
   outline: 0;
   background: transparent;
   resize: none;
-  padding: 9px 6px;
+  padding: 9px 8px;
+  min-height: 34px;
   font-size: 12.5px;
   line-height: 1.5;
-  max-height: 120px;
+  max-height: 168px;
 }
 
 .composer textarea::placeholder {
@@ -3745,6 +3746,7 @@ html:root #root .chat .message-row.other .message-stack > .message-bubble.media-
 }
 
 /* ---------- voice transcript ---------- */
+/* 与译文卡片同一套规则：只吃语义 token，深色下不再是「白底浅字」。 */
 
 .voice-transcribe {
   display: inline-flex;
@@ -3757,7 +3759,7 @@ html:root #root .chat .message-row.other .message-stack > .message-bubble.media-
   padding: 4px 9px;
   border-radius: 99px;
   border: 1px solid var(--line);
-  background: var(--surface-2, rgba(255, 255, 255, 0.7));
+  background: var(--surface-2);
   color: var(--muted);
   font-size: 9px;
   font-weight: 600;
@@ -3769,7 +3771,7 @@ html:root #root .chat .message-row.other .message-stack > .message-bubble.media-
 
 .voice-transcribe:hover:not(:disabled) {
   color: var(--accent);
-  background: var(--surface, #fff);
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface-2));
   border-color: color-mix(in srgb, var(--accent) 26%, transparent);
   box-shadow: 0 3px 10px color-mix(in srgb, var(--accent) 8%, transparent);
 }
@@ -3780,7 +3782,7 @@ html:root #root .chat .message-row.other .message-stack > .message-bubble.media-
 
 .voice-transcribe.pending {
   color: var(--muted);
-  background: color-mix(in srgb, var(--surface-2, #fff) 70%, transparent);
+  background: color-mix(in srgb, var(--surface-2) 70%, transparent);
   border-color: var(--line);
   opacity: 0.92;
   cursor: default;
@@ -3813,26 +3815,24 @@ html:root #root .chat .message-row.other .message-stack > .message-bubble.media-
 }
 
 .voice-transcript {
+  --transcript-surface: color-mix(in srgb, var(--ink) 4%, var(--surface));
   width: 100%;
   min-width: 0;
   max-width: 100%;
   margin-top: 6px;
   padding: 8px 10px 9px;
   border-radius: 14px 14px 14px 5px;
-  background: #fff;
+  background: var(--transcript-surface);
   border: 1px solid var(--line);
-  box-shadow: 0 4px 12px rgba(31, 42, 68, 0.035);
+  box-shadow: var(--shadow-xs);
   color: var(--ink);
   animation: rise 0.18s ease-out;
 }
 
 .message-row.own .voice-transcript {
   border-radius: 14px 14px 5px 14px;
-  background: #fdf4f7;
-  border-color: rgba(226, 197, 210, 0.72);
-  box-shadow: 0 4px 12px rgba(194, 24, 91, 0.05);
-  background: color-mix(in srgb, var(--accent) 6%, #fff);
-  border-color: color-mix(in srgb, var(--accent) 18%, #fff);
+  background: color-mix(in srgb, var(--accent) 8%, var(--transcript-surface));
+  border-color: color-mix(in srgb, var(--accent) 20%, var(--line));
 }
 
 .voice-transcript-head {
@@ -3848,7 +3848,7 @@ html:root #root .chat .message-row.other .message-stack > .message-bubble.media-
   font-size: 8.5px;
   font-weight: 600;
   letter-spacing: 0.02em;
-  color: var(--muted-2);
+  color: color-mix(in srgb, var(--muted) 82%, var(--ink));
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -3859,14 +3859,14 @@ html:root #root .chat .message-row.other .message-stack > .message-bubble.media-
   padding: 2px 5px;
   border-radius: 6px;
   font-size: 8.5px;
-  color: var(--muted-2);
+  color: color-mix(in srgb, var(--muted) 82%, var(--ink));
   line-height: 1.2;
   transition: color 0.15s, background 0.15s;
 }
 
 .voice-transcript-collapse:hover {
-  color: var(--rose);
-  background: rgba(194, 24, 91, 0.06);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
 }
 
 .voice-transcript-text {
@@ -3896,25 +3896,25 @@ html:root #root .chat .message-row.other .message-stack > .message-bubble.media-
   border-radius: 99px;
   font-size: 9px;
   font-weight: 600;
-  color: var(--rose);
-  background: rgba(194, 24, 91, 0.08);
+  color: color-mix(in srgb, var(--accent) 86%, var(--ink));
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
   transition: background 0.15s, color 0.15s;
 }
 
 .voice-transcript-retry:hover {
-  background: rgba(194, 24, 91, 0.15);
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
 }
 
 .voice-transcript.error {
-  background: #fff7f7;
-  border-color: #f4d3d3;
-  color: #9f1239;
-  box-shadow: 0 4px 12px rgba(185, 28, 28, 0.04);
+  background: color-mix(in srgb, var(--red) 8%, var(--transcript-surface));
+  border-color: color-mix(in srgb, var(--red) 28%, transparent);
+  color: color-mix(in srgb, var(--danger) 88%, var(--ink));
+  box-shadow: var(--shadow-xs);
 }
 
 .message-row.own .voice-transcript.error {
-  background: #fff7f7;
-  border-color: #f4d3d3;
+  background: color-mix(in srgb, var(--red) 10%, var(--transcript-surface));
+  border-color: color-mix(in srgb, var(--red) 30%, transparent);
 }
 
 .voice-transcript-error-main {
@@ -3924,15 +3924,16 @@ html:root #root .chat .message-row.other .message-stack > .message-bubble.media-
   gap: 8px;
   font-size: 10.5px;
   font-weight: 600;
+  color: inherit;
 }
 
 .voice-transcript-error-main .voice-transcript-retry {
-  color: #b91c1c;
-  background: rgba(185, 28, 28, 0.08);
+  color: inherit;
+  background: color-mix(in srgb, currentColor 12%, transparent);
 }
 
 .voice-transcript-error-main .voice-transcript-retry:hover {
-  background: rgba(185, 28, 28, 0.15);
+  background: color-mix(in srgb, currentColor 20%, transparent);
 }
 
 .voice-transcript-error-detail {
@@ -3940,7 +3941,186 @@ html:root #root .chat .message-row.other .message-stack > .message-bubble.media-
   margin-top: 3px;
   font-size: 8.5px;
   line-height: 1.5;
+  color: color-mix(in srgb, var(--muted) 82%, var(--ink));
+  word-break: break-word;
+}
+
+/* ---------- message translation ---------- */
+/* 译文卡片全部走语义 token（--surface / --ink / --muted / --line），
+   浅色、深色、各套皮肤、聊天背景（暮色 / 夜色 / 极光）自动适配；
+   不再写死 #fff，否则深色外观下是「白底 + 浅灰字」，正文直接看不见。 */
+
+.message-translate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  align-self: flex-start;
+  min-height: 21px;
+  margin: 5px 0 0 3px;
+  padding: 4px 9px;
+  border-radius: 99px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
   color: var(--muted);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  white-space: nowrap;
+  transition: color 0.15s, background 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+
+.message-translate:hover:not(:disabled) {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface-2));
+  border-color: color-mix(in srgb, var(--accent) 26%, transparent);
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+.message-row.own .message-translate {
+  align-self: flex-end;
+}
+
+.message-translate.pending {
+  color: var(--muted);
+  background: color-mix(in srgb, var(--surface-2) 72%, transparent);
+  border-color: var(--line);
+  opacity: 0.92;
+  cursor: default;
+}
+
+.message-translation {
+  /* 语义表面 + 4% 墨色：浅色下几乎仍是白卡，深色下从 #1c1c1e 抬到 #232324，
+     卡片和聊天背景之间才有层次；各套皮肤 / 聊天背景也一起跟着抬。 */
+  --translation-surface: color-mix(in srgb, var(--ink) 4%, var(--surface));
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  margin-top: 6px;
+  padding: 8px 10px 9px;
+  border-radius: 14px 14px 14px 5px;
+  background: var(--translation-surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-xs);
+  color: var(--ink);
+  animation: rise 0.18s ease-out;
+}
+
+.message-row.own .message-translation {
+  border-radius: 14px 14px 5px 14px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--translation-surface));
+  border-color: color-mix(in srgb, var(--accent) 20%, var(--line));
+}
+
+.message-translation-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.message-translation-label {
+  flex: 1;
+  min-width: 0;
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: color-mix(in srgb, var(--muted) 82%, var(--ink));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.message-translation-collapse {
+  flex: 0 0 auto;
+  padding: 2px 5px;
+  border-radius: 6px;
+  font-size: 8.5px;
+  color: color-mix(in srgb, var(--muted) 82%, var(--ink));
+  line-height: 1.2;
+  transition: color 0.15s, background 0.15s;
+}
+
+.message-translation-collapse:hover {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.message-translation-text {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.66;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--ink);
+}
+
+.message-translation-empty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.message-translate-retry {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: 0 0 auto;
+  padding: 4px 8px;
+  border-radius: 99px;
+  font-size: 9px;
+  font-weight: 600;
+  /* 9px 小字：把强调色压深一档，浅色下也过 4.5:1 */
+  color: color-mix(in srgb, var(--accent) 86%, var(--ink));
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
+  transition: background 0.15s, color 0.15s;
+}
+
+.message-translate-retry:hover {
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+.message-translation.error {
+  background: color-mix(in srgb, var(--red) 8%, var(--translation-surface));
+  border-color: color-mix(in srgb, var(--red) 28%, transparent);
+  color: color-mix(in srgb, var(--danger) 88%, var(--ink));
+  box-shadow: var(--shadow-xs);
+}
+
+.message-row.own .message-translation.error {
+  background: color-mix(in srgb, var(--red) 10%, var(--translation-surface));
+  border-color: color-mix(in srgb, var(--red) 30%, transparent);
+}
+
+.message-translation-error-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: inherit;
+}
+
+.message-translation-error-main .message-translate-retry {
+  color: inherit;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.message-translation-error-main .message-translate-retry:hover {
+  background: color-mix(in srgb, currentColor 20%, transparent);
+}
+
+.message-translation-error-detail {
+  display: block;
+  margin-top: 3px;
+  font-size: 8.5px;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--muted) 82%, var(--ink));
   word-break: break-word;
 }
 
@@ -4050,6 +4230,43 @@ html:root #root .chat .message-row.other .message-stack > .message-bubble.media-
   color: rgba(255, 255, 255, 0.74);
 }
 
+/*
+ * 可执行文件 / 安装包（exe、dmg、pkg、bat、ps1…）的小标签。
+ * 只提示「运行前确认来源」，不拦截发送。
+ *
+ * 配色刻意不写死：底色用中性灰的半透明，字色拿主题 --orange 和「所在气泡
+ * 自带的文字色」（currentColor 在 color 上取的是继承值）对半混。
+ * 这样蓝底白字、浅底深字、深色皮肤里的浅气泡三种情况都自动配平，
+ * 不用为 20 多套皮肤、也不用为「自己的消息 / 别人的消息」各写一份。
+ */
+.file-warn {
+  display: inline-flex;
+  align-items: center;
+  margin-right: 4px;
+  padding: 0 4px;
+  border-radius: 4px;
+  font-size: 8px;
+  font-weight: 700;
+  gap: 2px;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  /*
+   * 字色直接吃 currentColor：气泡文字色本来就是跟气泡底色配平过的，
+   * 所以蓝底、浅底、深色皮肤里的小气泡都自动够读，不会出现
+   * 「橙色小字压在蓝底上糊成一团」的问题。
+   * 警示感只交给前面那枚橙色小图标，装饰性元素不需要满足对比度。
+   */
+  color: currentColor;
+  background: color-mix(in srgb, currentColor 16%, transparent);
+}
+
+.file-warn::before {
+  content: "⚠︎";
+  font-size: 8px;
+  line-height: 1;
+  color: var(--orange);
+}
+
 .file-download {
   display: inline-flex;
   align-items: center;
@@ -4138,6 +4355,14 @@ html:root #root .chat .message-row.other .message-stack > .message-bubble.media-
 
 .file-open-hint {
   color: var(--muted-2);
+}
+
+.file-open.is-static {
+  cursor: default;
+}
+
+.file-open.is-static:hover .file-name {
+  text-decoration: none;
 }
 
 .message-row.own .file-open-hint {
