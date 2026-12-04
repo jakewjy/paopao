@@ -10,6 +10,7 @@ import {
   MINIAPPS_MAX_SCORE,
   findMiniGame,
   miniGameLaunchInfo,
+  miniGamePlayPrice,
 } from "../../shared/miniapps.ts";
 import { prepareMiniGameTrialClaim } from "../src/db.ts";
 import { legalReversiMoves } from "../../shared/reversi.ts";
@@ -80,8 +81,8 @@ async function post(token: string, pathname: string, body: unknown): Promise<any
 }
 
 /**
- * 付费小游戏（COIN_SPEC.md §5）：未解锁时 POST /api/miniapps/records 会 403。
- * 这个文件只测战绩 / 排行，直接写解锁记录跳过「攒金币」流程。
+ * 付费小游戏（2026-12-03 起全部游戏按局收费）：历史买断用户（game_unlocks）
+ * 永久免费。这个文件只测战绩 / 排行，直接写解锁记录跳过「攒金币」流程。
  */
 function unlockPremiumGames(userId: string, gameIds: string[]): void {
   const insert = app.db.prepare(
@@ -349,7 +350,7 @@ test("small apps: new game board, free trial and trial task rewards", async () =
   assert.ok(trend.plays >= 1);
   assert.ok(trend.averageDurationMs >= 42_000);
 
-  // 第一档领 3 币：新手礼 50 + 玩一局 3 + 试玩任务 3 = 56。
+  // 第一档领 3 币：新手礼 50 + 玩一局 3 + 首局成就 5 + 试玩任务 3 = 61。
   const claimOne = await postRaw(a.token, "/api/miniapps/trial/claim", {
     gameId: "unblock",
     taskId: "play_1",
@@ -358,7 +359,7 @@ test("small apps: new game board, free trial and trial task rewards", async () =
   const claimOneBody = await claimOne.json();
   assert.equal(claimOneBody.awarded, true);
   assert.equal(claimOneBody.amount, 3);
-  assert.equal(claimOneBody.balance, 56);
+  assert.equal(claimOneBody.balance, 61);
   assert.equal(
     claimOneBody.trial.games
       .find((game: any) => game.gameId === "unblock")
@@ -397,7 +398,7 @@ test("small apps: new game board, free trial and trial task rewards", async () =
   assert.equal(claimThree.status, 200);
   const claimThreeBody = await claimThree.json();
   assert.equal(claimThreeBody.amount, 8);
-  assert.equal(claimThreeBody.balance, 70);
+  assert.equal(claimThreeBody.balance, 75);
 
   // 金币中心能看到「新游试玩任务」的今日累计 11 币。
   const coins = await get(a.token, "/api/coins/summary");
@@ -406,16 +407,18 @@ test("small apps: new game board, free trial and trial task rewards", async () =
   assert.equal(rule.earnedToday, 11);
   assert.equal(rule.group, "fun");
 
-  // 免费试玩第 3 天结束后恢复付费墙：未购买再写战绩 403。
+  // 免费试玩第 3 天结束后按局收费：玩家数 ≥1 → 19 币档，扣费后战绩照常 201。
   process.env.MINIAPP_NOW_MS = String(launchedAt + 4 * MINI_DAY);
-  const locked = await postRaw(a.token, "/api/miniapps/records", {
+  const charged = await postRaw(a.token, "/api/miniapps/records", {
     gameId: "unblock",
     variant: "classic",
     mode: "solo",
     result: "complete",
     durationMs: 30_000,
   });
-  assert.equal(locked.status, 403);
+  assert.equal(charged.status, 201);
+  const chargedBody = await charged.json();
+  assert.equal(chargedBody.record.charged, 19);
 
   // 新游窗口结束后不能再领，即使局数已经够。
   assert.throws(
@@ -725,6 +728,9 @@ test("small apps: new games, friend leaderboard and partner levels", async () =>
   const a = await login("13710000008");
   const b = await login("13710000009");
   await post(a.token, "/api/conversations", { phone: b.user.phone });
+  // 按局收费后联机房间战绩也要扣费：这里只测搭档等级，直接给两人买断免扣。
+  unlockPremiumGames(a.user.id, ["tictactoe", "connect4", "gomoku", "reversi"]);
+  unlockPremiumGames(b.user.id, ["tictactoe", "connect4", "gomoku", "reversi"]);
   const socketA = await openSocket(a.token);
   const socketB = await openSocket(b.token);
 
@@ -1464,4 +1470,277 @@ test("party games: battleship starts with two fleets and swaps turns on fire", a
   );
   assert.equal(fired.room.battleship.currentTurnId !== turnId, true);
   for (const socket of sockets) socket.close();
+});
+
+test("small apps: review prompts, ratings and recommendations", async () => {
+  const [me, other] = await Promise.all([
+    login("13710000097"),
+    login("13710000098"),
+  ]);
+  const gameId = "2048";
+  // 按局收费：2048 在本文件里已是热门档（19 币/局），给两人充足余额。
+  // 账户可能还没创建（首次扣费时才建行），用 upsert 兜底。
+  const topUp = app.db.prepare(
+    `INSERT INTO coin_accounts (user_id, balance, created_at, updated_at)
+     VALUES (?, 500, ?, ?)
+     ON CONFLICT(user_id) DO UPDATE SET balance = 500, updated_at = excluded.updated_at`,
+  );
+  topUp.run(me.user.id, Date.now(), Date.now());
+  topUp.run(other.user.id, Date.now(), Date.now());
+
+  // 连玩 3 局（中间没玩别的游戏）→ 第 3 局结束弹 streak 邀请
+  let prompt: any = null;
+  for (let index = 0; index < 3; index += 1) {
+    const result = await post(me.token, "/api/miniapps/records", {
+      gameId,
+      mode: "solo",
+      result: "complete",
+      score: 100 + index,
+    });
+    prompt = result.reviewPrompt ?? null;
+  }
+  assert.ok(prompt, "连玩 3 局应该弹评价邀请");
+  assert.equal(prompt.reason, "streak");
+  assert.equal(prompt.streak, 3);
+  assert.equal(prompt.plays, 3);
+
+  // 提交 5 星评价：同一个人同一款游戏只留一条，聚合立即生效
+  const submitted = await post(me.token, "/api/miniapps/reviews", {
+    gameId,
+    stars: 5,
+    comment: "越玩越上头，根本停不下来",
+  });
+  assert.equal(submitted.review.stars, 5);
+  assert.equal(submitted.summary.count, 1);
+  assert.equal(submitted.summary.average, 5);
+
+  // 评过之后服务端抑制：短期内再玩不再弹邀请
+  const again = await post(me.token, "/api/miniapps/records", {
+    gameId,
+    mode: "solo",
+    result: "complete",
+    score: 120,
+  });
+  assert.equal(again.reviewPrompt, null);
+
+  // 另一位玩家评 3 星：平均分 (5+3)/2 = 4，推荐值向先验收缩
+  const submitted2 = await post(other.token, "/api/miniapps/reviews", {
+    gameId,
+    stars: 3,
+    comment: "还行，通勤路上玩两把",
+  });
+  assert.equal(submitted2.summary.count, 2);
+  assert.equal(submitted2.summary.average, 4);
+
+  // GET 口碑总览：聚合 + 全站评价列表 + 我写的那条
+  const reviewOverview = await get(
+    me.token,
+    `/api/miniapps/reviews?gameId=${gameId}`,
+  );
+  assert.equal(reviewOverview.review.summary.count, 2);
+  assert.equal(reviewOverview.review.mine.stars, 5);
+  assert.equal(reviewOverview.review.reviews.length, 2);
+
+  // 推荐流（所有人可见）：平均 ≥ 4 的游戏出现，并带最新高星短评
+  const recs = await get(me.token, "/api/miniapps/recommendations?limit=20");
+  const hit = recs.recommendations.items.find(
+    (item: any) => item.game.id === gameId,
+  );
+  assert.ok(hit, "平均 4 分的游戏应该进推荐流");
+  assert.equal(hit.summary.count, 2);
+  assert.ok(hit.topReview);
+  assert.equal(hit.topReview.user.id, me.user.id);
+
+  // 大厅聚合：overview.ratings 也带上这款游戏的评分
+  const hub = await get(me.token, "/api/miniapps/overview");
+  assert.equal(hub.overview.ratings[gameId].count, 2);
+
+  // 非法星级被拒（400 + 中文原因）
+  const bad = await postRaw(me.token, "/api/miniapps/reviews", {
+    gameId,
+    stars: 9,
+    comment: "",
+  });
+  assert.equal(bad.status, 400);
+});
+
+/* -------------------------------------------------------------------------- */
+/* 按局收费 + 实时动态定价（2026-12-03）                                       */
+/* -------------------------------------------------------------------------- */
+
+test("按局定价：4 档价格与实时热度分档", () => {
+  assert.equal(miniGamePlayPrice(0), 1);
+  assert.equal(miniGamePlayPrice(1), 19);
+  assert.equal(miniGamePlayPrice(9), 19);
+  assert.equal(miniGamePlayPrice(10), 39);
+  assert.equal(miniGamePlayPrice(30), 39);
+  assert.equal(miniGamePlayPrice(31), 59);
+});
+
+test("按局收费：冷门 1 币扣费 / 余额不足 402 / 买断免费", async () => {
+  const a = await login("13710000081");
+
+  // 总览带实时价格表：本文件没人玩过数独 → 冷门档 1 币。
+  const overview = await get(a.token, "/api/miniapps/overview");
+  const playPrices = overview.overview.playPrices;
+  assert.ok(Array.isArray(playPrices) && playPrices.length > 0);
+  const sudokuPrice = playPrices.find((item: any) => item.gameId === "sudoku");
+  assert.ok(sudokuPrice);
+  assert.equal(sudokuPrice.price, 1);
+  assert.equal(sudokuPrice.tierLabel, "冷门试玩");
+  // 成就 8 项全部下发、默认未解锁。
+  assert.equal(overview.overview.achievements.length, 8);
+  assert.ok(overview.overview.achievements.every((item: any) => !item.unlocked));
+
+  // 玩一局：按局扣 1 币 + 玩一局奖 3 币 + first_play 成就 5 币。
+  const played = await postRaw(a.token, "/api/miniapps/records", {
+    gameId: "sudoku",
+    mode: "solo",
+    result: "complete",
+    durationMs: 1_000,
+  });
+  assert.equal(played.status, 201);
+  const playedBody = await played.json();
+  assert.equal(playedBody.record.charged, 1);
+  let summary = await get(a.token, "/api/coins/summary");
+  assert.equal(summary.balance, 57); // 50 - 1 + 3 + 5
+  const playTx = (await get(a.token, "/api/coins/transactions")).items.find(
+    (item: any) => item.reason === "game_play",
+  );
+  assert.ok(playTx);
+  assert.equal(playTx.amount, -1);
+  assert.equal(playTx.label, "游戏对局");
+
+  // 余额不足 402：战绩不落库、不扣币（多人玩过 2048 后价格更高也拦得住）。
+  app.db
+    .prepare("UPDATE coin_accounts SET balance = 0 WHERE user_id = ?")
+    .run(a.user.id);
+  const poor = await postRaw(a.token, "/api/miniapps/records", {
+    gameId: "2048",
+    mode: "solo",
+    result: "complete",
+  });
+  assert.equal(poor.status, 402);
+  assert.match(String((await poor.json()).error), /余额|需要/);
+  const afterPoor = await get(a.token, "/api/miniapps/overview");
+  const my2048 = afterPoor.overview.stats.find(
+    (item: any) => item.gameId === "2048",
+  );
+  assert.equal(my2048 ?? null, null); // 没写进战绩
+
+  // 历史买断用户（grandfathered）永久免费。
+  app.db
+    .prepare(
+      `INSERT OR IGNORE INTO game_unlocks (user_id, game_id, price, created_at)
+       VALUES (?, 'sudoku', 39, ?)`,
+    )
+    .run(a.user.id, Date.now());
+  const owned = await postRaw(a.token, "/api/miniapps/records", {
+    gameId: "sudoku",
+    mode: "solo",
+    result: "complete",
+    durationMs: 2_000,
+  });
+  assert.equal(owned.status, 201);
+  assert.equal((await owned.json()).record.charged, undefined);
+});
+
+test("游戏成就：first_play 解锁 + 发币 + 系统消息 + 全部已读", async () => {
+  const a = await login("13710000082");
+
+  await postRaw(a.token, "/api/miniapps/records", {
+    gameId: "sudoku",
+    mode: "solo",
+    result: "complete",
+    durationMs: 1_000,
+  });
+
+  const overview = await get(a.token, "/api/miniapps/overview");
+  const first = overview.overview.achievements.find(
+    (item: any) => item.id === "first_play",
+  );
+  assert.equal(first.unlocked, true);
+  assert.ok(first.unlockedAt > 0);
+
+  // 成就发币：ref = achv:first_play，永久只发一次（隐藏规则不在任务列表，
+  // 用流水断言）。
+  const achievementTx = (
+    await get(a.token, "/api/coins/transactions")
+  ).items.find((item: any) => item.reason === "game_achievement");
+  assert.ok(achievementTx);
+  assert.equal(achievementTx.amount, 5);
+  assert.equal(achievementTx.label, "游戏成就");
+
+  // 成就系统消息：一条，含名称与奖励文案。
+  const messages = await get(a.token, "/api/system-messages");
+  assert.ok(messages.unread >= 1);
+  const achievementMessage = messages.messages.find(
+    (item: any) => item.kind === "achievement",
+  );
+  assert.ok(achievementMessage);
+  assert.match(achievementMessage.title, /初次亮相/);
+  assert.match(achievementMessage.body, /5 泡泡币/);
+
+  // 重复玩不重复发：再玩一局消息与发币都不变。
+  await postRaw(a.token, "/api/miniapps/records", {
+    gameId: "sudoku",
+    mode: "solo",
+    result: "complete",
+    durationMs: 1_500,
+  });
+  const again = await get(a.token, "/api/system-messages");
+  assert.equal(
+    again.messages.filter((item: any) => item.kind === "achievement").length,
+    1,
+  );
+  const achievementTxs = (
+    await get(a.token, "/api/coins/transactions")
+  ).items.filter((item: any) => item.reason === "game_achievement");
+  assert.equal(achievementTxs.length, 1); // ref 去重：两局只发一次
+  assert.equal(achievementTxs[0].amount, 5);
+  // 全部已读后未读归零。
+  const read = await postRaw(a.token, "/api/system-messages/read-all", {});
+  assert.equal(read.status, 200);
+  const readBody = await read.json();
+  assert.ok(readBody.marked >= 1);
+  const after = await get(a.token, "/api/system-messages");
+  assert.equal(after.unread, 0);
+});
+
+test("商店提醒：价格降档发全员消息且幂等", async () => {
+  const a = await login("13710000083");
+  const b = await login("13710000084");
+
+  // 伪造「上次数独 59 币」快照；当前数独无人玩 = 1 币 → 应发降温消息。
+  app.db
+    .prepare(
+      `INSERT INTO app_settings (key, value, updated_at) VALUES (?, ?, ?)
+       ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`,
+    )
+    .run(
+      "mini_game_play_price_snapshot",
+      JSON.stringify({ prices: { sudoku: 59 }, announced: ["sudoku"] }),
+      Date.now(),
+    );
+  await get(a.token, "/api/miniapps/overview");
+
+  for (const user of [a, b]) {
+    const messages = await get(user.token, "/api/system-messages");
+    const drops = messages.messages.filter(
+      (item: any) => item.kind === "shop" && /降价/.test(item.title),
+    );
+    assert.equal(drops.length, 1);
+    assert.match(drops[0].title, /数独/);
+    assert.match(drops[0].body, /59 币降到了/);
+  }
+
+  // 幂等：再拉一次总览不重复发。
+  await get(a.token, "/api/miniapps/overview");
+  const again = await get(a.token, "/api/system-messages");
+  assert.equal(
+    again.messages.filter(
+      (item: any) => item.kind === "shop" && /降价/.test(item.title),
+    ).length,
+    1,
+  );
 });

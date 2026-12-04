@@ -222,16 +222,28 @@ import {
   MINIAPPS_MAX_DURATION_MS,
   MINIAPPS_MAX_SCORE,
   MINIAPPS_RECENT_LIMIT,
+  MINI_GAME_ACHIEVEMENTS,
+  MINI_GAME_REVIEW_MAX_COMMENT,  MINI_GAME_REVIEW_MAX_STARS,
+  MINI_GAME_REVIEW_MIN_STARS,
+  MINI_GAME_REVIEW_PAGE_LIMIT,
+  MINI_GAME_REVIEW_REASK_AFTER_PLAYS,
   MINI_GAME_TRIAL_TASKS,
   MINI_GAMES,
   findMiniGame,
+  findMiniGameAchievement,
   findMiniGameTrialTask,
   isMiniGameMode,
   isMiniGameResult,
   miniGameLaunchInfo,
   miniGamePartnerLevel,
   miniGamePlayerLevel,
+  miniGamePlayPrice,
+  miniGamePlayPriceTier,
+  miniGameRecommendScore,
+  miniGameReviewPrompt,
   miniGameVariant,
+  type MiniGameAchievementDef,
+  type MiniGameAchievementState,
   type MiniGameFriendSummary,
   type MiniGameId,
   type MiniGameLaunchInfo,
@@ -241,9 +253,16 @@ import {
   type MiniGameLevel,
   type MiniGameOverview,
   type MiniGamePairStats,
+  type MiniGamePlayPrice,
   type MiniGamePlayer,
+  type MiniGameRatingSummary,
+  type MiniGameRecommendations,
+  type MiniGameRecommendation,
   type MiniGameRecord,
   type MiniGameRecordInput,
+  type MiniGameReview,
+  type MiniGameReviewOverview,
+  type MiniGameReviewPrompt,
   type MiniGameSocial,
   type MiniGameStat,
   type MiniGameTrendStat,
@@ -253,6 +272,9 @@ import {
   type MiniGameTrialTaskState,
   type MiniGameVariantStat,
   type MiniGameDefinition,
+  type SystemMessage,
+  type SystemMessageKind,
+  type SystemMessagesPage,
 } from "../../shared/miniapps.ts";
 import {
   ANNOUNCEMENT_ITEM_MAX,
@@ -1134,6 +1156,35 @@ CREATE TABLE IF NOT EXISTS game_unlocks (
   PRIMARY KEY (user_id, game_id)
 );
 
+-- ── 游戏成就（按局收费 / 成就系统，2026-12-03）──────────────
+-- 每人每项成就只有一行；解锁即写表，发币走 coin_transactions 的
+-- ref='achv:<成就id>' 幂等去重，本表只做「已解锁 + 时间」的事实记录。
+CREATE TABLE IF NOT EXISTS mini_game_achievements (
+  user_id TEXT NOT NULL,
+  achievement_id TEXT NOT NULL,
+  unlocked_at INTEGER NOT NULL,
+  PRIMARY KEY (user_id, achievement_id),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- ── 系统消息（服务端主动写的个人通知）───────────────────────
+-- kind: achievement = 我的游戏成就；shop = 小游戏商店提醒（新游上架 / 价格降档）。
+-- ref 用于幂等：同一条系统消息（商店降价 / 新游上架）只给同一用户写一次。
+CREATE TABLE IF NOT EXISTS system_messages (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  title TEXT NOT NULL,
+  body TEXT NOT NULL DEFAULT '',
+  ref TEXT,
+  created_at INTEGER NOT NULL,
+  read_at INTEGER,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_system_messages_user
+  ON system_messages(user_id, created_at DESC);
+
 -- ── 泡泡衣橱（AI_PET_SPEC.md §二十一）────────────────────────
 -- 付费装扮的永久拥有记录；免费商品不写解锁记录，owned = 免费目录 ∪ 本表。
 CREATE TABLE IF NOT EXISTS pet_cosmetic_unlocks (
@@ -1262,6 +1313,36 @@ CREATE TABLE IF NOT EXISTS ai_assistant_usage (
 -- last_ping_at 只用来算「这次上报离上次多久」，离开小游戏 / 切后台的时间差会被
 -- 服务端封顶（见 reportMiniGameUsage），不能靠一次上报刷满 1 小时。
 -- seconds 单日封顶 maxHours × goalSeconds（默认 3 × 3600），每满 goalSeconds 发一次币。
+-- 小程序口碑：一人一款游戏只保留一条（可反复更新），全站公开可见，跟好友关系无关。
+CREATE TABLE IF NOT EXISTS mini_game_reviews (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  game_id TEXT NOT NULL,
+  stars INTEGER NOT NULL,
+  comment TEXT NOT NULL DEFAULT '',
+  plays_at_review INTEGER NOT NULL DEFAULT 0,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  UNIQUE (user_id, game_id),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_mini_game_reviews_game
+  ON mini_game_reviews(game_id, updated_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_mini_game_reviews_recent
+  ON mini_game_reviews(updated_at DESC);
+
+-- 评价邀请的节流状态：记「上次弹窗时间 / 弹过几次」，避免每局结束都追问。
+CREATE TABLE IF NOT EXISTS mini_game_review_prompts (
+  user_id TEXT NOT NULL,
+  game_id TEXT NOT NULL,
+  last_prompted_at INTEGER NOT NULL,
+  prompt_count INTEGER NOT NULL DEFAULT 1,
+  PRIMARY KEY (user_id, game_id),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
 CREATE TABLE IF NOT EXISTS mini_game_usage (
   user_id TEXT NOT NULL,
   day TEXT NOT NULL,                       -- 北京时间 YYYY-MM-DD（和金币一致）
@@ -6147,6 +6228,60 @@ export function createMessage(
 }
 
 /**
+ * 管理员群发官方私信：给所有未封禁的真人用户各建（或复用）一条与管理员的单聊，
+ * 写入同一条文本消息。用户可以直接回复，管理员在自己的会话列表里逐个处理问题。
+ *
+ * 单个用户失败（比如对方拉黑了管理员）只跳过该用户，不中断整批。
+ * 客户端去重 id 每人独立生成，保证重试时不会因为 sender+client_msg_id 唯一约束
+ * 把第二批用户的消息吞掉。
+ */
+export function adminBroadcastMessage(
+  db: DB,
+  adminId: string,
+  content: string,
+): { sent: number; skipped: number; messages: Message[] } {
+  const text = content.trim();
+  if (!text) throw new AppError(400, "消息内容不能为空");
+  if (countMessageChars(text) > MESSAGE_TEXT_MAX) {
+    throw new AppError(400, `消息不能超过 ${MESSAGE_TEXT_MAX} 字`);
+  }
+  // 未封禁 = 从未封禁过，或封禁已到期（disabled_until 非空且已过期）。
+  const rows = db
+    .prepare(
+      `SELECT id FROM users
+       WHERE id <> ? AND is_admin = 0 AND is_ai = 0
+         AND (disabled_at IS NULL
+              OR (disabled_until IS NOT NULL AND disabled_until <= ?))`,
+    )
+    .all(adminId, Date.now()) as any[];
+  let sent = 0;
+  let skipped = 0;
+  const messages: Message[] = [];
+  for (const row of rows) {
+    try {
+      // 对方拉黑了管理员：先跳过，不要留下一个空会话。
+      if (hasBlocked(db, row.id, adminId)) {
+        skipped += 1;
+        continue;
+      }
+      const conversationId = getOrCreateDirectConversation(db, adminId, row.id);
+      const message = createMessage(
+        db,
+        conversationId,
+        adminId,
+        text,
+        `bc_${randomUUID()}`,
+      );
+      messages.push(message);
+      sent += 1;
+    } catch {
+      skipped += 1;
+    }
+  }
+  return { sent, skipped, messages };
+}
+
+/**
  * 引用回复：把被引用消息压成一份快照存进新消息。
  * 必须同会话，否则就是越权读取别的会话的内容。
  */
@@ -10806,8 +10941,39 @@ function mapMiniGameRecord(row: any): MiniGameRecord {
 }
 
 /**
+ * 按局收费（2026-12-03）：算出这局该扣多少币。
+ * 返回 0 = 不收费（历史买断用户 / 新游免费试玩期 / 无人玩时的 1 币也会收费，见下）。
+ * 价格档位见 shared/miniapps.ts 的 MINI_GAME_PLAY_PRICE_TIERS，
+ * 实时按「近 7 天玩过这款游戏的不同玩家数」分档，无定时任务。
+ */
+function miniGamePlayFee(
+  db: DB,
+  userId: string,
+  game: MiniGameDefinition,
+  now: number,
+): number {
+  // 历史买断：曾经花币解锁过的游戏对本人永久免费（grandfathered）。
+  const owned = db
+    .prepare("SELECT 1 FROM game_unlocks WHERE user_id = ? AND game_id = ?")
+    .get(userId, game.id);
+  if (owned) return 0;
+  // 新游上架前 3 天限免：试玩期结束才恢复按局收费。
+  const launch = miniGameLaunchInfo(game, miniGameNow());
+  if (launch?.freeTrial) return 0;
+  const row = db
+    .prepare(
+      `SELECT COUNT(DISTINCT user_id) AS players FROM mini_game_records
+       WHERE game_id = ? AND created_at >= ?`,
+    )
+    .get(game.id, now - 7 * DAY) as any;
+  return miniGamePlayPrice(Number(row?.players ?? 0));
+}
+
+/**
  * 写一局战绩。游戏、难度、模式、结果都由服务端白名单校验；
  * 分数上限和时长上限防止客户端传一个离谱的数字把榜占满。
+ * 本函数本身不扣费；按局收费由 createMiniGameRecordCharged 包装完成
+ * （收费与战绩写入同一事务）。
  */
 export function createMiniGameRecord(
   db: DB,
@@ -10894,6 +11060,82 @@ export function createMiniGameRecord(
     detail: detail || null,
     createdAt,
   };
+}
+
+/**
+ * 按局收费（事务内版本，不自己开事务）：写一局战绩时扣掉对应档位的泡泡币。
+ * 返回 0 = 本局免费（历史买断用户 / 新游限免期）；余额不够抛 402。
+ */
+function chargeMiniGamePlayInTx(
+  db: DB,
+  userId: string,
+  game: MiniGameDefinition,
+  now: number,
+): number {
+  const fee = miniGamePlayFee(db, userId, game, now);
+  if (fee <= 0) return 0;
+  const account = ensureCoinAccountInTx(db, userId, now);
+  if (account.balance < fee) {
+    throw new AppError(
+      402,
+      `玩一局《${game.name}》需要 ${fee} 币，余额只剩 ${account.balance} 币，去赚一点再来`,
+    );
+  }
+  const balanceAfter = account.balance - fee;
+  db.prepare(
+    `UPDATE coin_accounts
+       SET balance = ?, lifetime_spent = lifetime_spent + ?, updated_at = ?
+     WHERE user_id = ?`,
+  ).run(balanceAfter, fee, now, userId);
+  db.prepare(
+    `INSERT INTO coin_transactions
+     (id, user_id, amount, balance_after, reason, detail, ref, created_at)
+     VALUES (?, ?, ?, ?, 'game_play', ?, NULL, ?)`,
+  ).run(
+    `ctx_${randomUUID()}`,
+    userId,
+    -fee,
+    balanceAfter,
+    `玩一局《${game.name}》`,
+    now,
+  );
+  return fee;
+}
+
+/**
+ * 按局收费版战绩写入（2026-12-03）：收费 + createMiniGameRecord 同一事务，
+ * 余额不够直接 402，战绩不落库；落库失败也不会白扣币。
+ * 单机上报、联机房间、派对房间三条写战绩路径都走这里。
+ */
+export function createMiniGameRecordCharged(
+  db: DB,
+  userId: string,
+  input: MiniGameRecordInput,
+  /** 联机对局由服务端写入对手；HTTP 上报接口不允许客户端指定。 */
+  opponentId?: string | null,
+): MiniGameRecord {
+  const game = findMiniGame(String(input.gameId ?? ""));
+  if (!game) throw new AppError(400, "这个小程序不存在");
+  const now = Date.now();
+  const ownsTx = !db.inTransaction;
+  if (ownsTx) db.exec("BEGIN IMMEDIATE");
+  try {
+    const charged = chargeMiniGamePlayInTx(db, userId, game, now);
+    const record = createMiniGameRecord(db, userId, input, opponentId);
+    if (ownsTx) db.exec("COMMIT");
+    return { ...record, ...(charged > 0 ? { charged } : {}) };
+  } catch (error) {
+    if (ownsTx) db.exec("ROLLBACK");
+    throw error;
+  }
+}
+
+/** 当前金币余额（按局扣费后广播用）；没有账户按 0 处理。 */
+export function readCoinBalance(db: DB, userId: string): number {
+  const row = db
+    .prepare("SELECT balance FROM coin_accounts WHERE user_id = ?")
+    .get(userId) as any;
+  return Number(row?.balance ?? 0);
 }
 
 function emptyVariantStat(variant: string): MiniGameVariantStat {
@@ -11259,14 +11501,378 @@ export function prepareMiniGameTrialClaim(
   return { game, task, ref, reward: task.reward };
 }
 
+/* -------------------------------------------------------------------------- */
+/* 系统消息：服务端主动写的个人通知（成就 / 商店提醒），用户只读               */
+/* -------------------------------------------------------------------------- */
+
+const SYSTEM_MESSAGE_ID_PREFIX = "sysmsg_";
+
+/**
+ * 写一条系统消息（通知中心用，区别于聊天会话的 createSystemMessage）；
+ * ref 相同的消息对同一用户只写一次（幂等）。
+ * 返回写入的消息；重复时返回 null。
+ */
+export function createSystemNotice(
+  db: DB,
+  userId: string,
+  input: { kind: SystemMessageKind; title: string; body?: string; ref?: string | null },
+  now = Date.now(),
+): SystemMessage | null {
+  const ref = input.ref ?? null;
+  if (ref) {
+    const exists = db
+      .prepare("SELECT 1 FROM system_messages WHERE user_id = ? AND ref = ?")
+      .get(userId, ref);
+    if (exists) return null;
+  }
+  const id = `${SYSTEM_MESSAGE_ID_PREFIX}${randomUUID()}`;
+  db.prepare(
+    `INSERT INTO system_messages (id, user_id, kind, title, body, ref, created_at, read_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, NULL)`,
+  ).run(id, userId, input.kind, input.title, input.body ?? "", ref, now);
+  return {
+    id,
+    kind: input.kind,
+    title: input.title,
+    body: input.body ?? "",
+    createdAt: now,
+    readAt: null,
+  };
+}
+
+/** 系统消息列表（新→旧）+ 未读数；客户端拉取用。 */
+export function listSystemMessages(
+  db: DB,
+  userId: string,
+  limit = 50,
+): SystemMessagesPage {
+  const safeLimit = Math.max(1, Math.min(100, Math.floor(limit)));
+  const rows = db
+    .prepare(
+      `SELECT id, kind, title, body, created_at, read_at
+       FROM system_messages WHERE user_id = ?
+       ORDER BY created_at DESC, id DESC LIMIT ?`,
+    )
+    .all(userId, safeLimit) as any[];
+  const unreadRow = db
+    .prepare(
+      "SELECT COUNT(*) AS n FROM system_messages WHERE user_id = ? AND read_at IS NULL",
+    )
+    .get(userId) as any;
+  return {
+    messages: rows.map((row) => ({
+      id: String(row.id),
+      kind: row.kind === "shop" ? "shop" : "achievement",
+      title: String(row.title ?? ""),
+      body: String(row.body ?? ""),
+      createdAt: Number(row.created_at ?? 0),
+      readAt: row.read_at == null ? null : Number(row.read_at),
+    })),
+    unread: Number(unreadRow?.n ?? 0),
+  };
+}
+
+/** 全部标记已读；返回刚标记的条数。 */
+export function markAllSystemMessagesRead(db: DB, userId: string, now = Date.now()): number {
+  const result = db
+    .prepare(
+      "UPDATE system_messages SET read_at = ? WHERE user_id = ? AND read_at IS NULL",
+    )
+    .run(now, userId);
+  return Number(result?.changes ?? 0);
+}
+
+export function countUnreadSystemMessages(db: DB, userId: string): number {
+  const row = db
+    .prepare(
+      "SELECT COUNT(*) AS n FROM system_messages WHERE user_id = ? AND read_at IS NULL",
+    )
+    .get(userId) as any;
+  return Number(row?.n ?? 0);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 游戏成就：达成即写表 + 系统消息（发币由调用方按 reward 走 grantCoinsSafe）  */
+/* -------------------------------------------------------------------------- */
+
+/** 成就发币的幂等 ref：同一成就永久只发一次。 */
+function miniGameAchievementRef(achievementId: string): string {
+  return `achv:${achievementId}`;
+}
+
+/** 我八项成就的当前状态（总览下发用）。 */
+export function getMiniGameAchievementStates(
+  db: DB,
+  userId: string,
+): MiniGameAchievementState[] {
+  const rows = db
+    .prepare(
+      "SELECT achievement_id, unlocked_at FROM mini_game_achievements WHERE user_id = ?",
+    )
+    .all(userId) as any[];
+  const unlockedAt = new Map<string, number>();
+  for (const row of rows) {
+    unlockedAt.set(String(row.achievement_id), Number(row.unlocked_at ?? 0));
+  }
+  return MINI_GAME_ACHIEVEMENTS.map((def) => ({
+    ...def,
+    unlocked: unlockedAt.has(def.id),
+    unlockedAt: unlockedAt.get(def.id) ?? null,
+  }));
+}
+
+/**
+ * 一局结束后的成就判定（写战绩后调用）：
+ * 返回「这次刚解锁」的成就列表；调用方负责按 reward 发币
+ * （grantCoinsSafe，ref=achv:<id> 幂等）。发币失败不影响成就事实。
+ */
+export function evaluateMiniGameAchievements(
+  db: DB,
+  userId: string,
+  gameId: string,
+  now = Date.now(),
+): MiniGameAchievementDef[] {
+  const totalsRow = db
+    .prepare(
+      `SELECT COUNT(*) AS plays, COUNT(DISTINCT game_id) AS variety
+       FROM mini_game_records WHERE user_id = ?`,
+    )
+    .get(userId) as any;
+  const totalPlays = Number(totalsRow?.plays ?? 0);
+  const variety = Number(totalsRow?.variety ?? 0);
+  const ownedRows = db
+    .prepare("SELECT achievement_id FROM mini_game_achievements WHERE user_id = ?")
+    .all(userId) as any[];
+  const owned = new Set(ownedRows.map((row) => String(row.achievement_id)));
+
+  const unlocked: MiniGameAchievementDef[] = [];
+  const markUnlocked = (def: MiniGameAchievementDef): boolean => {
+    if (owned.has(def.id)) return false;
+    db.prepare(
+      `INSERT OR IGNORE INTO mini_game_achievements (user_id, achievement_id, unlocked_at)
+       VALUES (?, ?, ?)`,
+    ).run(userId, def.id, now);
+    owned.add(def.id);
+    unlocked.push(def);
+    return true;
+  };
+
+  // 局数 / 品类阈值型成就（first_play 是 1 局特例，一并在这里判）。
+  for (const def of MINI_GAME_ACHIEVEMENTS) {
+    if (def.id === "first_play") {
+      if (totalPlays >= 1) markUnlocked(def);
+    } else if (def.id.startsWith("plays_")) {
+      const target = Number(def.id.slice("plays_".length));
+      if (Number.isFinite(target) && totalPlays >= target) markUnlocked(def);
+    } else if (def.id.startsWith("variety_")) {
+      const target = Number(def.id.slice("variety_".length));
+      if (Number.isFinite(target) && variety >= target) markUnlocked(def);
+    }
+  }
+
+  // top3：这局所属游戏 + 难度的全站榜前 3 里有我（榜单本身按 metric 排好序）。
+  if (!owned.has("top3")) {
+    const game = findMiniGame(String(gameId ?? ""));
+    if (game) {
+      const variantRows = db
+        .prepare(
+          `SELECT DISTINCT variant FROM mini_game_records
+           WHERE user_id = ? AND game_id = ?`,
+        )
+        .all(userId, game.id) as any[];
+      for (const variantRow of variantRows) {
+        const rows = readLeaderboardRows(
+          db,
+          game.id,
+          String(variantRow.variant ?? ""),
+          game.leaderboard.metric,
+        );
+        // 榜上至少 3 人才算「登上领奖台」：人少的时候谁玩谁第一，没有含金量。
+        if (rows.length < 3) continue;
+        if (rows.slice(0, 3).some((row) => String(row.user_id) === userId)) {
+          const def = findMiniGameAchievement("top3");
+          if (def) markUnlocked(def);
+          break;
+        }
+      }
+    }
+  }
+
+  // 成就系统消息：一条成就一条，ref 幂等防重复打扰。
+  for (const def of unlocked) {
+    createSystemNotice(
+      db,
+      userId,
+      {
+        kind: "achievement",
+        title: `解锁成就「${def.label}」 ${def.icon}`,
+        body: `${def.description}，奖励 ${def.reward} 泡泡币已到账。`,
+        ref: miniGameAchievementRef(def.id),
+      },
+      now,
+    );
+  }
+  return unlocked;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 按局定价：当前每局价格表 + 商店主动提醒                                     */
+/* -------------------------------------------------------------------------- */
+
+/** 每款游戏当前的每局价格（按近 7 天热度实时分档，无定时任务）。 */
+export function getMiniGamePlayPrices(
+  db: DB,
+  now = miniGameNow(),
+): MiniGamePlayPrice[] {
+  const trending = getMiniGameTrending(db, now);
+  const playersMap = new Map(
+    trending.map((stat) => [stat.gameId as string, stat.players]),
+  );
+  return MINI_GAMES.map((game) => {
+    const players = playersMap.get(game.id) ?? 0;
+    const tier = miniGamePlayPriceTier(players);
+    return {
+      gameId: game.id,
+      price: tier.price,
+      players,
+      tierLabel: tier.label,
+    };
+  });
+}
+
+const MINI_GAME_PRICE_SNAPSHOT_KEY = "mini_game_play_price_snapshot";
+
+type MiniGamePriceSnapshot = {
+  /** 上次见到的每局价格（键是 gameId）。 */
+  prices: Record<string, number>;
+  /** 已经发过「新游上架」提醒的游戏。 */
+  announced: string[];
+};
+
+function readMiniGamePriceSnapshot(db: DB): MiniGamePriceSnapshot | null {
+  const raw = getAppSetting(db, MINI_GAME_PRICE_SNAPSHOT_KEY);
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw) as Partial<MiniGamePriceSnapshot>;
+    if (!parsed || typeof parsed !== "object") return null;
+    return {
+      prices:
+        parsed.prices && typeof parsed.prices === "object"
+          ? parsed.prices
+          : {},
+      announced: Array.isArray(parsed.announced)
+        ? parsed.announced.map(String)
+        : [],
+    };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * 小游戏商店主动提醒（总览被拉取时顺带同步，写快照 + ref 幂等，不会重复打扰）：
+ * - 某款游戏价格降档 → 全员消息「降价啦」（降到 1 币单独文案）；
+ * - 新游上架（launchedAt 14 天内且没提醒过）→ 全员消息。
+ * 首次运行只写快照不发消息，避免上线瞬间刷屏。
+ */
+export function syncMiniGameShopMessages(db: DB, now = Date.now()): void {
+  const prices = getMiniGamePlayPrices(db, now);
+  const current = new Map(
+    prices.map((item) => [item.gameId as string, item.price]),
+  );
+  const snapshot = readMiniGamePriceSnapshot(db);
+  const firstRun = snapshot === null;
+  const prevPrices = snapshot?.prices ?? {};
+  const announced = new Set(snapshot?.announced ?? []);
+
+  const dayKey = coinDayKey(now);
+
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    const userIds = (
+      db.prepare("SELECT id FROM users").all() as any[]
+    ).map((row) => String(row.id));
+
+    if (!firstRun) {
+      for (const [gameId, price] of current) {
+        const prev = Number(prevPrices[gameId]);
+        if (!Number.isFinite(prev) || price >= prev) continue;
+        const game = findMiniGame(gameId);
+        if (!game) continue;
+        const ref = `shop:drop:${gameId}:${price}:${dayKey}`;
+        const title =
+          price === 1
+            ? `《${game.name}》降温啦，现在 1 币/局 🎈`
+            : `《${game.name}》降价啦，现在 ${price} 币/局 🎈`;
+        const body =
+          price === 1
+            ? "最近没什么人玩，趁价格冷门赶紧来试试。"
+            : `最近玩的人变少了，价格从 ${prev} 币降到了 ${price} 币。`;
+        for (const userId of userIds) {
+          createSystemNotice(
+            db,
+            userId,
+            { kind: "shop", title, body, ref },
+            now,
+          );
+        }
+      }
+    }
+
+    // 新游上架提醒：只提醒「上架 14 天内且从没提醒过」的游戏。
+    for (const game of MINI_GAMES) {
+      if (announced.has(game.id)) continue;
+      const launch = miniGameLaunchInfo(game, miniGameNow());
+      if (!launch?.isNew) continue;
+      announced.add(game.id);
+      if (firstRun) continue; // 首跑只补快照，不发历史消息
+      const ref = `newgame:${game.id}`;
+      for (const userId of userIds) {
+        createSystemNotice(
+          db,
+          userId,
+          {
+            kind: "shop",
+            title: `新游上架《${game.name}》${game.badge ? ` · ${game.badge}` : ""}`,
+            body: game.tagline,
+            ref,
+          },
+          now,
+        );
+      }
+    }
+
+    const pricesJson: Record<string, number> = { ...prevPrices };
+    for (const [gameId, price] of current) pricesJson[gameId] = price;
+    setAppSetting(
+      db,
+      MINI_GAME_PRICE_SNAPSHOT_KEY,
+      JSON.stringify({ prices: pricesJson, announced: [...announced] }),
+    );
+    db.exec("COMMIT");
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
+  }
+}
+
 export function getMiniGameOverview(db: DB, userId: string): MiniGameOverview {
   const now = miniGameNow();
+  // 商店主动提醒：顺带同步价格快照 / 新游提醒（幂等，失败不影响总览）。
+  try {
+    syncMiniGameShopMessages(db, Date.now());
+  } catch (error) {
+    console.warn("[miniapps] 同步商店提醒失败（不影响总览）", error);
+  }
   return {
     stats: getMiniGameStats(db, userId),
     recent: listMiniGameRecords(db, userId, MINIAPPS_RECENT_LIMIT),
     popular: getMiniGamePopularity(db),
     trending: getMiniGameTrending(db, now),
     trial: getMiniGameTrialOverview(db, userId, now),
+    ratings: getMiniGameRatingMap(db),
+    playPrices: getMiniGamePlayPrices(db, now),
+    achievements: getMiniGameAchievementStates(db, userId),
     totals: { ...getMiniGameTotals(db), queued: 0 },
     live: 0,
   };
@@ -11626,6 +12232,367 @@ export function getMiniGameLeaderboard(
     scope,
     entries: displayRows.map((row, index) => toEntry(row, index + 1)),
     me: meRow ? toEntry(meRow, meIndex + 1) : null,
+  };
+}
+
+// ---------- 小程序口碑：评分 / 评价 / 推荐 ----------
+
+function mapMiniGameReview(row: any, viewerId: string): MiniGameReview {
+  return {
+    id: String(row.id),
+    gameId: row.game_id,
+    user: {
+      id: String(row.user_id),
+      name: String(row.name ?? "泡泡用户"),
+      avatarColor: String(row.avatar_color ?? "#94a3b8"),
+      avatarUrl: row.avatar_url ?? undefined,
+    },
+    stars: Number(row.stars ?? 0),
+    comment: String(row.comment ?? ""),
+    playsAtReview: Number(row.plays_at_review ?? 0),
+    mine: String(row.user_id) === viewerId,
+    createdAt: Number(row.created_at ?? 0),
+    updatedAt: Number(row.updated_at ?? row.created_at ?? 0),
+  };
+}
+
+/** 该玩家这款游戏的累计局数。 */
+export function countMiniGamePlays(
+  db: DB,
+  userId: string,
+  gameId: string,
+): number {
+  const row = db
+    .prepare(
+      `SELECT COUNT(*) AS plays FROM mini_game_records
+       WHERE user_id = ? AND game_id = ?`,
+    )
+    .get(userId, gameId) as any;
+  return Number(row?.plays ?? 0);
+}
+
+/**
+ * 连续局数：从最近一局往前数，连续都是这款游戏的有多少局。
+ * 中间玩过别的游戏就断掉。取最近 40 条足够覆盖阈值（3）。
+ */
+export function miniGameStreak(
+  db: DB,
+  userId: string,
+  gameId: string,
+): number {
+  const rows = db
+    .prepare(
+      `SELECT game_id FROM mini_game_records
+       WHERE user_id = ?
+       ORDER BY created_at DESC
+       LIMIT 40`,
+    )
+    .all(userId) as any[];
+  let streak = 0;
+  for (const row of rows) {
+    if (String(row.game_id) !== gameId) break;
+    streak += 1;
+  }
+  return streak;
+}
+
+function miniGameRatingSummaryOf(
+  db: DB,
+  gameId: string,
+): MiniGameRatingSummary {
+  const row = db
+    .prepare(
+      `SELECT COUNT(*) AS count,
+              COALESCE(SUM(stars), 0) AS sum,
+              SUM(CASE WHEN stars = 1 THEN 1 ELSE 0 END) AS s1,
+              SUM(CASE WHEN stars = 2 THEN 1 ELSE 0 END) AS s2,
+              SUM(CASE WHEN stars = 3 THEN 1 ELSE 0 END) AS s3,
+              SUM(CASE WHEN stars = 4 THEN 1 ELSE 0 END) AS s4,
+              SUM(CASE WHEN stars = 5 THEN 1 ELSE 0 END) AS s5
+       FROM mini_game_reviews WHERE game_id = ?`,
+    )
+    .get(gameId) as any;
+  const count = Number(row?.count ?? 0);
+  const sum = Number(row?.sum ?? 0);
+  const four = Number(row?.s4 ?? 0);
+  const five = Number(row?.s5 ?? 0);
+  return {
+    gameId: gameId as MiniGameId,
+    count,
+    average: count ? Math.round((sum / count) * 10) / 10 : 0,
+    recommend: miniGameRecommendScore(sum, count),
+    positiveRate: count ? Math.round(((four + five) / count) * 100) / 100 : 0,
+    distribution: [
+      Number(row?.s1 ?? 0),
+      Number(row?.s2 ?? 0),
+      Number(row?.s3 ?? 0),
+      Number(row?.s4 ?? 0),
+      Number(row?.s5 ?? 0),
+    ],
+  };
+}
+
+/** 单个游戏的评分聚合；没有任何评价时返回全 0（前端据此显示「还没人评」）。 */
+export function getMiniGameRatingSummary(
+  db: DB,
+  gameId: string,
+): MiniGameRatingSummary {
+  return miniGameRatingSummaryOf(db, gameId);
+}
+
+/** 首页卡片用：一次把所有有过评价的游戏聚合出来，避免 N+1。 */
+export function getMiniGameRatingMap(
+  db: DB,
+): Record<string, MiniGameRatingSummary> {
+  const rows = db
+    .prepare(
+      `SELECT game_id, COUNT(*) AS count, COALESCE(SUM(stars), 0) AS sum,
+              SUM(CASE WHEN stars = 1 THEN 1 ELSE 0 END) AS s1,
+              SUM(CASE WHEN stars = 2 THEN 1 ELSE 0 END) AS s2,
+              SUM(CASE WHEN stars = 3 THEN 1 ELSE 0 END) AS s3,
+              SUM(CASE WHEN stars = 4 THEN 1 ELSE 0 END) AS s4,
+              SUM(CASE WHEN stars = 5 THEN 1 ELSE 0 END) AS s5
+       FROM mini_game_reviews GROUP BY game_id`,
+    )
+    .all() as any[];
+  const map: Record<string, MiniGameRatingSummary> = {};
+  for (const row of rows) {
+    const count = Number(row.count ?? 0);
+    const sum = Number(row.sum ?? 0);
+    const four = Number(row.s4 ?? 0);
+    const five = Number(row.s5 ?? 0);
+    map[String(row.game_id)] = {
+      gameId: String(row.game_id) as MiniGameId,
+      count,
+      average: count ? Math.round((sum / count) * 10) / 10 : 0,
+      recommend: miniGameRecommendScore(sum, count),
+      positiveRate: count ? Math.round(((four + five) / count) * 100) / 100 : 0,
+      distribution: [
+        Number(row.s1 ?? 0),
+        Number(row.s2 ?? 0),
+        Number(row.s3 ?? 0),
+        Number(row.s4 ?? 0),
+        Number(row.s5 ?? 0),
+      ],
+    };
+  }
+  return map;
+}
+
+/**
+ * 写 / 改一条游戏评价：同一个人对同一款游戏只保留一条（UNIQUE 约束），
+ * 重复提交走 UPDATE，并把当时玩了多少局一起存下来 —— 之后用来判断
+ * 「评过之后又玩了很多局，可以再邀请一次更新评价」。
+ */
+export function upsertMiniGameReview(
+  db: DB,
+  userId: string,
+  gameIdInput: string,
+  starsInput: number,
+  commentInput: string,
+): MiniGameReview {
+  const game = findMiniGame(String(gameIdInput ?? ""));
+  if (!game) throw new AppError(400, "这个小程序不存在");
+  const stars = Math.round(Number(starsInput));
+  if (
+    !Number.isFinite(stars) ||
+    stars < MINI_GAME_REVIEW_MIN_STARS ||
+    stars > MINI_GAME_REVIEW_MAX_STARS
+  ) {
+    throw new AppError(400, "请先打分（1~5 颗星）");
+  }
+  const comment = String(commentInput ?? "")
+    .replace(/[\u0000-\u001f\u007f]/g, " ")
+    .trim()
+    .slice(0, MINI_GAME_REVIEW_MAX_COMMENT);
+  if (comment) assertTextAllowed(db, userId, "mini_review", comment, comment);
+
+  const now = Date.now();
+  const plays = countMiniGamePlays(db, userId, game.id);
+  const existing = db
+    .prepare("SELECT id, created_at FROM mini_game_reviews WHERE user_id = ? AND game_id = ?")
+    .get(userId, game.id) as any;
+  if (existing) {
+    db.prepare(
+      `UPDATE mini_game_reviews
+          SET stars = ?, comment = ?, plays_at_review = ?, updated_at = ?
+        WHERE user_id = ? AND game_id = ?`,
+    ).run(stars, comment, plays, now, userId, game.id);
+  } else {
+    db.prepare(
+      `INSERT INTO mini_game_reviews
+         (id, user_id, game_id, stars, comment, plays_at_review, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    ).run(randomUUID(), userId, game.id, stars, comment, plays, now, now);
+  }
+  // 一旦评过，这款游戏的邀请配额用满，不再主动打扰。
+  db.prepare(
+    `INSERT INTO mini_game_review_prompts (user_id, game_id, last_prompted_at, prompt_count)
+     VALUES (?, ?, ?, ?)
+     ON CONFLICT(user_id, game_id) DO UPDATE SET
+       last_prompted_at = excluded.last_prompted_at,
+       prompt_count = MAX(prompt_count, excluded.prompt_count)`,
+  ).run(userId, game.id, now, 99);
+  const review = getMyMiniGameReview(db, userId, game.id);
+  if (!review) throw new AppError(500, "评价保存失败，请重试");
+  return review;
+}
+
+export function getMyMiniGameReview(
+  db: DB,
+  userId: string,
+  gameId: string,
+): MiniGameReview | null {
+  const row = db
+    .prepare(
+      `SELECT r.*, u.name, u.avatar_color, u.avatar_url
+       FROM mini_game_reviews r JOIN users u ON u.id = r.user_id
+       WHERE r.user_id = ? AND r.game_id = ?`,
+    )
+    .get(userId, gameId) as any;
+  return row ? mapMiniGameReview(row, userId) : null;
+}
+
+/** 某个游戏的评价列表：全站公开，新写的排前面。 */
+export function listMiniGameReviews(
+  db: DB,
+  gameId: string,
+  viewerId: string,
+  limit = MINI_GAME_REVIEW_PAGE_LIMIT,
+): MiniGameReview[] {
+  const rows = db
+    .prepare(
+      `SELECT r.*, u.name, u.avatar_color, u.avatar_url
+       FROM mini_game_reviews r JOIN users u ON u.id = r.user_id
+       WHERE r.game_id = ?
+       ORDER BY r.updated_at DESC
+       LIMIT ?`,
+    )
+    .all(gameId, Math.max(1, Math.min(MINI_GAME_REVIEW_PAGE_LIMIT * 2, limit))) as any[];
+  return rows.map((row) => mapMiniGameReview(row, viewerId));
+}
+
+export function getMiniGameReviewOverview(
+  db: DB,
+  userId: string,
+  gameIdInput: string,
+): MiniGameReviewOverview {
+  const game = findMiniGame(String(gameIdInput ?? ""));
+  if (!game) throw new AppError(404, "这个小程序不存在");
+  const mine = getMyMiniGameReview(db, userId, game.id);
+  const plays = countMiniGamePlays(db, userId, game.id);
+  return {
+    summary: miniGameRatingSummaryOf(db, game.id),
+    reviews: listMiniGameReviews(db, game.id, userId),
+    mine,
+    reaskAfterPlays: mine
+      ? Math.max(
+          0,
+          Math.min(
+            MINI_GAME_REVIEW_REASK_AFTER_PLAYS,
+            (mine.playsAtReview ?? 0) + MINI_GAME_REVIEW_REASK_AFTER_PLAYS - plays,
+          ),
+        ) || null
+      : null,
+  };
+}
+
+/**
+ * 全站推荐流：按贝叶斯推荐值排序，只收 4 星以上的游戏，每条带一条最新高星短评。
+ * 这是「不看好坏只看分数」之外的口碑位 —— 分数接近时，评价条数多的排前面。
+ */
+export function listMiniGameRecommendations(
+  db: DB,
+  viewerId: string,
+  limit = 8,
+): MiniGameRecommendations {
+  const map = getMiniGameRatingMap(db);
+  const items: MiniGameRecommendation[] = [];
+  const entries = Object.values(map)
+    .filter((summary) => summary.count > 0 && summary.average >= 4)
+    .sort(
+      (a, b) =>
+        b.recommend - a.recommend ||
+        b.count - a.count ||
+        (a.gameId < b.gameId ? -1 : 1),
+    )
+    .slice(0, Math.max(1, Math.min(20, limit)));
+
+  for (const summary of entries) {
+    const game = findMiniGame(String(summary.gameId));
+    if (!game) continue;
+    const row = db
+      .prepare(
+        `SELECT r.*, u.name, u.avatar_color, u.avatar_url
+         FROM mini_game_reviews r JOIN users u ON u.id = r.user_id
+         WHERE r.game_id = ? AND r.stars >= 4 AND TRIM(r.comment) <> ''
+         ORDER BY r.updated_at DESC LIMIT 1`,
+      )
+      .get(summary.gameId) as any;
+    items.push({
+      game: {
+        id: game.id,
+        name: game.name,
+        en: game.en,
+        tagline: game.tagline,
+      },
+      summary,
+      topReview: row ? mapMiniGameReview(row, viewerId) : null,
+    });
+  }
+
+  const total = db
+    .prepare("SELECT COUNT(*) AS c FROM mini_game_reviews")
+    .get() as any;
+  return { items, totalReviews: Number(total?.c ?? 0) };
+}
+
+/**
+ * 每局结束后调用：判断要不要邀请评价。
+ * 命中就顺手把「已邀请」记下来（无论玩家最终有没有写），避免下局又弹。
+ */
+export function miniGameReviewInvite(
+  db: DB,
+  userId: string,
+  gameIdInput: string,
+): MiniGameReviewPrompt | null {
+  const game = findMiniGame(String(gameIdInput ?? ""));
+  if (!game) return null;
+  const plays = countMiniGamePlays(db, userId, game.id);
+  const streak = miniGameStreak(db, userId, game.id);
+  const mine = getMyMiniGameReview(db, userId, game.id);
+  const state = db
+    .prepare(
+      "SELECT last_prompted_at, prompt_count FROM mini_game_review_prompts WHERE user_id = ? AND game_id = ?",
+    )
+    .get(userId, game.id) as any;
+  const reason = miniGameReviewPrompt({
+    plays,
+    streak,
+    playsAtReview: mine?.playsAtReview ?? null,
+    lastPromptedAt:
+      state?.last_prompted_at === undefined || state?.last_prompted_at === null
+        ? null
+        : Number(state.last_prompted_at),
+    promptCount: Number(state?.prompt_count ?? 0),
+    now: Date.now(),
+  });
+  if (!reason) return null;
+
+  db.prepare(
+    `INSERT INTO mini_game_review_prompts (user_id, game_id, last_prompted_at, prompt_count)
+     VALUES (?, ?, ?, 1)
+     ON CONFLICT(user_id, game_id) DO UPDATE SET
+       last_prompted_at = excluded.last_prompted_at,
+       prompt_count = MIN(98, prompt_count + 1)`,
+  ).run(userId, game.id, Date.now());
+
+  return {
+    gameId: game.id,
+    reason,
+    plays,
+    streak,
+    myReview: mine,
   };
 }
 

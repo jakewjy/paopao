@@ -154,6 +154,9 @@ async function chatDependencyPreloads() {
 async function copyPublic() {
   try {
     await cp(path.join(root, "app/public"), outdir, { recursive: true, force: true });
+    // miara 的 4096 原始贴图已被 2048 缩图取代（model3.json 只引用 .2048），
+    // 不进产物：单张 13MB，纯浪费流量。
+    await rm(path.join(outdir, "paopao-avatar/live2d/miara/miara_pro_t03.4096"), { recursive: true, force: true });
   } catch (error) {
     if (error.code !== "ENOENT") throw error;
   }

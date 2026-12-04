@@ -1401,6 +1401,7 @@
 }
 
 .mini-game-main {
+  position: relative;
   min-width: 0;
   padding: 18px;
   border-radius: 24px;
@@ -1408,6 +1409,39 @@
   border: 1px solid var(--line);
   box-shadow: var(--shadow-sm);
 }
+
+/* 全屏按钮：游戏卡左上角（全屏时悬浮在屏幕左上角，兼作退出入口） */
+.mini-game-fsbar {
+  display: flex;
+  justify-content: flex-start;
+  margin-bottom: 4px;
+}
+
+.mini-fs-btn {
+  color: var(--ink-soft, var(--ink));
+}
+
+/* 全屏：fsbar 在文档流里（左上角，不遮游戏标题），stage 用 zoom 自适应 */
+.mini-game-main:fullscreen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: #131417;
+  overflow: auto;
+}
+
+.mini-game-main:fullscreen .mini-game-fsbar {
+  align-self: flex-start;
+  margin-bottom: 0;
+}
+
+/* 全屏游戏：容器铺满深色背景，stage 由 JS 等比放大（见 MiniAppsView） */
 
 .mini-game-aside {
   display: grid;
@@ -7446,4 +7480,314 @@
 /* 深色下「限免」药丸：浅橙字保证在 18% 橙底上仍然可读。 */
 :root[data-resolved-appearance="dark"] .mini-newgame-free {
   color: #ffd7a3;
+}
+
+/* ==========================================================================
+   按局计费改造新增：价格标 / 系统消息铃铛 / 游戏成就
+   主体走主题变量（--ink / --surface 等），深浅色自动适配；
+   写死颜色的少数地方在文末有 dark 覆盖。
+   ========================================================================== */
+
+/* ---------- 每局价格标：商店封面 / 全部小程序卡片封面右上角 ---------- */
+
+/* 与原 mini-shop-lock 同位，但语义从「锁住待解锁」变成「按局单价」。 */
+.mini-price-tag {
+  position: absolute;
+  z-index: 3;
+  top: 7px;
+  right: 7px;
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: var(--r-pill);
+  font-size: 9.5px;
+  font-weight: 620;
+  letter-spacing: 0.01em;
+  background: rgba(12, 16, 24, 0.55);
+  color: rgba(255, 255, 255, 0.94);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 已买断：绿色实底，一眼和「要花钱」区分开（沿用 mini-shop-owned 的配色）。 */
+.mini-price-tag.owned {
+  background: color-mix(in srgb, var(--green) 82%, #05240f);
+}
+
+/* ---------- 游戏页头部每局价 / 已买断 ---------- */
+
+.miniapps-head-price {
+  font-style: normal;
+  color: var(--blue);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 系统消息铃铛 + 浮层面板 ---------- */
+
+.mini-bell-wrap {
+  position: relative;
+  display: inline-grid;
+}
+
+.mini-bell {
+  position: relative;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.mini-bell.open {
+  background: var(--fill-2);
+}
+
+/* 未读数红点：右上角小药丸，最多显示 99+。 */
+.mini-bell-dot {
+  position: absolute;
+  top: -3px;
+  right: -5px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: var(--r-pill);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--red);
+  color: #fff;
+  font-size: 9px;
+  font-style: normal;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 0 2px var(--surface-2);
+  pointer-events: none;
+}
+
+.mini-sysmsg-panel {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(340px, calc(100vw - 48px));
+  display: flex;
+  flex-direction: column;
+  max-height: min(420px, 60vh);
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  animation: mini-sysmsg-in 0.16s var(--ease);
+}
+
+@keyframes mini-sysmsg-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.mini-sysmsg-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px 10px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.mini-sysmsg-head b {
+  font-size: 13.5px;
+  font-weight: 640;
+}
+
+.mini-sysmsg-readall {
+  border: 0;
+  padding: 3px 9px;
+  border-radius: var(--r-pill);
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mini-sysmsg-readall:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.mini-sysmsg-list {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.mini-sysmsg-item {
+  display: flex;
+  gap: 10px;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.mini-sysmsg-item:last-child {
+  border-bottom: 0;
+}
+
+.mini-sysmsg-icon {
+  flex: 0 0 auto;
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+.mini-sysmsg-main {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.mini-sysmsg-main b {
+  font-size: 12.5px;
+  font-weight: 590;
+  color: var(--ink-soft);
+}
+
+.mini-sysmsg-main p {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.mini-sysmsg-main small {
+  font-size: 10px;
+  color: var(--muted-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 未读：淡蓝高亮 + 左侧 accent 竖条，标题加重。 */
+.mini-sysmsg-item.unread {
+  background: color-mix(in srgb, var(--blue) 7%, transparent);
+  box-shadow: inset 3px 0 0 var(--blue);
+}
+
+.mini-sysmsg-item.unread .mini-sysmsg-main b {
+  color: var(--ink);
+  font-weight: 660;
+}
+
+.mini-sysmsg-empty {
+  margin: 0;
+  padding: 34px 14px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ---------- 游戏成就 ---------- */
+
+.mini-achv {
+  padding: 18px 20px 20px;
+  border-radius: 24px;
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(
+      circle at 100% 0%,
+      color-mix(in srgb, var(--purple) 8%, transparent),
+      transparent 36%
+    ),
+    var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+
+.mini-achv-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.mini-achv-card {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  padding: 12px 13px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+/* 未解锁：整体置灰 + 虚线框，奖励仍然可见（鼓励去达成）。 */
+.mini-achv-card:not(.unlocked) {
+  opacity: 0.55;
+  border-style: dashed;
+}
+
+/* 已解锁：绿色 accent，与价格标「已买断」同色系。 */
+.mini-achv-card.unlocked {
+  border-color: color-mix(in srgb, var(--green) 45%, transparent);
+  background: color-mix(in srgb, var(--green) 9%, var(--surface-2));
+}
+
+.mini-achv-icon {
+  font-size: 21px;
+  line-height: 1.2;
+}
+
+.mini-achv-name {
+  font-size: 12.5px;
+  font-weight: 640;
+  letter-spacing: -0.01em;
+}
+
+.mini-achv-desc,
+.mini-achv-time {
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.mini-achv-card.unlocked .mini-achv-time {
+  color: var(--green-ink);
+}
+
+.mini-achv-reward {
+  margin-top: 2px;
+  display: inline-flex;
+  align-items: center;
+  height: 19px;
+  padding: 0 7px;
+  border-radius: var(--r-pill);
+  font-size: 10px;
+  font-weight: 620;
+  color: var(--green-ink);
+  background: color-mix(in srgb, var(--green) 16%, transparent);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 窄屏成就两列；更窄的单列由卡片自适应兜底。 */
+@media (max-width: 900px) {
+  .mini-achv-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* 深色下未读高亮加深一档，浅色的 7% 蓝在深底上几乎看不见。 */
+.dark .mini-sysmsg-item.unread,
+[data-theme="dark"] .mini-sysmsg-item.unread,
+:root[data-resolved-appearance="dark"] .mini-sysmsg-item.unread {
+  background: color-mix(in srgb, var(--blue) 16%, transparent);
+}
+
+/* 深色下红点描边跟随深色工具条，避免出现一圈白边。 */
+.dark .mini-bell-dot,
+[data-theme="dark"] .mini-bell-dot,
+:root[data-resolved-appearance="dark"] .mini-bell-dot {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.14);
 }

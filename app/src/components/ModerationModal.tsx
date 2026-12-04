@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import {
+  adminBroadcast,
   adminClearUserMood,
   adminIssueRecoveryCode,
   adminOpenChat,
@@ -177,6 +178,14 @@ export function ModerationModal({
     null,
   );
   const [recoveryCopied, setRecoveryCopied] = useState(false);
+  // 群发官方私信：展开一个小面板，写给所有用户的同一条消息。
+  const [broadcastOpen, setBroadcastOpen] = useState(false);
+  const [broadcastContent, setBroadcastContent] = useState("");
+  const [broadcastBusy, setBroadcastBusy] = useState(false);
+  const [broadcastResult, setBroadcastResult] = useState<{
+    sent: number;
+    skipped: number;
+  } | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -540,6 +549,37 @@ export function ModerationModal({
       onNotice(error instanceof Error ? error.message : "打开会话失败");
     } finally {
       setBusyUserId(null);
+    }
+  };
+
+  /** 群发官方私信：给所有未封禁用户各发一条与管理员的单聊，用户可直接回复。 */
+  const sendBroadcast = async (event: FormEvent) => {
+    event.preventDefault();
+    const content = broadcastContent.trim();
+    if (!content || broadcastBusy) return;
+    const preview = content.length > 40 ? `${content.slice(0, 40)}…` : content;
+    if (
+      !(await confirm({
+        title: "群发给所有用户？",
+        description: `会给所有未封禁用户各发一条与你的单聊：「${preview}」。用户可以直接回复，你会在会话列表里逐个处理。`,
+        confirmText: "发送",
+        danger: false,
+      }))
+    ) {
+      return;
+    }
+    setBroadcastBusy(true);
+    try {
+      const result = await adminBroadcast(content);
+      setBroadcastResult(result);
+      setBroadcastContent("");
+      onNotice(
+        `官方消息已群发给 ${result.sent} 个用户${result.skipped ? `，跳过 ${result.skipped} 个` : ""}`,
+      );
+    } catch (error) {
+      onNotice(error instanceof Error ? error.message : "群发失败");
+    } finally {
+      setBroadcastBusy(false);
     }
   };
 
@@ -1040,6 +1080,70 @@ export function ModerationModal({
                 搜索
               </button>
             </form>
+
+            {broadcastOpen ? (
+              <form
+                className="admin-users-edit"
+                onSubmit={sendBroadcast}
+                data-testid="admin-broadcast"
+              >
+                <b>群发官方消息</b>
+                <label>
+                  消息内容
+                  <textarea
+                    value={broadcastContent}
+                    onChange={(event) => setBroadcastContent(event.target.value)}
+                    placeholder="例如：系统出现故障，我们正在修复，稍后恢复。"
+                    rows={3}
+                    disabled={broadcastBusy}
+                  />
+                </label>
+                <small>
+                  给所有未封禁用户各发一条与你的单聊；用户可以直接回复，
+                  你会在会话列表里逐个处理。
+                </small>
+                <div className="admin-users-edit-actions">
+                  <button
+                    type="button"
+                    className="ghost-btn"
+                    onClick={() => {
+                      setBroadcastOpen(false);
+                      setBroadcastResult(null);
+                    }}
+                    disabled={broadcastBusy}
+                  >
+                    取消
+                  </button>
+                  <button
+                    type="submit"
+                    className="primary-btn"
+                    disabled={broadcastBusy || !broadcastContent.trim()}
+                  >
+                    <Icon name="send" size={13} />
+                    {broadcastBusy ? "发送中…" : "发送给所有用户"}
+                  </button>
+                </div>
+                {broadcastResult ? (
+                  <small>
+                    上次群发：成功 {broadcastResult.sent} 人
+                    {broadcastResult.skipped
+                      ? `，跳过 ${broadcastResult.skipped} 人`
+                      : ""}
+                    。
+                  </small>
+                ) : null}
+              </form>
+            ) : (
+              <button
+                type="button"
+                className="ghost-btn"
+                onClick={() => setBroadcastOpen(true)}
+                data-testid="admin-broadcast-toggle"
+              >
+                <Icon name="send" size={13} />
+                群发官方消息
+              </button>
+            )}
 
             {resetResult ? (
               <div className="admin-users-password" data-testid="admin-password-result">

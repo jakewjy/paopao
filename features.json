@@ -1,7 +1,7 @@
 {
   "autoAnnounce": true,
-  "nextVersion": "0.9.57",
-  "lastSyncedAt": "2026-12-03T02:34:22.463Z",
+  "nextVersion": "0.9.59",
+  "lastSyncedAt": "2026-12-04T03:14:32.345Z",
   "syncedSpecs": {
     "APPLE_MESSAGES_SPEC.md": "2026-11-11T02:53:01.630Z",
     "ASR_SPEC.md": "2026-11-11T02:53:01.630Z",
@@ -71,7 +71,8 @@
     "ADMIN_WORKBENCH_SPEC.md": "2026-12-02T09:26:10.703Z",
     "CHAT_HEADER_THEME_SPEC.md": "2026-12-02T09:26:10.703Z",
     "EMOJI_EFFECTS_SPEC.md": "2026-12-02T09:26:10.703Z",
-    "ADMIN_INTIMACY_SPEC.md": "2026-12-02T09:26:10.703Z"
+    "ADMIN_INTIMACY_SPEC.md": "2026-12-02T09:26:10.703Z",
+    "MINIAPP_PLAY_PRICING_SPEC.md": "2026-12-04T03:14:32.344Z"
   },
   "deferredSpecs": {
     "NATIVE_DESKTOP_SPEC.md": "视觉收口，不发用户公告",
@@ -956,6 +957,33 @@
       "status": "published",
       "version": "0.9.56",
       "publishedAt": 1796265262416
+    },
+    {
+      "slug": "pet_hide_name_labels",
+      "audience": "users",
+      "title": "桌宠角色不再显示角色名",
+      "items": [
+        "给桌宠换上任意皮肤后，悬停角标只显示当前心情（如 💜），不再额外显示角色名。",
+        "对话面板与「换肤」抽屉里也不出现角色名标签，画面更干净。",
+        "还没自定义名字的桌宠，对话头部照旧显示「桌宠」，不受影响。"
+      ],
+      "status": "published",
+      "version": "0.9.57",
+      "publishedAt": 1796266190369
+    },
+    {
+      "slug": "miniapp_play_pricing_achievements",
+      "audience": "users",
+      "title": "小游戏按局收费 + 成就系统上线",
+      "items": [
+        "所有小游戏统一用泡泡币按局收费：价格实时看人气，没人玩只要 1 币/局，最热 59 币/局；以前花币买断过的游戏永久免费。",
+        "成就系统上线：首局、累计局数、玩过款数、冲进全站榜前 3 都有奖励，达成自动发泡泡币。",
+        "游戏中心新增消息铃铛：成就达成、游戏降价（降到 1 币会特别提醒）、新游上架都会主动推送，不再错过捡漏机会。"
+      ],
+      "spec": "MINIAPP_PLAY_PRICING_SPEC.md",
+      "status": "published",
+      "version": "0.9.58",
+      "publishedAt": 1796354072300
     }
   ]
 }

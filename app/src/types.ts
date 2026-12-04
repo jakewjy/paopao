@@ -921,6 +921,8 @@ export type {
 // 小程序：目录、房间视图和战绩结构都来自 shared/miniapps.ts，
 // 客户端只在这里统一转出，组件按需 import。
 export type {
+  MiniGameAchievementDef,
+  MiniGameAchievementState,
   MiniGameCategory,
   MiniGameDefinition,
   MiniGameId,
@@ -936,7 +938,14 @@ export type {
   MiniGameMode,
   MiniGameOverview,
   MiniGamePairStats,
+  MiniGamePlayPrice,
   MiniGamePlayer,
+  MiniGameRatingSummary,
+  MiniGameRecommendation,
+  MiniGameRecommendations,
+  MiniGameReview,
+  MiniGameReviewOverview,
+  MiniGameReviewPrompt,
   MiniGameSocial,
   MiniGameRecord,
   MiniGameRecordInput,
@@ -955,6 +964,9 @@ export type {
   MiniGameVariant,
   MiniGameVariantStat,
   OnlineMiniGameId,
+  SystemMessage,
+  SystemMessageKind,
+  SystemMessagesPage,
 } from "../../shared/miniapps.ts";
 
 // 恋爱空间：类型全部来自 shared/love.ts，组件只从这里拿，避免各处手写一份结构。

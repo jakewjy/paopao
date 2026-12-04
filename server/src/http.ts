@@ -48,7 +48,6 @@ import {
 import {
   MINIAPPS_LEADERBOARD_LIMIT,
   findMiniGame,
-  miniGameLaunchInfo,
   type MiniGameRecordInput,
 } from "../../shared/miniapps.ts";
 import {
@@ -59,7 +58,6 @@ import {
   COIN_NAME_MAX,
   COIN_PET_COSMETIC_REASON,
   COIN_TX_PAGE_SIZE,
-  coinPremiumGame,
   coinReasonLabel,
   isCoinClientEvent,
   normalizeCoinCustomName,
@@ -146,7 +144,12 @@ import {
   createInvite,
   createMedia,
   createMessage,
-  createMiniGameRecord,
+  createMiniGameRecordCharged,
+  countUnreadSystemMessages,
+  evaluateMiniGameAchievements,
+  listSystemMessages,
+  markAllSystemMessagesRead,
+  readCoinBalance,
   createMoment,
   createMomentGroup,
   createMomentMedia,
@@ -186,10 +189,13 @@ import {
   MESSAGE_PAGE_MAX,
   getMiniGameLeaderboard,
   getMiniGameOverview,
+  getMiniGameReviewOverview,
   getMiniGameSocial,
+  listMiniGameRecommendations,
+  miniGameReviewInvite,
+  upsertMiniGameReview,
   getMiniGameStats,
   getMiniGameTrialOverview,
-  miniGameNow,
   prepareMiniGameTrialClaim,
   getMomentAsAdmin,
   getMomentForUser,
@@ -243,9 +249,9 @@ import {
   greetNearbyPerson,
   heartbeatCoins,
   isAdminUser,
+  adminBroadcastMessage,
   hasBlocked,
   isMember,
-  isMiniGameUnlocked,
   joinGroupAsAdmin,
   joinGroupByCode,
   leaveGroup,
@@ -3025,22 +3031,9 @@ async function handleApi(
   if (pathname === "/api/miniapps/records" && method === "POST") {
     const body = await readBody(req);
     const gameId = String(body.gameId ?? "");
-    // 付费游戏未解锁时不允许写战绩，防止绕过前端直接刷榜 / 免费玩。
-    // 新游上架前 3 天是免费试玩期：未购买也允许正常写战绩，结束后恢复付费墙。
-    const premium = coinPremiumGame(gameId);
-    const gameDefinition = findMiniGame(gameId);
-    const freeTrial = Boolean(
-      gameDefinition &&
-        miniGameLaunchInfo(gameDefinition, miniGameNow())?.freeTrial,
-    );
-    if (premium && !freeTrial && !isMiniGameUnlocked(db, userId, gameId)) {
-      const name = findMiniGame(gameId)?.name ?? gameId;
-      throw new AppError(
-        403,
-        `《${name}》还没解锁，花 ${premium.price} 泡泡币就能永久玩`,
-      );
-    }
-    const record = createMiniGameRecord(db, userId, {
+    // 2026-12-03 起全部游戏按局收费：不再有「未解锁不能上报」的买断门槛，
+    // 费用随战绩写入同一事务扣除（历史买断用户 / 新游限免免费），余额不够 402。
+    const record = createMiniGameRecordCharged(db, userId, {
       gameId: gameId as MiniGameRecordInput["gameId"],
       variant: typeof body.variant === "string" ? body.variant : undefined,
       mode: String(body.mode ?? "solo") as MiniGameRecordInput["mode"],
@@ -3050,12 +3043,82 @@ async function handleApi(
         body.durationMs === undefined ? undefined : Number(body.durationMs),
       detail: typeof body.detail === "string" ? body.detail : undefined,
     });
+    // 本局扣掉的币广播给本人所有设备（余额 / 明细即时刷新）。
+    if ((record.charged ?? 0) > 0) {
+      broadcastCoinsSpent(
+        realtime,
+        userId,
+        record.charged ?? 0,
+        readCoinBalance(db, userId),
+        "game_play",
+      );
+    }
     // 完成一局小程序 +3 币（每天最多 5 局）；发放失败不影响战绩本身。
     const gameName = findMiniGame(gameId)?.name ?? "小程序";
     grantCoinsSafe(db, realtime, userId, "mini_game", {
       detail: `玩了一局${gameName}`,
     });
-    json(res, 201, { record, stats: getMiniGameStats(db, userId) });
+    // 成就判定：刚解锁的成就发币 + 系统消息（失败不影响战绩）。
+    try {
+      const newlyUnlocked = evaluateMiniGameAchievements(db, userId, gameId);
+      for (const achievement of newlyUnlocked) {
+        grantCoinsSafe(db, realtime, userId, "game_achievement", {
+          amount: achievement.reward,
+          ref: `achv:${achievement.id}`,
+          detail: `成就「${achievement.label}」：${achievement.description}`,
+        });
+      }
+    } catch (error) {
+      console.warn("[miniapps] 成就判定失败（不影响战绩）", error);
+    }
+    // 口碑邀请：累计 5 局或连玩 3 局时，顺带告诉前端可以弹评价框了。
+    // 判定与节流都在服务端，前端只管展示，避免各端自己算导致「怎么又弹」。
+    const reviewPrompt = miniGameReviewInvite(db, userId, gameId);
+    json(res, 201, {
+      record,
+      stats: getMiniGameStats(db, userId),
+      reviewPrompt,
+    });
+    return;
+  }
+
+  // 游戏口碑：全站可见的评价（不按好友过滤），每个人都能评、能看。
+  if (pathname === "/api/miniapps/reviews" && method === "GET") {
+    const gameId = String(url.searchParams.get("gameId") ?? "");
+    json(res, 200, {
+      review: getMiniGameReviewOverview(db, userId, gameId),
+    });
+    return;
+  }
+
+  if (pathname === "/api/miniapps/reviews" && method === "POST") {
+    if (!allowRate(`mini-review:${userId}`, 20, 60_000)) {
+      throw new AppError(429, "评价提交太频繁了，歇一会儿");
+    }
+    const body = await readBody(req);
+    const review = upsertMiniGameReview(
+      db,
+      userId,
+      String(body.gameId ?? ""),
+      Number(body.stars ?? 0),
+      String(body.comment ?? ""),
+    );
+    json(res, 200, {
+      review,
+      summary: getMiniGameReviewOverview(db, userId, review.gameId).summary,
+      recommendations: listMiniGameRecommendations(db, userId, 6),
+    });
+    return;
+  }
+
+  if (pathname === "/api/miniapps/recommendations" && method === "GET") {
+    const requested = Number(url.searchParams.get("limit") ?? 8);
+    const limit = Number.isFinite(requested)
+      ? Math.max(1, Math.min(20, Math.floor(requested)))
+      : 8;
+    json(res, 200, {
+      recommendations: listMiniGameRecommendations(db, userId, limit),
+    });
     return;
   }
 
@@ -3373,6 +3436,27 @@ async function handleApi(
   if (pathname === "/api/announcements/read-all" && method === "POST") {
     const marked = markAllAnnouncementsRead(db, userId);
     json(res, 200, { marked, center: getReminderCenter(db, userId) });
+    return;
+  }
+
+  // ---------- 系统消息：成就 / 商店提醒（服务端主动写，用户只读） ----------
+
+  if (pathname === "/api/system-messages" && method === "GET") {
+    const url = new URL(req.url ?? "", "http://localhost");
+    const rawLimit = url.searchParams.get("limit");
+    const limitRaw = rawLimit == null || rawLimit === "" ? NaN : Number(rawLimit);
+    const page = listSystemMessages(
+      db,
+      userId,
+      Number.isFinite(limitRaw) ? limitRaw : 50,
+    );
+    json(res, 200, page);
+    return;
+  }
+
+  if (pathname === "/api/system-messages/read-all" && method === "POST") {
+    const marked = markAllSystemMessagesRead(db, userId);
+    json(res, 200, { marked, unread: countUnreadSystemMessages(db, userId) });
     return;
   }
 
@@ -4638,6 +4722,23 @@ async function handleApi(
       `[admin] ${userId} 打开与 ${target.id}（${maskPhone(target.phone)}）的会话`,
     );
     json(res, 200, { conversationId, user: target });
+    return;
+  }
+
+  // 管理员群发官方私信：给所有未封禁用户各发一条与管理员的单聊消息，
+  // 用户可直接回复，管理员在自己的会话列表里逐个处理问题。
+  if (pathname === "/api/admin/broadcast" && method === "POST") {
+    requireAdmin();
+    if (!allowRate(`admin-broadcast:${userId}`, 3, 60_000)) {
+      throw new AppError(429, "群发太频繁，一分钟内最多 3 次");
+    }
+    const body = await readBody(req);
+    const result = adminBroadcastMessage(db, userId, String(body.content ?? ""));
+    for (const message of result.messages) realtime.broadcastMessage(message);
+    console.log(
+      `[admin] ${userId} 群发官方消息：成功 ${result.sent}，跳过 ${result.skipped}`,
+    );
+    json(res, 200, { sent: result.sent, skipped: result.skipped });
     return;
   }
 

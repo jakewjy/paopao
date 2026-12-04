@@ -80,7 +80,14 @@ import type {
   MiniGameLeaderboardScope,
   MiniGameOverview,
   MiniGameRecord,
+  SystemMessagesPage,
   MiniGameRecordInput,
+  MiniGameRatingSummary,
+  MiniGameRecommendation,
+  MiniGameRecommendations,
+  MiniGameReview,
+  MiniGameReviewOverview,
+  MiniGameReviewPrompt,
   MiniGameSocial,
   MiniGameTrialClaimResult,
   MiniGameTrialTaskId,
@@ -2499,6 +2506,16 @@ export async function adminOpenChat(
   });
 }
 
+/** 管理员群发官方私信：给所有未封禁用户各发一条与管理员的单聊消息。 */
+export async function adminBroadcast(
+  content: string,
+): Promise<{ sent: number; skipped: number }> {
+  return request("/api/admin/broadcast", {
+    method: "POST",
+    body: JSON.stringify({ content }),
+  });
+}
+
 /** 管理员只读的群聊列表。 */
 export async function fetchAdminGroups(): Promise<AdminGroup[]> {
   const data = await request<{ groups: AdminGroup[] }>("/api/admin/groups");
@@ -2766,11 +2783,69 @@ export async function fetchMiniGameOverview(): Promise<MiniGameOverview> {
 
 export async function submitMiniGameRecord(
   input: MiniGameRecordInput,
-): Promise<{ record: MiniGameRecord; stats: MiniGameStat[] }> {
-  return request<{ record: MiniGameRecord; stats: MiniGameStat[] }>(
-    "/api/miniapps/records",
-    { method: "POST", body: JSON.stringify(input) },
+): Promise<MiniGameRecordResult> {
+  return request<MiniGameRecordResult>("/api/miniapps/records", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+export type MiniGameRecordResult = {
+  record: MiniGameRecord;
+  stats: MiniGameStat[];
+  /** 服务端判定要不要弹评价邀请；不弹为 null。 */
+  reviewPrompt: MiniGameReviewPrompt | null;
+};
+
+// ---------- 系统消息（成就 / 商店提醒） ----------
+
+export async function fetchSystemMessages(limit = 50): Promise<SystemMessagesPage> {
+  return request<SystemMessagesPage>(
+    `/api/system-messages?limit=${encodeURIComponent(String(limit))}`,
   );
+}
+
+export async function markAllSystemMessagesRead(): Promise<{ marked: number; unread: number }> {
+  return request<{ marked: number; unread: number }>(
+    "/api/system-messages/read-all",
+    { method: "POST" },
+  );
+}
+
+/** 某款游戏的口碑总览：聚合 + 评价列表 + 我写的那条。 */
+export async function fetchMiniGameReviewOverview(
+  gameId: MiniGameId,
+): Promise<MiniGameReviewOverview> {
+  const data = await request<{ review: MiniGameReviewOverview }>(
+    `/api/miniapps/reviews?gameId=${encodeURIComponent(gameId)}`,
+  );
+  return data.review;
+}
+
+/** 写 / 更新我的一款游戏评价；成功返回最新聚合与推荐流。 */
+export async function submitMiniGameReview(
+  gameId: MiniGameId,
+  stars: number,
+  comment: string,
+): Promise<{
+  review: MiniGameReview;
+  summary: MiniGameRatingSummary;
+  recommendations: MiniGameRecommendations;
+}> {
+  return request("/api/miniapps/reviews", {
+    method: "POST",
+    body: JSON.stringify({ gameId, stars, comment }),
+  });
+}
+
+/** 「大家在推荐」流：全站玩家的高星评价，不按好友过滤。 */
+export async function fetchMiniGameRecommendations(
+  limit = 8,
+): Promise<MiniGameRecommendations> {
+  const data = await request<{ recommendations: MiniGameRecommendations }>(
+    `/api/miniapps/recommendations?limit=${encodeURIComponent(String(limit))}`,
+  );
+  return data.recommendations;
 }
 
 /** 领取新游试玩任务奖励；服务端校验局数 / 新游窗口 / 是否已领。 */

@@ -30673,7 +30673,7 @@ VRMUtils.removeUnnecessaryVertices = removeUnnecessaryVertices;
 VRMUtils.rotateVRM0 = rotateVRM0;
 
 // assistant-avatar/src/pet-widget.css
-var pet_widget_default = '/* ============================================================\n   \u6CE1\u6CE1 AI \u52A9\u624B \xB7 3D \u684C\u9762\u5BA0\u7269\n   \u6D45\u8272 Apple HIG + \u73BB\u7483\u62DF\u6001\uFF1B\u4E3B\u9898\u6362\u80A4\u9760 CSS \u53D8\u91CF + 3D \u706F\u5149\n   ============================================================ */\n :host {\n  --accent: var(--ai-user-accent, #6c5ce7);\n  --accent-2: var(--ai-user-accent-2, #4f8cff);\n  --accent-soft: color-mix(in srgb, var(--accent) 10%, transparent);\n  --rim: #ffc2d4;\n  --panel-solid: var(--surface, #fffdf7);\n  --panel: color-mix(in srgb, var(--surface, #fffdf7) 90%, transparent);\n  --shadow: var(--shadow-lg, 0 18px 44px rgba(33, 23, 14, 0.14));\n  --ui: 1;\n  --safe-top: env(safe-area-inset-top, 0px);\n  --safe-bottom: env(safe-area-inset-bottom, 0px);\n}\n\n* { box-sizing: border-box; }\n:host {\n  position: fixed;\n  inset: 0;\n  z-index: 52;\n  pointer-events: none;\n  background: transparent;\n  color: var(--ink, #2d2620);\n  font-family: var(--font, -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif);\n  -webkit-font-smoothing: antialiased;\n}\n:host([hidden]) { display: none; }\nbutton, input { font-family: inherit; }\nbutton { color: inherit; }\n\n.desk { position: relative; min-height: 100vh; min-height: 100dvh; overflow: hidden; }\n\n/* ---------- \u684C\u9762\u5E95 ---------- */\n.wallpaper {\n  position: fixed;\n  inset: 0;\n  z-index: 0;\n  background:\n    radial-gradient(1000px 620px at 8% -10%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 62%),\n    radial-gradient(900px 560px at 100% 0%, color-mix(in srgb, var(--accent-2) 16%, transparent), transparent 60%),\n    radial-gradient(800px 620px at 50% 120%, color-mix(in srgb, var(--rim) 22%, transparent), transparent 62%),\n    linear-gradient(150deg, var(--wall-1), var(--wall-2));\n  transition: background 0.5s ease;\n}\n.wallpaper::after {\n  content: "";\n  position: absolute;\n  inset: 0;\n  background-image:\n    linear-gradient(rgba(108, 92, 231, 0.05) 1px, transparent 1px),\n    linear-gradient(90deg, rgba(108, 92, 231, 0.05) 1px, transparent 1px);\n  background-size: 52px 52px;\n  mask-image: radial-gradient(70% 70% at 50% 42%, rgba(0, 0, 0, 0.55), transparent 80%);\n  -webkit-mask-image: radial-gradient(70% 70% at 50% 42%, rgba(0, 0, 0, 0.55), transparent 80%);\n  opacity: 0.7;\n}\n:host([data-theme="midnight"]) .wallpaper::after {\n  background-image:\n    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),\n    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);\n}\n\n/* ---------- \u9876\u680F ---------- */\n.menubar {\n  position: fixed;\n  top: 0; left: 0; right: 0;\n  height: calc(44px * var(--ui));\n  z-index: 70;\n  display: flex;\n  align-items: center;\n  gap: 16px;\n  padding: 0 calc(18px * var(--ui));\n  background: color-mix(in srgb, var(--panel-solid) 62%, transparent);\n  border-bottom: 1px solid var(--hairline);\n  backdrop-filter: blur(20px) saturate(1.2);\n  -webkit-backdrop-filter: blur(20px) saturate(1.2);\n  font-size: clamp(12px, calc(8px + 0.28vw), calc(12px * var(--ui)));\n}\n.menubar-brand { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }\n.menubar-logo {\n  width: calc(24px * var(--ui)); height: calc(24px * var(--ui)); border-radius: calc(8px * var(--ui)); display: grid; place-items: center;\n  color: #fff; font-size: calc(12px * var(--ui));\n  background: linear-gradient(145deg, var(--accent), var(--accent-2));\n  box-shadow: 0 4px 10px color-mix(in srgb, var(--accent) 35%, transparent);\n}\n.menubar-brand b { font-size: clamp(13px, calc(9px + 0.3vw), calc(13px * var(--ui))); letter-spacing: 0.2px; }\n.menubar-sub { color: var(--muted); font-size: clamp(11px, calc(8px + 0.2vw), calc(11px * var(--ui))); }\n.menubar-mid {\n  flex: 1;\n  text-align: center;\n  color: var(--muted);\n  font-size: calc(11px * var(--ui));\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n.menubar-right { display: flex; align-items: center; gap: 7px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }\n.live-dot {\n  width: 7px; height: 7px; border-radius: 50%; background: #34c759; flex: 0 0 auto;\n  box-shadow: 0 0 0 3px rgba(52, 199, 89, 0.16);\n}\n\n/* ---------- \u684C\u9762\u7A97\u53E3 ---------- */\n.desktop { position: relative; z-index: 1; min-height: 100vh; min-height: 100dvh; }\n.window {\n  position: absolute;\n  top: calc(118px * var(--ui)); left: clamp(24px, 7vw, 110px);\n  width: min(380px, 42vw);\n  background: var(--panel-solid);\n  border: 1px solid var(--hairline);\n  border-radius: 20px;\n  box-shadow: var(--shadow);\n  overflow: hidden;\n  transform: rotate(-0.6deg) scale(var(--ui));\n  transform-origin: top left;\n}\n:host([data-theme="midnight"]) .window { border-color: rgba(255, 255, 255, 0.1); }\n.window-head {\n  display: flex; align-items: center; gap: 10px;\n  padding: 11px 14px;\n  border-bottom: 1px solid var(--hairline);\n  background: color-mix(in srgb, var(--panel-solid) 80%, transparent);\n  font-size: 11.5px;\n}\n.traffic { display: flex; gap: 5px; }\n.traffic i { width: 9px; height: 9px; border-radius: 50%; background: #ff5f57; }\n.traffic i:nth-child(2) { background: #febc2e; }\n.traffic i:nth-child(3) { background: #28c840; }\n.window-head b { font-weight: 600; }\n.window-tag {\n  margin-left: auto;\n  font-size: 9.5px;\n  color: var(--muted);\n  background: var(--accent-soft);\n  border-radius: 999px;\n  padding: 2px 8px;\n}\n.window-body { padding: 20px 22px 18px; }\n.eyebrow {\n  margin: 0 0 8px;\n  font-size: 9.5px;\n  letter-spacing: 1.4px;\n  color: var(--muted-2);\n  font-weight: 600;\n}\n.window-body h1 { margin: 0 0 14px; font-size: 20px; letter-spacing: -0.3px; line-height: 1.25; }\n.todo { list-style: none; margin: 0 0 16px; padding: 0; display: flex; flex-direction: column; gap: 9px; }\n.todo li { display: flex; align-items: baseline; gap: 9px; font-size: 12.5px; color: var(--ink-soft); line-height: 1.5; }\n.todo li span { font-size: 9px; color: var(--accent); font-weight: 700; letter-spacing: 0.5px; }\n.window-body blockquote {\n  margin: 0 0 12px;\n  padding: 10px 13px;\n  border-left: 2px solid var(--accent);\n  background: var(--accent-soft);\n  border-radius: 0 10px 10px 0;\n  font-size: 12px;\n  color: var(--ink-soft);\n}\n.note-foot { margin: 0; font-size: 10px; line-height: 1.6; color: var(--muted-2); }\n\n.sticky {\n  position: absolute;\n  top: calc(150px * var(--ui));\n  right: clamp(26px, 8vw, 120px);\n  width: 176px;\n  padding: 16px 15px 12px;\n  background: linear-gradient(160deg, #fff6c9, #ffe9a8);\n  color: #6b4d00;\n  border-radius: 4px 16px 16px 16px;\n  box-shadow: 0 12px 30px rgba(107, 77, 0, 0.14);\n  transform: rotate(2.6deg) scale(var(--ui));\n  transform-origin: top right;\n}\n.sticky b { font-size: 10.5px; letter-spacing: 0.6px; opacity: 0.7; }\n.sticky p { margin: 8px 0 10px; font-size: 15px; line-height: 1.55; font-family: "Kaiti SC", "STKaiti", var(--font); }\n.sticky span { font-size: 10px; opacity: 0.65; }\n\n.drag-hint, .hint {\n  position: absolute;\n  left: 50%;\n  bottom: calc(118px * var(--ui));\n  transform: translateX(-50%) scale(var(--ui));\n  transform-origin: bottom center;\n  z-index: 12;\n  display: inline-flex;\n  align-items: center;\n  gap: 7px;\n  padding: 8px 14px;\n  border-radius: 999px;\n  background: var(--panel);\n  border: 1px solid var(--hairline);\n  box-shadow: var(--shadow);\n  color: var(--muted);\n  font-size: 11.5px;\n  backdrop-filter: blur(14px);\n  -webkit-backdrop-filter: blur(14px);\n  pointer-events: none;\n  transition: opacity 0.5s ease, transform 0.5s ease;\n}\n.hint span { color: var(--accent); font-weight: 700; }\n.hint.is-off { opacity: 0; transform: translateX(-50%) translateY(6px) scale(var(--ui)); }\n:host(.chat-open) .hint { opacity: 0 !important; pointer-events: none; }\n\n/* ---------- Dock ---------- */\n.dock-wrap {\n  position: fixed;\n  left: 50%;\n  bottom: calc(18px * var(--ui));\n  transform: translateX(-50%);\n  z-index: 65;\n}\n.dock {\n  display: flex;\n  align-items: center;\n  gap: 3px;\n  padding: 7px;\n  border-radius: 22px;\n  background: color-mix(in srgb, var(--panel-solid) 68%, transparent);\n  border: 1px solid rgba(255, 255, 255, 0.65);\n  box-shadow: 0 14px 40px rgba(16, 24, 40, 0.18);\n  backdrop-filter: blur(22px) saturate(1.3);\n  -webkit-backdrop-filter: blur(22px) saturate(1.3);\n  transform: scale(var(--ui));\n  transform-origin: bottom center;\n}\n:host([data-theme="midnight"]) .dock { border-color: rgba(255, 255, 255, 0.12); }\n.dock-btn {\n  appearance: none;\n  border: 0;\n  background: transparent;\n  border-radius: 15px;\n  padding: 7px 11px 6px;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  gap: 2px;\n  cursor: pointer;\n  color: var(--ink-soft);\n  transition: background 0.16s ease, transform 0.16s ease;\n}\n.dock-btn span { font-size: 17px; line-height: 1.1; }\n.dock-btn i { font-style: normal; font-size: 9.5px; color: var(--muted); }\n.dock-btn:hover { background: var(--accent-soft); transform: translateY(-1px); }\n.dock-btn:active { transform: translateY(0) scale(0.97); }\n.dock-sep { width: 1px; height: 26px; background: var(--line); margin: 0 4px; }\n\n/* ---------- \u5BA0\u7269\u672C\u4F53 ---------- */\n.pet {\n  pointer-events: auto;\n  position: fixed;\n  left: 0; top: 0;\n  width: 230px;\n  height: 300px;\n  z-index: 40;\n  cursor: grab;\n  touch-action: none;\n  user-select: none;\n  -webkit-user-select: none;\n  will-change: transform;\n}\n.pet::before {\n  content: "";\n  position: absolute;\n  inset: 7% 1% 10%;\n  border-radius: 50%;\n  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%);\n  filter: blur(3px);\n  z-index: 0;\n  pointer-events: none;\n}\n.pet.is-held { cursor: grabbing; }\n.pet:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; border-radius: 24px; }\n.pet-inner {\n  position: absolute;\n  inset: 0;\n  z-index: 1;\n  transform-origin: 50% 100%;\n  transition: transform 0.12s linear;\n}\n.pet-canvas { position: absolute; inset: 0; }\n.pet-canvas canvas { display: block; width: 100% !important; height: 100% !important; filter: drop-shadow(0 12px 20px rgba(48, 34, 100, 0.16)); }\n.pet-canvas.is-landing { animation: pet-squash 0.26s cubic-bezier(0.2, 0.8, 0.3, 1); }\n@keyframes pet-squash {\n  0% { transform: scale(1, 1); }\n  28% { transform: scale(1.1, 0.88); }\n  62% { transform: scale(0.97, 1.04); }\n  100% { transform: scale(1, 1); }\n}\n.pet-loading {\n  position: absolute;\n  inset: 0;\n  display: grid;\n  place-items: center;\n  border-radius: 50%;\n  background: radial-gradient(closest-side, color-mix(in srgb, var(--panel-solid) 85%, transparent), transparent 72%);\n  opacity: 0;\n  pointer-events: none;\n  transition: opacity 0.2s ease;\n}\n.pet-loading.is-on { opacity: 1; }\n.pet-loading span {\n  width: 24px; height: 24px; border-radius: 50%;\n  border: 2px solid var(--accent-soft);\n  border-top-color: var(--accent);\n  animation: spin 0.8s linear infinite;\n}\n@keyframes spin { to { transform: rotate(360deg); } }\n\n.pet-shadow {\n  position: fixed;\n  left: 0; top: 0;\n  width: 130px;\n  height: 26px;\n  z-index: 35;\n  pointer-events: none;\n  border-radius: 50%;\n  background: radial-gradient(ellipse at center, rgba(20, 18, 45, 0.46), rgba(20, 18, 45, 0) 70%);\n  filter: blur(2px);\n  will-change: transform, opacity;\n}\n:host([data-theme="midnight"]) .pet-shadow {\n  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0) 70%);\n}\n\n.pet-bubble {\n  position: absolute;\n  left: 50%;\n  bottom: calc(100% - 12px);\n  transform: translate(-50%, 6px) scale(0.97);\n  transform-origin: 50% 100%;\n  max-width: calc(240px * var(--ui));\n  min-width: calc(48px * var(--ui));\n  padding: calc(9px * var(--ui)) calc(13px * var(--ui));\n  border-radius: 15px;\n  border-bottom-left-radius: 5px;\n  background: var(--panel-solid);\n  border: 1px solid var(--hairline);\n  box-shadow: var(--shadow);\n  color: var(--ink);\n  font-size: calc(12px * var(--ui));\n  line-height: 1.55;\n  opacity: 0;\n  pointer-events: none;\n  transition: opacity 0.18s ease, transform 0.18s ease;\n  z-index: 3;\n}\n.pet-bubble.is-on { opacity: 1; transform: translate(-50%, 0) scale(1); }\n.pet-bubble.align-right { left: auto; right: -4px; transform: translateY(6px) scale(0.97); }\n.pet-bubble.align-right.is-on { transform: translateY(0) scale(1); }\n.pet-bubble.align-left { left: -4px; transform: translateY(6px) scale(0.97); }\n.pet-bubble.align-left.is-on { transform: translateY(0) scale(1); }\n.pet-bubble.is-below { bottom: auto; top: calc(100% - 26px); border-bottom-left-radius: 15px; border-top-left-radius: 5px; }\n\n.pet-badge {\n  position: absolute;\n  left: 50%;\n  top: -16px;\n  transform: translateX(-50%);\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  padding: calc(3px * var(--ui)) calc(9px * var(--ui));\n  border-radius: 999px;\n  background: var(--panel);\n  border: 1px solid var(--hairline);\n  box-shadow: 0 4px 12px rgba(16, 24, 40, 0.1);\n  backdrop-filter: blur(10px);\n  -webkit-backdrop-filter: blur(10px);\n  font-size: calc(9.5px * var(--ui));\n  color: var(--muted);\n  pointer-events: none;\n  white-space: nowrap;\n}\n.pet-badge b { font-weight: 600; color: var(--ink-soft); }\n.pet-grab {\n  position: absolute;\n  top: 8px; right: 10px;\n  color: var(--muted-2);\n  font-size: 13px;\n  letter-spacing: -1px;\n  opacity: 0;\n  transition: opacity 0.15s ease;\n  pointer-events: none;\n}\n.pet:hover .pet-grab { opacity: 0.65; }\n\n/* ---------- \u5BF9\u8BDD ---------- */\n.chat {\n  position: fixed;\n  right: 80px;\n  bottom: calc(18px + 88px * var(--ui));\n  width: 344px;\n  max-width: calc(100vw - 32px);\n  height: 470px;\n  max-height: calc(100dvh - 160px);\n  z-index: 66;\n  display: flex;\n  flex-direction: column;\n  background: color-mix(in srgb, var(--panel-solid) 88%, transparent);\n  border: 1px solid var(--hairline);\n  border-radius: 22px;\n  box-shadow: var(--shadow);\n  backdrop-filter: blur(24px) saturate(1.2);\n  -webkit-backdrop-filter: blur(24px) saturate(1.2);\n  opacity: 0;\n  transform: translateY(14px) scale(calc(var(--ui) * 0.97));\n  transform-origin: bottom right;\n  pointer-events: none;\n  transition: opacity 0.2s ease, transform 0.2s ease;\n  overflow: hidden;\n}\n.chat.is-open { opacity: 1; transform: translateY(0) scale(var(--ui)); pointer-events: auto; }\n.chat-head {\n  display: flex; align-items: center; gap: 10px;\n  padding: 13px 14px 11px;\n  border-bottom: 1px solid var(--hairline);\n}\n.chat-avatar {\n  width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center;\n  color: #fff; font-size: 13px;\n  background: linear-gradient(145deg, var(--accent), var(--accent-2));\n  box-shadow: 0 5px 12px color-mix(in srgb, var(--accent) 30%, transparent);\n}\n.chat-who { display: flex; flex-direction: column; gap: 1px; min-width: 0; }\n.chat-who b { font-size: 13px; }\n.chat-who i { font-style: normal; font-size: 10px; color: var(--muted); display: flex; align-items: center; gap: 5px; }\n.chat-who .live-dot { width: 6px; height: 6px; box-shadow: none; }\n.chat-close, .drawer-close {\n  margin-left: auto;\n  border: 0; background: transparent; color: var(--muted);\n  width: 28px; height: 28px; border-radius: 9px; cursor: pointer; font-size: 13px;\n}\n.chat-close:hover, .drawer-close:hover { background: var(--accent-soft); color: var(--ink); }\n.chat-log {\n  flex: 1;\n  overflow-y: auto;\n  padding: 14px 14px 6px;\n  display: flex;\n  flex-direction: column;\n  gap: 9px;\n  scrollbar-width: thin;\n}\n.msg { display: flex; flex-direction: column; gap: 3px; max-width: 88%; }\n.msg .who { font-size: 9.5px; color: var(--muted-2); padding: 0 4px; }\n.msg .bubble {\n  padding: 8px 11px;\n  border-radius: 14px;\n  font-size: 12px;\n  line-height: 1.6;\n  word-break: break-word;\n  white-space: pre-wrap;\n}\n.msg.me { align-self: flex-end; align-items: flex-end; }\n.msg.me .bubble {\n  background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 88%, #fff), var(--accent));\n  color: #fff;\n  border-bottom-right-radius: 5px;\n}\n.msg.ai { align-self: flex-start; }\n.msg.ai .bubble {\n  background: var(--panel-solid);\n  border: 1px solid var(--hairline);\n  color: var(--ink);\n  border-bottom-left-radius: 5px;\n}\n.typing {\n  display: none;\n  align-items: center;\n  gap: 4px;\n  padding: 0 16px 8px;\n  font-size: 10px;\n  color: var(--muted-2);\n}\n.typing.is-on { display: flex; }\n.typing i {\n  width: 5px; height: 5px; border-radius: 50%;\n  background: var(--accent);\n  animation: typing 1s ease-in-out infinite;\n}\n.typing i:nth-child(2) { animation-delay: 0.15s; }\n.typing i:nth-child(3) { animation-delay: 0.3s; }\n.typing span { margin-left: 4px; }\n@keyframes typing { 0%, 60%, 100% { transform: translateY(0); opacity: 0.4; } 30% { transform: translateY(-3px); opacity: 1; } }\n.chips {\n  display: flex;\n  gap: 6px;\n  padding: 4px 14px 10px;\n  overflow-x: auto;\n  scrollbar-width: none;\n}\n.chips::-webkit-scrollbar { display: none; }\n.chips button {\n  flex: 0 0 auto;\n  border: 1px solid var(--hairline);\n  background: var(--accent-soft);\n  color: var(--accent);\n  border-radius: 999px;\n  padding: 5px 10px;\n  font-size: 10.5px;\n  cursor: pointer;\n}\n.chips button:hover { background: color-mix(in srgb, var(--accent) 18%, transparent); }\n.chat-form {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 9px 12px 12px;\n  border-top: 1px solid var(--hairline);\n}\n.chat-form input {\n  flex: 1;\n  min-width: 0;\n  border: 1px solid var(--hairline);\n  background: color-mix(in srgb, var(--panel-solid) 70%, transparent);\n  border-radius: 999px;\n  padding: 9px 13px;\n  font-size: 12px;\n  color: var(--ink);\n  outline: 0;\n}\n.chat-form input:focus { border-color: color-mix(in srgb, var(--accent) 50%, transparent); box-shadow: 0 0 0 3px var(--accent-soft); }\n.chat-form button {\n  width: 32px; height: 32px;\n  border: 0; border-radius: 50%;\n  color: #fff; font-size: 14px;\n  background: linear-gradient(145deg, var(--accent), var(--accent-2));\n  box-shadow: 0 5px 14px color-mix(in srgb, var(--accent) 32%, transparent);\n  cursor: pointer;\n  flex: 0 0 auto;\n}\n\n/* ---------- \u5916\u89C2\u62BD\u5C49 ---------- */\n.drawer {\n  position: fixed;\n  right: 80px;\n  bottom: calc(18px + 88px * var(--ui));\n  width: 380px;\n  max-width: calc(100vw - 32px);\n  max-height: calc(100vh - 140px);\n  z-index: 67;\n  display: flex;\n  flex-direction: column;\n  background: color-mix(in srgb, var(--panel-solid) 92%, transparent);\n  border: 1px solid var(--hairline);\n  border-radius: 22px;\n  box-shadow: var(--shadow);\n  backdrop-filter: blur(24px) saturate(1.2);\n  -webkit-backdrop-filter: blur(24px) saturate(1.2);\n  opacity: 0;\n  transform: translateY(14px) scale(calc(var(--ui) * 0.97));\n  transform-origin: bottom right;\n  pointer-events: none;\n  transition: opacity 0.2s ease, transform 0.2s ease;\n  overflow: hidden;\n}\n.drawer.is-open { opacity: 1; transform: translateY(0) scale(var(--ui)); pointer-events: auto; }\n.drawer-head {\n  display: flex; align-items: center; gap: 12px;\n  padding: 13px 14px 11px;\n  border-bottom: 1px solid var(--hairline);\n}\n.drawer-head b { font-size: 13px; }\n.tabs { display: flex; gap: 2px; padding: 2px; border-radius: 9px; background: var(--accent-soft); }\n.tab {\n  border: 0; background: transparent; color: var(--muted);\n  font-size: 10.5px; padding: 4px 11px; border-radius: 7px; cursor: pointer;\n}\n.tab.is-active { background: var(--panel-solid); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }\n.drawer-body { overflow-y: auto; padding: 12px 14px; }\n.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }\n.grid.is-hidden { display: none; }\n.char-option {\n  display: flex; align-items: center; gap: 9px;\n  padding: 6px; border-radius: 12px;\n  border: 1px solid transparent;\n  background: transparent;\n  cursor: pointer;\n  text-align: left;\n}\n.char-option:hover { background: var(--accent-soft); }\n.char-option.is-active { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 35%, transparent); }\n.char-option img { width: 38px; height: 38px; border-radius: 10px; object-fit: cover; border: 1px solid var(--hairline); }\n.char-option .meta { display: flex; flex-direction: column; gap: 1px; min-width: 0; }\n.char-option .meta b { font-size: 11px; font-weight: 600; }\n.char-option .meta i { font-style: normal; font-size: 9px; color: var(--muted); }\n.theme-option {\n  display: flex; align-items: center; gap: 10px;\n  padding: 8px; border-radius: 12px;\n  border: 1px solid var(--hairline);\n  background: transparent;\n  cursor: pointer;\n  text-align: left;\n}\n.theme-option:hover { background: var(--accent-soft); }\n.theme-option.is-active { border-color: color-mix(in srgb, var(--accent) 50%, transparent); background: var(--accent-soft); }\n.swatch { width: 34px; height: 34px; border-radius: 10px; flex: 0 0 auto; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4); }\n.theme-option b { font-size: 11px; display: block; }\n.theme-option i { font-style: normal; font-size: 9px; color: var(--muted); }\n.drawer-foot {\n  display: flex; align-items: center; gap: 8px;\n  padding: 10px 14px 12px;\n  border-top: 1px solid var(--hairline);\n  font-size: 10px; color: var(--muted);\n}\n.seg { display: flex; padding: 2px; border-radius: 9px; background: var(--accent-soft); }\n.seg button {\n  border: 0; background: transparent; color: var(--muted);\n  font-size: 10px; padding: 4px 9px; border-radius: 7px; cursor: pointer;\n}\n.seg button.is-active { background: var(--panel-solid); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }\n.ghost {\n  margin-left: auto;\n  border: 1px solid var(--hairline); background: transparent; color: var(--muted);\n  border-radius: 999px; padding: 5px 10px; font-size: 10px; cursor: pointer;\n}\n.ghost:hover { background: var(--accent-soft); color: var(--ink); }\n\n/* ---------- \u7C92\u5B50 / toast ---------- */\n.fx { position: fixed; inset: 0; z-index: 38; pointer-events: none; overflow: hidden; }\n.dust {\n  position: fixed;\n  width: 7px; height: 7px;\n  border-radius: 50%;\n  background: var(--accent);\n  opacity: 0.45;\n  pointer-events: none;\n  animation: dust 0.7s ease-out forwards;\n}\n@keyframes dust {\n  to { transform: translate(var(--dx), var(--dy)) scale(0.2); opacity: 0; }\n}\n.zzz {\n  position: fixed;\n  z-index: 39;\n  color: var(--accent);\n  font-weight: 700;\n  pointer-events: none;\n  animation: zzz 2.4s ease-out forwards;\n  text-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 25%, transparent);\n}\n@keyframes zzz {\n  0% { opacity: 0; transform: translate(0, 0) scale(0.7) rotate(-6deg); }\n  18% { opacity: 0.9; }\n  100% { opacity: 0; transform: translate(26px, -70px) scale(1.15) rotate(12deg); }\n}\n.heart {\n  position: fixed;\n  font-size: 14px;\n  pointer-events: none;\n  animation: heart-float 1.7s ease-out forwards;\n  filter: drop-shadow(0 3px 8px color-mix(in srgb, var(--accent) 30%, transparent));\n}\n@keyframes heart-float {\n  0% { opacity: 0; transform: translate(0, 6px) scale(0.6); }\n  18% { opacity: 1; transform: translate(0, 0) scale(1); }\n  100% { opacity: 0; transform: translate(var(--dx), -90px) scale(1.15); }\n}\n.toast {\n  position: fixed;\n  left: 50%;\n  bottom: calc(92px * var(--ui));\n  transform: translateX(-50%) translateY(8px) scale(var(--ui));\n  z-index: 80;\n  padding: 8px 14px;\n  border-radius: 999px;\n  background: var(--panel-solid);\n  border: 1px solid var(--hairline);\n  box-shadow: var(--shadow);\n  font-size: 11px;\n  color: var(--muted);\n  opacity: 0;\n  pointer-events: none;\n  transition: opacity 0.2s ease, transform 0.2s ease;\n}\n.toast.is-on { opacity: 1; transform: translateX(-50%) translateY(0) scale(var(--ui)); }\n\n/* ---------- \u54CD\u5E94\u5F0F ---------- */\n@media (max-width: 900px) {\n  .window { width: min(360px, 58vw); left: 22px; top: 100px; }\n  .sticky { right: 22px; top: 110px; width: 150px; }\n  .menubar-mid { display: none; }\n}\n@media (max-width: 640px) {\n  .menubar { height: 40px; padding: 0 12px; }\n  .menubar-sub { display: none; }\n  .window {\n    top: 64px;\n    left: 14px;\n    width: calc(100vw - 28px);\n    transform: none;\n  }\n  .window-body { padding: 15px 16px 14px; }\n  .window-body h1 { font-size: 17px; margin-bottom: 10px; }\n  .todo li { font-size: 11.5px; }\n  .note-foot { display: none; }\n  .sticky { display: none; }\n  .drag-hint, .hint { bottom: 96px; font-size: 10.5px; padding: 7px 11px; }\n  .dock-wrap { bottom: max(10px, env(safe-area-inset-bottom)); }\n  .dock { padding: 5px; border-radius: 18px; gap: 0; }\n  .dock-btn { padding: 6px 6px 5px; border-radius: 12px; }\n  .dock-btn span { font-size: 15px; }\n  .dock-btn i { font-size: 8px; white-space: nowrap; }\n  .hint { display: none; }\n  .dock-sep { display: none; }\n  .chat, .drawer {\n    right: 0; left: 0; bottom: 0;\n    width: auto; max-width: none;\n    max-height: none;\n    border-radius: 22px 22px 0 0;\n  }\n  .chat { height: 55dvh; }\n  .drawer { height: 52dvh; }\n  .chat-log { padding: 12px 12px 4px; }\n  .toast { bottom: 86px; }\n}\n\n@media (max-height: 520px) and (min-width: 641px) {\n  .window, .sticky, .hint { display: none; }\n  .menubar-mid { display: none; }\n  .chat, .drawer {\n    left: auto;\n    right: 12px;\n    bottom: calc(16px + 63px * var(--ui));\n    width: min(46vw, 380px);\n    height: calc(100dvh - 131px);\n    max-height: none;\n    transform-origin: bottom right;\n  }\n  .dock-wrap { bottom: 8px; }\n  .pet-bubble { display: none; }\n  :host(.chat-open) .pet-badge { opacity: 0; }\n  :host(.chat-open) .pet-bubble { opacity: 0 !important; }\n}\n\n@media (max-width: 640px) {\n  :host(.chat-open) .pet-bubble { opacity: 0 !important; }\n  :host(.chat-open) .pet-badge { opacity: 0; }\n  :host(.chat-open) .hint { opacity: 0; pointer-events: none; }\n}\n\n@media (max-width: 340px) {\n  :host(.chat-open) .window { display: none; }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .dust, .heart, .pet-canvas.is-landing { animation: none; }\n  .pet-inner { transition: none; }\n  .typing i { animation: none; }\n  .hint { transition: none; }\n}\n\n\n/* ---------- 3D \u684C\u5BA0\u6D6E\u5C42\uFF08App \u5185\uFF09 ---------- */\n.pet-gear {\n  position: absolute;\n  top: 2px;\n  right: 2px;\n  z-index: 6;\n  width: 26px;\n  height: 26px;\n  border-radius: 50%;\n  border: 1px solid var(--hairline);\n  background: var(--panel);\n  color: var(--muted);\n  font-size: 12px;\n  line-height: 1;\n  display: grid;\n  place-items: center;\n  cursor: pointer;\n  opacity: 0;\n  pointer-events: auto;\n  backdrop-filter: blur(10px);\n  -webkit-backdrop-filter: blur(10px);\n  transition: opacity 0.15s ease, background 0.15s ease;\n}\n.pet:hover .pet-gear, .pet:focus .pet-gear, .pet-gear:focus { opacity: 1; }\n.pet-gear:hover { background: var(--accent-soft); color: var(--ink); }\n.drawer-actions {\n  display: flex;\n  gap: 8px;\n  padding: 0 14px 14px;\n}\n.drawer-actions .ghost { flex: 1; margin: 0; }\n.drawer-actions .ghost.danger { color: #b42318; border-color: color-mix(in srgb, #b42318 30%, transparent); }\n\n\n/* \u624B\u673A\uFF1AApp \u8F93\u5165\u6846\u805A\u7126\uFF08\u952E\u76D8\u5F39\u51FA\uFF09\u65F6\u5148\u628A\u684C\u5BA0\u85CF\u8D77\u6765\uFF0C\u907F\u514D\u6321\u4F4F\u8F93\u5165 */\n:host(.is-typing-app) .pet,\n:host(.is-typing-app) .pet-shadow {\n  visibility: hidden;\n  pointer-events: none;\n}\n\n/* ---------- \u5BF9\u8BDD\u6539\u6210\u4ECE\u5934\u9876\u5F39\u51FA\u7684\u5C0F\u5361\u7247\uFF08v3 \u4EA4\u4E92\u4FEE\u8BA2\uFF09 ---------- */\n:host .chat {\n  right: auto !important;\n  bottom: auto !important;\n  left: 0;\n  top: 0;\n  width: min(288px, calc(100vw - 24px)) !important;\n  height: auto !important;\n  max-height: min(360px, 56dvh) !important;\n  border-radius: 18px !important;\n  overflow: visible !important;\n  transform-origin: bottom center !important;\n  box-shadow: 0 10px 30px rgba(16, 24, 40, 0.16);\n}\n:host .chat:not(.is-open) {\n  opacity: 0;\n  transform: translateY(8px) scale(0.96);\n}\n:host .chat.is-open {\n  opacity: 1;\n  transform: translateY(0) scale(1);\n}\n:host .chat::after {\n  content: "";\n  position: absolute;\n  left: var(--tail-x, 50%);\n  bottom: -6px;\n  width: 12px;\n  height: 12px;\n  background: var(--panel-solid);\n  border-right: 1px solid var(--hairline);\n  border-bottom: 1px solid var(--hairline);\n  transform: translateX(-50%) rotate(45deg);\n  border-bottom-right-radius: 2px;\n}\n:host .chat.is-below::after {\n  top: -6px;\n  bottom: auto;\n  border-right: 0;\n  border-bottom: 0;\n  border-left: 1px solid var(--hairline);\n  border-top: 1px solid var(--hairline);\n  transform: translateX(-50%) rotate(45deg);\n}\n:host .chat-head { padding: 8px 10px; gap: 8px; }\n:host .chat-avatar { width: 24px; height: 24px; border-radius: 8px; font-size: 11px; }\n:host .chat-who b { font-size: 12px; }\n:host .chat-who i { font-size: 9px; gap: 4px; }\n:host .chat-who .live-dot { width: 5px; height: 5px; }\n:host .chat-close { width: 24px; height: 24px; font-size: 11px; }\n:host .chat-log { max-height: 148px; padding: 8px 10px 4px; gap: 6px; }\n:host .msg .who { font-size: 8.5px; padding: 0 2px; }\n:host .msg .bubble { font-size: 11.5px; padding: 7px 10px; border-radius: 12px; line-height: 1.55; }\n:host .chips { padding: 2px 10px 7px; gap: 4px; }\n:host .chips button { font-size: 9.5px; padding: 4px 8px; }\n:host .typing { padding: 0 12px 6px; font-size: 9px; }\n:host .chat-form { padding: 7px 9px 9px; gap: 6px; }\n:host .chat-form input { padding: 7px 10px; font-size: 11px; }\n:host .chat-form button { width: 28px; height: 28px; font-size: 12px; }\n:host(.chat-open) .pet-bubble { opacity: 0 !important; }\n\n@media (max-width: 640px) {\n  :host .chat {\n    width: min(288px, calc(100vw - 20px)) !important;\n    max-height: min(340px, 56dvh) !important;\n    border-radius: 18px !important;\n  }\n}\n\n/* \u5916\u89C2\u9762\u677F\u4E5F\u6539\u6210\u5934\u9876\u5F39\u51FA\u7684\u5C0F\u5361\u7247 */\n:host .pet-gear { display: none !important; }\n:host .drawer {\n  right: auto !important;\n  bottom: auto !important;\n  left: 0;\n  top: 0;\n  width: min(264px, calc(100vw - 24px)) !important;\n  height: auto !important;\n  max-height: min(330px, 55dvh) !important;\n  border-radius: 18px !important;\n  overflow: visible !important;\n  transform-origin: bottom center !important;\n  box-shadow: 0 10px 30px rgba(16, 24, 40, 0.16);\n}\n:host .drawer:not(.is-open) {\n  opacity: 0;\n  transform: translateY(8px) scale(0.96);\n}\n:host .drawer.is-open {\n  opacity: 1;\n  transform: translateY(0) scale(1);\n}\n:host .drawer::after {\n  content: "";\n  position: absolute;\n  left: var(--tail-x, 50%);\n  bottom: -6px;\n  width: 12px;\n  height: 12px;\n  background: var(--panel-solid);\n  border-right: 1px solid var(--hairline);\n  border-bottom: 1px solid var(--hairline);\n  transform: translateX(-50%) rotate(45deg);\n  border-bottom-right-radius: 2px;\n}\n:host .drawer.is-below::after {\n  top: -6px;\n  bottom: auto;\n  border-right: 0;\n  border-bottom: 0;\n  border-left: 1px solid var(--hairline);\n  border-top: 1px solid var(--hairline);\n  transform: translateX(-50%) rotate(45deg);\n}\n:host .drawer-head { padding: 10px 12px; gap: 8px; }\n:host .drawer-head b { font-size: 13.5px; }\n:host .drawer-body { padding: 12px; }\n:host .drawer .grid { gap: 6px; }\n:host .drawer .theme-option { padding: 6px; gap: 7px; border-radius: 10px; }\n:host .drawer .swatch { width: 26px; height: 26px; border-radius: 8px; }\n:host .drawer .theme-option b { font-size: 10px; }\n:host .drawer .theme-option i { font-size: 8.5px; }\n:host .drawer .drawer-foot { padding: 10px 0 0 !important; font-size: 9px; }\n:host .drawer .seg button { font-size: 10px; padding: 4px 8px; }\n:host .drawer-actions { padding: 0 12px 12px; gap: 8px; }\n:host .drawer-actions .ghost { font-size: 10.5px; padding: 7px 10px; }\n\n@media (max-width: 640px) {\n  :host .drawer {\n    width: min(264px, calc(100vw - 20px)) !important;\n    max-height: min(320px, 55dvh) !important;\n    border-radius: 18px !important;\n  }\n}\n\n:host(.drawer-open) .pet-bubble { opacity: 0 !important; }\n\n:host .chat.is-detached::after,\n:host .drawer.is-detached::after { display: none; }\n\n\n/* ---------- \u76AE\u80A4\uFF08\u89D2\u8272\uFF09\u9009\u62E9\uFF1A\u8F6F\u4E00\u70B9\uFF0C\u8D34 App token ---------- */\n:host .chat,\n:host .drawer {\n  border-radius: 20px !important;\n  box-shadow: 0 16px 40px rgba(36, 24, 14, 0.14) !important;\n}\n:host .drawer {\n  width: min(336px, calc(100vw - 24px)) !important;\n  max-height: min(400px, 62dvh) !important;\n}\n:host .drawer-head i {\n  font-style: normal;\n  margin-left: auto;\n  color: var(--accent);\n  font-size: 10.5px;\n  white-space: nowrap;\n}\n:host .skin-head {\n  display: flex;\n  align-items: baseline;\n  justify-content: space-between;\n  gap: 8px;\n  padding: 0 2px 9px;\n  font-size: 11px;\n  color: var(--muted);\n}\n:host .skin-head i { font-style: normal; font-size: 9.5px; color: var(--muted-2); }\n:host .grid.skins {\n  display: grid;\n  grid-template-columns: repeat(5, minmax(0, 1fr));\n  gap: 8px;\n}\n:host .skin-card {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  gap: 5px;\n  padding: 6px 2px 5px;\n  border: 1px solid transparent;\n  border-radius: 16px;\n  background: var(--fill-1, rgba(120, 120, 128, 0.06));\n  cursor: pointer;\n  min-width: 0;\n}\n:host .skin-card:hover { background: var(--fill-1, rgba(120, 120, 128, 0.08)); }\n:host .skin-card.is-active {\n  background: var(--accent-soft);\n  border-color: color-mix(in srgb, var(--accent) 26%, transparent);\n}\n:host .skin-thumb {\n  width: 52px;\n  height: 52px;\n  border-radius: 50%;\n  overflow: hidden;\n  flex: 0 0 auto;\n  background: color-mix(in srgb, var(--surface, #fffdf7) 70%, var(--cream, #f7f1e6));\n  border: 1px solid var(--hairline);\n  box-shadow: 0 2px 8px rgba(36, 24, 14, 0.06);\n  transition: transform 0.16s ease, box-shadow 0.16s ease;\n}\n:host .skin-card.is-active .skin-thumb {\n  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 36%, transparent);\n  transform: translateY(-1px);\n}\n:host .skin-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }\n:host .skin-name {\n  font-size: 10px;\n  line-height: 1.2;\n  color: var(--muted);\n  max-width: 100%;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n:host .skin-card.is-active .skin-name { color: var(--accent); font-weight: 600; }\n:host .drawer .drawer-foot { padding-top: 10px !important; font-size: 10px; }\n:host .drawer .drawer-actions { padding-top: 2px; }\n\n@media (max-width: 640px) {\n  :host .drawer { width: min(336px, calc(100vw - 20px)) !important; }\n  :host .skin-thumb { width: 50px; height: 50px; }\n  :host .skin-name { font-size: 9.5px; }\n}\n\n/* ---------- \u8BED\u97F3\u8F93\u5165 / \u788E\u788E\u5FF5 ---------- */\n:host .chat-form { align-items: center; gap: 5px; }\n:host .chat-mic {\n  width: 30px !important;\n  height: 30px !important;\n  flex: 0 0 30px;\n  display: grid;\n  place-items: center;\n  padding: 0;\n  border-radius: 50%;\n  border: 1px solid var(--hairline);\n  background: var(--fill-1, rgba(120, 120, 128, 0.08));\n  color: var(--muted);\n  cursor: pointer;\n  transition: background 0.16s ease, color 0.16s ease, transform 0.16s ease;\n}\n:host .chat-mic svg {\n  width: 15px;\n  height: 15px;\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 1.7;\n  stroke-linecap: round;\n  stroke-linejoin: round;\n}\n:host .chat-mic:hover { color: var(--accent); background: var(--accent-soft); }\n:host .chat-mic.is-listening {\n  color: #fff;\n  background: var(--accent);\n  border-color: transparent;\n  box-shadow: 0 0 0 4px var(--accent-soft);\n  animation: mic-pulse 1.5s ease-in-out infinite;\n}\n:host .chat-mic.is-busy { opacity: 0.55; cursor: wait; }\n@keyframes mic-pulse {\n  0%, 100% { box-shadow: 0 0 0 3px var(--accent-soft); }\n  50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--accent) 6%, transparent); }\n}\n:host .chatter-row {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  padding: 7px 2px 0;\n  font-size: 10px;\n  color: var(--muted);\n}\n:host .mini-switch {\n  position: relative;\n  width: 32px;\n  height: 19px;\n  flex: 0 0 32px;\n  padding: 0;\n  border: 0;\n  border-radius: 999px;\n  background: var(--fill-3, rgba(120, 120, 128, 0.18));\n  cursor: pointer;\n  transition: background 0.18s ease;\n}\n:host .mini-switch i {\n  position: absolute;\n  top: 3px;\n  left: 3px;\n  width: 13px;\n  height: 13px;\n  border-radius: 50%;\n  background: var(--surface, #fffdf7);\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);\n  transition: transform 0.18s ease;\n}\n:host .mini-switch.is-on { background: var(--accent); }\n:host .mini-switch.is-on i { transform: translateX(13px); }\n\n/* ---------- \u5BF9\u8BDD\u6781\u7B80\u7248\uFF1A\u53BB\u5934\u50CF/\u72B6\u6001/\u5FEB\u6377 chips\uFF0C\u6536\u7D27\u7559\u767D ---------- */\n:host .chat {\n  width: min(260px, calc(100vw - 24px)) !important;\n  max-height: min(264px, 48dvh) !important;\n  border-radius: 17px !important;\n  box-shadow: 0 12px 30px rgba(36, 24, 14, 0.12) !important;\n}\n:host .chat-head {\n  padding: 6px 9px;\n  min-height: 28px;\n  gap: 4px;\n  border-bottom: 1px solid var(--hairline);\n}\n:host .chat-avatar { display: none; }\n:host .chat-who { flex: 1; min-width: 0; }\n:host .chat-who b { font-size: 11.5px; font-weight: 600; }\n:host .chat-who i { display: none; }\n:host .chat-close { width: 20px; height: 20px; font-size: 10px; }\n:host .chat-log {\n  max-height: 108px;\n  padding: 6px 8px 2px;\n  gap: 4px;\n}\n:host .msg .who { display: none; }\n:host .msg .bubble {\n  font-size: 11px;\n  padding: 6px 9px;\n  border-radius: 11px;\n  line-height: 1.5;\n}\n:host .typing { padding: 0 10px 4px; font-size: 8.5px; }\n:host .chat-form { padding: 6px 7px 7px; gap: 4px; }\n:host .chat-mic {\n  width: 26px !important;\n  height: 26px !important;\n  flex-basis: 26px;\n}\n:host .chat-mic svg { width: 13px; height: 13px; }\n:host .chat-form input { padding: 6px 9px; font-size: 10.5px; }\n:host .chat-form button[type="submit"] { width: 26px; height: 26px; font-size: 11px; }\n:host .chips { display: none !important; }\n\n@media (max-width: 640px) {\n  :host .chat { width: min(260px, calc(100vw - 20px)) !important; }\n}\n';
+var pet_widget_default = '/* ============================================================\n   \u6CE1\u6CE1 AI \u52A9\u624B \xB7 3D \u684C\u9762\u5BA0\u7269\n   \u6D45\u8272 Apple HIG + \u73BB\u7483\u62DF\u6001\uFF1B\u4E3B\u9898\u6362\u80A4\u9760 CSS \u53D8\u91CF + 3D \u706F\u5149\n   ============================================================ */\n :host {\n  --accent: var(--ai-user-accent, #6c5ce7);\n  --accent-2: var(--ai-user-accent-2, #4f8cff);\n  --accent-soft: color-mix(in srgb, var(--accent) 10%, transparent);\n  --rim: #ffc2d4;\n  --panel-solid: var(--surface, #fffdf7);\n  --panel: color-mix(in srgb, var(--surface, #fffdf7) 90%, transparent);\n  --shadow: var(--shadow-lg, 0 18px 44px rgba(33, 23, 14, 0.14));\n  --ui: 1;\n  --safe-top: env(safe-area-inset-top, 0px);\n  --safe-bottom: env(safe-area-inset-bottom, 0px);\n}\n\n* { box-sizing: border-box; }\n:host {\n  position: fixed;\n  inset: 0;\n  z-index: 52;\n  pointer-events: none;\n  background: transparent;\n  color: var(--ink, #2d2620);\n  font-family: var(--font, -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif);\n  -webkit-font-smoothing: antialiased;\n}\n:host([hidden]) { display: none; }\nbutton, input { font-family: inherit; }\nbutton { color: inherit; }\n\n.desk { position: relative; min-height: 100vh; min-height: 100dvh; overflow: hidden; }\n\n/* ---------- \u684C\u9762\u5E95 ---------- */\n.wallpaper {\n  position: fixed;\n  inset: 0;\n  z-index: 0;\n  background:\n    radial-gradient(1000px 620px at 8% -10%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 62%),\n    radial-gradient(900px 560px at 100% 0%, color-mix(in srgb, var(--accent-2) 16%, transparent), transparent 60%),\n    radial-gradient(800px 620px at 50% 120%, color-mix(in srgb, var(--rim) 22%, transparent), transparent 62%),\n    linear-gradient(150deg, var(--wall-1), var(--wall-2));\n  transition: background 0.5s ease;\n}\n.wallpaper::after {\n  content: "";\n  position: absolute;\n  inset: 0;\n  background-image:\n    linear-gradient(rgba(108, 92, 231, 0.05) 1px, transparent 1px),\n    linear-gradient(90deg, rgba(108, 92, 231, 0.05) 1px, transparent 1px);\n  background-size: 52px 52px;\n  mask-image: radial-gradient(70% 70% at 50% 42%, rgba(0, 0, 0, 0.55), transparent 80%);\n  -webkit-mask-image: radial-gradient(70% 70% at 50% 42%, rgba(0, 0, 0, 0.55), transparent 80%);\n  opacity: 0.7;\n}\n:host([data-theme="midnight"]) .wallpaper::after {\n  background-image:\n    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),\n    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);\n}\n\n/* ---------- \u9876\u680F ---------- */\n.menubar {\n  position: fixed;\n  top: 0; left: 0; right: 0;\n  height: calc(44px * var(--ui));\n  z-index: 70;\n  display: flex;\n  align-items: center;\n  gap: 16px;\n  padding: 0 calc(18px * var(--ui));\n  background: color-mix(in srgb, var(--panel-solid) 62%, transparent);\n  border-bottom: 1px solid var(--hairline);\n  backdrop-filter: blur(20px) saturate(1.2);\n  -webkit-backdrop-filter: blur(20px) saturate(1.2);\n  font-size: clamp(12px, calc(8px + 0.28vw), calc(12px * var(--ui)));\n}\n.menubar-brand { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }\n.menubar-logo {\n  width: calc(24px * var(--ui)); height: calc(24px * var(--ui)); border-radius: calc(8px * var(--ui)); display: grid; place-items: center;\n  color: #fff; font-size: calc(12px * var(--ui));\n  background: linear-gradient(145deg, var(--accent), var(--accent-2));\n  box-shadow: 0 4px 10px color-mix(in srgb, var(--accent) 35%, transparent);\n}\n.menubar-brand b { font-size: clamp(13px, calc(9px + 0.3vw), calc(13px * var(--ui))); letter-spacing: 0.2px; }\n.menubar-sub { color: var(--muted); font-size: clamp(11px, calc(8px + 0.2vw), calc(11px * var(--ui))); }\n.menubar-mid {\n  flex: 1;\n  text-align: center;\n  color: var(--muted);\n  font-size: calc(11px * var(--ui));\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n.menubar-right { display: flex; align-items: center; gap: 7px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }\n.live-dot {\n  width: 7px; height: 7px; border-radius: 50%; background: #34c759; flex: 0 0 auto;\n  box-shadow: 0 0 0 3px rgba(52, 199, 89, 0.16);\n}\n\n/* ---------- \u684C\u9762\u7A97\u53E3 ---------- */\n.desktop { position: relative; z-index: 1; min-height: 100vh; min-height: 100dvh; }\n.window {\n  position: absolute;\n  top: calc(118px * var(--ui)); left: clamp(24px, 7vw, 110px);\n  width: min(380px, 42vw);\n  background: var(--panel-solid);\n  border: 1px solid var(--hairline);\n  border-radius: 20px;\n  box-shadow: var(--shadow);\n  overflow: hidden;\n  transform: rotate(-0.6deg) scale(var(--ui));\n  transform-origin: top left;\n}\n:host([data-theme="midnight"]) .window { border-color: rgba(255, 255, 255, 0.1); }\n.window-head {\n  display: flex; align-items: center; gap: 10px;\n  padding: 11px 14px;\n  border-bottom: 1px solid var(--hairline);\n  background: color-mix(in srgb, var(--panel-solid) 80%, transparent);\n  font-size: 11.5px;\n}\n.traffic { display: flex; gap: 5px; }\n.traffic i { width: 9px; height: 9px; border-radius: 50%; background: #ff5f57; }\n.traffic i:nth-child(2) { background: #febc2e; }\n.traffic i:nth-child(3) { background: #28c840; }\n.window-head b { font-weight: 600; }\n.window-tag {\n  margin-left: auto;\n  font-size: 9.5px;\n  color: var(--muted);\n  background: var(--accent-soft);\n  border-radius: 999px;\n  padding: 2px 8px;\n}\n.window-body { padding: 20px 22px 18px; }\n.eyebrow {\n  margin: 0 0 8px;\n  font-size: 9.5px;\n  letter-spacing: 1.4px;\n  color: var(--muted-2);\n  font-weight: 600;\n}\n.window-body h1 { margin: 0 0 14px; font-size: 20px; letter-spacing: -0.3px; line-height: 1.25; }\n.todo { list-style: none; margin: 0 0 16px; padding: 0; display: flex; flex-direction: column; gap: 9px; }\n.todo li { display: flex; align-items: baseline; gap: 9px; font-size: 12.5px; color: var(--ink-soft); line-height: 1.5; }\n.todo li span { font-size: 9px; color: var(--accent); font-weight: 700; letter-spacing: 0.5px; }\n.window-body blockquote {\n  margin: 0 0 12px;\n  padding: 10px 13px;\n  border-left: 2px solid var(--accent);\n  background: var(--accent-soft);\n  border-radius: 0 10px 10px 0;\n  font-size: 12px;\n  color: var(--ink-soft);\n}\n.note-foot { margin: 0; font-size: 10px; line-height: 1.6; color: var(--muted-2); }\n\n.sticky {\n  position: absolute;\n  top: calc(150px * var(--ui));\n  right: clamp(26px, 8vw, 120px);\n  width: 176px;\n  padding: 16px 15px 12px;\n  background: linear-gradient(160deg, #fff6c9, #ffe9a8);\n  color: #6b4d00;\n  border-radius: 4px 16px 16px 16px;\n  box-shadow: 0 12px 30px rgba(107, 77, 0, 0.14);\n  transform: rotate(2.6deg) scale(var(--ui));\n  transform-origin: top right;\n}\n.sticky b { font-size: 10.5px; letter-spacing: 0.6px; opacity: 0.7; }\n.sticky p { margin: 8px 0 10px; font-size: 15px; line-height: 1.55; font-family: "Kaiti SC", "STKaiti", var(--font); }\n.sticky span { font-size: 10px; opacity: 0.65; }\n\n.drag-hint, .hint {\n  position: absolute;\n  left: 50%;\n  bottom: calc(118px * var(--ui));\n  transform: translateX(-50%) scale(var(--ui));\n  transform-origin: bottom center;\n  z-index: 12;\n  display: inline-flex;\n  align-items: center;\n  gap: 7px;\n  padding: 8px 14px;\n  border-radius: 999px;\n  background: var(--panel);\n  border: 1px solid var(--hairline);\n  box-shadow: var(--shadow);\n  color: var(--muted);\n  font-size: 11.5px;\n  backdrop-filter: blur(14px);\n  -webkit-backdrop-filter: blur(14px);\n  pointer-events: none;\n  transition: opacity 0.5s ease, transform 0.5s ease;\n}\n.hint span { color: var(--accent); font-weight: 700; }\n.hint.is-off { opacity: 0; transform: translateX(-50%) translateY(6px) scale(var(--ui)); }\n:host(.chat-open) .hint { opacity: 0 !important; pointer-events: none; }\n\n/* ---------- Dock ---------- */\n.dock-wrap {\n  position: fixed;\n  left: 50%;\n  bottom: calc(18px * var(--ui));\n  transform: translateX(-50%);\n  z-index: 65;\n}\n.dock {\n  display: flex;\n  align-items: center;\n  gap: 3px;\n  padding: 7px;\n  border-radius: 22px;\n  background: color-mix(in srgb, var(--panel-solid) 68%, transparent);\n  border: 1px solid rgba(255, 255, 255, 0.65);\n  box-shadow: 0 14px 40px rgba(16, 24, 40, 0.18);\n  backdrop-filter: blur(22px) saturate(1.3);\n  -webkit-backdrop-filter: blur(22px) saturate(1.3);\n  transform: scale(var(--ui));\n  transform-origin: bottom center;\n}\n:host([data-theme="midnight"]) .dock { border-color: rgba(255, 255, 255, 0.12); }\n.dock-btn {\n  appearance: none;\n  border: 0;\n  background: transparent;\n  border-radius: 15px;\n  padding: 7px 11px 6px;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  gap: 2px;\n  cursor: pointer;\n  color: var(--ink-soft);\n  transition: background 0.16s ease, transform 0.16s ease;\n}\n.dock-btn span { font-size: 17px; line-height: 1.1; }\n.dock-btn i { font-style: normal; font-size: 9.5px; color: var(--muted); }\n.dock-btn:hover { background: var(--accent-soft); transform: translateY(-1px); }\n.dock-btn:active { transform: translateY(0) scale(0.97); }\n.dock-sep { width: 1px; height: 26px; background: var(--line); margin: 0 4px; }\n\n/* ---------- \u5BA0\u7269\u672C\u4F53 ---------- */\n.pet {\n  pointer-events: auto;\n  position: fixed;\n  left: 0; top: 0;\n  width: 230px;\n  height: 300px;\n  z-index: 40;\n  cursor: grab;\n  touch-action: none;\n  user-select: none;\n  -webkit-user-select: none;\n  will-change: transform;\n}\n.pet::before {\n  content: "";\n  position: absolute;\n  inset: 7% 1% 10%;\n  border-radius: 50%;\n  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%);\n  filter: blur(3px);\n  z-index: 0;\n  pointer-events: none;\n}\n.pet.is-held { cursor: grabbing; }\n.pet:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; border-radius: 24px; }\n.pet-inner {\n  position: absolute;\n  inset: 0;\n  z-index: 1;\n  transform-origin: 50% 100%;\n  transition: transform 0.12s linear;\n}\n.pet-canvas { position: absolute; inset: 0; }\n.pet-canvas canvas { display: block; width: 100% !important; height: 100% !important; filter: drop-shadow(0 12px 20px rgba(48, 34, 100, 0.16)); }\n.pet-canvas.is-landing { animation: pet-squash 0.26s cubic-bezier(0.2, 0.8, 0.3, 1); }\n@keyframes pet-squash {\n  0% { transform: scale(1, 1); }\n  28% { transform: scale(1.1, 0.88); }\n  62% { transform: scale(0.97, 1.04); }\n  100% { transform: scale(1, 1); }\n}\n.pet-loading {\n  position: absolute;\n  inset: 0;\n  display: grid;\n  place-items: center;\n  border-radius: 50%;\n  background: radial-gradient(closest-side, color-mix(in srgb, var(--panel-solid) 85%, transparent), transparent 72%);\n  opacity: 0;\n  pointer-events: none;\n  transition: opacity 0.2s ease;\n}\n.pet-loading.is-on { opacity: 1; }\n.pet-loading span {\n  width: 24px; height: 24px; border-radius: 50%;\n  border: 2px solid var(--accent-soft);\n  border-top-color: var(--accent);\n  animation: spin 0.8s linear infinite;\n}\n@keyframes spin { to { transform: rotate(360deg); } }\n\n.pet-shadow {\n  position: fixed;\n  left: 0; top: 0;\n  width: 130px;\n  height: 26px;\n  z-index: 35;\n  pointer-events: none;\n  border-radius: 50%;\n  background: radial-gradient(ellipse at center, rgba(20, 18, 45, 0.46), rgba(20, 18, 45, 0) 70%);\n  filter: blur(2px);\n  will-change: transform, opacity;\n}\n:host([data-theme="midnight"]) .pet-shadow {\n  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0) 70%);\n}\n\n.pet-bubble {\n  position: absolute;\n  left: 50%;\n  bottom: calc(100% - 12px);\n  transform: translate(-50%, 6px) scale(0.97);\n  transform-origin: 50% 100%;\n  max-width: calc(240px * var(--ui));\n  min-width: calc(48px * var(--ui));\n  padding: calc(9px * var(--ui)) calc(13px * var(--ui));\n  border-radius: 15px;\n  border-bottom-left-radius: 5px;\n  background: var(--panel-solid);\n  border: 1px solid var(--hairline);\n  box-shadow: var(--shadow);\n  color: var(--ink);\n  font-size: calc(12px * var(--ui));\n  line-height: 1.55;\n  opacity: 0;\n  pointer-events: none;\n  transition: opacity 0.18s ease, transform 0.18s ease;\n  z-index: 3;\n}\n.pet-bubble.is-on { opacity: 1; transform: translate(-50%, 0) scale(1); }\n.pet-bubble.align-right { left: auto; right: -4px; transform: translateY(6px) scale(0.97); }\n.pet-bubble.align-right.is-on { transform: translateY(0) scale(1); }\n.pet-bubble.align-left { left: -4px; transform: translateY(6px) scale(0.97); }\n.pet-bubble.align-left.is-on { transform: translateY(0) scale(1); }\n.pet-bubble.is-below { bottom: auto; top: calc(100% - 26px); border-bottom-left-radius: 15px; border-top-left-radius: 5px; }\n\n.pet-badge {\n  position: absolute;\n  left: 50%;\n  top: -16px;\n  transform: translateX(-50%);\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  padding: calc(3px * var(--ui)) calc(9px * var(--ui));\n  border-radius: 999px;\n  background: var(--panel);\n  border: 1px solid var(--hairline);\n  box-shadow: 0 4px 12px rgba(16, 24, 40, 0.1);\n  backdrop-filter: blur(10px);\n  -webkit-backdrop-filter: blur(10px);\n  font-size: calc(9.5px * var(--ui));\n  color: var(--muted);\n  pointer-events: none;\n  white-space: nowrap;\n}\n.pet-badge b { display: none; }\n.pet-grab {\n  position: absolute;\n  top: 8px; right: 10px;\n  color: var(--muted-2);\n  font-size: 13px;\n  letter-spacing: -1px;\n  opacity: 0;\n  transition: opacity 0.15s ease;\n  pointer-events: none;\n}\n.pet:hover .pet-grab { opacity: 0.65; }\n\n/* ---------- \u5BF9\u8BDD ---------- */\n.chat {\n  position: fixed;\n  right: 80px;\n  bottom: calc(18px + 88px * var(--ui));\n  width: 344px;\n  max-width: calc(100vw - 32px);\n  height: 470px;\n  max-height: calc(100dvh - 160px);\n  z-index: 66;\n  display: flex;\n  flex-direction: column;\n  background: color-mix(in srgb, var(--panel-solid) 88%, transparent);\n  border: 1px solid var(--hairline);\n  border-radius: 22px;\n  box-shadow: var(--shadow);\n  backdrop-filter: blur(24px) saturate(1.2);\n  -webkit-backdrop-filter: blur(24px) saturate(1.2);\n  opacity: 0;\n  transform: translateY(14px) scale(calc(var(--ui) * 0.97));\n  transform-origin: bottom right;\n  pointer-events: none;\n  transition: opacity 0.2s ease, transform 0.2s ease;\n  overflow: hidden;\n}\n.chat.is-open { opacity: 1; transform: translateY(0) scale(var(--ui)); pointer-events: auto; }\n.chat-head {\n  display: flex; align-items: center; gap: 10px;\n  padding: 13px 14px 11px;\n  border-bottom: 1px solid var(--hairline);\n}\n.chat-avatar {\n  width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center;\n  color: #fff; font-size: 13px;\n  background: linear-gradient(145deg, var(--accent), var(--accent-2));\n  box-shadow: 0 5px 12px color-mix(in srgb, var(--accent) 30%, transparent);\n}\n.chat-who { display: flex; flex-direction: column; gap: 1px; min-width: 0; }\n.chat-who b { font-size: 13px; }\n.chat-who i { font-style: normal; font-size: 10px; color: var(--muted); display: flex; align-items: center; gap: 5px; }\n.chat-who .live-dot { width: 6px; height: 6px; box-shadow: none; }\n.chat-close, .drawer-close {\n  margin-left: auto;\n  border: 0; background: transparent; color: var(--muted);\n  width: 28px; height: 28px; border-radius: 9px; cursor: pointer; font-size: 13px;\n}\n.chat-close:hover, .drawer-close:hover { background: var(--accent-soft); color: var(--ink); }\n.chat-log {\n  flex: 1;\n  overflow-y: auto;\n  padding: 14px 14px 6px;\n  display: flex;\n  flex-direction: column;\n  gap: 9px;\n  scrollbar-width: thin;\n}\n.msg { display: flex; flex-direction: column; gap: 3px; max-width: 88%; }\n.msg .who { font-size: 9.5px; color: var(--muted-2); padding: 0 4px; }\n.msg .bubble {\n  padding: 8px 11px;\n  border-radius: 14px;\n  font-size: 12px;\n  line-height: 1.6;\n  word-break: break-word;\n  white-space: pre-wrap;\n}\n.msg.me { align-self: flex-end; align-items: flex-end; }\n.msg.me .bubble {\n  background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 88%, #fff), var(--accent));\n  color: #fff;\n  border-bottom-right-radius: 5px;\n}\n.msg.ai { align-self: flex-start; }\n.msg.ai .bubble {\n  background: var(--panel-solid);\n  border: 1px solid var(--hairline);\n  color: var(--ink);\n  border-bottom-left-radius: 5px;\n}\n.typing {\n  display: none;\n  align-items: center;\n  gap: 4px;\n  padding: 0 16px 8px;\n  font-size: 10px;\n  color: var(--muted-2);\n}\n.typing.is-on { display: flex; }\n.typing i {\n  width: 5px; height: 5px; border-radius: 50%;\n  background: var(--accent);\n  animation: typing 1s ease-in-out infinite;\n}\n.typing i:nth-child(2) { animation-delay: 0.15s; }\n.typing i:nth-child(3) { animation-delay: 0.3s; }\n.typing span { margin-left: 4px; }\n@keyframes typing { 0%, 60%, 100% { transform: translateY(0); opacity: 0.4; } 30% { transform: translateY(-3px); opacity: 1; } }\n.chips {\n  display: flex;\n  gap: 6px;\n  padding: 4px 14px 10px;\n  overflow-x: auto;\n  scrollbar-width: none;\n}\n.chips::-webkit-scrollbar { display: none; }\n.chips button {\n  flex: 0 0 auto;\n  border: 1px solid var(--hairline);\n  background: var(--accent-soft);\n  color: var(--accent);\n  border-radius: 999px;\n  padding: 5px 10px;\n  font-size: 10.5px;\n  cursor: pointer;\n}\n.chips button:hover { background: color-mix(in srgb, var(--accent) 18%, transparent); }\n.chat-form {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 9px 12px 12px;\n  border-top: 1px solid var(--hairline);\n}\n.chat-form input {\n  flex: 1;\n  min-width: 0;\n  border: 1px solid var(--hairline);\n  background: color-mix(in srgb, var(--panel-solid) 70%, transparent);\n  border-radius: 999px;\n  padding: 9px 13px;\n  font-size: 12px;\n  color: var(--ink);\n  outline: 0;\n}\n.chat-form input:focus { border-color: color-mix(in srgb, var(--accent) 50%, transparent); box-shadow: 0 0 0 3px var(--accent-soft); }\n.chat-form button {\n  width: 32px; height: 32px;\n  border: 0; border-radius: 50%;\n  color: #fff; font-size: 14px;\n  background: linear-gradient(145deg, var(--accent), var(--accent-2));\n  box-shadow: 0 5px 14px color-mix(in srgb, var(--accent) 32%, transparent);\n  cursor: pointer;\n  flex: 0 0 auto;\n}\n\n/* ---------- \u5916\u89C2\u62BD\u5C49 ---------- */\n.drawer {\n  position: fixed;\n  right: 80px;\n  bottom: calc(18px + 88px * var(--ui));\n  width: 380px;\n  max-width: calc(100vw - 32px);\n  max-height: calc(100vh - 140px);\n  z-index: 67;\n  display: flex;\n  flex-direction: column;\n  background: color-mix(in srgb, var(--panel-solid) 92%, transparent);\n  border: 1px solid var(--hairline);\n  border-radius: 22px;\n  box-shadow: var(--shadow);\n  backdrop-filter: blur(24px) saturate(1.2);\n  -webkit-backdrop-filter: blur(24px) saturate(1.2);\n  opacity: 0;\n  transform: translateY(14px) scale(calc(var(--ui) * 0.97));\n  transform-origin: bottom right;\n  pointer-events: none;\n  transition: opacity 0.2s ease, transform 0.2s ease;\n  overflow: hidden;\n}\n.drawer.is-open { opacity: 1; transform: translateY(0) scale(var(--ui)); pointer-events: auto; }\n.drawer-head {\n  display: flex; align-items: center; gap: 12px;\n  padding: 13px 14px 11px;\n  border-bottom: 1px solid var(--hairline);\n}\n.drawer-head b { font-size: 13px; }\n  #drawer-current { display: none; }\n.tabs { display: flex; gap: 2px; padding: 2px; border-radius: 9px; background: var(--accent-soft); }\n.tab {\n  border: 0; background: transparent; color: var(--muted);\n  font-size: 10.5px; padding: 4px 11px; border-radius: 7px; cursor: pointer;\n}\n.tab.is-active { background: var(--panel-solid); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }\n.drawer-body { overflow-y: auto; padding: 12px 14px; }\n.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }\n.grid.is-hidden { display: none; }\n.char-option {\n  display: flex; align-items: center; gap: 9px;\n  padding: 6px; border-radius: 12px;\n  border: 1px solid transparent;\n  background: transparent;\n  cursor: pointer;\n  text-align: left;\n}\n.char-option:hover { background: var(--accent-soft); }\n.char-option.is-active { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 35%, transparent); }\n.char-option img { width: 38px; height: 38px; border-radius: 10px; object-fit: cover; border: 1px solid var(--hairline); }\n.char-option .meta { display: flex; flex-direction: column; gap: 1px; min-width: 0; }\n.char-option .meta b { font-size: 11px; font-weight: 600; }\n.char-option .meta i { font-style: normal; font-size: 9px; color: var(--muted); }\n.theme-option {\n  display: flex; align-items: center; gap: 10px;\n  padding: 8px; border-radius: 12px;\n  border: 1px solid var(--hairline);\n  background: transparent;\n  cursor: pointer;\n  text-align: left;\n}\n.theme-option:hover { background: var(--accent-soft); }\n.theme-option.is-active { border-color: color-mix(in srgb, var(--accent) 50%, transparent); background: var(--accent-soft); }\n.swatch { width: 34px; height: 34px; border-radius: 10px; flex: 0 0 auto; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4); }\n.theme-option b { font-size: 11px; display: block; }\n.theme-option i { font-style: normal; font-size: 9px; color: var(--muted); }\n.drawer-foot {\n  display: flex; align-items: center; gap: 8px;\n  padding: 10px 14px 12px;\n  border-top: 1px solid var(--hairline);\n  font-size: 10px; color: var(--muted);\n}\n.seg { display: flex; padding: 2px; border-radius: 9px; background: var(--accent-soft); }\n.seg button {\n  border: 0; background: transparent; color: var(--muted);\n  font-size: 10px; padding: 4px 9px; border-radius: 7px; cursor: pointer;\n}\n.seg button.is-active { background: var(--panel-solid); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }\n.ghost {\n  margin-left: auto;\n  border: 1px solid var(--hairline); background: transparent; color: var(--muted);\n  border-radius: 999px; padding: 5px 10px; font-size: 10px; cursor: pointer;\n}\n.ghost:hover { background: var(--accent-soft); color: var(--ink); }\n\n/* ---------- \u7C92\u5B50 / toast ---------- */\n.fx { position: fixed; inset: 0; z-index: 38; pointer-events: none; overflow: hidden; }\n.dust {\n  position: fixed;\n  width: 7px; height: 7px;\n  border-radius: 50%;\n  background: var(--accent);\n  opacity: 0.45;\n  pointer-events: none;\n  animation: dust 0.7s ease-out forwards;\n}\n@keyframes dust {\n  to { transform: translate(var(--dx), var(--dy)) scale(0.2); opacity: 0; }\n}\n.zzz {\n  position: fixed;\n  z-index: 39;\n  color: var(--accent);\n  font-weight: 700;\n  pointer-events: none;\n  animation: zzz 2.4s ease-out forwards;\n  text-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 25%, transparent);\n}\n@keyframes zzz {\n  0% { opacity: 0; transform: translate(0, 0) scale(0.7) rotate(-6deg); }\n  18% { opacity: 0.9; }\n  100% { opacity: 0; transform: translate(26px, -70px) scale(1.15) rotate(12deg); }\n}\n.heart {\n  position: fixed;\n  font-size: 14px;\n  pointer-events: none;\n  animation: heart-float 1.7s ease-out forwards;\n  filter: drop-shadow(0 3px 8px color-mix(in srgb, var(--accent) 30%, transparent));\n}\n@keyframes heart-float {\n  0% { opacity: 0; transform: translate(0, 6px) scale(0.6); }\n  18% { opacity: 1; transform: translate(0, 0) scale(1); }\n  100% { opacity: 0; transform: translate(var(--dx), -90px) scale(1.15); }\n}\n.toast {\n  position: fixed;\n  left: 50%;\n  bottom: calc(92px * var(--ui));\n  transform: translateX(-50%) translateY(8px) scale(var(--ui));\n  z-index: 80;\n  padding: 8px 14px;\n  border-radius: 999px;\n  background: var(--panel-solid);\n  border: 1px solid var(--hairline);\n  box-shadow: var(--shadow);\n  font-size: 11px;\n  color: var(--muted);\n  opacity: 0;\n  pointer-events: none;\n  transition: opacity 0.2s ease, transform 0.2s ease;\n}\n.toast.is-on { opacity: 1; transform: translateX(-50%) translateY(0) scale(var(--ui)); }\n\n/* ---------- \u54CD\u5E94\u5F0F ---------- */\n@media (max-width: 900px) {\n  .window { width: min(360px, 58vw); left: 22px; top: 100px; }\n  .sticky { right: 22px; top: 110px; width: 150px; }\n  .menubar-mid { display: none; }\n}\n@media (max-width: 640px) {\n  .menubar { height: 40px; padding: 0 12px; }\n  .menubar-sub { display: none; }\n  .window {\n    top: 64px;\n    left: 14px;\n    width: calc(100vw - 28px);\n    transform: none;\n  }\n  .window-body { padding: 15px 16px 14px; }\n  .window-body h1 { font-size: 17px; margin-bottom: 10px; }\n  .todo li { font-size: 11.5px; }\n  .note-foot { display: none; }\n  .sticky { display: none; }\n  .drag-hint, .hint { bottom: 96px; font-size: 10.5px; padding: 7px 11px; }\n  .dock-wrap { bottom: max(10px, env(safe-area-inset-bottom)); }\n  .dock { padding: 5px; border-radius: 18px; gap: 0; }\n  .dock-btn { padding: 6px 6px 5px; border-radius: 12px; }\n  .dock-btn span { font-size: 15px; }\n  .dock-btn i { font-size: 8px; white-space: nowrap; }\n  .hint { display: none; }\n  .dock-sep { display: none; }\n  .chat, .drawer {\n    right: 0; left: 0; bottom: 0;\n    width: auto; max-width: none;\n    max-height: none;\n    border-radius: 22px 22px 0 0;\n  }\n  .chat { height: 55dvh; }\n  .drawer { height: 52dvh; }\n  .chat-log { padding: 12px 12px 4px; }\n  .toast { bottom: 86px; }\n}\n\n@media (max-height: 520px) and (min-width: 641px) {\n  .window, .sticky, .hint { display: none; }\n  .menubar-mid { display: none; }\n  .chat, .drawer {\n    left: auto;\n    right: 12px;\n    bottom: calc(16px + 63px * var(--ui));\n    width: min(46vw, 380px);\n    height: calc(100dvh - 131px);\n    max-height: none;\n    transform-origin: bottom right;\n  }\n  .dock-wrap { bottom: 8px; }\n  .pet-bubble { display: none; }\n  :host(.chat-open) .pet-badge { opacity: 0; }\n  :host(.chat-open) .pet-bubble { opacity: 0 !important; }\n}\n\n@media (max-width: 640px) {\n  :host(.chat-open) .pet-bubble { opacity: 0 !important; }\n  :host(.chat-open) .pet-badge { opacity: 0; }\n  :host(.chat-open) .hint { opacity: 0; pointer-events: none; }\n}\n\n@media (max-width: 340px) {\n  :host(.chat-open) .window { display: none; }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .dust, .heart, .pet-canvas.is-landing { animation: none; }\n  .pet-inner { transition: none; }\n  .typing i { animation: none; }\n  .hint { transition: none; }\n}\n\n\n/* ---------- 3D \u684C\u5BA0\u6D6E\u5C42\uFF08App \u5185\uFF09 ---------- */\n.pet-gear {\n  position: absolute;\n  top: 2px;\n  right: 2px;\n  z-index: 6;\n  width: 26px;\n  height: 26px;\n  border-radius: 50%;\n  border: 1px solid var(--hairline);\n  background: var(--panel);\n  color: var(--muted);\n  font-size: 12px;\n  line-height: 1;\n  display: grid;\n  place-items: center;\n  cursor: pointer;\n  opacity: 0;\n  pointer-events: auto;\n  backdrop-filter: blur(10px);\n  -webkit-backdrop-filter: blur(10px);\n  transition: opacity 0.15s ease, background 0.15s ease;\n}\n.pet:hover .pet-gear, .pet:focus .pet-gear, .pet-gear:focus { opacity: 1; }\n.pet-gear:hover { background: var(--accent-soft); color: var(--ink); }\n.drawer-actions {\n  display: flex;\n  gap: 8px;\n  padding: 0 14px 14px;\n}\n.drawer-actions .ghost { flex: 1; margin: 0; }\n.drawer-actions .ghost.danger { color: #b42318; border-color: color-mix(in srgb, #b42318 30%, transparent); }\n\n\n/* \u624B\u673A\uFF1AApp \u8F93\u5165\u6846\u805A\u7126\uFF08\u952E\u76D8\u5F39\u51FA\uFF09\u65F6\u5148\u628A\u684C\u5BA0\u85CF\u8D77\u6765\uFF0C\u907F\u514D\u6321\u4F4F\u8F93\u5165 */\n:host(.is-typing-app) .pet,\n:host(.is-typing-app) .pet-shadow {\n  visibility: hidden;\n  pointer-events: none;\n}\n\n/* ---------- \u5BF9\u8BDD\u6539\u6210\u4ECE\u5934\u9876\u5F39\u51FA\u7684\u5C0F\u5361\u7247\uFF08v3 \u4EA4\u4E92\u4FEE\u8BA2\uFF09 ---------- */\n:host .chat {\n  right: auto !important;\n  bottom: auto !important;\n  left: 0;\n  top: 0;\n  width: min(288px, calc(100vw - 24px)) !important;\n  height: auto !important;\n  max-height: min(360px, 56dvh) !important;\n  border-radius: 18px !important;\n  overflow: visible !important;\n  transform-origin: bottom center !important;\n  box-shadow: 0 10px 30px rgba(16, 24, 40, 0.16);\n}\n:host .chat:not(.is-open) {\n  opacity: 0;\n  transform: translateY(8px) scale(0.96);\n}\n:host .chat.is-open {\n  opacity: 1;\n  transform: translateY(0) scale(1);\n}\n:host .chat::after {\n  content: "";\n  position: absolute;\n  left: var(--tail-x, 50%);\n  bottom: -6px;\n  width: 12px;\n  height: 12px;\n  background: var(--panel-solid);\n  border-right: 1px solid var(--hairline);\n  border-bottom: 1px solid var(--hairline);\n  transform: translateX(-50%) rotate(45deg);\n  border-bottom-right-radius: 2px;\n}\n:host .chat.is-below::after {\n  top: -6px;\n  bottom: auto;\n  border-right: 0;\n  border-bottom: 0;\n  border-left: 1px solid var(--hairline);\n  border-top: 1px solid var(--hairline);\n  transform: translateX(-50%) rotate(45deg);\n}\n:host .chat-head { padding: 8px 10px; gap: 8px; }\n:host .chat-avatar { width: 24px; height: 24px; border-radius: 8px; font-size: 11px; }\n:host .chat-who b { font-size: 12px; }\n:host .chat-who i { font-size: 9px; gap: 4px; }\n:host .chat-who .live-dot { width: 5px; height: 5px; }\n:host .chat-close { width: 24px; height: 24px; font-size: 11px; }\n:host .chat-log { max-height: 148px; padding: 8px 10px 4px; gap: 6px; }\n:host .msg .who { font-size: 8.5px; padding: 0 2px; }\n:host .msg .bubble { font-size: 11.5px; padding: 7px 10px; border-radius: 12px; line-height: 1.55; }\n:host .chips { padding: 2px 10px 7px; gap: 4px; }\n:host .chips button { font-size: 9.5px; padding: 4px 8px; }\n:host .typing { padding: 0 12px 6px; font-size: 9px; }\n:host .chat-form { padding: 7px 9px 9px; gap: 6px; }\n:host .chat-form input { padding: 7px 10px; font-size: 11px; }\n:host .chat-form button { width: 28px; height: 28px; font-size: 12px; }\n:host(.chat-open) .pet-bubble { opacity: 0 !important; }\n\n@media (max-width: 640px) {\n  :host .chat {\n    width: min(288px, calc(100vw - 20px)) !important;\n    max-height: min(340px, 56dvh) !important;\n    border-radius: 18px !important;\n  }\n}\n\n/* \u5916\u89C2\u9762\u677F\u4E5F\u6539\u6210\u5934\u9876\u5F39\u51FA\u7684\u5C0F\u5361\u7247 */\n:host .pet-gear { display: none !important; }\n:host .drawer {\n  right: auto !important;\n  bottom: auto !important;\n  left: 0;\n  top: 0;\n  width: min(264px, calc(100vw - 24px)) !important;\n  height: auto !important;\n  max-height: min(330px, 55dvh) !important;\n  border-radius: 18px !important;\n  overflow: visible !important;\n  transform-origin: bottom center !important;\n  box-shadow: 0 10px 30px rgba(16, 24, 40, 0.16);\n}\n:host .drawer:not(.is-open) {\n  opacity: 0;\n  transform: translateY(8px) scale(0.96);\n}\n:host .drawer.is-open {\n  opacity: 1;\n  transform: translateY(0) scale(1);\n}\n:host .drawer::after {\n  content: "";\n  position: absolute;\n  left: var(--tail-x, 50%);\n  bottom: -6px;\n  width: 12px;\n  height: 12px;\n  background: var(--panel-solid);\n  border-right: 1px solid var(--hairline);\n  border-bottom: 1px solid var(--hairline);\n  transform: translateX(-50%) rotate(45deg);\n  border-bottom-right-radius: 2px;\n}\n:host .drawer.is-below::after {\n  top: -6px;\n  bottom: auto;\n  border-right: 0;\n  border-bottom: 0;\n  border-left: 1px solid var(--hairline);\n  border-top: 1px solid var(--hairline);\n  transform: translateX(-50%) rotate(45deg);\n}\n:host .drawer-head { padding: 10px 12px; gap: 8px; }\n:host .drawer-head b { font-size: 13.5px; }\n:host .drawer-body { padding: 12px; }\n:host .drawer .grid { gap: 6px; }\n:host .drawer .theme-option { padding: 6px; gap: 7px; border-radius: 10px; }\n:host .drawer .swatch { width: 26px; height: 26px; border-radius: 8px; }\n:host .drawer .theme-option b { font-size: 10px; }\n:host .drawer .theme-option i { font-size: 8.5px; }\n:host .drawer .drawer-foot { padding: 10px 0 0 !important; font-size: 9px; }\n:host .drawer .seg button { font-size: 10px; padding: 4px 8px; }\n:host .drawer-actions { padding: 0 12px 12px; gap: 8px; }\n:host .drawer-actions .ghost { font-size: 10.5px; padding: 7px 10px; }\n\n@media (max-width: 640px) {\n  :host .drawer {\n    width: min(264px, calc(100vw - 20px)) !important;\n    max-height: min(320px, 55dvh) !important;\n    border-radius: 18px !important;\n  }\n}\n\n:host(.drawer-open) .pet-bubble { opacity: 0 !important; }\n\n:host .chat.is-detached::after,\n:host .drawer.is-detached::after { display: none; }\n\n\n/* ---------- \u76AE\u80A4\uFF08\u89D2\u8272\uFF09\u9009\u62E9\uFF1A\u8F6F\u4E00\u70B9\uFF0C\u8D34 App token ---------- */\n:host .chat,\n:host .drawer {\n  border-radius: 20px !important;\n  box-shadow: 0 16px 40px rgba(36, 24, 14, 0.14) !important;\n}\n:host .drawer {\n  width: min(336px, calc(100vw - 24px)) !important;\n  max-height: min(400px, 62dvh) !important;\n}\n:host .drawer-head i {\n  font-style: normal;\n  margin-left: auto;\n  color: var(--accent);\n  font-size: 10.5px;\n  white-space: nowrap;\n}\n:host .skin-head {\n  display: flex;\n  align-items: baseline;\n  justify-content: space-between;\n  gap: 8px;\n  padding: 0 2px 9px;\n  font-size: 11px;\n  color: var(--muted);\n}\n:host .skin-head i { font-style: normal; font-size: 9.5px; color: var(--muted-2); }\n:host .grid.skins {\n  display: grid;\n  grid-template-columns: repeat(5, minmax(0, 1fr));\n  gap: 8px;\n}\n:host .skin-card {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  gap: 5px;\n  padding: 6px 2px 5px;\n  border: 1px solid transparent;\n  border-radius: 16px;\n  background: var(--fill-1, rgba(120, 120, 128, 0.06));\n  cursor: pointer;\n  min-width: 0;\n}\n:host .skin-card:hover { background: var(--fill-1, rgba(120, 120, 128, 0.08)); }\n:host .skin-card.is-active {\n  background: var(--accent-soft);\n  border-color: color-mix(in srgb, var(--accent) 26%, transparent);\n}\n:host .skin-thumb {\n  width: 52px;\n  height: 52px;\n  border-radius: 50%;\n  overflow: hidden;\n  flex: 0 0 auto;\n  background: color-mix(in srgb, var(--surface, #fffdf7) 70%, var(--cream, #f7f1e6));\n  border: 1px solid var(--hairline);\n  box-shadow: 0 2px 8px rgba(36, 24, 14, 0.06);\n  transition: transform 0.16s ease, box-shadow 0.16s ease;\n}\n:host .skin-card.is-active .skin-thumb {\n  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 36%, transparent);\n  transform: translateY(-1px);\n}\n:host .skin-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }\n:host .skin-name {\n  font-size: 10px;\n  line-height: 1.2;\n  color: var(--muted);\n  max-width: 100%;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n:host .skin-card.is-active .skin-name { color: var(--accent); font-weight: 600; }\n:host .drawer .drawer-foot { padding-top: 10px !important; font-size: 10px; }\n:host .drawer .drawer-actions { padding-top: 2px; }\n\n@media (max-width: 640px) {\n  :host .drawer { width: min(336px, calc(100vw - 20px)) !important; }\n  :host .skin-thumb { width: 50px; height: 50px; }\n  :host .skin-name { font-size: 9.5px; }\n}\n\n/* ---------- \u8BED\u97F3\u8F93\u5165 / \u788E\u788E\u5FF5 ---------- */\n:host .chat-form { align-items: center; gap: 5px; }\n:host .chat-mic {\n  width: 30px !important;\n  height: 30px !important;\n  flex: 0 0 30px;\n  display: grid;\n  place-items: center;\n  padding: 0;\n  border-radius: 50%;\n  border: 1px solid var(--hairline);\n  background: var(--fill-1, rgba(120, 120, 128, 0.08));\n  color: var(--muted);\n  cursor: pointer;\n  transition: background 0.16s ease, color 0.16s ease, transform 0.16s ease;\n}\n:host .chat-mic svg {\n  width: 15px;\n  height: 15px;\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 1.7;\n  stroke-linecap: round;\n  stroke-linejoin: round;\n}\n:host .chat-mic:hover { color: var(--accent); background: var(--accent-soft); }\n:host .chat-mic.is-listening {\n  color: #fff;\n  background: var(--accent);\n  border-color: transparent;\n  box-shadow: 0 0 0 4px var(--accent-soft);\n  animation: mic-pulse 1.5s ease-in-out infinite;\n}\n:host .chat-mic.is-busy { opacity: 0.55; cursor: wait; }\n@keyframes mic-pulse {\n  0%, 100% { box-shadow: 0 0 0 3px var(--accent-soft); }\n  50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--accent) 6%, transparent); }\n}\n:host .chatter-row {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  padding: 7px 2px 0;\n  font-size: 10px;\n  color: var(--muted);\n}\n:host .mini-switch {\n  position: relative;\n  width: 32px;\n  height: 19px;\n  flex: 0 0 32px;\n  padding: 0;\n  border: 0;\n  border-radius: 999px;\n  background: var(--fill-3, rgba(120, 120, 128, 0.18));\n  cursor: pointer;\n  transition: background 0.18s ease;\n}\n:host .mini-switch i {\n  position: absolute;\n  top: 3px;\n  left: 3px;\n  width: 13px;\n  height: 13px;\n  border-radius: 50%;\n  background: var(--surface, #fffdf7);\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);\n  transition: transform 0.18s ease;\n}\n:host .mini-switch.is-on { background: var(--accent); }\n:host .mini-switch.is-on i { transform: translateX(13px); }\n\n/* ---------- \u5BF9\u8BDD\u6781\u7B80\u7248\uFF1A\u53BB\u5934\u50CF/\u72B6\u6001/\u5FEB\u6377 chips\uFF0C\u6536\u7D27\u7559\u767D ---------- */\n:host .chat {\n  width: min(260px, calc(100vw - 24px)) !important;\n  max-height: min(264px, 48dvh) !important;\n  border-radius: 17px !important;\n  box-shadow: 0 12px 30px rgba(36, 24, 14, 0.12) !important;\n}\n:host .chat-head {\n  padding: 6px 9px;\n  min-height: 28px;\n  gap: 4px;\n  border-bottom: 1px solid var(--hairline);\n}\n:host .chat-avatar { display: none; }\n:host .chat-who { flex: 1; min-width: 0; }\n:host .chat-who b { font-size: 11.5px; font-weight: 600; }\n:host .chat-who i { display: none; }\n:host .chat-close { width: 20px; height: 20px; font-size: 10px; }\n:host .chat-log {\n  max-height: 108px;\n  padding: 6px 8px 2px;\n  gap: 4px;\n}\n:host .msg .who { display: none; }\n:host .msg .bubble {\n  font-size: 11px;\n  padding: 6px 9px;\n  border-radius: 11px;\n  line-height: 1.5;\n}\n:host .typing { padding: 0 10px 4px; font-size: 8.5px; }\n:host .chat-form { padding: 6px 7px 7px; gap: 4px; }\n:host .chat-mic {\n  width: 26px !important;\n  height: 26px !important;\n  flex-basis: 26px;\n}\n:host .chat-mic svg { width: 13px; height: 13px; }\n:host .chat-form input { padding: 6px 9px; font-size: 10.5px; }\n:host .chat-form button[type="submit"] { width: 26px; height: 26px; font-size: 11px; }\n:host .chips { display: none !important; }\n\n@media (max-width: 640px) {\n  :host .chat { width: min(260px, calc(100vw - 20px)) !important; }\n}\n';
 
 // assistant-avatar/src/pet-widget.js
 var ENABLED_KEY = "paopao-pet3d-enabled";
@@ -30691,6 +30691,27 @@ var CHARACTERS = [
   { slug: "conehead", name: "\u9525\u5934", role: "\u641E\u602A", emoji: "\u{1F53A}", file: "/paopao-avatar/models/conehead.vrm", thumb: "/paopao-avatar/thumbs/conehead.jpg" },
   { slug: "bluepixie", name: "\u84DD\u7CBE\u7075", role: "\u641E\u602A", emoji: "\u{1F98B}", file: "/paopao-avatar/models/bluepixie.vrm", thumb: "/paopao-avatar/thumbs/bluepixie.jpg" },
   { slug: "megan", name: "\u5C0F\u72D0\u72F8", role: "\u641E\u602A", emoji: "\u{1F98A}", file: "/paopao-avatar/models/megan.vrm", thumb: "/paopao-avatar/thumbs/megan.jpg" },
+  // 2026-12-03（二批）：高颜值女性角色。violet=VRoid 官方样例 AvatarSample_B（随 pixiv/ChatVRM MIT 仓库分发）；
+  // raven=pixiv three-vrm 官方样例 girl（MIT）。均为官方免费样例模型。
+  { slug: "violet", name: "\u7D2B\u7F57\u5170", role: "\u5973\u751F", emoji: "\u{1F338}", file: "/paopao-avatar/models/violet.vrm", thumb: "/paopao-avatar/thumbs/violet.jpg" },
+  { slug: "raven", name: "\u58A8\u9EDB", role: "\u5973\u751F", emoji: "\u{1F5A4}", file: "/paopao-avatar/models/raven.vrm", thumb: "/paopao-avatar/thumbs/raven.jpg" },
+  // 2026-12-03（三批）：第二批高颜值女性角色。
+  // amika/beibei = VRoid 官方样例 AvatarSample_A/C（官方条款：任何人可用/可商用/免署名，随 semperai/amica 分发）；
+  // alicia = Alicia Solid（UniVRM MIT 仓库测试资源；商用可/法人不可/署名不要）；
+  // gin = VRoid 正式版 52 表情高精度版（hinzka/52blendshapes-for-VRoid-face，商用/再配布自由/免署名）；
+  // vivi = pixiv 官方 CC0。
+  { slug: "amika", name: "\u4E9A\u7F8E\u53EF", role: "\u5973\u751F", emoji: "\u{1F499}", file: "/paopao-avatar/models/amika.vrm", thumb: "/paopao-avatar/thumbs/amika.jpg" },
+  { slug: "beibei", name: "\u84D3\u84D3", role: "\u5973\u751F", emoji: "\u{1F49C}", file: "/paopao-avatar/models/beibei.vrm", thumb: "/paopao-avatar/thumbs/beibei.jpg" },
+  { slug: "alicia", name: "\u827E\u4E3D\u897F\u4E9A", role: "\u5973\u751F", emoji: "\u{1F90D}", file: "/paopao-avatar/models/alicia.vrm", thumb: "/paopao-avatar/thumbs/alicia.jpg" },
+  { slug: "gin", name: "\u5C0F\u94F6", role: "\u5973\u751F", emoji: "\u{1F7EA}", file: "/paopao-avatar/models/gin.vrm", thumb: "/paopao-avatar/thumbs/gin.jpg" },
+  { slug: "vivi", name: "\u8587\u8587", role: "\u5973\u751F", emoji: "\u{1F340}", file: "/paopao-avatar/models/vivi.vrm", thumb: "/paopao-avatar/thumbs/vivi.jpg" },
+  // 2026-12-03：上一批女性角色，来源 vtubeme.com（Polygonal Mind 100 Avatars，CC0 公有领域，可商用）。
+  // 默认隐藏（进 HIDDEN_DEFAULT），用户可在抽屉「管理」里自行恢复。
+  { slug: "anna", name: "\u5B89\u5A1C", role: "\u5973\u751F", emoji: "\u{1F380}", file: "/paopao-avatar/models/anna.vrm", thumb: "/paopao-avatar/thumbs/anna.jpg" },
+  { slug: "ladyfawn", name: "\u5C0F\u9E7F\u4ED9", role: "\u5973\u751F", emoji: "\u{1F98C}", file: "/paopao-avatar/models/ladyfawn.vrm", thumb: "/paopao-avatar/thumbs/ladyfawn.jpg" },
+  { slug: "moongirl", name: "\u6708\u5149\u5C11\u5973", role: "\u5973\u751F", emoji: "\u{1F319}", file: "/paopao-avatar/models/moongirl.vrm", thumb: "/paopao-avatar/thumbs/moongirl.jpg" },
+  { slug: "amy", name: "\u6F6E\u5BAA\u827E\u7C73", role: "\u5973\u751F", emoji: "\u{1F9E2}", file: "/paopao-avatar/models/amy.vrm", thumb: "/paopao-avatar/thumbs/amy.jpg" },
+  { slug: "angel", name: "\u5927\u5929\u4F7F", role: "\u5973\u751F", emoji: "\u{1F46C}", file: "/paopao-avatar/models/angel.vrm", thumb: "/paopao-avatar/thumbs/angel.jpg" },
   // 2026-12-03：首位 2D 帧动画角色（手绘双马尾女生）。file 指向 sprite 图集
   // （横=帧、纵=状态行），渲染走 animate() 里的 spriteState 分支，与 VRM 并列。
   { slug: "girlcream", name: "\u5976\u6CB9\u53CC\u9A6C\u5C3E", role: "\u5973\u751F", emoji: "\u{1F380}", file: "/paopao-avatar/models/girlcream.png", thumb: "/paopao-avatar/thumbs/girlcream.jpg", sprite: true,
@@ -30701,9 +30722,40 @@ var CHARACTERS = [
       waving: { row: 3, frames: 1, interval: 420 },
       jumping: { row: 4, frames: 1, interval: 320 },
       failed: { row: 5, frames: 1, interval: 620 }
-    } } }
+    } } },
+  // 2026-12-03（四批）：Live2D 官方免费样例少女（Free Material License：个人及
+  // 小规模企业可免费商用）。live2d:true → file 指向 model3.json，渲染走下方
+  // Live2D 分支（pixi-live2d-display + Cubism Core，位于 /paopao-avatar/lib/）。
+  { slug: "hiyori", name: "阳夜", role: "女生", emoji: "\u{1F338}", file: "/paopao-avatar/live2d/hiyori/hiyori_free_t08.model3.json", thumb: "/paopao-avatar/thumbs/hiyori.jpg", live2d: true },
+  { slug: "haru", name: "小春", role: "女生", emoji: "\u{1F9F9}", file: "/paopao-avatar/live2d/haru/haru.model3.json", thumb: "/paopao-avatar/thumbs/haru.jpg", live2d: true },
+  { slug: "chitose", name: "千岁", role: "女生", emoji: "\u{1F390}", file: "/paopao-avatar/live2d/chitose/chitose.model3.json", thumb: "/paopao-avatar/thumbs/chitose.jpg", live2d: true },
+  { slug: "epsilon", name: "艾普西", role: "女生", emoji: "\u{1F380}", file: "/paopao-avatar/live2d/epsilon/Epsilon_free.model3.json", thumb: "/paopao-avatar/thumbs/epsilon.jpg", live2d: true },
+  { slug: "miara", name: "米娅拉", role: "女生", emoji: "\u2744\uFE0F", file: "/paopao-avatar/live2d/miara/miara_pro_t03.model3.json", thumb: "/paopao-avatar/thumbs/miara.jpg", live2d: true }
 ];
 var CHAR_BY_SLUG = new Map(CHARACTERS.map((c) => [c.slug, c]));
+// 用户自管：可隐藏/恢复皮肤。首次访问（无存储时）按产品决定默认隐藏一批旧角色。
+var HIDDEN_KEY = "paopao-pet-hidden-chars";
+var HIDDEN_DEFAULT = ["anna", "ladyfawn", "moongirl", "amy"];
+function readHiddenChars() {
+  try {
+    var raw = localStorage.getItem(HIDDEN_KEY);
+    if (raw == null) return HIDDEN_DEFAULT.slice();
+    var arr = JSON.parse(raw);
+    return Array.isArray(arr) ? arr.filter((x) => typeof x === "string" && CHAR_BY_SLUG.has(x)) : [];
+  } catch {
+    return [];
+  }
+}
+var hiddenChars = readHiddenChars();
+function visibleCharacters() {
+  return CHARACTERS.filter((c) => hiddenChars.indexOf(c.slug) < 0);
+}
+function saveHiddenChars() {
+  try {
+    localStorage.setItem(HIDDEN_KEY, JSON.stringify(hiddenChars));
+  } catch {
+  }
+}
 var DEFAULT_CHAR = CHAR_BY_SLUG.get(DEFAULT_SLUG);
 var HTML = `
 <div class="pet" id="pet" tabindex="0" role="button" aria-label="${DEFAULT_CHAR.name}\uFF0C3D \u684C\u5BA0\uFF0C\u53EF\u62D6\u52A8\u3001\u70B9\u51FB\u5BF9\u8BDD">
@@ -30719,7 +30771,7 @@ var HTML = `
 
 <aside class="chat" id="chat" aria-hidden="true" aria-label="\u548C 3D \u684C\u5BA0\u5BF9\u8BDD">
   <header class="chat-head">
-    <div class="chat-who"><b id="chat-name">${DEFAULT_CHAR.name}</b></div>
+    <div class="chat-who"><b id="chat-name">桌宠</b></div>
     <button class="chat-close" id="chat-settings" type="button" aria-label="\u684C\u5BA0\u5916\u89C2">\u2699</button>
     <button class="chat-close" id="chat-close" type="button" aria-label="\u5173\u95ED\u5BF9\u8BDD">\u2715</button>
   </header>
@@ -30741,7 +30793,7 @@ var HTML = `
     <button class="drawer-close" id="drawer-close" type="button" aria-label="\u5173\u95ED">\u2715</button>
   </header>
   <div class="drawer-body">
-    <div class="skin-head"><span>\u9009\u4E00\u4E2A\u89D2\u8272\u76AE\u80A4</span><i>${CHARACTERS.length} \u4E2A</i></div>
+    <div class="skin-head"><span>\u9009\u4E00\u4E2A\u89D2\u8272\u76AE\u80A4</span><button class="skin-manage" id="skin-manage" type="button">\u7BA1\u7406</button><i id="skin-count"></i></div>
     <div class="grid skins" id="char-grid"></div>
     <div class="drawer-foot" style="border:0;padding:12px 0 0;">
       <span>\u5C3A\u5BF8</span>
@@ -30793,7 +30845,13 @@ function createHost() {
   host = document.createElement("paopao-pet3d");
   host.id = "paopao-pet3d";
   shadow = host.attachShadow({ mode: "open" });
-  shadow.innerHTML = `<style>${pet_widget_default}</style>${HTML}`;
+  shadow.innerHTML = `<style>${pet_widget_default}</style><style>
+#skin-manage{border:0;background:transparent;color:var(--accent,var(--muted-2));font:inherit;font-size:10.5px;cursor:pointer;padding:2px 6px;border-radius:99px}
+#skin-manage:hover{opacity:.75}
+.skin-card.is-hidden{opacity:.4;filter:grayscale(.6)}
+.skin-flag{position:absolute;right:6px;bottom:6px;font-size:9.5px;line-height:1;padding:3px 6px;border-radius:99px;background:rgba(0,0,0,.45);color:#fff}
+.skin-card{position:relative}
+</style>${HTML}`;
   document.body.appendChild(host);
 }
 function ensureMounted() {
@@ -30853,6 +30911,7 @@ window.PAOPAO_PET3D = {
     return widget?.currentCharacter() ?? DEFAULT_CHAR;
   },
   selectCharacter: (slug) => widget?.selectCharacter(slug),
+  action: (id) => widget?.runAction(id),
   openSkins: () => widget?.openSkins(),
   setScale: (s) => widget?.setScale(s),
   say: (text) => widget?.say(text),
@@ -30867,7 +30926,7 @@ function initWidget(root, hostEl) {
   const $ = (sel) => root.querySelector(sel);
   const $$ = (sel) => [...root.querySelectorAll(sel)];
   const saved = readStore();
-  const savedChar = CHAR_BY_SLUG.has(saved.char) ? saved.char : DEFAULT_SLUG;
+  const savedChar = CHAR_BY_SLUG.has(saved.char) && hiddenChars.indexOf(saved.char) < 0 ? saved.char : DEFAULT_SLUG;
   const savedScale = Number.isFinite(saved.scale) ? clamp2(saved.scale, 0.72, 1.42) : innerWidth <= 640 ? 0.78 : 1;
   const petEl = $("#pet");
   const innerEl = $("#pet-inner");
@@ -30917,10 +30976,16 @@ function initWidget(root, hostEl) {
     lastInteract: now(),
     nextRoamAt: now() + 4600,
     roamTarget: null,
+    roamSpeed: ROAM_SPEED,
     nextHopAt: now() + 18e3,
     nextChatterAt: now() + 12e3,
     lastChatter: "",
-    lookUntil: 0
+    lookUntil: 0,
+    /* 游戏模式：打开小游戏时为 true，桌宠只在屏幕两侧边缘活动，不进游戏区 */
+    gameMode: false,
+    gameRect: null,
+    gameSide: -1,
+    gameHidden: false
   };
   let ready = false;
   let petW = () => BASE_W * state.scale;
@@ -30943,6 +31008,39 @@ function initWidget(root, hostEl) {
   }
   petW = () => BASE_W * state.scale * uiScale * mobilePetFactor() * fitFactor();
   petH = () => BASE_H * state.scale * uiScale * mobilePetFactor() * fitFactor();
+  /* ---------- 游戏模式：玩小游戏时把桌宠圈在屏幕两侧，不许进游戏区 ----------
+     宿主页面（MiniAppsView）在打开 / 关闭游戏时会广播 paopao:pet-game-mode；
+     这里以 DOM 里是否存在 .mini-game-main 为准（600ms 节流自检 + 事件即时触发）。 */
+  const GAME_STAGE_SEL = ".mini-game-main";
+  let gameCheckAt = 0;
+  function syncGameMode(force = false) {
+    const t = now();
+    if (!force && t < gameCheckAt) return;
+    gameCheckAt = t + 600;
+    const el = document.querySelector(GAME_STAGE_SEL);
+    const active = Boolean(el && el.getBoundingClientRect().width > 0);
+    if (active !== state.gameMode) {
+      state.gameMode = active;
+      if (active) {
+        // 进入游戏模式：停掉闲逛和乱跳，稍后走到边缘就睡觉
+        state.roamTarget = null;
+        state.nextRoamAt = Infinity;
+        state.nextHopAt = Infinity;
+      } else {
+        state.gameRect = null;
+        state.gameHidden = false;
+        hostEl.style.opacity = "";
+        hostEl.style.pointerEvents = "";
+        state.nextRoamAt = now() + 2600;
+        state.nextHopAt = now() + 9000;
+        if (state.sleeping) setSleep(false);
+      }
+    }
+    if (!active) return;
+    const r = el.getBoundingClientRect();
+    state.gameRect = { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+  }
+  window.addEventListener("paopao:pet-game-mode", () => syncGameMode(true));
   function appFloorGap() {
     if (innerWidth > 640) return 112;
     const composer = document.querySelector(".composer-wrap");
@@ -31005,6 +31103,8 @@ function initWidget(root, hostEl) {
   renderer.toneMappingExposure = 1.16;
   renderer.setClearColor(0, 0);
   canvasWrap.appendChild(renderer.domElement);
+  // VRM 眼神跟随的目标点（世界坐标，放在角色前方）
+  const lookTarget = new Object3D();
   const scene = new Scene();
   const camera = new PerspectiveCamera(30, 0.76, 0.1, 30);
   camera.position.set(0, 1.12, 4.45);
@@ -31025,6 +31125,7 @@ function initWidget(root, hostEl) {
   scene.add(rim);
   const charRoot = new Group();
   scene.add(charRoot);
+  scene.add(lookTarget);
   const loader = new GLTFLoader();
   loader.register((parser) => new VRMLoaderPlugin(parser));
   let vrm = null;
@@ -31042,6 +31143,14 @@ function initWidget(root, hostEl) {
   let spriteRow = "idle";
   let spriteFrame = 0;
   let spriteNextAt = 0;
+  // VRM 手部姿势叠加（背手/叉腰）：缓入缓出的混合系数 + 随机 idle 小动作节奏。
+  let gestureKind = "";
+  let gestureBlend = 0;
+  let idleVariantAt = now() + 15000;
+  // 双击空白处的「走过去」到达标记
+  let goArriveFlag = false;
+  // 行走动画混合系数：0=站立 1=行走（缓入缓出），VRM 前倾/摆臂、Live2D 颠步共用
+  let walkAmt = 0;
   function disposeSprite() {
     if (!spriteMesh) return;
     charRoot.remove(spriteMesh);
@@ -31054,6 +31163,144 @@ function initWidget(root, hostEl) {
     spriteMeta = null;
     spriteTex = null;
   }
+  // Live2D 支持（2026-12-03）：Cubism4 官方样例。渲染到独立 PIXI canvas 叠在
+  // three 画布之上，选中 Live2D 角色时隐藏 three 画布；切回 VRM/图集时销毁。
+  let l2dApp = null;
+  let l2dModel = null;
+  let l2dLibsPromise = null;
+  function loadScriptOnce(src) {
+    return new Promise((resolve, reject) => {
+      const el = document.createElement("script");
+      el.src = src;
+      el.onload = () => resolve();
+      el.onerror = () => reject(new Error(`脚本加载失败 ${src}`));
+      document.head.appendChild(el);
+    });
+  }
+  async function ensureLive2dLibs() {
+    if (window.PIXI && window.PIXI.live2d && window.PIXI.live2d.Live2DModel) return;
+    if (!l2dLibsPromise) {
+      const base = "/paopao-avatar/lib/";
+      l2dLibsPromise = loadScriptOnce(`${base}live2dcubismcore.min.js`)
+        .then(() => loadScriptOnce(`${base}pixi.min.js`))
+        .then(() => loadScriptOnce(`${base}pixi-live2d-display-cubism4.min.js`))
+        .catch((err) => {
+          l2dLibsPromise = null;
+          throw err;
+        });
+    }
+    await l2dLibsPromise;
+    if (!(window.PIXI && window.PIXI.live2d && window.PIXI.live2d.Live2DModel)) throw new Error("Live2D 运行库不可用");
+  }
+  function fitLive2d() {
+    if (!l2dApp || !l2dModel) return;
+    const w = canvasWrap.clientWidth;
+    const h = canvasWrap.clientHeight;
+    if (!w || !h) return;
+    l2dApp.renderer.resize(w, h);
+    const bounds = l2dModel.getBounds();
+    if (bounds.height > 1) {
+      // 高度略超出画布（×1.12），贴近桌宠站立的视觉比例
+      l2dModel.scale.set(l2dModel.scale.x * (h * 1.12) / bounds.height);
+    }
+    l2dModel.anchor.set(0.5, 0.52);
+    l2dModel.position.set(w / 2, h / 2);
+    l2dModel.rotation = 0;
+    l2dBaseW = w;
+    l2dBaseH = h;
+  }
+  function disposeLive2d() {
+    if (l2dModel) {
+      try { l2dModel.destroy(); } catch { /* 已释放 */ }
+      l2dModel = null;
+    }
+    if (l2dApp) {
+      try { l2dApp.destroy(true, { children: true, texture: true, baseTexture: true }); } catch { /* 已释放 */ }
+      l2dApp = null;
+    }
+    canvasWrap.querySelectorAll(".pet-l2d").forEach((el) => el.remove());
+    renderer.domElement.style.display = "";
+    l2dWalkAmt = 0;
+  }
+  let l2dBaseW = 0;
+  let l2dBaseH = 0;
+  function setThreeVisible(v) {
+    renderer.domElement.style.display = v ? "" : "none";
+  }
+  function l2dTapMotion() {
+    if (!l2dModel) return;
+    const defs = (l2dModel.internalModel && l2dModel.internalModel.settings && l2dModel.internalModel.settings.motions) || {};
+    const groups = ["Tap", "Tap@Body", "Flick", "FlickDown"].filter((g) => Array.isArray(defs[g]) && defs[g].length);
+    if (!groups.length) return;
+    const g = groups[Math.floor(Math.random() * groups.length)];
+    try { l2dModel.motion(g); } catch { /* 动作失败忽略 */ }
+  }
+  // —— 手部小动作（手臂参数逐个截图标定过，见 _l2d-cal.mjs）——
+  // 2D 模型没有真的"背手"骨骼，这里用各模型最自然的近似姿势：
+  // hiyori=双臂微抬打招呼 haru/epsilon=叉腰 chitose=手放腹前 miara=举手挥
+  const L2D_GESTURES = {
+    hiyori: { params: { ParamArmLA: [-8.7, 10], ParamArmRA: [-8.7, 10] }, wiggle: 2.5, dur: 2300 },
+    haru: { params: { PARAM_ARM_L_A: [1, -1], PARAM_ARM_R_A: [1, -1] }, dur: 2700 },
+    chitose: { params: { PARAM_ARM_L_A: [-10, 10] }, dur: 2700 },
+    epsilon: { params: { PARAM_ARM_L: [-10, 20], PARAM_ARM_R: [-10, 20] }, dur: 2700 },
+    miara: { params: { ParamArmR1: [-27, 30], ParamArmR2: [-17, 30], ParamArmR3: [-13, 30] }, wiggle: 8, dur: 2400 }
+  };
+  let l2dGesture = null;
+  let l2dGestureIdleAt = now() + 14000;
+  function l2dGestureStart() {
+    if (!l2dModel) return;
+    const def = L2D_GESTURES[currentCharacter().slug];
+    if (!def) return;
+    const from = {};
+    try {
+      const core = l2dModel.internalModel.coreModel;
+      for (const id of Object.keys(def.params)) from[id] = core.getParameterValueById(id);
+    } catch {
+      return;
+    }
+    l2dGesture = { t0: now(), from, ...def };
+  }
+  function l2dGestureTick() {
+    if (!l2dGesture || !l2dModel) return;
+    const g = l2dGesture;
+    const t = (now() - g.t0) / g.dur;
+    if (t >= 1) {
+      l2dGesture = null;
+      return;
+    }
+    // 缓入缓出的三角包络，起止都不跳变；wiggle 用于挥手的摆动
+    const p = t < 0.3 ? t / 0.3 : t > 0.72 ? Math.max(0, (1 - t) / 0.28) : 1;
+    const core = l2dModel.internalModel.coreModel;
+    for (const id in g.params) {
+      let v = g.from[id] + (g.params[id][1] - g.from[id]) * p;
+      if (g.wiggle) v += g.wiggle * Math.sin((now() - g.t0) / 90) * p;
+      core.setParameterValueById(id, v);
+    }
+  }
+  // 行走时的摆臂参数（逐模型标定的下垂值，行走中手臂前后小幅交替）
+  const L2D_WALK = {
+    hiyori: { ids: ["ParamArmLA", "ParamArmRA"], base: [-8.7, -8.7], amp: 3.2 },
+    haru: { ids: ["PARAM_ARM_L_A", "PARAM_ARM_R_A"], base: [1, 1], amp: 0.18 },
+    chitose: { ids: ["PARAM_ARM_L_A", "PARAM_ARM_R_A"], base: [-10, -10], amp: 3.2 },
+    epsilon: { ids: ["PARAM_ARM_L", "PARAM_ARM_R"], base: [-10, -10], amp: 3.2 }
+  };
+  let l2dWalkAmt = 0;
+  let l2dWalkT = 0;
+  function l2dPat() {
+    if (!l2dModel) return;
+    l2dTapMotion();
+    try {
+      const em = l2dModel.internalModel.motionManager.expressionManager;
+      if (em) {
+        const defs = em.definitions || [];
+        const has = (name) => defs.some((d) => d && d.Name === name);
+        if (!defs.length || has("Smile")) em.setExpression("Smile");
+        setTimeout(() => {
+          try { em.setExpression("Normal"); } catch { /* 忽略 */ }
+        }, 2200);
+      }
+    } catch { /* 无表情文件 */ }
+  }
   function resizeRenderer() {
     const w = canvasWrap.clientWidth;
     const h = canvasWrap.clientHeight;
@@ -31061,6 +31308,7 @@ function initWidget(root, hostEl) {
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
+    fitLive2d();
   }
   new ResizeObserver(resizeRenderer).observe(canvasWrap);
   const BONES = ["hips", "spine", "chest", "neck", "head", "leftUpperArm", "leftLowerArm", "leftHand", "rightUpperArm", "rightLowerArm", "rightHand", "leftUpperLeg", "leftLowerLeg", "leftFoot", "rightUpperLeg", "rightLowerLeg", "rightFoot"];
@@ -31071,7 +31319,6 @@ function initWidget(root, hostEl) {
     const c = currentCharacter();
     petNameEl.textContent = c.name;
     petEmojiEl.textContent = c.emoji;
-    chatNameEl.textContent = c.name;
     drawerCurrent.textContent = c.name;
     petEl.setAttribute("aria-label", `${c.name}\uFF0C3D \u684C\u5BA0\uFF0C\u53EF\u62D6\u52A8\u3001\u70B9\u51FB\u5BF9\u8BDD`);
     $$(".skin-card").forEach((el) => {
@@ -31084,12 +31331,22 @@ function initWidget(root, hostEl) {
     chatterToggle.classList.toggle("is-on", state.chatter);
     chatterToggle.setAttribute("aria-checked", String(state.chatter));
   }
+  let manageMode = false;
   function renderCharacters() {
-    charGrid.innerHTML = CHARACTERS.map((c) => `
-      <button class="skin-card" type="button" data-slug="${c.slug}" title="${c.name} \xB7 ${c.role}" aria-pressed="false">
+    const list = manageMode ? CHARACTERS : visibleCharacters();
+    charGrid.innerHTML = list.map((c) => {
+      const hid = hiddenChars.indexOf(c.slug) >= 0;
+      return `
+      <button class="skin-card${hid ? " is-hidden" : ""}" type="button" data-slug="${c.slug}" title="${c.name} \xB7 ${c.role}" aria-pressed="false">
         <span class="skin-thumb"><img src="${c.thumb}" alt="" loading="lazy" /></span>
         <span class="skin-name">${c.name}</span>
-      </button>`).join("");
+        ${manageMode ? `<span class="skin-flag">${hid ? "\u5DF2\u9690\u85CF" : "\u663E\u793A\u4E2D"}</span>` : ""}
+      </button>`;
+    }).join("");
+    const countEl = $("#skin-count");
+    if (countEl) countEl.textContent = `${visibleCharacters().length} \u4E2A`;
+    const btn = $("#skin-manage");
+    if (btn) btn.textContent = manageMode ? "\u5B8C\u6210" : "\u7BA1\u7406";
     updateCharacterUI();
   }
   let loadToken = 0;
@@ -31125,6 +31382,7 @@ function initWidget(root, hostEl) {
           boneBase = null;
         }
         disposeSprite();
+        disposeLive2d();
         const meta = c.anim;
         const ph = 1.95;
         const pw = ph * (meta.frameW / meta.frameH);
@@ -31156,6 +31414,72 @@ function initWidget(root, hostEl) {
         updateCharacterUI();
         say("\u8FD9\u4EF6\u76AE\u80A4\u7A7F\u4E0D\u4E0A\u2026\u6362\u4E00\u4E2A\u8BD5\u8BD5\uFF1F", 4200);
         console.error("[paopao-pet3d] \u56FE\u96C6\u89D2\u8272\u52A0\u8F7D\u5931\u8D25", err);
+        return false;
+      }
+    }
+    if (c.live2d) {
+      try {
+        await ensureLive2dLibs();
+        if (token !== loadToken) return false;
+        if (vrm) {
+          charRoot.remove(vrm.scene);
+          VRMUtils.deepDispose(vrm.scene);
+          vrm = null;
+          bones = null;
+          boneBase = null;
+        }
+        disposeSprite();
+        disposeLive2d();
+        setThreeVisible(false);
+        l2dApp = new window.PIXI.Application({
+          backgroundAlpha: 0,
+          antialias: true,
+          autoStart: true,
+          resolution: Math.min(window.devicePixelRatio || 1, 2),
+          autoDensity: true
+        });
+        l2dApp.view.classList.add("pet-l2d");
+        l2dApp.view.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;";
+        canvasWrap.appendChild(l2dApp.view);
+        l2dModel = await window.PIXI.live2d.Live2DModel.from(c.file, { autoInteract: false, autoUpdate: true });
+        if (token !== loadToken) {
+          disposeLive2d();
+          return false;
+        }
+        l2dApp.stage.addChild(l2dModel);
+        // motion/呼吸写完参数、渲染之前覆盖手臂参数 → 实现自然的手部小动作
+        l2dModel.internalModel.on("beforeModelUpdate", () => {
+          l2dGestureTick();
+          // 行走摆臂：左右手臂绕下垂值小幅交替，随 walkAmt 缓入缓出
+          if (l2dWalkAmt > 0.02 && l2dModel) {
+            const wdef = L2D_WALK[currentCharacter().slug];
+            if (wdef) {
+              try {
+                const core = l2dModel.internalModel.coreModel;
+                const swing = Math.sin(l2dWalkT * 10) * wdef.amp * l2dWalkAmt;
+                core.setParameterValueById(wdef.ids[0], wdef.base[0] + swing);
+                core.setParameterValueById(wdef.ids[1], wdef.base[1] - swing);
+              } catch { /* 忽略 */ }
+            }
+          }
+        });
+        fitLive2d();
+        state.action = "idle";
+        loadingEl.classList.remove("is-on");
+        resizeRenderer();
+        if (loadingSlug === c.slug) loadingSlug = null;
+        say(initial ? "\u6211\u4ECE\u684C\u9762\u4E0A\u6765\u5566\u3002" : `\u6362\u597D\u4E86\uFF0C\u6211\u662F${c.name}\u3002`, 2600);
+        save();
+        return true;
+      } catch (err) {
+        if (token !== loadToken) return false;
+        disposeLive2d();
+        loadingEl.classList.remove("is-on");
+        if (loadingSlug === c.slug) loadingSlug = null;
+        state.char = prev;
+        updateCharacterUI();
+        say("\u8FD9\u4EF6\u76AE\u80A4\u7A7F\u4E0D\u4E0A\u2026\u6362\u4E00\u4E2A\u8BD5\u8BD5\uFF1F", 4200);
+        console.error("[paopao-pet3d] Live2D \u89D2\u8272\u52A0\u8F7D\u5931\u8D25", err);
         return false;
       }
     }
@@ -31191,6 +31515,7 @@ function initWidget(root, hostEl) {
         VRMUtils.deepDispose(vrm.scene);
         vrm = null;
       }
+      disposeLive2d();
       disposeSprite();
       vrm = next;
       charRoot.add(vrm.scene);
@@ -31211,6 +31536,11 @@ function initWidget(root, hostEl) {
       } catch {
         bones = null;
       }
+      calibratePoseFlip();
+      // 眼神互动：眼球跟随鼠标（three-vrm 的 lookAt 目标随帧更新）
+      try {
+        if (vrm.lookAt) vrm.lookAt.target = lookTarget;
+      } catch { /* 模型不支持 */ }
       state.action = "idle";
       loadingEl.classList.remove("is-on");
       resizeRenderer();
@@ -31287,7 +31617,12 @@ function initWidget(root, hostEl) {
       conehead: ["\u6211\u7684\u5E3D\u5B50\u5F88\u7A33\u3002", "\u522B\u78B0\u6211\u7684\u9525\u5B50\u3002", "\u4ECA\u5929\u4E5F\u5F88\u5C16\u3002"],
       bluepixie: ["\u4EAE\u6676\u6676\u7684\u3002", "\u7FC5\u8180\u6709\u70B9\u75D2\u3002", "\u6211\u521A\u521A\u95EA\u4E86\u4E00\u4E0B\u3002"],
       megan: ["\u5C3E\u5DF4\u4ECA\u5929\u4E5F\u5F88\u84EC\u677E\u3002", "\u72D0\u72F8\u4E5F\u8981\u4F11\u606F\u3002", "\u4F60\u95FB\u5230\u4EC0\u4E48\u4E86\u5417\uFF1F"],
-      girlcream: ["\u53CC\u9A6C\u5C3E\u4ECA\u5929\u4E5F\u987A\u987A\u7684\u3002", "\u6211\u5B89\u9759\u5730\u966A\u7740\u4F60\u3002", "\u8981\u4E0D\u8981\u6478\u6478\u5934\uFF1F", "\u9ED1\u4E1D\u5E26\u6B63\u4E2D\u5462\u3002"]
+      girlcream: ["\u53CC\u9A6C\u5C3E\u4ECA\u5929\u4E5F\u987A\u987A\u7684\u3002", "\u6211\u5B89\u9759\u5730\u966A\u7740\u4F60\u3002", "\u8981\u4E0D\u8981\u6478\u6478\u5934\uFF1F", "\u9ED1\u4E1D\u5E26\u6B63\u4E2D\u5462\u3002"],
+      hiyori: ["\u4ECA\u5929\u4E5F\u8981\u5143\u6C14\u6EE1\u6EE1\u54E6\u3002", "\u4E00\u8D77\u4F11\u606F\u4E00\u4E0B\u5427\uFF1F", "\u89C6\u7EBF\u2026\u88AB\u4F60\u5438\u5F15\u4F4F\u4E86\u5462\u3002", "\u8981\u4E0D\u8981\u559D\u53E3\u6C34\uFF1F"],
+      haru: ["\u6B22\u8FCE\u56DE\u6765\u3002", "\u4ECA\u5929\u4E5F\u6253\u626B\u5F97\u5E72\u5E72\u51C0\u51C0\u3002", "\u8981\u70B9\u7EA2\u8336\u5417\uFF1F", "\u56F4\u88D9\u662F\u6700\u5F3A\u88C5\u5907\u3002"],
+      chitose: ["\u4ECA\u5929\u8FC7\u5F97\u600E\u4E48\u6837\uFF1F", "\u65E0\u804A\u7684\u8BDD\u5C31\u804A\u804A\u5929\u5427\u3002", "\u522B\u5FD8\u4E86\u4F11\u606F\u54E6\u3002", "\u6C34\u624B\u670D\u4ECA\u5929\u4E5F\u5F88\u7CBE\u795E\u3002"],
+      epsilon: ["\u53CC\u9A6C\u5C3E\u662F\u6B63\u4E49\uFF01", "\u8981\u4E0D\u8981\u4E00\u8D77\u73A9\u6E38\u620F\uFF1F", "\u4ECA\u5929\u4E5F\u5F88\u6709\u7CBE\u795E\u5462\u3002", "\u5947\u8FF9\u7684\u8D5E\u6B4C\uFF01"],
+      miara: ["\u661F\u661F\u4ECA\u5929\u4E5F\u5728\u77A7\u773C\u3002", "\u9B54\u6CD5\u7684\u65F6\u95F4\u5230\u4E86\u54E6\u3002", "\u8981\u542C\u6708\u4EAE\u7684\u6545\u4E8B\u5417\uFF1F", "\u5F02\u754C\u7684\u98CE\u597D\u8212\u670D\u2026"]
     };
     const h = (/* @__PURE__ */ new Date()).getHours();
     const byTime = h < 6 ? ["\u8FD9\u4E2A\u70B9\u8FD8\u4E0D\u7761\uFF1F", "\u518D\u71AC\u5C31\u5929\u4EAE\u4E86\u3002"] : h < 9 ? ["\u65E9\u4E0A\u597D\u2026", "\u4ECA\u5929\u6162\u6162\u6765\u3002"] : h < 12 ? ["\u8BB0\u5F97\u559D\u6C34\u3002", "\u4E0A\u5348\u597D\u3002"] : h < 14 ? ["\u8BE5\u5403\u996D\u4E86\u3002", "\u522B\u53EA\u5403\u4E00\u53E3\u3002"] : h < 18 ? ["\u5750\u4E45\u4E86\u4F38\u4E2A\u61D2\u8170\u3002", "\u4E0B\u5348\u597D\u3002"] : h < 22 ? ["\u4ECA\u5929\u8F9B\u82E6\u4E86\u3002", "\u665A\u4E0A\u597D\u3002"] : ["\u65E9\u70B9\u7761\u3002", "\u522B\u71AC\u592A\u665A\u3002"];
@@ -31312,7 +31647,12 @@ function initWidget(root, hostEl) {
     beachking: ["今天晒到太阳了吗？", "想不想去海边？"],
     conehead: ["今天有什么要办的事？", "你在忙吗？"],
     bluepixie: ["今天有什么好玩的事？", "你在干嘛呀？"],
-    megan: ["今天有没有什么八卦？", "吃饭了没？"]
+    megan: ["今天有没有什么八卦？", "吃饭了没？"],
+    hiyori: ["今天有什么开心的事吗？", "要不要一起出去走走？"],
+    haru: ["今天想吃点什么？我来准备。", "工作忙不忙呀？"],
+    chitose: ["今天课多不多？", "要不要休息一会儿？"],
+    epsilon: ["今天想玩点什么？", "要不要听我唱两句？"],
+    miara: ["今天见到什么有趣的事了吗？", "今晚的月亮会很圆哦。"]
   };
   var QUESTION_POOL = ["今天过得怎么样？", "吃饭了没？", "在忙什么呢？", "要不要歇一会儿？", "今天有什么开心的事？"];
   function characterQuestions() {
@@ -31555,6 +31895,15 @@ function initWidget(root, hostEl) {
       if (/跳/.test(t)) return { text: "\u8DF3\uFF01", action: "jump" };
       return { text: "\u90A3\u6211\u8DF3\u4E00\u6BB5\uFF0C\u522B\u5ACC\u6211\u7B28\uFF5E", action: "dance" };
     }
+    if (/背手|背着手|手背后|背后/.test(t)) {
+      return { text: "\u80CC\u7740\u624B\u7AD9\u4E00\u4F1A\u513F\uFF0C\u8212\u670D\u3002", action: "behind" };
+    }
+    if (/叉腰|自信/.test(t)) {
+      return { text: "\u53C9\u8170\uFF01\u770B\u6211\u81EA\u4FE1\u7684\u6837\u5B50\uFF5E", action: "hip" };
+    }
+    if (/摸头|摸摸|拍拍|揉揉|rua/i.test(t)) {
+      return { text: "\u597D\u8212\u670D\u2026\u518D\u6478\u4E00\u4E0B\u561B\u3002", action: "pat" };
+    }
     if (/皮肤|换装|主题/.test(t)) {
       openDrawer();
       return { text: "\u5916\u89C2\u9762\u677F\u5E2E\u4F60\u6253\u5F00\u5566\uFF0C\u7D2B\u3001\u6A31\u82B1\u3001\u8584\u8377\u3001\u5348\u591C\u56DB\u5957\u3002" };
@@ -31587,8 +31936,27 @@ function initWidget(root, hostEl) {
     return null;
   }
   function runAction(id) {
+    if (l2dModel) {
+      // Live2D：点击 = 自然手部小动作（按模型标定的近似姿势）；摸头走表情。
+      if (id === "pat") {
+        l2dPat();
+        say("\u597D\u8212\u670D\u2026\u518D\u6478\u4E00\u4E0B\u561B\u3002", 2400);
+      } else {
+        l2dGestureStart();
+        say("\u770B\u6211\u53D8\u4E2A\u59FF\u52BF\uFF5E", 1600);
+      }
+      state.lastInteract = now();
+      state.roamTarget = null;
+      state.vx = 0;
+      wake(false);
+      if (id === "heart") hearts(10);
+      return;
+    }
+    // 背手/叉腰是持续姿势（缓入缓出），其余是一次性动作。
+    if (id === "behind" || id === "hip") gestureKind = id;
+    else if (id !== "pat") gestureKind = "";
     state.action = id;
-    state.actionUntil = now() + (id === "dance" ? 3400 : id === "spin" ? 1200 : 2e3);
+    state.actionUntil = now() + (id === "dance" ? 3400 : id === "spin" ? 1200 : id === "behind" || id === "hip" ? 6200 : id === "pat" ? 1700 : 2e3);
     state.lastInteract = now();
     state.roamTarget = null;
     state.vx = 0;
@@ -31597,6 +31965,12 @@ function initWidget(root, hostEl) {
       hearts(10);
       say("\u6BD4\u4E2A\u5FC3 \u{1F49C}", 1800);
     }
+    if (id === "pat") {
+      hearts(7);
+      say("\u597D\u8212\u670D\u2026\u518D\u6478\u4E00\u4E0B\u561B\u3002", 2400);
+    }
+    if (id === "behind") say("\u80CC\u7740\u624B\u6B47\u4E00\u4F1A\u513F\u3002", 2000);
+    if (id === "hip") say("\u53C9\u8170\u7AD9\u4E00\u4F1A\u513F\uFF01", 1800);
     if (id === "wave") say("\u55E8\uFF5E", 1400);
     if (id === "dance") say("\u8DF3\u4E00\u4E2A\uFF01", 1800);
     if (id === "spin") {
@@ -31679,12 +32053,53 @@ function initWidget(root, hostEl) {
     const t = now();
     if (state.onFloor && state.y < maxYv - 0.5) state.onFloor = false;
     if (state.dragging) return;
+    syncGameMode();
+    /* 游戏模式接管：只在左右两侧边缘待着——压到游戏区就走出去，
+       到了边缘就停下，几秒没交互就睡觉；不闲逛、不乱跳。 */
+    let gameControlled = false;
+    if (state.gameMode && state.gameRect) {
+      const gr = state.gameRect;
+      const leftRoom = gr.left - WALL;
+      const rightRoom = innerWidth - WALL - gr.right;
+      const hide = leftRoom < w * 0.72 && rightRoom < w * 0.72;
+      if (hide !== state.gameHidden) {
+        state.gameHidden = hide;
+        hostEl.style.opacity = hide ? "0" : "";
+        hostEl.style.pointerEvents = hide ? "none" : "";
+      }
+      if (!hide) {
+        gameControlled = true;
+        // 8px 安全距离：桌宠外沿距游戏卡边至少 8px 才算「没压到游戏区」
+        const inside = state.x + w > gr.left - 8 && state.x < gr.right + 8;
+        if (!inside) {
+          state.gameSide = state.x + w / 2 < (gr.left + gr.right) / 2 ? -1 : 1;
+        }
+        if (inside && state.onFloor) {
+          const edgeX = state.gameSide === -1 ? WALL : Math.max(WALL, innerWidth - w - WALL);
+          const diff = edgeX - state.x;
+          if (Math.abs(diff) > 10) {
+            state.vx = Math.sign(diff) * ROAM_SPEED;
+            state.facing = Math.sign(diff);
+          } else {
+            state.vx = 0;
+          }
+          state.roamTarget = null;
+        } else if (state.onFloor) {
+          state.vx *= Math.exp(-6.5 * dt);
+          if (Math.abs(state.vx) < 3) state.vx = 0;
+          if (!state.sleeping && !state.chatOpen && !state.drawerOpen && t - state.lastInteract > 4200) {
+            setSleep(true);
+          }
+        }
+      }
+    }
     const canRoam = !state.sleeping && !state.chatOpen && !state.drawerOpen && state.onFloor && t - state.lastInteract > 4200;
-    if (canRoam && t > state.nextRoamAt) {
+    if (!gameControlled && canRoam && t > state.nextRoamAt) {
       if (state.roamTarget == null) {
         const left = WALL + w * 0.2;
         const right = Math.max(left + 20, innerWidth - w * 0.8 - WALL);
         state.roamTarget = left + Math.random() * (right - left);
+        state.roamSpeed = ROAM_SPEED;
       }
       const center = state.x + w / 2;
       const diff = state.roamTarget - center;
@@ -31692,20 +32107,26 @@ function initWidget(root, hostEl) {
         state.vx = 0;
         state.roamTarget = null;
         state.nextRoamAt = t + 2800 + Math.random() * 4800;
+        if (goArriveFlag) {
+          goArriveFlag = false;
+          jump(620);
+          say("\u5230\u5566\uFF5E", 1500);
+        }
       } else {
-        state.vx = Math.sign(diff) * ROAM_SPEED;
+        state.vx = Math.sign(diff) * state.roamSpeed;
         state.facing = Math.sign(diff);
       }
     } else if (state.onFloor) {
       state.vx *= Math.exp(-6.5 * dt);
       if (Math.abs(state.vx) < 3) state.vx = 0;
     }
-    if (!state.sleeping && !state.chatOpen && !state.drawerOpen && state.onFloor && t > state.nextHopAt) {
+    if (!state.sleeping && !state.chatOpen && !state.drawerOpen && state.onFloor && !state.gameMode && t > state.nextHopAt) {
       state.vy = -500 - Math.random() * 140;
       state.onFloor = false;
       state.nextHopAt = t + 18e3 + Math.random() * 15e3;
     }
     if (!state.onFloor) state.vy += GRAVITY * dt;
+    const xBefore = state.x;
     state.x += state.vx * dt;
     state.y += state.vy * dt;
     if (state.x < WALL) {
@@ -31716,6 +32137,17 @@ function initWidget(root, hostEl) {
       state.x = maxXv;
       state.vx = -Math.abs(state.vx) * 0.55;
       state.facing = -1;
+    }
+    if (state.gameMode && state.gameRect && !state.gameHidden) {
+      // 游戏区的「框」：从边缘出发的移动不许越过它（走出去的过程不受影响）
+      const gr = state.gameRect;
+      if (xBefore + w <= gr.left - 8 && state.x + w > gr.left - 8) {
+        state.x = Math.max(WALL, gr.left - w - 8);
+        if (state.vx > 0) state.vx = 0;
+      } else if (xBefore >= gr.right + 8 && state.x < gr.right + 8) {
+        state.x = Math.min(Math.max(WALL, innerWidth - w - WALL), gr.right + 8);
+        if (state.vx < 0) state.vx = 0;
+      }
     }
     if (state.y < TOP) {
       state.y = TOP;
@@ -31796,7 +32228,7 @@ function initWidget(root, hostEl) {
     if (!moved) {
       state.vx = 0;
       state.vy = 0;
-      handleClick();
+      handleClick(e);
     } else {
       if (idleMs > 110) {
         state.vx = 0;
@@ -31811,7 +32243,7 @@ function initWidget(root, hostEl) {
     save();
     drag = null;
   }
-  function handleClick() {
+  function handleClick(e) {
     const t = now();
     if (t - lastClickAt < 330) {
       clearTimeout(clickTimer);
@@ -31820,14 +32252,57 @@ function initWidget(root, hostEl) {
       runAction("dance");
       return;
     }
+    // 点头顶（上 1/3）= 摸头反应；其他部位 = 打开聊天
+    let pat = false;
+    try {
+      const r = petEl.getBoundingClientRect();
+      pat = !!e && r.height > 0 && e.clientY - r.top < r.height * 0.34 && (e.clientX - r.left) / Math.max(1, r.width) > -0.1;
+    } catch {
+      pat = false;
+    }
+    if (pat) {
+      lastClickAt = 0;
+      clearTimeout(clickTimer);
+      patReaction();
+      return;
+    }
     lastClickAt = t;
     clearTimeout(clickTimer);
     clickTimer = setTimeout(toggleChat, 190);
+  }
+  function patReaction() {
+    wake(false);
+    state.lastInteract = now();
+    hearts(7);
+    if (l2dModel) {
+      l2dPat();
+    } else {
+      state.action = "pat";
+      state.actionUntil = now() + 1700;
+    }
+    say("\u597D\u8212\u670D\u2026\u518D\u6478\u4E00\u4E0B\u561B\u3002", 2400);
   }
   petEl.addEventListener("pointerdown", onPointerDown);
   petEl.addEventListener("pointermove", onPointerMove);
   petEl.addEventListener("pointerup", finishDrag);
   petEl.addEventListener("pointercancel", finishDrag);
+  // 双击页面空白处：跑过去看看。点到宠物/聊天/抽屉/输入框/链接等不算空白。
+  document.addEventListener("dblclick", (e) => {
+    try {
+      if (e.composedPath().includes(petEl)) return;
+      const hit = e.composedPath().some((el) => el instanceof Element && el.closest && el.closest("a,button,input,textarea,select,iframe,#chat,#drawer,.composer-wrap"));
+      if (hit) return;
+      const x = clamp2(e.clientX, WALL + 20, Math.max(WALL + 20, innerWidth - petW() - WALL - 20));
+      if (state.sleeping) setSleep(false);
+      wake(false);
+      state.roamTarget = x;
+      state.roamSpeed = 170;
+      state.nextRoamAt = 0;
+      state.lastInteract = now() - 5200;
+      goArriveFlag = true;
+      say("\u8FD9\u5C31\u6765\uFF5E", 1400);
+    } catch { /* 忽略 */ }
+  });
   petEl.addEventListener("keydown", (e) => {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
@@ -31851,11 +32326,38 @@ function initWidget(root, hostEl) {
   }
   const _e = new Euler();
   const _q2 = new Quaternion();
+  const _p3 = new Vector3();
+  let poseFlip = 1;
+  // 自我校准：不同模型 rest pose 与 VRM 版本不同，手臂旋转符号不通用。
+  // 加载后实测 ±1.12 摆臂，选择让手更低的那个符号。
+  function calibratePoseFlip() {
+    poseFlip = 1;
+    if (!bones || !bones.leftUpperArm || !bones.leftHand) return;
+    const apply = (sign) => {
+      const b = boneBase.leftUpperArm;
+      _e.set(0.05 * sign, 0, 1.12 * sign);
+      _q2.setFromEuler(_e);
+      const old = bones.leftUpperArm.quaternion.clone();
+      bones.leftUpperArm.quaternion.copy(b.rot).multiply(_q2);
+      if (vrm.humanoid) vrm.humanoid.update();
+      bones.leftHand.getWorldPosition(_p3);
+      bones.leftUpperArm.quaternion.copy(old);
+      if (vrm.humanoid) vrm.humanoid.update();
+      return _p3.y;
+    };
+    try {
+      const dyPos = apply(1);
+      const dyNeg = apply(-1);
+      poseFlip = dyPos <= dyNeg ? 1 : -1;
+    } catch {
+      poseFlip = 1;
+    }
+  }
   function rot(name, x, y, z) {
     const n = bones && bones[name];
     if (!n) return;
     const b = boneBase[name];
-    _e.set(x, y, z);
+    _e.set(x * poseFlip, y, z * poseFlip);
     _q2.setFromEuler(_e);
     n.quaternion.copy(b.rot).multiply(_q2);
   }
@@ -31867,7 +32369,7 @@ function initWidget(root, hostEl) {
     }
   }
   function animate(t, dt) {
-    if (!vrm && !spriteMesh) return;
+    if (!vrm && !spriteMesh && !l2dModel) return;
     const walking = state.onFloor && Math.abs(state.vx) > 18 && !state.sleeping && !state.dragging;
     const air = !state.onFloor && !state.dragging;
     const held = state.dragging;
@@ -31877,27 +32379,72 @@ function initWidget(root, hostEl) {
     const waving = !sleeping && state.action === "wave" && now() < state.actionUntil;
     const hearting = !sleeping && state.action === "heart" && now() < state.actionUntil;
     const spinning = !sleeping && state.action === "spin" && now() < state.actionUntil;
+    const patting = !sleeping && state.action === "pat" && now() < state.actionUntil;
+    // 手部姿势（背手/叉腰）：缓入缓出；走路/被拎起/明确动作时不叠加
+    const gestureActive = !!gestureKind && !sleeping && !held && now() < state.actionUntil;
+    gestureBlend = clamp2(gestureBlend + (gestureActive ? dt / 0.7 : -dt / 0.55), 0, 1);
+    // 偶尔来点 idle 手部小动作（背手/叉腰），像真人站着发呆
+    if (bones && !sleeping && !held && !walking && !air && state.action === "idle" && now() > idleVariantAt) {
+      gestureKind = Math.random() < 0.55 ? "behind" : "hip";
+      state.actionUntil = now() + 4800 + Math.random() * 3000;
+      idleVariantAt = now() + 15000 + Math.random() * 20000;
+    }
+    // Live2D：眼神/头跟随鼠标 + 偶尔手部小动作
+    if (l2dModel) {
+      // 行走动画混合：颠步上下弹 + 身体左右轻摇 + 摆臂（钩子里写参数）
+      l2dWalkAmt = clamp2(l2dWalkAmt + (walking ? dt * 5 : -dt * 5), 0, 1);
+      l2dWalkT = t;
+      if (l2dBaseW > 0) {
+        const bob = Math.abs(Math.sin(t * 10)) * 6 * l2dWalkAmt;
+        l2dModel.position.y = l2dBaseH / 2 - bob;
+        l2dModel.rotation = Math.sin(t * 10) * 0.05 * l2dWalkAmt;
+        l2dModel.position.x = l2dBaseW / 2 + Math.sin(t * 10) * 1.5 * l2dWalkAmt;
+      }
+      if (mouse.active && !state.dragging) {
+        const r = canvasWrap.getBoundingClientRect();
+        // 坐标围绕画布中心外推 1.7 倍 → 转头/眼神幅度更明显
+        const fx = (mouse.x - r.left - r.width / 2) * 1.7 + r.width / 2;
+        const fy = (mouse.y - r.top - r.height / 2) * 1.7 + r.height / 2;
+        try { l2dModel.focus(fx, fy); } catch { /* 忽略 */ }
+      }
+      if (state.action === "idle" && !sleeping && !held && now() > l2dGestureIdleAt) {
+        l2dGestureStart();
+        l2dGestureIdleAt = now() + 14000 + Math.random() * 16000;
+      }
+    }
+    // VRM 眼神目标点：随鼠标在角色前方移动（lookAt 由 vrm.update 驱动）
+    if (vrm && vrm.lookAt) {
+      const ly = sleeping ? 0.9 : now() < state.lookUntil ? -0.4 : mouse.active && !state.dragging ? clamp2((mouse.y - state.y - petH() * 0.3) / 520, -1, 1) * 2.2 : 0;
+      const lx = sleeping ? 0 : now() < state.lookUntil ? -1.5 : mouse.active && !state.dragging ? clamp2((mouse.x - state.x - petW() / 2) / 520, -1, 1) * 4.5 : 0;
+      lookTarget.position.set(lx, 1.05 + ly, 2.8);
+    }
     if (bones) {
       resetBones();
+      // 行走混合系数：前倾/摆臂幅度/步频都随它缓入缓出
+      walkAmt = clamp2(walkAmt + (walking ? dt * 4 : -dt * 4), 0, 1);
       const breathe = Math.sin(t * 2.1) * 0.012;
-      const bob = Math.sin(t * (walking ? 10 : 2.1)) * (walking ? 0.022 : 6e-3);
+      const bob = Math.sin(t * (walking ? 10 : 2.1)) * (walking ? 0.02 : 6e-3);
       bones.hips.position.y += bob;
-      rot("spine", 0.02 + breathe, 0, 0);
-      rot("chest", breathe * 1.1, 0, 0);
-      rot("neck", -breathe * 0.8, 0, 0);
+      rot("spine", 0.02 + breathe + walkAmt * 0.06, 0, 0);
+      rot("chest", breathe * 1.1 + walkAmt * 0.04, 0, 0);
+      rot("neck", -breathe * 0.8 - walkAmt * 0.05, 0, 0);
       rot("head", sleeping ? 0.12 : 0, Math.sin(t * 0.8) * 0.08, sleeping ? 0.22 : 0);
       rot("leftUpperArm", 0.05, 0, 1.12);
       rot("rightUpperArm", 0.05, 0, -1.12);
       rot("leftLowerArm", 0.08, 0, -0.12);
       rot("rightLowerArm", 0.08, 0, 0.12);
       if (walking) {
+        // 步行：手臂与腿反相（避免顺拐），前摆腿伸直、后摆腿屈膝，步幅小而稳
         const s = Math.sin(t * 10);
-        rot("leftUpperArm", s * 0.5, 0, 1.12);
-        rot("rightUpperArm", -s * 0.5, 0, -1.12);
-        rot("leftUpperLeg", s * 0.55, 0, 0);
-        rot("rightUpperLeg", -s * 0.55, 0, 0);
+        rot("leftUpperArm", -s * 0.38, 0, 1.12);
+        rot("rightUpperArm", s * 0.38, 0, -1.12);
+        rot("leftLowerArm", 0.08, Math.max(0, -s) * 0.4, -0.12);
+        rot("rightLowerArm", 0.08, Math.max(0, s) * 0.4, 0.12);
+        rot("leftUpperLeg", s * 0.5, 0, 0);
+        rot("rightUpperLeg", -s * 0.5, 0, 0);
         rot("leftLowerLeg", Math.max(0, -s) * 0.5, 0, 0);
         rot("rightLowerLeg", Math.max(0, s) * 0.5, 0, 0);
+        bones.hips.position.y += Math.abs(s) * 0.009 * walkAmt;
       }
       if (air) {
         rot("leftUpperArm", 0.1, 0, -2.05);
@@ -31940,6 +32487,28 @@ function initWidget(root, hostEl) {
         rot("rightUpperArm", 0, 0, 1.9);
         rot("leftLowerArm", 0, 0, -0.4);
         rot("rightLowerArm", 0, 0, 0.4);
+      }
+      // 摸头反应：歪头眯眼，享受的样子
+      if (patting) {
+        rot("head", 0.05, 0.1, 0.14 + Math.sin(t * 9) * 0.045);
+      }
+      // 手部姿势叠加：背手 / 叉腰（值按姿势实测调过，走路、被拎起时不生效）
+      if (gestureBlend > 0.01 && !held && !walking && !air && !dancing && !waving && !hearting) {
+        const b = gestureBlend;
+        const m = (a, c) => a + (c - a) * b;
+        if (gestureKind === "hip") {
+          // 叉腰：上臂外展 ~40°，前臂向内折到髋部（实测调出的组合）
+          rot("leftUpperArm", m(0.05, 0.12), 0, m(1.12, 0.85));
+          rot("rightUpperArm", m(0.05, 0.12), 0, m(-1.12, -0.85));
+          rot("leftLowerArm", m(0.08, 0.15), 0, m(-0.12, 1.05));
+          rot("rightLowerArm", m(0.08, 0.15), 0, m(0.12, -1.05));
+        } else {
+          rot("leftUpperArm", m(0.05, -0.4), 0, m(1.12, 1.52));
+          rot("rightUpperArm", m(0.05, -0.4), 0, m(-1.12, -1.52));
+          rot("leftLowerArm", m(0.08, 0.12), 0, m(-0.12, 0.28));
+          rot("rightLowerArm", m(0.08, 0.12), 0, m(0.12, -0.28));
+          rot("head", m(0, 0.09), 0, 0);
+        }
       }
     } else if (spriteMesh && spriteMeta && spriteTex) {
       // 2D 帧动画角色：物理状态 → 图集状态行，repeat/offset 换帧。
@@ -31984,7 +32553,7 @@ function initWidget(root, hostEl) {
       blinkAt = now() + 2600 + Math.random() * 2800;
     }
     expr("blink", sleeping ? 1 : now() < blinkUntil ? 1 : 0);
-    expr("happy", dancing || hearting || waving ? 0.7 : sleeping ? 0 : 0.12);
+    expr("happy", dancing || hearting || waving || patting ? 0.7 : sleeping ? 0 : 0.12);
     if (state.talking && !sleeping) expr("aa", 0.12 + Math.abs(Math.sin(t * 15)) * 0.35);
     else expr("aa", 0);
     if (bones && bones.head && !sleeping) {
@@ -31996,8 +32565,9 @@ function initWidget(root, hostEl) {
       } else if (mouse.active && !state.dragging) {
         const cx = state.x + petW() / 2;
         const cy = state.y + petH() * 0.3;
-        yaw = clamp2((mouse.x - cx) / 520, -1, 1) * 0.28;
-        pitch = clamp2((mouse.y - cy) / 520, -1, 1) * 0.1;
+        // 幅度调大：明显地转头盯着鼠标看
+        yaw = clamp2((mouse.x - cx) / 520, -1, 1) * 0.6;
+        pitch = clamp2((mouse.y - cy) / 520, -1, 1) * 0.22;
       }
       if (Math.abs(yaw) > 0.01 || Math.abs(pitch) > 0.01) {
         _e.set(pitch, yaw, 0);
@@ -32435,7 +33005,29 @@ function initWidget(root, hostEl) {
   });
   charGrid.addEventListener("click", (e) => {
     const b = e.target.closest(".skin-card");
-    if (b) selectCharacter(b.dataset.slug);
+    if (!b) return;
+    const slug = b.dataset.slug;
+    if (!manageMode) {
+      selectCharacter(slug);
+      return;
+    }
+    const i = hiddenChars.indexOf(slug);
+    const c = CHAR_BY_SLUG.get(slug);
+    if (i >= 0) {
+      hiddenChars.splice(i, 1);
+      toast(`\u5DF2\u6062\u590D\u300C${c.name}\u300D`, 1600);
+    } else {
+      hiddenChars.push(slug);
+      saveHiddenChars();
+      toast(`\u5DF2\u9690\u85CF\u300C${c.name}\u300D`, 1600);
+      if (state.char === slug) selectCharacter(DEFAULT_SLUG);
+    }
+    saveHiddenChars();
+    renderCharacters();
+  });
+  $("#skin-manage").addEventListener("click", () => {
+    manageMode = !manageMode;
+    renderCharacters();
   });
   chatterToggle.addEventListener("click", () => {
     state.chatter = !state.chatter;
@@ -32537,6 +33129,7 @@ function initWidget(root, hostEl) {
     },
     currentCharacter,
     selectCharacter,
+    runAction,
     openSkins: openDrawer,
     setScale,
     say,

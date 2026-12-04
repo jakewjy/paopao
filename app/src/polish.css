@@ -634,6 +634,18 @@
   font-size: 13px;
 }
 
+.admin-users-edit textarea {
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.5;
+  resize: vertical;
+  font-family: inherit;
+}
+
 .admin-users-edit-actions {
   display: flex;
   justify-content: flex-end;

@@ -235,6 +235,7 @@ export type CoinReasonId =
   /* 玩 */ | "mini_game"
   | "mini_game_hour"
   | "new_game_trial"
+  | "game_achievement"
   /* 功能体验 */ | "mood_record"
   | "ai_compose"
   | "ai_assistant_hour"
@@ -247,7 +248,7 @@ export type CoinReasonId =
   | "festival_task";
 
 /** 花币的原因（明细里用）。 */
-export type CoinSpendReasonId = "game_unlock" | "gift_send";
+export type CoinSpendReasonId = "game_unlock" | "game_play" | "gift_send";
 
 export type CoinRuleGroup = "daily" | "chat" | "share" | "fun" | "feature";
 
@@ -529,6 +530,18 @@ export const COIN_EARN_RULES: readonly CoinEarnRule[] = [
     group: "feature",
     icon: "💞",
   },
+  {
+    // 游戏成就：金额按 shared/miniapps.ts 的 MINI_GAME_ACHIEVEMENTS 逐项下发，
+    // ref = achv:<成就id>，同一成就永久只发一次；不在日常任务列表里出现。
+    id: "game_achievement",
+    label: "游戏成就",
+    description: "达成游戏成就时自动发放奖励",
+    amount: 0,
+    dailyCap: 500,
+    group: "fun",
+    icon: "🏅",
+    hidden: true,
+  },
 ] as const;
 
 /** 赚币原因 → 规则。 */
@@ -547,6 +560,7 @@ export function coinReasonLabel(reason: string): string {
   const rule = coinRule(reason);
   if (rule) return rule.label;
   if (reason === "game_unlock") return "解锁游戏";
+  if (reason === "game_play") return "游戏对局";
   if (reason === "game_unlock_refund") return "游戏退款";
   if (reason === "gift_send") return "送出礼物";
   if (reason === COIN_FRIEND_GIFT_REASON) return "好友互赠";
@@ -581,9 +595,10 @@ export type CoinPremiumGame = {
 };
 
 /**
- * 付费游戏目录：只挑单人随时能玩的经典 / 益智游戏，价格 39–59 币。
- * 其余所有游戏（含所有联机 / 派对游戏和棋类）永远免费 —— 付费不影响
- * 「和朋友一起玩」这件事，避免出现「朋友没买就不能一起玩」。
+ * 历史付费游戏目录（2026-12-03 起）：现在全部游戏改为「按局收费」（价格实时随
+ * 近 7 天热度分档，见 shared/miniapps.ts 的 MINI_GAME_PLAY_PRICE_TIERS），
+ * 这份目录只剩一个用途——谁曾经花币买断过（game_unlocks 里有记录），
+ * 那款游戏对 TA 永久免费，不再按局扣费。价格字段仅供展示历史成交价。
  */
 export const COIN_PREMIUM_GAMES: readonly CoinPremiumGame[] = [
   { gameId: "sudoku", price: 39 },

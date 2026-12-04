@@ -1248,20 +1248,22 @@ test("小程序玩小游戏时长接口：游戏校验、按上报累计发 10 �
 /* 游戏商店                                                                    */
 /* -------------------------------------------------------------------------- */
 
-test("解锁游戏：404/400/402/409 与付费战绩 403→解锁后放行", async () => {
+test("解锁游戏：404/400/402/409 与按局收费后的战绩放行", async () => {
   const a = await loginFresh();
 
-  // 未解锁的付费游戏：写战绩被服务端拒绝（文案含价格与游戏名）。
-  const denied = await api(a.token, "POST", "/api/miniapps/records", {
+  // 2026-12-03 起全部游戏按局收费：未买断也能玩，第一局按实时热度扣费
+  //（新库里没人玩过数独 → 冷门档 1 币），首局还顺带解锁 first_play 成就 +5。
+  const first = await api(a.token, "POST", "/api/miniapps/records", {
     gameId: "sudoku",
     mode: "solo",
     result: "complete",
   });
-  assert.equal(denied.status, 403);
-  assert.match(String(denied.body.error), /数独/);
-  assert.match(String(denied.body.error), /39/);
+  assert.equal(first.status, 201);
+  assert.equal(first.body.record.charged, 1);
+  let summary = await coinSummary(a.token);
+  assert.equal(summary.balance, 57); // 50 + 3（玩一局）- 1（按局费）+ 5（成就）
 
-  // 免费游戏不受影响，正常写战绩并 +3。
+  // 免费游戏同样按局扣费：2048 有演示种子战绩（近 7 天多人玩过）→ 19 币档。
   const free = await api(a.token, "POST", "/api/miniapps/records", {
     gameId: "2048",
     mode: "solo",
@@ -1269,9 +1271,10 @@ test("解锁游戏：404/400/402/409 与付费战绩 403→解锁后放行", asy
     score: 128,
   });
   assert.equal(free.status, 201);
-  let summary = await coinSummary(a.token);
-  assert.equal(summary.balance, 53); // 50 + 3
-  assert.equal(ruleOf(summary, "mini_game").earnedToday, 3);
+  assert.equal(free.body.record.charged, 19);
+  summary = await coinSummary(a.token);
+  assert.equal(summary.balance, 41); // 57 - 19 + 3
+  assert.equal(ruleOf(summary, "mini_game").earnedToday, 6);
 
   // 不存在的游戏 404；免费游戏不需要购买 400。
   assert.equal(
@@ -1283,39 +1286,45 @@ test("解锁游戏：404/400/402/409 与付费战绩 403→解锁后放行", asy
   assert.match(String(freeUnlock.body.error), /免费/);
 
   // 余额不足 402：带「还差 X」且不扣币、不写解锁记录。
+  app.db
+    .prepare("UPDATE coin_accounts SET balance = 20 WHERE user_id = ?")
+    .run(a.user.id);
   const poor = await api(a.token, "POST", "/api/miniapps/tetris/unlock", {});
   assert.equal(poor.status, 402);
-  assert.match(String(poor.body.error), /还差 6 币/);
+  assert.match(String(poor.body.error), /还差 39 币/);
   summary = await coinSummary(a.token);
-  assert.equal(summary.balance, 53);
+  assert.equal(summary.balance, 20);
   assert.equal(premiumOf(summary, "tetris").owned, false);
 
-  // 解锁数独 39 币：余额 14、写入负数明细、商店变为已拥有。
+  // 解锁数独 39 币：余额归零、写入负数明细、商店变为已拥有。
+  app.db
+    .prepare("UPDATE coin_accounts SET balance = 39 WHERE user_id = ?")
+    .run(a.user.id);
   const unlock = await api(a.token, "POST", "/api/miniapps/sudoku/unlock", {});
   assert.equal(unlock.status, 200);
   assert.equal(unlock.body.gameId, "sudoku");
   assert.equal(unlock.body.price, 39);
   assert.equal(unlock.body.owned, true);
-  assert.equal(unlock.body.balance, 14);
+  assert.equal(unlock.body.balance, 0);
   assert.equal(premiumOf(unlock.body.summary, "sudoku").owned, true);
   summary = await coinSummary(a.token);
-  assert.equal(summary.balance, 14);
-  assert.equal(summary.lifetimeSpent, 39);
+  assert.equal(summary.balance, 0);
+  assert.equal(summary.lifetimeSpent, 59); // 按局扣费 1 + 19 + 买断 39
   assert.equal(premiumOf(summary, "sudoku").owned, true);
   const page = await api(a.token, "GET", "/api/coins/transactions");
   const unlockTx = page.body.items.find((item: any) => item.reason === "game_unlock");
   assert.ok(unlockTx);
   assert.equal(unlockTx.amount, -39);
-  assert.equal(unlockTx.balanceAfter, 14);
+  assert.equal(unlockTx.balanceAfter, 0);
   assert.equal(unlockTx.label, "解锁游戏");
 
   // 重复解锁 409，余额与数据都不变。
   const duplicate = await api(a.token, "POST", "/api/miniapps/sudoku/unlock", {});
   assert.equal(duplicate.status, 409);
   assert.match(String(duplicate.body.error), /已经解锁/);
-  assert.equal((await coinSummary(a.token)).balance, 14);
+  assert.equal((await coinSummary(a.token)).balance, 0);
 
-  // 解锁后付费战绩放行，并且 mini_game 继续 +3。
+  // 买断过的游戏按局免费（grandfathered），mini_game 继续 +3。
   const allowed = await api(a.token, "POST", "/api/miniapps/records", {
     gameId: "sudoku",
     mode: "solo",
@@ -1323,9 +1332,10 @@ test("解锁游戏：404/400/402/409 与付费战绩 403→解锁后放行", asy
     durationMs: 30_000,
   });
   assert.equal(allowed.status, 201);
+  assert.equal(allowed.body.record.charged, undefined);
   summary = await coinSummary(a.token);
-  assert.equal(summary.balance, 17);
-  assert.equal(ruleOf(summary, "mini_game").earnedToday, 6);
+  assert.equal(summary.balance, 3);
+  assert.equal(ruleOf(summary, "mini_game").earnedToday, 9);
 });
 
 /* -------------------------------------------------------------------------- */

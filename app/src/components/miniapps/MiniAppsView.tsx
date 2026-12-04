@@ -9,9 +9,11 @@ import type {
   MiniGameId,
   MiniGameLobbySnapshot,
   MiniGameOverview,
+  MiniGamePlayPrice,
   MiniGameSocial,
   MiniGameStat,
   OnlineMiniGameId,
+  SystemMessagesPage,
 } from "../../types.ts";
 import {
   MINI_GAMES,
@@ -26,6 +28,8 @@ import {
   miniGameVariant,
   statHeadline,
   type MiniGameDefinition,
+  type MiniGameReview,
+  type MiniGameReviewPrompt,
   type MiniGameTrendStat,
   type MiniGameTrialGame,
   type MiniGameTrialTaskState,
@@ -42,6 +46,11 @@ import { Icon } from "../Icon.tsx";
 import { Modal } from "../Modal.tsx";
 import { MiniGameCover, MiniGameGlyph } from "./MiniGameArt.tsx";
 import { MiniLeaderboard } from "./MiniLeaderboard.tsx";
+import {
+  MiniGameRecommendStrip,
+  MiniGameReviewComposer,
+  MiniGameReviewsPanel,
+} from "./MiniGameReviews.tsx";
 import { Minesweeper } from "./Minesweeper.tsx";
 import { GomokuGame } from "./GomokuGame.tsx";
 import { ChessGame } from "./ChessGame.tsx";
@@ -504,6 +513,19 @@ function averageLabel(ms: number | null): string {
   return ms && ms > 0 ? formatDuration(ms) : "—";
 }
 
+/** 系统消息时间戳 → 「MM-DD HH:mm」，跨年的消息带上年份。 */
+function formatStamp(ts: number): string {
+  const date = new Date(ts);
+  if (!Number.isFinite(date.getTime())) return "—";
+  const pad = (value: number) => String(value).padStart(2, "0");
+  const base = `${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(
+    date.getHours(),
+  )}:${pad(date.getMinutes())}`;
+  return date.getFullYear() === new Date().getFullYear()
+    ? base
+    : `${date.getFullYear()}-${base}`;
+}
+
 /** 新游试玩任务按钮：首页新游榜和游戏页共用同一套状态与点击行为。 */
 function TrialTaskButton({
   task,
@@ -633,16 +655,31 @@ export function MiniAppsView({
   const [challengeFriend, setChallengeFriend] =
     useState<MiniGameFriendSummary | null>(null);
   const [challengeOpen, setChallengeOpen] = useState(false);
-  // 付费游戏解锁确认弹窗：点商店购买 / 全部小程序里的锁卡片都会走到这里。
+  // 余额不足弹窗：点游戏时余额不够当前每局价，复用弹窗组件提示去赚币。
   const [unlockGame, setUnlockGame] = useState<MiniGameDefinition | null>(null);
-  const [unlockBusy, setUnlockBusy] = useState(false);
-  const [unlockError, setUnlockError] = useState<string | null>(null);
+  // 系统消息（成就达成 / 商店提醒）：挂载与 overview 刷新后静默重拉。
+  const [sysMsg, setSysMsg] = useState<SystemMessagesPage>({
+    messages: [],
+    unread: 0,
+  });
+  const [sysMsgOpen, setSysMsgOpen] = useState(false);
   // 新游倒计时 / 限免状态每 30 秒重算一次，长时间挂在页面上也不会显示过期文案。
   const [now, setNow] = useState(() => Date.now());
   // 服务端时间 - 本机时间。新游窗口以服务端为准，设备时钟不准也不会提前锁游戏。
   const [clockOffset, setClockOffset] = useState(0);
   const [trendSort, setTrendSort] = useState<TrendSort>("plays");
   const [claimingTask, setClaimingTask] = useState<string | null>(null);
+
+  // 口碑 / 推荐：
+  // - reviewPrompt：服务端判定的自动邀请（连玩 3 局 / 累计 5 局），玩完一局后弹；
+  // - manualReview：侧栏「写评价 / 改评价」入口，带上我上次那条做预填；
+  // - reviewVersion：评价提交成功后递增，推荐流和口碑面板据此刷新。
+  const [reviewPrompt, setReviewPrompt] = useState<MiniGameReviewPrompt | null>(null);
+  const [manualReview, setManualReview] = useState<{
+    game: MiniGameDefinition;
+    mine: MiniGameReview | null;
+  } | null>(null);
+  const [reviewVersion, setReviewVersion] = useState(0);
 
   // 所有「上架 / 限免 / 倒计时」判断都用服务端时间，避免手机时钟偏几小时就提前锁游戏。
   const serverNow = now + clockOffset;
@@ -667,8 +704,8 @@ export function MiniAppsView({
     return () => onActiveGameChange?.(null);
   }, [activeId, onActiveGameChange]);
 
-  // 金币 / 付费游戏：目录以 shared/coins.ts 的 COIN_PREMIUM_GAMES 为准，
-  // 是否已拥有以服务端 summary 为准（换设备、刷新页面都保持）。
+  // 金币 / 按局计费：是否已买断以服务端 summary 为准（历史买断过
+  // COIN_PREMIUM_GAMES 的用户永久免费），每局价格来自 overview 实时下发。
   const coinName = coinSummary?.coinName ?? DEFAULT_COIN_NAME;
   const coinBalance = coinSummary?.balance ?? null;
   const coinBalanceLabel =
@@ -682,18 +719,12 @@ export function MiniAppsView({
       ),
     [coinSummary],
   );
-  const premiumPrice = (gameId: MiniGameId): number | null =>
-    COIN_PREMIUM_GAMES.find((item) => item.gameId === gameId)?.price ?? null;
   const isPremiumGame = (gameId: MiniGameId): boolean =>
     COIN_PREMIUM_GAMES.some((item) => item.gameId === gameId);
-  const isPremiumLocked = (gameId: MiniGameId): boolean => {
-    const price = premiumPrice(gameId);
-    if (price === null || ownedGameIds.has(gameId)) return false;
-    // 新游上架前 3 天限免：未购买也能进游戏，服务端同样放行战绩上报。
-    const game = MINI_GAMES.find((item) => item.id === gameId);
-    const launch = game ? miniGameLaunchInfo(game, serverNow) : null;
-    return !launch?.freeTrial;
-  };
+  // 某款游戏当前每局价格（服务端按近 7 天热度分档实时下发）；
+  // overview 还没加载好时返回 null，调用方不显示价格。
+  const playPriceOf = (gameId: MiniGameId): MiniGamePlayPrice | null =>
+    overview?.playPrices.find((item) => item.gameId === gameId) ?? null;
 
   const registerLeaveGuard = useCallback((guard: (() => boolean) | null) => {
     leaveGuardRef.current = guard;
@@ -744,6 +775,16 @@ export function MiniAppsView({
       loadTokenRef.current += 1;
     };
   }, [loadOverview, loadSocial]);
+
+  // 系统消息：挂载时拉一次；overview 每次刷新（完成一局 / 手动刷新都会
+  // setOverview）后静默重拉，成就达成和商店提醒的红点才能及时跟上。
+  // 失败只打 warn，不打扰玩游戏。
+  useEffect(() => {
+    api
+      .fetchSystemMessages()
+      .then(setSysMsg)
+      .catch((err) => console.warn("系统消息加载失败", err));
+  }, [overview]);
 
   // 好友上下线时刷新好友等级/在线状态，联机大厅的「在线好友」才不会一直停留在旧快照。
   useEffect(() => {
@@ -823,6 +864,9 @@ export function MiniAppsView({
         void loadSocial();
         // 热度榜 / 新游试玩进度都来自服务端聚合，完成一局后后台刷新一次。
         void loadOverview(true);
+        // 服务端判定「该邀请评价了」（连玩 3 局 / 累计 5 局 + 冷却与次数抑制）
+        // 就在结算后弹出评价框；判定全部在服务端，避免各端弹得不一致。
+        if (result.reviewPrompt) setReviewPrompt(result.reviewPrompt);
       } catch (err) {
         onNotice(err instanceof Error ? err.message : "成绩保存失败");
       }
@@ -864,11 +908,18 @@ export function MiniAppsView({
   }, [loadOverview, loadSocial]);
 
   const openGame = (gameId: MiniGameId) => {
-    // 付费游戏未解锁：先弹解锁确认，不直接进游戏页。
-    if (isPremiumLocked(gameId)) {
+    // 按局计费：余额不够当前每局价时先弹提示（金币中心赚够了再来），
+    // 已买断 / 限免 / 价格未下发 / 余额未加载都直接进；服务端还会兜底 402。
+    const playPrice = playPriceOf(gameId);
+    if (
+      playPrice !== null &&
+      playPrice.price > 0 &&
+      !ownedGameIds.has(gameId) &&
+      coinBalance !== null &&
+      coinBalance < playPrice.price
+    ) {
       const game = MINI_GAMES.find((item) => item.id === gameId) ?? null;
       setUnlockGame(game);
-      setUnlockError(null);
       return;
     }
     setActiveId(gameId);
@@ -876,49 +927,127 @@ export function MiniAppsView({
     setHelpOpen(false);
   };
 
-  /** 商店卡片 / 锁卡片点击：打开解锁确认弹窗。 */
-  const requestUnlock = (game: MiniGameDefinition) => {
-    setUnlockGame(game);
-    setUnlockError(null);
-  };
-
-  /**
-   * 确认解锁：服务端扣币（402 余额不足 / 409 已拥有 / 404 / 400 都有中文原因）。
-   * 成功直接进入游戏；失败把服务端文案或友好提示留在弹窗里。
-   */
-  const confirmUnlock = async () => {
-    const target = unlockGame;
-    if (!target || unlockBusy) return;
-    setUnlockBusy(true);
-    setUnlockError(null);
+  /** 全部已读：服务端标记成功后同步本地未读数（消息列表就地加 readAt）。 */
+  const markSysMsgRead = async () => {
     try {
-      const result = await api.unlockMiniGame(target.id);
-      onCoinSummaryChange(result.summary);
-      setUnlockGame(null);
-      onNotice(`已解锁 ${target.name} · −${result.price} ${result.summary.coinName}`);
-      setActiveId(target.id);
-      setAutoInvite(null);
-      setHelpOpen(false);
-      setLeaderboardVersion((version) => version + 1);
-    } catch (error) {
-      if (error instanceof api.ApiError && error.status === 409) {
-        // 另一台设备刚买过 / 老账号自动补了解锁：刷新总览后直接开玩。
-        await api
-          .getCoinSummary()
-          .then(onCoinSummaryChange)
-          .catch(() => undefined);
-        setUnlockGame(null);
-        onNotice(`${target.name}已经在你的游戏库里了`);
-        setActiveId(target.id);
-        setAutoInvite(null);
-        setHelpOpen(false);
-      } else {
-        setUnlockError(error instanceof Error ? error.message : "解锁失败，稍后再试");
-      }
-    } finally {
-      setUnlockBusy(false);
+      const result = await api.markAllSystemMessagesRead();
+      setSysMsg((previous) => ({
+        messages: previous.messages.map((item) =>
+          item.readAt ? item : { ...item, readAt: Date.now() },
+        ),
+        unread: result.unread,
+      }));
+    } catch (err) {
+      console.warn("系统消息全部已读失败", err);
     }
   };
+
+  /* ---------- 电脑端全屏游戏 ---------- */
+
+  const gameMainRef = useRef<HTMLDivElement>(null);
+  const [fullscreenOn, setFullscreenOn] = useState(false);
+  // 手机浏览器大多不支持元素级全屏（iOS Safari 只给视频），
+  // 用 fullscreenEnabled 探测：不支持的设备根本不显示这个按钮。
+  const [fullscreenEnabled, setFullscreenEnabled] = useState(
+    () =>
+      typeof document !== "undefined" &&
+      typeof document.fullscreenEnabled === "boolean" &&
+      document.fullscreenEnabled,
+  );
+
+  useEffect(() => {
+    const onChange = () => setFullscreenOn(Boolean(document.fullscreenElement));
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
+  }, []);
+
+  const toggleFullscreen = () => {
+    const target = gameMainRef.current;
+    if (!target) return;
+    if (document.fullscreenElement) {
+      void document.exitFullscreen();
+    } else {
+      target
+        .requestFullscreen()
+        .then(() => setFullscreenEnabled(true))
+        .catch(() => setFullscreenEnabled(false));
+    }
+  };
+
+  /* 全屏 / 大框模式的自适应：用 CSS zoom 而不是 transform: scale。
+     zoom 改变布局尺寸，canvas 类游戏（自带 ResizeObserver）会按新尺寸
+     以更高分辨率重绘，放大不糊；transform 只是位图拉伸，放大必糊。
+     - 全屏：按游戏自然尺寸等比缩放到铺满屏幕（过大的游戏等比缩小到装得下）
+     - 大框模式（非全屏）：固定宽度的游戏放大到填满卡片宽度，有上限；
+       自适应游戏量出来就是 1 倍，不受影响。 */
+  const gameStageRef = useRef<HTMLDivElement>(null);
+  const [gameZoom, setGameZoom] = useState(1);
+  // zoom 会影响 getBoundingClientRect，量尺寸时用它把当前倍数除回去。
+  const zoomRef = useRef(1);
+
+  useEffect(() => {
+    // 换游戏 / 进出全屏时先回到 1 倍，量出真实自然尺寸。
+    zoomRef.current = 1;
+    setGameZoom(1);
+
+    const compute = () => {
+      const stage = gameStageRef.current;
+      const game = stage?.firstElementChild as HTMLElement | null;
+      if (!stage || !game) return;
+      const rect = game.getBoundingClientRect();
+      const natW = rect.width / zoomRef.current;
+      if (natW < 2 || rect.height < 2) return;
+
+      let next: number;
+      if (fullscreenOn) {
+        const scale = Math.min(
+          (window.innerWidth * 0.94) / natW,
+          (window.innerHeight * 0.88) / ((rect.height / zoomRef.current)),
+        );
+        // 过小的游戏最多放 3 倍，过大的游戏缩到最小 0.6 倍保证装得下。
+        next = Math.min(3, Math.max(0.6, scale * 0.985));
+      } else {
+        const main = gameMainRef.current;
+        if (!main) return;
+        const pad = getComputedStyle(main);
+        const availW =
+          main.clientWidth -
+          parseFloat(pad.paddingLeft) -
+          parseFloat(pad.paddingRight);
+        if (availW < 100) return;
+        next = Math.min(1.5, Math.max(1, (availW / natW) * 0.985));
+      }
+      if (Math.abs(next - zoomRef.current) > 0.02) {
+        zoomRef.current = next;
+        setGameZoom(next);
+      }
+    };
+
+    // 等布局稳定再量（zoom 变化会再触发重排），连量两帧 + 延时补量。
+    const raf1 = requestAnimationFrame(compute);
+    const raf2 = requestAnimationFrame(() => requestAnimationFrame(compute));
+    const timer = window.setTimeout(compute, 400);
+    window.addEventListener("resize", compute);
+    return () => {
+      cancelAnimationFrame(raf1);
+      cancelAnimationFrame(raf2);
+      clearTimeout(timer);
+      window.removeEventListener("resize", compute);
+    };
+  }, [fullscreenOn, activeGame?.id]);
+
+  /* 桌宠联动：打开游戏时广播「游戏模式」，pet-widget 会把桌宠圈在屏幕两侧
+     边缘、不进游戏区（见 paopao-avatar/pet-widget.js 的 syncGameMode）。 */
+  useEffect(() => {
+    window.dispatchEvent(
+      new CustomEvent("paopao:pet-game-mode", { detail: { active: Boolean(activeGame) } }),
+    );
+    return () => {
+      window.dispatchEvent(
+        new CustomEvent("paopao:pet-game-mode", { detail: { active: false } }),
+      );
+    };
+  }, [activeGame?.id, Boolean(activeGame)]);
 
   const openChallenge = (friend: MiniGameFriendSummary) => {
     setChallengeFriend(friend);
@@ -1098,6 +1227,9 @@ export function MiniAppsView({
     ? miniGameLaunchInfo(activeGame, serverNow)
     : null;
   const activeFreeTrial = Boolean(activeTrial && activeLaunch?.freeTrial);
+  // 游戏页头部价格标：已买断显示「已买断」，限免期间不重复显示每局价。
+  const activePlayPrice = activeGame ? playPriceOf(activeGame.id) : null;
+  const activeOwned = activeGame ? ownedGameIds.has(activeGame.id) : false;
   const hasFreeTrialGame = trialGames.some(({ game }) =>
     Boolean(miniGameLaunchInfo(game, serverNow)?.freeTrial),
   );
@@ -1113,10 +1245,8 @@ export function MiniAppsView({
   const podiumVariant =
     variantByGame[podiumGame.id] ?? podiumGame.defaultVariant;
 
-  // 解锁确认弹窗：价格来自商店目录，余额来自 summary；余额不足时引导去金币中心。
-  const unlockPrice = unlockGame ? premiumPrice(unlockGame.id) ?? 0 : 0;
-  const unlockBalance = coinSummary?.balance ?? 0;
-  const unlockShortfall = Math.max(0, unlockPrice - unlockBalance);
+  // 余额不足弹窗：每局价来自服务端实时下发，余额直接用全局 coinBalanceLabel。
+  const unlockPlayPrice = unlockGame ? playPriceOf(unlockGame.id) : null;
 
   const gameProps = activeGame
     ? {
@@ -1184,6 +1314,14 @@ export function MiniAppsView({
                 )}
               </em>
             ) : null}
+            {activeOwned ? (
+              <em className="miniapps-head-price"> · 已买断</em>
+            ) : activePlayPrice && !activeFreeTrial ? (
+              <em className="miniapps-head-price">
+                {" "}
+                · {activePlayPrice.price} {coinName}/局
+              </em>
+            ) : null}
           </span>
         ) : (
           <span className="miniapps-head-sub">点开就玩，和泡泡好友来一局</span>
@@ -1198,15 +1336,76 @@ export function MiniAppsView({
               玩法
             </button>
           ) : (
-            <button
-              className="icon-btn soft"
-              onClick={() => void refreshOverview()}
-              aria-label="刷新小程序数据"
-              title="刷新"
-              disabled={loading || refreshing}
-            >
-              <Icon name="refresh" size={18} />
-            </button>
+            <>
+              {/* 系统消息铃铛：未读数红点；面板是头部的绝对定位浮层。 */}
+              <div className="mini-bell-wrap">
+                <button
+                  type="button"
+                  className={`icon-btn soft mini-bell${sysMsgOpen ? " open" : ""}`}
+                  data-testid="mini-bell"
+                  aria-label={`系统消息，${sysMsg.unread} 条未读`}
+                  title="系统消息"
+                  aria-expanded={sysMsgOpen}
+                  onClick={() => setSysMsgOpen((value) => !value)}
+                >
+                  <span aria-hidden="true">🔔</span>
+                  {sysMsg.unread > 0 ? (
+                    <i className="mini-bell-dot" data-testid="mini-bell-unread">
+                      {sysMsg.unread > 99 ? "99+" : sysMsg.unread}
+                    </i>
+                  ) : null}
+                </button>
+                {sysMsgOpen ? (
+                  <div className="mini-sysmsg-panel" data-testid="mini-sysmsg-panel">
+                    <div className="mini-sysmsg-head">
+                      <b>系统消息</b>
+                      <button
+                        type="button"
+                        className="mini-sysmsg-readall"
+                        data-testid="mini-sysmsg-readall"
+                        onClick={() => void markSysMsgRead()}
+                        disabled={sysMsg.unread === 0}
+                      >
+                        全部已读
+                      </button>
+                    </div>
+                    <div className="mini-sysmsg-list">
+                      {sysMsg.messages.length === 0 ? (
+                        <p className="mini-sysmsg-empty">还没有系统消息</p>
+                      ) : (
+                        sysMsg.messages.map((msg) => (
+                          <article
+                            key={msg.id}
+                            className={`mini-sysmsg-item${msg.readAt ? "" : " unread"}`}
+                          >
+                            <span
+                              className="mini-sysmsg-icon"
+                              aria-hidden="true"
+                            >
+                              {msg.kind === "achievement" ? "🏅" : "🛍️"}
+                            </span>
+                            <div className="mini-sysmsg-main">
+                              <b>{msg.title}</b>
+                              <p>{msg.body}</p>
+                              <small>{formatStamp(msg.createdAt)}</small>
+                            </div>
+                          </article>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+              <button
+                className="icon-btn soft"
+                onClick={() => void refreshOverview()}
+                aria-label="刷新小程序数据"
+                title="刷新"
+                disabled={loading || refreshing}
+              >
+                <Icon name="refresh" size={18} />
+              </button>
+            </>
           )}
           {activeGame ? null : (
             <button
@@ -1224,7 +1423,34 @@ export function MiniAppsView({
       <div className="miniapps-scroll" ref={scrollRef}>
         {activeGame && gameProps ? (
           <div className={`mini-game-layout${activeGame.party ? " party-game-layout" : ""}`}>
-            <div className="mini-game-main" data-testid={`mini-game-${activeGame.id}`}>
+            <div
+              className="mini-game-main"
+              ref={gameMainRef}
+              data-testid={`mini-game-${activeGame.id}`}
+            >
+              {fullscreenEnabled ? (
+                <div className="mini-game-fsbar">
+                  <button
+                    className="ghost-btn small mini-fs-btn"
+                    data-testid="mini-game-fullscreen"
+                    onClick={toggleFullscreen}
+                    title={fullscreenOn ? "退出全屏" : "全屏玩这款游戏"}
+                  >
+                    <Icon name="expand" size={14} />
+                    {fullscreenOn ? "退出全屏" : "全屏"}
+                  </button>
+                </div>
+              ) : null}
+              {/*
+                stage：全屏 / 大框模式用 CSS zoom 自适应（见上方注释）。
+                zoom 改变布局尺寸，canvas 游戏会按新尺寸重绘，放大不掉分辨率；
+                各游戏内部的固定宽度在 zoom 坐标系里照样生效，布局不会被拉坏。
+              */}
+              <div
+                ref={gameStageRef}
+                className={`mini-game-stage${fullscreenOn ? " is-full" : ""}`}
+                style={gameZoom !== 1 ? { zoom: gameZoom } : undefined}
+              >
               {activeGame.id === "minesweeper" ? <Minesweeper {...gameProps} /> : null}
               {activeGame.id === "gomoku" ? <GomokuGame {...gameProps} /> : null}
               {activeGame.id === "chess" ? <ChessGame {...gameProps} /> : null}
@@ -1293,6 +1519,7 @@ export function MiniAppsView({
               {activeGame.id === "empirestrikes" ? (
                 <EmpireStrikesGame {...gameProps} />
               ) : null}
+              </div>
             </div>
             <aside className="mini-game-aside">
               <section className="mini-stat-card">
@@ -1423,6 +1650,16 @@ export function MiniAppsView({
                 variant={activeVariant}
                 meId={me.id}
                 refreshKey={leaderboardVersion}
+              />
+
+              <MiniGameReviewsPanel
+                game={activeGame}
+                summary={overview?.ratings[activeGame.id] ?? null}
+                refreshKey={leaderboardVersion + reviewVersion}
+                meId={me.id}
+                onWriteReview={(mine) =>
+                  setManualReview({ game: activeGame, mine })
+                }
               />
 
               <section className="mini-about-card">
@@ -1606,6 +1843,62 @@ export function MiniAppsView({
                 </section>
 
                 {/*
+                  游戏成就：服务端统计达成后自动发币并写系统消息；
+                  8 项固定成就，已解锁的高亮，未解锁的置灰展示描述。
+                */}
+                {(overview?.achievements?.length ?? 0) > 0 ? (
+                  <section
+                    className="mini-achv"
+                    data-testid="miniapps-achievements"
+                    aria-label="游戏成就"
+                  >
+                    <header className="mini-section-head">
+                      <div>
+                        <h3>游戏成就</h3>
+                        <span>
+                          达成自动领{coinName} · 已解锁{" "}
+                          {overview!.achievements.filter((item) => item.unlocked).length}
+                          /{overview!.achievements.length}
+                        </span>
+                      </div>
+                    </header>
+                    <div className="mini-achv-grid">
+                      {overview!.achievements.map((item) => (
+                        <article
+                          key={item.id}
+                          className={`mini-achv-card${item.unlocked ? " unlocked" : ""}`}
+                          data-testid={`mini-achv-${item.id}`}
+                        >
+                          <span className="mini-achv-icon" aria-hidden="true">
+                            {item.icon}
+                          </span>
+                          <b className="mini-achv-name">{item.label}</b>
+                          {item.unlocked && item.unlockedAt ? (
+                            <small className="mini-achv-time">
+                              {formatStamp(item.unlockedAt)} 解锁
+                            </small>
+                          ) : (
+                            <small className="mini-achv-desc">{item.description}</small>
+                          )}
+                          <span className="mini-achv-reward">
+                            +{item.reward} {coinName}
+                          </span>
+                        </article>
+                      ))}
+                    </div>
+                  </section>
+                ) : null}
+
+                {/*
+                  大家在推荐：全站玩家的真实评价（不按好友过滤），
+                  按贝叶斯加权平均分排序；评价提交后推荐流自动刷新。
+                */}
+                <MiniGameRecommendStrip
+                  refreshKey={reviewVersion}
+                  onOpenGame={openGame}
+                />
+
+                {/*
                   新游上架榜：上架 14 天内进入榜单，前 3 天付费游戏限免。
                   每款新游 3 档试玩任务（1/3/5 局），奖励走服务端领取接口。
                 */}
@@ -1636,6 +1929,7 @@ export function MiniAppsView({
                       {trialGames.map(({ game, trial }, index) => {
                         const displayRank = index + 1;
                         const launchNow = miniGameLaunchInfo(game, serverNow);
+                        const playPrice = playPriceOf(game.id);
                         const freeTrialNow = Boolean(launchNow?.freeTrial);
                         const isNewNow = Boolean(launchNow?.isNew);
                         const trialRemaining = Math.max(
@@ -1676,10 +1970,14 @@ export function MiniAppsView({
                                   <em className="mini-newgame-free">
                                     限免 {formatTrialRemaining(trialRemaining)}
                                   </em>
-                                ) : (
+                                ) : ownedGameIds.has(game.id) ? (
+                                  <em className="mini-newgame-open">已买断</em>
+                                ) : playPrice ? (
                                   <em className="mini-newgame-expired">
-                                    试玩结束 · 需解锁
+                                    {playPrice.price} {coinName}/局
                                   </em>
+                                ) : (
+                                  <em className="mini-newgame-expired">按局计费</em>
                                 )
                               ) : isNewNow ? (
                                 <em className="mini-newgame-open">
@@ -1727,15 +2025,11 @@ export function MiniAppsView({
                             className="mini-newgame-play"
                             onClick={() => openGame(game.id)}
                           >
-                            {isPremiumGame(game.id) &&
-                            !freeTrialNow &&
-                            !ownedGameIds.has(game.id)
-                              ? "解锁"
-                              : trial.claimableReward > 0
-                                ? `可领 ${trial.claimableReward} ${coinName}`
-                                : trial.myPlays > 0
-                                  ? "继续玩"
-                                  : "去试玩"}
+                            {trial.claimableReward > 0
+                              ? `可领 ${trial.claimableReward} ${coinName}`
+                              : trial.myPlays > 0
+                                ? "继续玩"
+                                : "去试玩"}
                             <Icon name="chevronRight" size={13} />
                           </button>
                         </article>
@@ -1751,8 +2045,8 @@ export function MiniAppsView({
                 ) : null}
 
                 {/*
-                  游戏商店：10 款单人经典游戏，39–59 币一次性买断永久可玩。
-                  其余 37 款（含所有联机 / 派对 / 棋类）永远免费，付费不伤社交。
+                  游戏商店：全部游戏按局计费，每局价随近 7 天热度浮动；
+                  历史买断过 COIN_PREMIUM_GAMES 的用户永久免费，不伤社交。
                 */}
                 <section
                   className="mini-shop"
@@ -1763,7 +2057,7 @@ export function MiniAppsView({
                     <div>
                       <h3>游戏商店</h3>
                       <span>
-                        用{coinName}解锁，一次买断永久可玩 · 聊天 / 联机 / 派对游戏永远免费
+                        全部游戏按{coinName}计费，玩一局付一局 · 历史买断用户永久免费
                       </span>
                     </div>
                     <button
@@ -1785,8 +2079,9 @@ export function MiniAppsView({
                       if (isPhone && game.platforms === "desktop") return null;
                       const owned = ownedGameIds.has(entry.gameId);
                       const launch = miniGameLaunchInfo(game, serverNow);
-                      // 新游限免：没买也能玩，试玩结束后按钮自动变回购买。
+                      // 新游限免：不用付币也能玩，试玩结束后恢复按局计费。
                       const freeTrial = !owned && Boolean(launch?.freeTrial);
+                      const playPrice = playPriceOf(entry.gameId);
                       return (
                         <article
                           key={entry.gameId}
@@ -1807,7 +2102,9 @@ export function MiniAppsView({
                                   ? `免费试玩${game.name}，限免 ${formatTrialRemaining(
                                       launch?.freeTrialRemainingMs ?? 0,
                                     )}`
-                                  : `查看${game.name}的解锁方式，价格 ${entry.price} ${coinName}`
+                                  : playPrice
+                                    ? `开始玩${game.name}，每局 ${playPrice.price} ${coinName}`
+                                    : `开始玩${game.name}`
                             }
                           >
                             <MiniGameCover game={game} size="mini" />
@@ -1816,7 +2113,7 @@ export function MiniAppsView({
                                 className="mini-shop-owned"
                                 data-testid={`game-owned-${game.id}`}
                               >
-                                已拥有
+                                已买断
                               </span>
                             ) : freeTrial ? (
                               <span className="mini-shop-free">
@@ -1825,9 +2122,11 @@ export function MiniAppsView({
                                   launch?.freeTrialRemainingMs ?? 0,
                                 )}
                               </span>
-                            ) : (
-                              <span className="mini-shop-lock">🔒 {entry.price} 币</span>
-                            )}
+                            ) : playPrice ? (
+                              <span className="mini-price-tag">
+                                {playPrice.price} {coinName}/局
+                              </span>
+                            ) : null}
                           </button>
                           <div className="mini-shop-body">
                             <b>{game.name}</b>
@@ -1836,10 +2135,12 @@ export function MiniAppsView({
                           <div className="mini-shop-action">
                             <span className="mini-shop-price">
                               {owned
-                                ? "买断 · 永久可玩"
+                                ? "已买断 · 永久免费"
                                 : freeTrial
-                                  ? "限免中 · 免解锁"
-                                  : `${entry.price} ${coinName}`}
+                                  ? "限免中 · 免费玩"
+                                  : playPrice
+                                    ? `${playPrice.price} ${coinName}/局`
+                                    : "—"}
                             </span>
                             {owned ? (
                               <button
@@ -1849,23 +2150,16 @@ export function MiniAppsView({
                               >
                                 开始
                               </button>
-                            ) : freeTrial ? (
-                              <button
-                                type="button"
-                                className="mini-shop-buy"
-                                data-testid={`game-trial-${game.id}`}
-                                onClick={() => openGame(entry.gameId)}
-                              >
-                                免费玩
-                              </button>
                             ) : (
                               <button
                                 type="button"
                                 className="mini-shop-buy"
-                                data-testid={`game-buy-${game.id}`}
-                                onClick={() => requestUnlock(game)}
+                                data-testid={
+                                  freeTrial ? `game-trial-${game.id}` : undefined
+                                }
+                                onClick={() => openGame(entry.gameId)}
                               >
-                                购买
+                                {freeTrial ? "免费玩" : "开始"}
                               </button>
                             )}
                           </div>
@@ -2174,29 +2468,24 @@ export function MiniAppsView({
                         );
                         const launch = miniGameLaunchInfo(game, serverNow);
                         const isNewGame = Boolean(launch?.isNew);
-                        const freeTrial = Boolean(launch?.freeTrial) && !ownedGameIds.has(game.id);
-                        const locked = isPremiumLocked(game.id);
-                        const price = premiumPrice(game.id) ?? 0;
+                        const ownedCard = ownedGameIds.has(game.id);
+                        const freeTrial = Boolean(launch?.freeTrial) && !ownedCard;
+                        const cardPlayPrice = playPriceOf(game.id);
                         return (
                           <article
                             key={game.id}
                             className={`mini-card mini-card-${game.id}${
-                              locked ? " mini-card-locked" : ""
-                            }${isNewGame ? " mini-card-new" : ""}${
+                              isNewGame ? " mini-card-new" : ""
+                            }${
                               freeTrial ? " mini-card-free-trial" : ""
                             }`}
-                            data-testid={locked ? `game-locked-${game.id}` : undefined}
                             data-free-trial={freeTrial ? "true" : undefined}
                           >
                             <div className="mini-card-cover-wrap">
                               <button
                                 className="mini-card-cover-btn"
                                 onClick={() => openGame(game.id)}
-                                aria-label={
-                                  locked
-                                    ? `${game.name}需要 ${price} 币解锁`
-                                    : `打开${game.name}`
-                                }
+                                aria-label={`打开${game.name}`}
                               >
                                 <MiniGameCover game={game} />
                                 {isNewGame ? (
@@ -2223,8 +2512,12 @@ export function MiniAppsView({
                                     )}
                                   </span>
                                 ) : null}
-                                {locked ? (
-                                  <span className="mini-card-lock">🔒 {price} 币</span>
+                                {ownedCard ? (
+                                  <span className="mini-price-tag owned">已买断</span>
+                                ) : freeTrial ? null : cardPlayPrice ? (
+                                  <span className="mini-price-tag">
+                                    {cardPlayPrice.price} {coinName}/局
+                                  </span>
                                 ) : null}
                               </button>
                               <button
@@ -2260,6 +2553,16 @@ export function MiniAppsView({
                                 <span className="mini-card-best">
                                   {statHeadline(game, stat)}
                                 </span>
+                                {overview?.ratings[game.id] ? (
+                                  <span
+                                    className="mini-card-rating"
+                                    title={`${overview.ratings[game.id].average.toFixed(1)} 分 · ${overview.ratings[game.id].count} 人评价`}
+                                  >
+                                    <b>★</b>
+                                    {overview.ratings[game.id].average.toFixed(1)}
+                                    <span>({overview.ratings[game.id].count})</span>
+                                  </span>
+                                ) : null}
                               </div>
                               <div className="mini-card-foot">
                                 <span className="mini-card-heat">
@@ -2277,7 +2580,7 @@ export function MiniAppsView({
                                   className="mini-card-play"
                                   onClick={() => openGame(game.id)}
                                 >
-                                  {locked ? "解锁" : "开始"}
+                                  开始
                                   <Icon name="chevronRight" size={13} />
                                 </button>
                               </div>
@@ -2399,11 +2702,9 @@ export function MiniAppsView({
 
       <Modal
         open={unlockGame !== null}
-        title={unlockGame ? `解锁${unlockGame.name}` : "解锁游戏"}
-        subtitle="一次性买断，永久可玩"
-        onClose={() => {
-          if (!unlockBusy) setUnlockGame(null);
-        }}
+        title="余额不够啦"
+        subtitle="小游戏按局计费，玩一局才扣一次"
+        onClose={() => setUnlockGame(null)}
         width="sm"
         footer={
           <div className="mini-unlock-actions">
@@ -2411,35 +2712,17 @@ export function MiniAppsView({
               type="button"
               className="ghost-btn"
               onClick={() => setUnlockGame(null)}
-              disabled={unlockBusy}
             >
               再想想
             </button>
-            {unlockShortfall > 0 ? (
-              <button
-                type="button"
-                className="primary-btn"
-                data-testid="game-unlock-earn"
-                onClick={() => {
-                  setUnlockGame(null);
-                  onOpenCoinCenter();
-                }}
-              >
-                去金币中心赚币
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="primary-btn"
-                data-testid="game-unlock-confirm"
-                onClick={() => void confirmUnlock()}
-                disabled={unlockBusy}
-              >
-                {unlockBusy
-                  ? "解锁中…"
-                  : `花 ${unlockPrice} ${coinName}解锁`}
-              </button>
-            )}
+            <button
+              type="button"
+              className="primary-btn"
+              data-testid="game-unlock-earn"
+              onClick={() => setUnlockGame(null)}
+            >
+              去赚币
+            </button>
           </div>
         }
       >
@@ -2454,38 +2737,26 @@ export function MiniAppsView({
             </div>
             <div className="mini-unlock-rows">
               <div className="mini-unlock-row">
-                <span>解锁价格</span>
+                <span>每局价格</span>
                 <b>
-                  {unlockPrice} {coinName}
+                  {unlockPlayPrice?.price ?? "—"} {coinName}
                 </b>
               </div>
-              <div className="mini-unlock-row">
+              <div className="mini-unlock-row total">
                 <span>当前余额</span>
                 <b>
                   {coinBalanceLabel} {coinName}
                 </b>
               </div>
-              <div
-                className={`mini-unlock-row${unlockShortfall > 0 ? "" : " total"}`}
-              >
-                <span>{unlockShortfall > 0 ? "还差" : "解锁后余额"}</span>
-                <b>
-                  {unlockShortfall > 0
-                    ? `${unlockShortfall} ${coinName}`
-                    : `${unlockBalance - unlockPrice} ${coinName}`}
-                </b>
-              </div>
             </div>
-            {unlockShortfall > 0 ? (
-              <p className="mini-unlock-warn" data-testid="game-unlock-shortfall">
-                还差 {unlockShortfall} {coinName}才能解锁。去金币中心签到、群聊活跃、发条朋友圈，
-                认真用一天就够买一款；余额不够不会扣任何币。
-              </p>
-            ) : null}
-            {unlockError ? <p className="form-error">{unlockError}</p> : null}
+            <p className="mini-unlock-warn" data-testid="game-unlock-shortfall">
+              玩一局《{unlockGame.name}》需要 {unlockPlayPrice?.price ?? 0} {coinName}，
+              现在只有 {coinBalanceLabel} {coinName}。去金币中心签到、聊天就能赚回来；
+              余额不足不会扣任何币。
+            </p>
             <p className="mini-unlock-note">
-              付费的只有这 10 款单人游戏；聊天、通话、朋友圈、所有联机和派对游戏永远免费，
-              不会出现「朋友没买就不能一起玩」。这是站内虚拟奖励，不能提现；好友间可通过送礼物附赠泡泡币。
+              小游戏按局计费，完成一局才扣一次；历史买断过的游戏永久免费，
+              新游上架前 3 天限免。这是站内虚拟奖励，不能提现。
             </p>
           </div>
         ) : null}
@@ -2515,6 +2786,65 @@ export function MiniAppsView({
           对局还没有结束。返回大厅会结束当前棋局，并把这个结果记录到双方战绩里。
         </p>
       </Modal>
+
+      {/*
+        写 / 改评价弹窗：两个入口共用同一个组件——
+        - reviewPrompt：玩完一局后服务端判定邀请（连玩 3 局 / 累计 5 局 + 抑制规则）；
+        - manualReview：侧栏「写评价 / 改评价」手动打开。
+      */}
+      {reviewPrompt !== null || manualReview !== null ? (
+        <MiniGameReviewComposer
+          key={reviewPrompt?.gameId ?? manualReview?.game.id ?? "manual"}
+          open
+          game={reviewPrompt
+            ? MINI_GAMES.find((item) => item.id === reviewPrompt.gameId) ??
+              manualReview?.game ??
+              MINI_GAMES[0]
+            : manualReview?.game ?? MINI_GAMES[0]}
+          prompt={
+            reviewPrompt ??
+            (manualReview
+              ? {
+                  gameId: manualReview.game.id,
+                  reason: "plays" as const,
+                  plays: 0,
+                  streak: 0,
+                  myReview: manualReview.mine,
+                }
+              : null)
+          }
+          headline={
+            reviewPrompt
+              ? undefined
+              : manualReview?.mine
+                ? "改改你之前写的推荐，帮大家挑到好游戏"
+                : "说说你的真实感受，帮助其他玩家挑游戏"
+          }
+          onClose={() => {
+            setReviewPrompt(null);
+            setManualReview(null);
+          }}
+          onSubmitted={(summary) => {
+            setReviewPrompt(null);
+            setManualReview(null);
+            setReviewVersion((version) => version + 1);
+            // 聚合（平均分 / 卡片角标）来自 overview，后台刷新一次。
+            void loadOverview(true);
+            setOverview((previous) =>
+              previous?.ratings[summary.gameId]
+                ? {
+                    ...previous,
+                    ratings: {
+                      ...previous.ratings,
+                      [summary.gameId]: summary,
+                    },
+                  }
+                : previous,
+            );
+          }}
+          onNotice={onNotice}
+        />
+      ) : null}
 
       <DescribeGameSearch
         open={describeOpen}

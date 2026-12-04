@@ -61,7 +61,8 @@ import {
   type DoudizhuPattern,
 } from "../../shared/doudizhu.ts";
 import type { DB } from "./db.ts";
-import { createMiniGameRecord, getUserById } from "./db.ts";
+import { createMiniGameRecordCharged, evaluateMiniGameAchievements, getUserById } from "./db.ts";
+import { grantCoinsSafe } from "./coins.ts";
 import { AppError } from "./errors.ts";
 
 export type PartyTransport = {
@@ -1920,7 +1921,7 @@ export class PartyGameService {
         score = result === "win" ? 3 : 0;
       }
       try {
-        createMiniGameRecord(
+        createMiniGameRecordCharged(
           this.db,
           player.id,
           {
@@ -1933,6 +1934,23 @@ export class PartyGameService {
             detail: `${room.gameId === "drawguess" ? "你画我猜" : "狼人杀"} · ${score} 分`,
           },
         );
+        // 成就判定：发币 / 系统消息失败不影响战绩（派对场景无余额广播）。
+        try {
+          const newlyUnlocked = evaluateMiniGameAchievements(
+            this.db,
+            player.id,
+            room.gameId,
+          );
+          for (const achievement of newlyUnlocked) {
+            grantCoinsSafe(this.db, null, player.id, "game_achievement", {
+              amount: achievement.reward,
+              ref: `achv:${achievement.id}`,
+              detail: `成就「${achievement.label}」：${achievement.description}`,
+            });
+          }
+        } catch (error) {
+          console.warn("派对对局成就判定失败（不影响战绩）", error);
+        }
       } catch (error) {
         console.error("写入派对游戏战绩失败", error);
       }

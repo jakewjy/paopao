@@ -1,0 +1,443 @@
+/* ============================================================
+   泡泡小游戏 · 玩家口碑 / 推荐
+   类名前缀 mr-（mini review），配色全部走 theme token，
+   不写死色值，深浅主题自动跟随。
+   ============================================================ */
+
+/* ---------- 星级 ---------- */
+
+.mr-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+}
+
+.mr-star {
+  display: inline-block;
+  line-height: 1;
+  font-size: 0.9em;
+  color: var(--muted-2);
+  position: relative;
+}
+
+.mr-star.full {
+  color: #f5a623;
+}
+
+/* 半星：左半实心，用渐变裁切 */
+.mr-star.half {
+  color: var(--muted-2);
+}
+
+.mr-star.half::before {
+  content: "★";
+  position: absolute;
+  inset: 0;
+  color: #f5a623;
+  clip-path: inset(0 50% 0 0);
+}
+
+/* ---------- 打分器 ---------- */
+
+.mr-star-picker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 12px;
+}
+
+.mr-star-pick {
+  border: 0;
+  background: none;
+  padding: 2px;
+  font-size: 28px;
+  line-height: 1;
+  color: var(--muted-2);
+  cursor: pointer;
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+
+.mr-star-pick.on {
+  color: #f5a623;
+}
+
+.mr-star-pick:hover,
+.mr-star-pick:focus-visible {
+  transform: scale(1.18);
+}
+
+.mr-star-pick-label {
+  margin-left: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ---------- 弹窗内容 ---------- */
+
+.mr-composer {
+  display: grid;
+  gap: 8px;
+}
+
+.mr-composer-plays {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.mr-comment-input {
+  width: 100%;
+  resize: vertical;
+  min-height: 72px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+}
+
+.mr-comment-input:focus {
+  outline: none;
+  border-color: var(--brand);
+}
+
+.mr-comment-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 11px;
+  color: var(--muted-2);
+}
+
+.mr-composer-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* ---------- 侧栏口碑面板 ---------- */
+
+.mini-reviews-card {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+}
+
+.mini-reviews-card > header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mini-reviews-card > header > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.mini-reviews-card > header b {
+  display: block;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.mini-reviews-card > header small {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.mini-reviews-card .mini-heat-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: rgba(245, 166, 35, 0.14);
+}
+
+/* 星级分布条 */
+
+.mr-dist {
+  display: grid;
+  gap: 4px;
+}
+
+.mr-dist-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.mr-dist-star {
+  flex: 0 0 26px;
+  text-align: right;
+}
+
+.mr-dist-bar {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--hairline);
+  overflow: hidden;
+}
+
+.mr-dist-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #f5a623;
+  transition: width 0.3s ease;
+}
+
+.mr-dist-count {
+  flex: 0 0 22px;
+  text-align: right;
+}
+
+/* 评价列表 */
+
+.mr-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.mr-item {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.mr-item.mine {
+  padding: 8px;
+  margin: -8px;
+  border-radius: 12px;
+  background: var(--hairline);
+}
+
+.mr-reviewer {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 12px;
+  object-fit: cover;
+  user-select: none;
+}
+
+.mr-item-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.mr-item-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.mr-item-head b {
+  font-size: 12px;
+  color: var(--ink);
+}
+
+.mr-item-head time {
+  margin-left: auto;
+  font-size: 10px;
+  color: var(--muted-2);
+}
+
+.mr-item-main p {
+  margin: 3px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.mr-empty {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.mr-more {
+  justify-self: start;
+}
+
+/* ---------- 大厅「大家在推荐」 ---------- */
+
+.mini-recommend {
+  margin-top: 22px;
+}
+
+.mini-recommend-row {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.mini-recommend-card {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+}
+
+.mini-recommend-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  border: 0;
+  background: none;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+
+.mini-recommend-head b {
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.mini-recommend-head em {
+  font-style: normal;
+  font-weight: 700;
+  color: #f5a623;
+}
+
+.mini-recommend-head small {
+  flex-basis: 100%;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.mini-recommend-card blockquote {
+  margin: 0;
+}
+
+.mini-recommend-card blockquote p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.mini-recommend-card blockquote footer {
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.mini-recommend-card blockquote footer span {
+  color: var(--ink-soft);
+}
+
+.mini-recommend-card blockquote footer time {
+  margin-left: auto;
+  color: var(--muted-2);
+}
+
+.mini-recommend-play {
+  justify-self: end;
+  border: 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--brand);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mini-recommend-play:hover {
+  filter: brightness(1.08);
+}
+
+/* ---------- 游戏卡片上的口碑角标 ---------- */
+
+.mini-card-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.mini-card-rating b {
+  color: #f5a623;
+}
+
+/* ---------- 全屏游戏 ---------- */
+
+.miniapps-fullscreen-btn {
+  display: none;
+}
+
+.miniapps-fullscreen-btn.enabled {
+  display: inline-flex;
+}
+
+.mini-game-main:fullscreen {
+  border-radius: 0;
+  border: 0;
+  background: #131417;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  padding: 24px;
+}
+
+.mini-game-main:-webkit-full-screen {
+  border-radius: 0;
+  border: 0;
+  background: #131417;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  padding: 24px;
+}
+
+/* ---------- 手机端 ---------- */
+
+@media (max-width: 760px) {
+  .mini-recommend-row {
+    grid-template-columns: 1fr;
+  }
+
+  .mini-reviews-card .mini-heat-icon {
+    width: 28px;
+    height: 28px;
+  }
+}

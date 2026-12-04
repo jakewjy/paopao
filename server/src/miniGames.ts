@@ -87,7 +87,12 @@ import {
   type EmpireSide,
 } from "../../shared/empireStrikes.ts";
 import { AppError } from "./errors.ts";
-import { createMiniGameRecord, getUserById } from "./db.ts";
+import { grantCoinsSafe } from "./coins.ts";
+import {
+  createMiniGameRecordCharged,
+  evaluateMiniGameAchievements,
+  getUserById,
+} from "./db.ts";
 import type { DB } from "./db.ts";
 
 export type OnlineGameId = OnlineMiniGameId;
@@ -1083,7 +1088,7 @@ export class MiniGameService {
           : "loss"
         : "draw";
       try {
-        createMiniGameRecord(
+        createMiniGameRecordCharged(
           this.db,
           playerId,
           {
@@ -1108,6 +1113,23 @@ export class MiniGameService {
           },
           opponentId,
         );
+        // 成就判定：发币 / 系统消息失败不影响战绩（房间场景无余额广播）。
+        try {
+          const newlyUnlocked = evaluateMiniGameAchievements(
+            this.db,
+            playerId,
+            room.gameId,
+          );
+          for (const achievement of newlyUnlocked) {
+            grantCoinsSafe(this.db, null, playerId, "game_achievement", {
+              amount: achievement.reward,
+              ref: `achv:${achievement.id}`,
+              detail: `成就「${achievement.label}」：${achievement.description}`,
+            });
+          }
+        } catch (error) {
+          console.warn("联机对局成就判定失败（不影响战绩）", error);
+        }
       } catch (error) {
         // 战绩写入失败不能把棋局搞崩，联机体验优先。
         console.error("写入小程序战绩失败", error);

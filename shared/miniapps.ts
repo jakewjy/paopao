@@ -1913,6 +1913,124 @@ export type MiniGameTrendStat = {
   averageDurationMs: number | null;
 };
 
+/* -------------------------------------------------------------------------- */
+/* 按局定价：玩的人越多越贵，没人玩 1 币                                       */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * 按局定价档位（2026-12-03）：按「最近 7 天玩过这款游戏的不同玩家数」分档。
+ * 价格实时随热度变化——每次取总览 / 完成一局时都按当时的热度重算，
+ * 没有任何定时任务；价格以完成对局那一刻的档位为准。
+ */
+export type MiniGamePriceTier = {
+  /** 玩家人数 ≤ maxPlayers 落入本档（按升序匹配第一个满足的档）。 */
+  maxPlayers: number;
+  /** 该档每局价格（泡泡币）。 */
+  price: number;
+  /** 档位文案，例如「全站爆款」。 */
+  label: string;
+};
+
+export const MINI_GAME_PLAY_PRICE_TIERS: readonly MiniGamePriceTier[] = [
+  { maxPlayers: 0, price: 1, label: "冷门试玩" },
+  { maxPlayers: 9, price: 19, label: "人气起步" },
+  { maxPlayers: 30, price: 39, label: "人气旺盛" },
+  { maxPlayers: Infinity, price: 59, label: "全站爆款" },
+] as const;
+
+/** 按玩家人数查每局价格档；人数非法按 0 处理（最便宜）。 */
+export function miniGamePlayPriceTier(players: number): MiniGamePriceTier {
+  const count = Number.isFinite(players) && players > 0 ? Math.floor(players) : 0;
+  return (
+    MINI_GAME_PLAY_PRICE_TIERS.find((tier) => count <= tier.maxPlayers) ??
+    MINI_GAME_PLAY_PRICE_TIERS[MINI_GAME_PLAY_PRICE_TIERS.length - 1]
+  );
+}
+
+export function miniGamePlayPrice(players: number): number {
+  return miniGamePlayPriceTier(players).price;
+}
+
+/** 一款游戏当前每局价格（服务端按近 7 天热度算好下发）。 */
+export type MiniGamePlayPrice = {
+  gameId: MiniGameId;
+  /** 每局价格（泡泡币）。 */
+  price: number;
+  /** 近 7 天玩过的人数（决定档位）。 */
+  players: number;
+  /** 档位文案。 */
+  tierLabel: string;
+};
+
+/* -------------------------------------------------------------------------- */
+/* 游戏成就：达成自动发币 + 系统消息                                           */
+/* -------------------------------------------------------------------------- */
+
+export type MiniGameAchievementId =
+  | "first_play"
+  | "plays_10"
+  | "plays_50"
+  | "plays_100"
+  | "plays_500"
+  | "variety_5"
+  | "variety_15"
+  | "top3";
+
+export type MiniGameAchievementDef = {
+  id: MiniGameAchievementId;
+  label: string;
+  description: string;
+  icon: string;
+  /** 达成奖励（泡泡币），服务端发币用 options.amount 覆盖规则占位值。 */
+  reward: number;
+};
+
+export const MINI_GAME_ACHIEVEMENTS: readonly MiniGameAchievementDef[] = [
+  { id: "first_play", label: "初次亮相", description: "完成第 1 局小游戏", icon: "🌱", reward: 5 },
+  { id: "plays_10", label: "小试身手", description: "累计完成 10 局", icon: "🎯", reward: 10 },
+  { id: "plays_50", label: "游戏常客", description: "累计完成 50 局", icon: "🔥", reward: 20 },
+  { id: "plays_100", label: "游戏达人", description: "累计完成 100 局", icon: "⭐", reward: 50 },
+  { id: "plays_500", label: "传奇玩家", description: "累计完成 500 局", icon: "👑", reward: 100 },
+  { id: "variety_5", label: "博览群游", description: "玩过 5 款不同的游戏", icon: "🧭", reward: 15 },
+  { id: "variety_15", label: "全站通玩", description: "玩过 15 款不同的游戏", icon: "🗺️", reward: 30 },
+  { id: "top3", label: "登上领奖台", description: "任意游戏进入全站榜前 3", icon: "🏅", reward: 20 },
+] as const;
+
+export function findMiniGameAchievement(
+  id: string,
+): MiniGameAchievementDef | null {
+  return MINI_GAME_ACHIEVEMENTS.find((item) => item.id === id) ?? null;
+}
+
+/** 一项成就的当前状态（服务端统计后下发）。 */
+export type MiniGameAchievementState = MiniGameAchievementDef & {
+  unlocked: boolean;
+  /** 解锁时间；未解锁为 null。 */
+  unlockedAt: number | null;
+};
+
+/* -------------------------------------------------------------------------- */
+/* 系统消息：成就达成 / 商店提醒（服务端主动写，用户只读）                      */
+/* -------------------------------------------------------------------------- */
+
+export type SystemMessageKind = "achievement" | "shop";
+
+export type SystemMessage = {
+  id: string;
+  kind: SystemMessageKind;
+  title: string;
+  body: string;
+  createdAt: number;
+  readAt: number | null;
+};
+
+export type SystemMessagesPage = {
+  messages: SystemMessage[];
+  /** 未读条数（列表截断时红点也准确）。 */
+  unread: number;
+};
+
+
 /** POST /api/miniapps/trial/claim 的响应。 */
 export type MiniGameTrialClaimResult = {
   gameId: MiniGameId;
@@ -1975,6 +2093,11 @@ export type MiniGameRecord = {
   /** 附加信息（步数、难度、对手名字等），最长 120 字。 */
   detail: string | null;
   createdAt: number;
+  /**
+   * 本局按局收费实际扣掉的币数；只在「刚创建」的响应里带，
+   * 列表 / 排行榜里的历史记录不填（按局价随时变，扣费金额以当时为准）。
+   */
+  charged?: number;
 };
 
 /** 单个游戏里某一档难度的个人最好成绩。 */
@@ -2004,6 +2127,12 @@ export type MiniGameOverview = {
   trending: MiniGameTrendStat[];
   /** 新游上架榜 + 我的试玩任务进度。 */
   trial: MiniGameTrialOverview;
+  /** 各游戏的口碑聚合（键是 gameId）；没评价的游戏不在表里。 */
+  ratings: Record<string, MiniGameRatingSummary>;
+  /** 每款游戏当前每局价格（按近 7 天热度实时分档）。 */
+  playPrices: MiniGamePlayPrice[];
+  /** 我的游戏成就（全部 8 项，含未解锁）。 */
+  achievements: MiniGameAchievementState[];
   totals: {
     /** 全站参与过小程序的用户数。 */
     players: number;
@@ -2383,5 +2512,186 @@ export function miniGameRoomReasonText(reason: string | null): string {
       return "10 回合结束";
     default:
       return "对局结束";
+  }
+}
+
+// ---------- 游戏口碑 / 推荐（评分 + 评价） ----------
+//
+// 设计目标（用户需求）：
+// 1. 每个玩家都能推荐游戏，不限于好友——评价是全站可见的公共内容，不是朋友圈；
+// 2. 玩完自动邀请评价：累计玩满 5 局，或连续玩 3 局同一款游戏；
+// 3. 5 星制打分 + 一段文字评价，可多次更新（同一个人对同一款游戏只保留一条）。
+
+export const MINI_GAME_REVIEW_MIN_STARS = 1;
+export const MINI_GAME_REVIEW_MAX_STARS = 5;
+/** 文字评价长度上限（按字符计，中文一个算一个）。 */
+export const MINI_GAME_REVIEW_MAX_COMMENT = 120;
+/** 单次列表最多取多少条评价。 */
+export const MINI_GAME_REVIEW_PAGE_LIMIT = 30;
+
+/** 自动邀请评价的触发阈值。 */
+export const MINI_GAME_REVIEW_PLAYS_THRESHOLD = 5;
+export const MINI_GAME_REVIEW_STREAK_THRESHOLD = 3;
+/** 弹窗抑制：距上次邀请不足 6 小时不再打扰。 */
+export const MINI_GAME_REVIEW_COOLDOWN_MS = 6 * 60 * 60 * 1000;
+/** 同一款游戏最多主动邀请 3 次，之后只在玩家自己打开时看得到入口。 */
+export const MINI_GAME_REVIEW_MAX_PROMPTS = 3;
+/** 评过之后，攒够这么多新局数才会再次邀请（更新评价）。 */
+export const MINI_GAME_REVIEW_REASK_AFTER_PLAYS = 10;
+/** 贝叶斯推荐值的先验强度与先验均值：评价少时向 4.0 收缩，避免 1 个 5 星冲榜。 */
+export const MINI_GAME_RECOMMEND_PRIOR_COUNT = 8;
+export const MINI_GAME_RECOMMEND_PRIOR_STARS = 4;
+
+export type MiniGameReview = {
+  id: string;
+  gameId: MiniGameId;
+  user: MiniGamePlayer;
+  stars: number;
+  comment: string;
+  /** 写这条评价时，作者已经玩了这款游戏多少局。 */
+  playsAtReview: number;
+  /** 是不是我写的（列表里高亮）。 */
+  mine: boolean;
+  createdAt: number;
+  updatedAt: number;
+};
+
+/** 一款游戏的评分聚合。 */
+export type MiniGameRatingSummary = {
+  gameId: MiniGameId;
+  /** 评价条数。 */
+  count: number;
+  /** 原始平均分（一位小数）。 */
+  average: number;
+  /** 贝叶斯加权后的推荐值（一位小数），用于排序，避免样本太少冲榜。 */
+  recommend: number;
+  /** 4~5 星占比，0~1。 */
+  positiveRate: number;
+  /** 各星级人数：下标 0 对应 1 星。 */
+  distribution: [number, number, number, number, number];
+};
+
+export type MiniGameReviewOverview = {
+  summary: MiniGameRatingSummary;
+  reviews: MiniGameReview[];
+  /** 我自己的那条（没写过就是 null）。 */
+  mine: MiniGameReview | null;
+  /** 我在这款游戏上还需要多少局才会被再次邀请评价（null = 已评过且暂时不用）。 */
+  reaskAfterPlays: number | null;
+};
+
+/** 「大家在推荐」流里的一行：一条评价 + 它对应的游戏聚合。 */
+export type MiniGameRecommendation = {
+  game: { id: MiniGameId; name: string; en: string; tagline: string };
+  summary: MiniGameRatingSummary;
+  /** 最近一条高星评价，用作推荐理由。 */
+  topReview: MiniGameReview | null;
+};
+
+export type MiniGameRecommendations = {
+  items: MiniGameRecommendation[];
+  /** 全站评价总数，页面上用来说明「大家都在评价」。 */
+  totalReviews: number;
+};
+
+/** 服务端判定要不要弹评价邀请。 */
+export type MiniGameReviewPrompt = {
+  gameId: MiniGameId;
+  /** 触发原因：连玩 or 累计。 */
+  reason: "streak" | "plays";
+  /** 该游戏累计局数。 */
+  plays: number;
+  /** 连续局数（中间没玩别的游戏）。 */
+  streak: number;
+  /** 我之前写过的那条（用于预填/展示「上次给了几星」）。 */
+  myReview: MiniGameReview | null;
+};
+
+/**
+ * 推荐值（贝叶斯平均）：
+ *
+ *   score = (C × m + Σ stars) / (C + n)
+ *
+ * C = MINI_GAME_RECOMMEND_PRIOR_COUNT（8），m = MINI_GAME_RECOMMEND_PRIOR_STARS（4.0）。
+ * 含义：先假设这款游戏有 8 个人给了 4 星，真实评价再一点点把分数拉向真实值。
+ * 好处：1 条 5 星不会直接登顶（(32+5)/9≈4.1），100 条 4.8 星才会稳定在 4.7 左右。
+ */
+export function miniGameRecommendScore(sumStars: number, count: number): number {
+  const n = Math.max(0, count);
+  const sum = Math.max(0, sumStars);
+  const score =
+    (MINI_GAME_RECOMMEND_PRIOR_COUNT * MINI_GAME_RECOMMEND_PRIOR_STARS + sum) /
+    (MINI_GAME_RECOMMEND_PRIOR_COUNT + n);
+  return Math.round(score * 10) / 10;
+}
+
+/** 一名玩家在某个游戏上的行为快照，用于判断要不要邀请评价。 */
+export type MiniGameReviewPromptInput = {
+  /** 该游戏累计局数。 */
+  plays: number;
+  /** 连续局数：最近这些局是否都是这款游戏。 */
+  streak: number;
+  /** 上次写评价时的局数；没写过为 null。 */
+  playsAtReview: number | null;
+  /** 上次被邀请的时间；没被邀请过为 null。 */
+  lastPromptedAt: number | null;
+  /** 被邀请过的累计次数。 */
+  promptCount: number;
+  now: number;
+};
+
+/**
+ * 评价邀请算法（纯函数，服务端与测试共用）：
+ *
+ * 1) 触发条件（满足任一）：
+ *    A. 连续局数 ≥ 3 —— 一个人连着开同一款，说明上头了，这时候问最有话说；
+ *    B. 累计局数 ≥ 5 —— 慢热型玩家，玩够 5 局也算熟悉了。
+ * 2) 抑制规则（任一命中就不弹）：
+ *    a. 距上次邀请 < 6 小时（别整晚追着问）；
+ *    b. 同一款已邀请满 3 次（再问就是骚扰）；
+ *    c. 已经写过评价，且之后新增局数 < 10（刚评完不用马上再评）。
+ * 3) 命中才返回 reason，前端据此换文案（「连着玩了 3 局」/「已经玩了 5 局」）。
+ */
+export function miniGameReviewPrompt(
+  input: MiniGameReviewPromptInput,
+): "streak" | "plays" | null {
+  const plays = Math.max(0, Math.floor(input.plays));
+  const streak = Math.max(0, Math.floor(input.streak));
+
+  // a. 冷却期
+  if (
+    input.lastPromptedAt !== null &&
+    input.now - input.lastPromptedAt < MINI_GAME_REVIEW_COOLDOWN_MS
+  ) {
+    return null;
+  }
+  // b. 邀请次数上限
+  if (input.promptCount >= MINI_GAME_REVIEW_MAX_PROMPTS) return null;
+  // c. 刚评过且没有足够新局数
+  if (
+    input.playsAtReview !== null &&
+    plays - input.playsAtReview < MINI_GAME_REVIEW_REASK_AFTER_PLAYS
+  ) {
+    return null;
+  }
+
+  if (streak >= MINI_GAME_REVIEW_STREAK_THRESHOLD) return "streak";
+  if (plays >= MINI_GAME_REVIEW_PLAYS_THRESHOLD) return "plays";
+  return null;
+}
+
+/** 星级对应的口语标签，卡片和弹窗都用它，避免各处自己写一套。 */
+export function miniGameReviewStarsLabel(stars: number): string {
+  switch (Math.round(stars)) {
+    case 5:
+      return "神作 · 强烈推荐";
+    case 4:
+      return "好玩 · 值得一试";
+    case 3:
+      return "还行 · 有空再玩";
+    case 2:
+      return "一般 · 不太对我胃口";
+    default:
+      return "不推荐";
   }
 }
