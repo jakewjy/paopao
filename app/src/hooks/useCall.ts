@@ -1,11 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CallState, CallType, User } from "../types.ts";
 import {
+  ensureIceServersReady,
   getIceServers,
   getIceTransportPolicy,
   hasTurnRelay,
-  refreshIceServers,
 } from "../rtc.ts";
+import {
+  CALL_AUDIO_CONSTRAINTS,
+  applyVideoSenderQuality,
+  callMediaConstraints,
+  dismissMobileKeyboard,
+  readVideoEnvironment,
+  screenCaptureConstraints,
+  tuneVideoSenders,
+  videoQualityProfile,
+} from "../videoQuality.ts";
 
 type Params = {
   me: User | null;
@@ -132,6 +142,8 @@ export function useCall({ me, enabled, busyRef, send, onNotice }: Params) {
   const mediaFailureHandled = useRef(false);
   /** 网络断开后只做一次 ICE restart，避免反复重协商。 */
   const iceRestarted = useRef(false);
+  /** 这通电话是否真的收到过 relay 候选；用来区分「中继慢」和「中继不可达」。 */
+  const seenRelayCandidate = useRef(false);
   /** 方案 A：被叫在振铃阶段预先算好的 answer（点接听后直接回传，不再等 SDP）。 */
   const prebuiltAnswer = useRef<RTCSessionDescriptionInit | null>(null);
   /** 方案 B：预协商好的 answer 是否已经在振铃阶段发给主叫（接听时不再重复发）。 */
@@ -199,6 +211,7 @@ export function useCall({ me, enabled, busyRef, send, onNotice }: Params) {
     acceptedSent.current = false;
     mediaFailureHandled.current = false;
     iceRestarted.current = false;
+    seenRelayCandidate.current = false;
     prebuiltAnswer.current = null;
     prebuiltAnswerSent.current = false;
     remoteEarlyOk.current = false;
@@ -261,13 +274,31 @@ export function useCall({ me, enabled, busyRef, send, onNotice }: Params) {
       throw new Error("当前浏览器不支持音视频通话");
     }
     const session = mediaSession.current;
-    const stream = await navigator.mediaDevices.getUserMedia({
-      audio: { echoCancellation: true, noiseSuppression: true },
-      video:
-        type === "video"
-          ? { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" }
-          : false,
-    });
+    const env = readVideoEnvironment();
+    // 720p24 而不是「720p 起步、帧率随相机默认」：手机编码器稳定，
+    // 对方收到的帧率/清晰度不会被发热和上行拥塞拖到 320×180。
+    let stream: MediaStream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia(
+        callMediaConstraints(env, type, "camera"),
+      );
+    } catch (error) {
+      // 个别安卓前置摄像头没有精确的 1280×720 / 640×360 模式，硬上限会抛
+      // OverconstrainedError。宁可退回浏览器自选分辨率，也不能让通话打不开。
+      if (
+        type === "video" &&
+        error instanceof DOMException &&
+        (error.name === "OverconstrainedError" ||
+          error.name === "ConstraintNotSatisfiedError")
+      ) {
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: CALL_AUDIO_CONSTRAINTS,
+          video: { facingMode: "user" },
+        });
+      } else {
+        throw error;
+      }
+    }
     if (session !== mediaSession.current || !callRef.current) {
       for (const track of stream.getTracks()) track.stop();
       throw new DOMException("通话已结束", "AbortError");
@@ -339,13 +370,30 @@ export function useCall({ me, enabled, busyRef, send, onNotice }: Params) {
   /** 把本地音视频轨挂到已协商的 transceiver 的 sender 上，不需要重新协商。 */
   const attachLocalMedia = useCallback((pc: RTCPeerConnection, stream: MediaStream) => {
     const tracks = stream.getTracks();
+    const screen =
+      screenRef.current?.getVideoTracks().find((track) => track.readyState === "live") ?? null;
+    const videoProfile = videoQualityProfile(
+      readVideoEnvironment(),
+      screen ? "screen" : "camera",
+    );
+    const pending: Promise<unknown>[] = [];
     for (const transceiver of pc.getTransceivers()) {
       const kind = transceiver.receiver.track?.kind;
       if (!kind) continue;
-      const track = tracks.find((item) => item.kind === kind);
+      // 屏幕共享期间重新协商时，sender 上已经是屏幕轨，不能再被本地摄像头轨覆盖。
+      const track =
+        kind === "video" && screen ? screen : tracks.find((item) => item.kind === kind);
       if (!track || transceiver.sender.track === track) continue;
-      void transceiver.sender.replaceTrack(track).catch(() => undefined);
+      // replaceTrack 是异步的：必须等它完成后再设 maxBitrate/帧率，
+      // 否则 sender 上还是旧轨（甚至 null），setParameters 会被浏览器忽略。
+      pending.push(
+        transceiver.sender.replaceTrack(track).catch(() => undefined),
+      );
     }
+    // 视频 sender 就绪后统一写码率/帧率；协商没完成时 tuneVideoSenders 会重试。
+    const apply = () => tuneVideoSenders(pc, videoProfile);
+    if (pending.length) void Promise.all(pending).then(apply);
+    else apply();
   }, []);
 
   const ensureLocalMedia = useCallback(
@@ -358,7 +406,20 @@ export function useCall({ me, enabled, busyRef, send, onNotice }: Params) {
   );
 
   const createPeer = useCallback(
-    (callId: string, type: CallType) => {
+    (
+      callId: string,
+      type: CallType,
+      /**
+       * offer：主叫，先建好 audio/video transceiver 再 createOffer；
+       * answer：被叫，必须等 setRemoteDescription(offer) 按 m-line 创建 transceiver。
+       *
+       * 被叫如果提前 addTransceiver，Chromium 会在 setRemoteDescription 时
+       * 额外创建一遍（实测 2 条变 4 条：两条没 mid、两条有 mid）。多余的
+       * sender 仍会被 attachLocalMedia 挂上摄像头，videoSenderOf 也会优先
+       * 拿到这条没协商的 sender，屏幕共享/码率参数就全写到废 sender 上了。
+       */
+      role: "offer" | "answer" = "offer",
+    ) => {
       if (typeof RTCPeerConnection === "undefined") {
         throw new Error("当前浏览器不支持 WebRTC 通话");
       }
@@ -373,14 +434,17 @@ export function useCall({ me, enabled, busyRef, send, onNotice }: Params) {
         // 提前收集候选，等对方接听时能更快开始连通性检查。
         iceCandidatePoolSize: 4,
       });
-      // 先把收发方向建好，SDP/ICE 立刻开始；摄像头/麦克风就绪后再用
-      // replaceTrack 挂上同一条 sender，不需要重新协商，也不用让接通等设备启动。
-      pc.addTransceiver("audio", { direction: "sendrecv" });
-      if (type === "video") {
-        pc.addTransceiver("video", { direction: "sendrecv" });
+      if (role === "offer") {
+        // 主叫先把收发方向建好，SDP/ICE 立刻开始；摄像头/麦克风就绪后再用
+        // replaceTrack 挂上同一条 sender，不需要重新协商，也不用让接通等设备启动。
+        pc.addTransceiver("audio", { direction: "sendrecv" });
+        if (type === "video") {
+          pc.addTransceiver("video", { direction: "sendrecv" });
+        }
       }
       pc.onicecandidate = (event) => {
         if (!event.candidate) return;
+        if (event.candidate.type === "relay") seenRelayCandidate.current = true;
         // 方案 D 时 callId 可能被服务端回退/覆盖，始终按当前通话状态里的 id 发。
         const liveId = callRef.current?.id ?? callId;
         // 方案 A 隐私：被叫还没点接听时，不把本端网络候选发给主叫，先缓存，
@@ -425,6 +489,15 @@ export function useCall({ me, enabled, busyRef, send, onNotice }: Params) {
       };
       pc.onconnectionstatechange = () => {
         if (pc.connectionState === "connected") {
+          // 协商完成后编码参数才最终生效：这里再补一次，覆盖「先挂轨、
+          // 后 setRemoteDescription」以及 Safari 在协商前拒绝 setParameters 的情况。
+          tuneVideoSenders(
+            pc,
+            videoQualityProfile(
+              readVideoEnvironment(),
+              screenRef.current ? "screen" : "camera",
+            ),
+          );
           const current = callRef.current;
           // 方案 A：被叫预协商把 ICE/DTLS 提前握好时，用户还没点接听，
           // 界面必须停在「来电」，不能提前显示「通话中」。
@@ -550,8 +623,11 @@ export function useCall({ me, enabled, busyRef, send, onNotice }: Params) {
         ) {
           return;
         }
+        // 先确保 ICE/TURN 配置已经拉过：createPeer 是同步的，
+        // 登录预热和点通话并行时不能拿默认 STUN 建连。
+        await ensureIceServersReady();
         // 不再等摄像头/麦克风：先建 transceiver、发 offer、开始 ICE。
-        const pc = pcRef.current ?? createPeer(callId, current.type);
+        const pc = pcRef.current ?? createPeer(callId, current.type, "offer");
         const offer = await pc.createOffer();
         await pc.setLocalDescription(offer);
 
@@ -710,7 +786,8 @@ export function useCall({ me, enabled, busyRef, send, onNotice }: Params) {
       const run = async (offer: RTCSessionDescriptionInit) => {
         const live = callRef.current;
         if (!live?.id || live.direction !== "incoming" || acceptedSent.current) return;
-        const pc = pcRef.current ?? createPeer(live.id, live.type);
+        await ensureIceServersReady();
+        const pc = pcRef.current ?? createPeer(live.id, live.type, "answer");
         await pc.setRemoteDescription(offer);
         await flushIce(pc);
         // 和点接听后的 answer 路径一致：补成 sendrecv，设备就绪后 replaceTrack。
@@ -806,7 +883,8 @@ export function useCall({ me, enabled, busyRef, send, onNotice }: Params) {
           pendingOffer.current = sdp;
           return;
         }
-        const pc = pcRef.current ?? createPeer(live.id, live.type);
+        await ensureIceServersReady();
+        const pc = pcRef.current ?? createPeer(live.id, live.type, "answer");
         await pc.setRemoteDescription(sdp);
         await flushIce(pc);
         // answer 里先声明 sendrecv，设备就绪后再 replaceTrack；接通不用等摄像头。
@@ -867,8 +945,12 @@ export function useCall({ me, enabled, busyRef, send, onNotice }: Params) {
         );
         return;
       }
+      // 手机从输入框直接点呼叫时键盘还开着：先收起，通话浮层才能占满屏幕。
+      dismissMobileKeyboard();
       // 建 PeerConnection 前尽量拿到最新的 STUN/TURN 配置（服务端有缓存，开销很小）。
-      void refreshIceServers(true);
+      // prepareOffer 里还会 await，这里先并行发起，省掉冷启动等待。
+      seenRelayCandidate.current = false;
+      void ensureIceServersReady();
       // 方案 D：本地先生成 callId，不必等服务端回 call:ringing 就能建 PC、发 offer。
       const localCallId = newClientCallId();
       const next: CallState = {
@@ -918,7 +1000,9 @@ export function useCall({ me, enabled, busyRef, send, onNotice }: Params) {
     }
     acceptingRef.current = true;
     try {
-      void refreshIceServers(true);
+      // 接听时同样先收起键盘，避免通话浮层被键盘压成半屏。
+      dismissMobileKeyboard();
+      void ensureIceServersReady();
       setMuted(false);
       setCameraOff(false);
       // 方案 A：用户可能「秒接」，预协商还没跑完 —— 先等它收尾（最多一个 SDP 往返）。
@@ -953,7 +1037,8 @@ export function useCall({ me, enabled, busyRef, send, onNotice }: Params) {
         publishPrebuiltRemoteTracks();
       } else {
         // 没有预协商结果（offer 还没到 / 预协商失败）：回退到原来的路径。
-        pc = createPeer(current.id, current.type);
+        await ensureIceServersReady();
+        pc = createPeer(current.id, current.type, "answer");
         acceptedSent.current = true;
         prebuiltAnswerSent.current = false;
         sendRef.current({ type: "call:accept", callId: current.id });
@@ -1048,7 +1133,14 @@ export function useCall({ me, enabled, busyRef, send, onNotice }: Params) {
     const camera = localRef.current?.getVideoTracks()[0] ?? null;
     const replacement = camera && camera.readyState === "live" ? camera : null;
     const sender = videoSenderOf(pcRef.current);
-    if (sender) void sender.replaceTrack(replacement);
+    if (sender) {
+      const pc = pcRef.current;
+      const cameraProfile = videoQualityProfile(readVideoEnvironment(), "camera");
+      void sender
+        .replaceTrack(replacement)
+        .then(() => tuneVideoSenders(pc, cameraProfile))
+        .catch(() => undefined);
+    }
     const current = callRef.current;
     if (current?.id && current.status === "active") {
       sendRef.current({ type: "call:screen", callId: current.id, sharing: false });
@@ -1096,7 +1188,7 @@ export function useCall({ me, enabled, busyRef, send, onNotice }: Params) {
     screenStarting.current = true;
     try {
       const stream = await navigator.mediaDevices.getDisplayMedia({
-        video: { frameRate: { ideal: 15, max: 30 } },
+        video: screenCaptureConstraints(),
         audio: false,
       });
       const track = stream.getVideoTracks()[0];
@@ -1118,6 +1210,10 @@ export function useCall({ me, enabled, busyRef, send, onNotice }: Params) {
       // 用户点浏览器自带的「停止共享」时也要回到摄像头。
       track.onended = () => stopScreenShare(false);
       await sender.replaceTrack(track);
+      await applyVideoSenderQuality(
+        sender,
+        videoQualityProfile(readVideoEnvironment(), "screen"),
+      );
 
       const after = callRef.current;
       if (!after?.id || after.id !== current.id || after.status !== "active") {
@@ -1205,6 +1301,9 @@ export function useCall({ me, enabled, busyRef, send, onNotice }: Params) {
             });
             return;
           }
+          // 来电到达时如果正在输入，键盘会占掉半屏；先收起再展示来电界面。
+          dismissMobileKeyboard();
+          seenRelayCandidate.current = false;
           const peer = event.fromUser as User;
           // 能力门控：只有主叫也声明 early（服务端转发 call:incoming.early）时才允许
           // 振铃阶段预连接；旧服务端/旧主叫没有该字段 → 走方案 A，安全回退。
@@ -1447,7 +1546,9 @@ export function useCall({ me, enabled, busyRef, send, onNotice }: Params) {
       if (callRef.current?.status !== "connecting") return;
       noticeRef.current(
         hasTurnRelay()
-          ? "网络连接较慢，正在通过中继连接…"
+          ? seenRelayCandidate.current
+            ? "网络连接较慢，正在通过中继连接…"
+            : "中继服务器不可达：请检查 TURN 的 3478 / 49160-49200 端口或改用 Cloudflare TURN"
           : "网络连接较慢，正在继续尝试…（跨网络通话需要 TURN 中继）",
       );
     }, 8000);
@@ -1461,7 +1562,9 @@ export function useCall({ me, enabled, busyRef, send, onNotice }: Params) {
       }
       finish(
         hasTurnRelay()
-          ? "网络无法接通，请切换 Wi-Fi/移动网络后重试"
+          ? seenRelayCandidate.current
+            ? "网络无法接通，请切换 Wi-Fi/移动网络后重试"
+            : "中继服务器不可达：TURN 端口可能被防火墙拦截（3478 / 49160-49200），或改用 Cloudflare TURN"
           : "网络无法接通：同一 Wi-Fi 内可重试；跨网络通话需要服务器配置 TURN 中继",
       );
     }, 30_000);

@@ -2712,6 +2712,90 @@ button:disabled {
   }
 }
 
+/* ---------- 通话中的移动端性能保护 ---------- */
+
+/*
+ * 实时视频下面垫一层 backdrop-filter，等于每一帧都要把视频重新采样+模糊一次。
+ * 手机 GPU 同时还要做相机预览、WebRTC 编码和页面合成，结果就是画面越来越卡、
+ * 编码器降分辨率（对方看到的画质越来越糊）。通话期间改用不透明底色，
+ * 并把背景里常驻的装饰动画暂停，把资源让给媒体管线。
+ */
+@media (max-width: 919px), (pointer: coarse) {
+  :root[data-call] .call-head,
+  :root[data-call] .call-minimize,
+  :root[data-call] .call-control,
+  :root[data-call] .call-screen-badge,
+  :root[data-call] .call-finished {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  :root[data-call] .call-minimize {
+    background-color: rgba(8, 12, 20, 0.62);
+  }
+
+  :root[data-call] .call-control {
+    background-color: rgba(255, 255, 255, 0.18);
+  }
+
+  :root[data-call] .call-control.on {
+    background-color: rgba(255, 255, 255, 0.32);
+  }
+
+  /* 上面的通用底色不能把挂断红 / 接听绿 / 共享蓝一起盖掉。 */
+  :root[data-call] .call-control.hangup,
+  :root[data-call] .call-control.reject {
+    background-color: var(--red, #dc2626) !important;
+    border-color: var(--red, #dc2626);
+  }
+
+  :root[data-call] .call-control.accept {
+    background-color: var(--green, #16a34a) !important;
+    border-color: var(--green, #16a34a);
+  }
+
+  :root[data-call] .call-control.share.on {
+    background-color: rgba(37, 99, 235, 0.82) !important;
+    border-color: rgba(147, 197, 253, 0.72);
+  }
+
+  :root[data-call] .call-screen-badge {
+    background-color: rgba(8, 12, 20, 0.84);
+  }
+
+  :root[data-call] .call-finished {
+    background-color: rgba(15, 23, 42, 0.9);
+  }
+
+  /* 最小化浮窗在玻璃主题里也有 backdrop-filter，同样关掉。 */
+  :root[data-call] .call-overlay.minimized,
+  :root[data-call] .group-call-overlay.minimized {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  /* 首帧不必再走 0.4s 透明度过渡，少一层每帧混合。 */
+  :root[data-call] .call-remote {
+    transition: none;
+  }
+
+  /* 把视频提升为独立合成层，避免被下方页面的重绘反复 raster。 */
+  :root[data-call] .call-remote,
+  :root[data-call] .call-local {
+    transform: translateZ(0);
+  }
+
+  /* 背景里的常驻循环动画停掉；接听/挂断按钮的动画不在这个列表里。 */
+  :root[data-call] body::after,
+  :root[data-call] .pet-mascot,
+  :root[data-call] .pet-mascot-svg,
+  :root[data-call] .ai-pet-hit,
+  :root[data-call] .glow-module,
+  :root[data-call] .glow-module::after {
+    animation-play-state: paused !important;
+  }
+}
+
 /* ---------- 通话最小化浮窗 ---------- */
 
 .call-overlay.minimized {

@@ -61,8 +61,11 @@ async function main() {
     `TURN：${
       turnServers.length
         ? turnServers
-            .flatMap((server) => server.urls ?? [])
-            .map((url) => `${url}（user=${server.username ?? "?"}）`)
+            .map((server) =>
+              (server.urls ?? [])
+                .map((url) => `${url}（user=${server.username ?? "?"}）`)
+                .join(", "),
+            )
             .join(", ")
         : "（无）"
     }`,

@@ -128,6 +128,15 @@ export function GroupCallOverlay({
   const toggleMinimized = () => setMinimized((previous) => !previous);
 
   useEffect(() => {
+    // 与 1:1 通话共用 [data-call] 标记：移动端关掉压在视频上的毛玻璃和背景动画。
+    const root = document.documentElement;
+    root.dataset.call = call.type;
+    return () => {
+      delete root.dataset.call;
+    };
+  }, [call.type]);
+
+  useEffect(() => {
     if (!call.startedAt || call.status !== "active") {
       setSeconds(0);
       return;

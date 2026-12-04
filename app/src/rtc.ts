@@ -70,6 +70,29 @@ export function prewarmIceServers(accountId?: string): Promise<void> {
   return refreshIceServers(true);
 }
 
+/**
+ * 建 PeerConnection 前确保至少尝试过一次服务端 ICE 配置。
+ *
+ * 登录预热和「点通话」是并行的：如果用户登录后立刻点视频，`refreshIceServers`
+ * 可能还在路上，而 createPeer 是同步的，会先拿到默认 STUN 建连 —— 需要 TURN
+ * 的网络下这一通就必失败。这里最多等 `timeoutMs`，超时也不阻塞呼叫（继续用
+ * 当前配置，后台请求完成后下一通生效）。
+ */
+export async function ensureIceServersReady(timeoutMs = 3500): Promise<void> {
+  if (expiresAt > Date.now() + 30_000) return;
+  const refresh = refreshIceServers(true);
+  if (timeoutMs <= 0) {
+    await refresh;
+    return;
+  }
+  await Promise.race([
+    refresh,
+    new Promise<void>((resolve) => {
+      setTimeout(resolve, timeoutMs);
+    }),
+  ]);
+}
+
 /** 调试开关存在 localStorage 里的 key；改完刷新页面生效。 */
 const ICE_POLICY_KEY = "paopao:ice-policy";
 
@@ -100,15 +123,45 @@ export function getIceTransportPolicy(): RTCIceTransportPolicy | undefined {
     if (params.has("ice")) {
       const mode = params.get("ice");
       if (mode === "reset") clearIceTransportPolicyOverride();
-      return mode === "relay" ? "relay" : undefined;
+      return applyRelayPolicyGuard(mode === "relay" ? "relay" : undefined);
     }
-    return window.localStorage.getItem(ICE_POLICY_KEY) === "relay"
-      ? "relay"
-      : undefined;
+    return applyRelayPolicyGuard(
+      window.localStorage.getItem(ICE_POLICY_KEY) === "relay"
+        ? "relay"
+        : undefined,
+    );
   } catch {
     // location / localStorage 不可用（隐私模式等）时保持浏览器默认。
     return undefined;
   }
+}
+
+/**
+ * 纯函数：只有确实拿到 TURN 配置时才允许强制 relay。
+ *
+ * `?ice=relay` / localStorage 是诊断开关，会持久化。如果 TURN 被移除、过期或
+ * 从未配置，继续强制 relay 等于「一个候选都不收」，所有通话必然失败。这种
+ * 残留调试开关是「总连接失败」的一个常见来源，必须在这里降级回默认 all。
+ */
+export function resolveIceTransportPolicy(
+  requested: RTCIceTransportPolicy | undefined,
+  hasRelay: boolean,
+): RTCIceTransportPolicy | undefined {
+  return requested === "relay" && hasRelay ? "relay" : undefined;
+}
+
+let warnedIgnoredRelay = false;
+
+function applyRelayPolicyGuard(
+  requested: RTCIceTransportPolicy | undefined,
+): RTCIceTransportPolicy | undefined {
+  const resolved = resolveIceTransportPolicy(requested, relay);
+  if (requested === "relay" && !resolved && !warnedIgnoredRelay) {
+    warnedIgnoredRelay = true;
+    // 不弹 toast 打扰用户；控制台留一条，排查时能解释为什么 ?ice=relay 没生效。
+    console.warn("[rtc] 已忽略 ice=relay：当前没有可用的 TURN 配置");
+  }
+  return resolved;
 }
 
 /** 清掉 localStorage 里残留的强制 relay 调试开关；`?ice=reset` 也走这里。 */

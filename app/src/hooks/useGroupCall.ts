@@ -1,6 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CallType, Conversation, User } from "../types.ts";
-import { getIceServers, refreshIceServers } from "../rtc.ts";
+import { ensureIceServersReady, getIceServers } from "../rtc.ts";
+import {
+  CALL_AUDIO_CONSTRAINTS,
+  applyVideoSenderQuality,
+  callMediaConstraints,
+  dismissMobileKeyboard,
+  readVideoEnvironment,
+  screenCaptureConstraints,
+  tuneVideoSenders,
+  videoQualityProfile,
+} from "../videoQuality.ts";
 
 /**
  * 群通话（WebRTC mesh）。
@@ -181,13 +191,29 @@ export function useGroupCall({ me, enabled, busyRef, send, onNotice }: Params) {
       throw new Error("当前浏览器不支持音视频通话");
     }
     const session = mediaSession.current;
-    const stream = await navigator.mediaDevices.getUserMedia({
-      audio: { echoCancellation: true, noiseSuppression: true },
-      video:
-        type === "video"
-          ? { width: { ideal: 640 }, height: { ideal: 360 }, facingMode: "user" }
-          : false,
-    });
+    const env = readVideoEnvironment();
+    // mesh 群通话每人给 N-1 个成员各发一路，采集固定 360p 并限帧，
+    // 否则 3 人以上时手机上行/编码器会先崩，画面集体变糊。
+    let stream: MediaStream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia(
+        callMediaConstraints(env, type, "group-camera"),
+      );
+    } catch (error) {
+      if (
+        type === "video" &&
+        error instanceof DOMException &&
+        (error.name === "OverconstrainedError" ||
+          error.name === "ConstraintNotSatisfiedError")
+      ) {
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: CALL_AUDIO_CONSTRAINTS,
+          video: { facingMode: "user" },
+        });
+      } else {
+        throw error;
+      }
+    }
     if (session !== mediaSession.current || !callRef.current) {
       for (const track of stream.getTracks()) track.stop();
       throw new DOMException("通话已结束", "AbortError");
@@ -226,13 +252,22 @@ export function useGroupCall({ me, enabled, busyRef, send, onNotice }: Params) {
       audio,
       video: screen ?? camera,
     };
+    const pending: Promise<unknown>[] = [];
     for (const transceiver of pc.getTransceivers()) {
       const kind = transceiver.receiver.track?.kind;
       if (kind !== "audio" && kind !== "video") continue;
       const track = byKind[kind] ?? null;
       if (track === transceiver.sender.track) continue;
-      void transceiver.sender.replaceTrack(track).catch(() => undefined);
+      // 等 replaceTrack 完成再写编码参数；sender 还是旧轨/空轨时设了也不生效。
+      pending.push(transceiver.sender.replaceTrack(track).catch(() => undefined));
     }
+    const profile = videoQualityProfile(
+      readVideoEnvironment(),
+      screen ? "screen" : "group-camera",
+    );
+    const apply = () => tuneVideoSenders(pc, profile);
+    if (pending.length) void Promise.all(pending).then(apply);
+    else apply();
   }, []);
 
   const upsertPeer = useCallback((user: User) => {
@@ -322,6 +357,14 @@ export function useGroupCall({ me, enabled, busyRef, send, onNotice }: Params) {
       };
       pc.onconnectionstatechange = () => {
         if (pc.connectionState === "connected") {
+          // 协商完成后补写一次编码参数；此时 sender 的 encodings 一定存在。
+          tuneVideoSenders(
+            pc,
+            videoQualityProfile(
+              readVideoEnvironment(),
+              screenRef.current ? "screen" : "group-camera",
+            ),
+          );
           patchPeer(user.id, { state: "connected" });
           const live = callRef.current;
           // 发起人一开始就是 active（等人加入），所以不能只看 status，
@@ -421,7 +464,9 @@ export function useGroupCall({ me, enabled, busyRef, send, onNotice }: Params) {
       }
       const self = meRef.current;
       if (!self) return;
-      void refreshIceServers(true);
+      // 键盘开着时群通话浮层会被压成半屏，先收起。
+      dismissMobileKeyboard();
+      void ensureIceServersReady();
       if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
         noticeRef.current(
           "通话需要 HTTPS 地址：当前是 HTTP 局域网地址，请改用 HTTPS 测试地址",
@@ -466,7 +511,8 @@ export function useGroupCall({ me, enabled, busyRef, send, onNotice }: Params) {
     }
     acceptingRef.current = true;
     try {
-      void refreshIceServers(true);
+      dismissMobileKeyboard();
+      void ensureIceServersReady();
       setMuted(false);
       setCameraOff(false);
       // 立刻接受进房，设备在后台启动；offer/answer 不再等摄像头/麦克风。
@@ -528,9 +574,15 @@ export function useGroupCall({ me, enabled, busyRef, send, onNotice }: Params) {
       setScreenSharing(false);
       const camera = localRef.current?.getVideoTracks()[0] ?? null;
       const replacement = camera && camera.readyState === "live" ? camera : null;
+      const cameraProfile = videoQualityProfile(readVideoEnvironment(), "group-camera");
       for (const pc of pcs.current.values()) {
         const sender = videoSenderOf(pc);
-        if (sender) void sender.replaceTrack(replacement);
+        if (!sender) continue;
+        void sender
+          .replaceTrack(replacement)
+          .then(() => applyVideoSenderQuality(sender, cameraProfile))
+          .catch(() => undefined);
+        tuneVideoSenders(pc, cameraProfile);
       }
       const current = callRef.current;
       const me = meRef.current;
@@ -580,7 +632,7 @@ export function useGroupCall({ me, enabled, busyRef, send, onNotice }: Params) {
     screenStarting.current = true;
     try {
       const stream = await navigator.mediaDevices.getDisplayMedia({
-        video: { frameRate: { ideal: 15, max: 30 } },
+        video: screenCaptureConstraints(),
         audio: false,
       });
       const track = stream.getVideoTracks()[0];
@@ -600,9 +652,12 @@ export function useGroupCall({ me, enabled, busyRef, send, onNotice }: Params) {
       setScreenStream(stream);
       setScreenSharing(true);
       track.onended = () => stopScreenShare(false);
+      const screenProfile = videoQualityProfile(readVideoEnvironment(), "screen");
       for (const pc of pcs.current.values()) {
         const sender = videoSenderOf(pc);
-        if (sender) await sender.replaceTrack(track);
+        if (!sender) continue;
+        await sender.replaceTrack(track);
+        await applyVideoSenderQuality(sender, screenProfile);
       }
       const after = callRef.current;
       if (!after?.id || after.id !== current.id || after.status !== "active") {
@@ -647,6 +702,7 @@ export function useGroupCall({ me, enabled, busyRef, send, onNotice }: Params) {
             sendRef.current({ type: "gcall:reject", callId: event.callId });
             return;
           }
+          dismissMobileKeyboard();
           const initiator = event.fromUser as User;
           commit({
             id: String(event.callId),
@@ -681,6 +737,8 @@ export function useGroupCall({ me, enabled, busyRef, send, onNotice }: Params) {
             screenSharerId: String(event.screenSharer ?? "") || undefined,
           });
           startLocalMedia(live.type);
+          // 群通话会同时建多条 PC；先确保 TURN 配置已经拉过，避免每条都退到 STUN。
+          await ensureIceServersReady();
           for (const user of users) {
             const pc = createPeer(user);
             if (!pc) continue;
@@ -757,6 +815,7 @@ export function useGroupCall({ me, enabled, busyRef, send, onNotice }: Params) {
             (event.fromUser as User | undefined) ??
             live.peers.find((peer) => peer.user.id === fromUserId)?.user;
           if (!user) return;
+          await ensureIceServersReady();
           const pc = createPeer(user, "answer");
           if (!pc) return;
           // 媒体在后台启动；先 answer，不再等摄像头/麦克风。

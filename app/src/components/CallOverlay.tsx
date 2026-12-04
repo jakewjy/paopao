@@ -47,6 +47,16 @@ export function CallOverlay({
   const toggleMinimized = () => setMinimized((previous) => !previous);
 
   useEffect(() => {
+    // 通话期间给 <html> 打标记：移动端据此关掉压在视频上的毛玻璃/背景动画，
+    // 避免 GPU 合成与 WebRTC 编码抢资源（详见 styles.css 的 [data-call] 规则）。
+    const root = document.documentElement;
+    root.dataset.call = call.type;
+    return () => {
+      delete root.dataset.call;
+    };
+  }, [call.type]);
+
+  useEffect(() => {
     if (remoteRef.current) remoteRef.current.srcObject = remoteStream;
   }, [remoteStream]);
 
