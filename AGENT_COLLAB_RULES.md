@@ -13,8 +13,8 @@
 ## 二、开工前 5 步（严格按顺序）
 
 ```bash
-# 1. 进入项目目录
-cd paopao-restore/
+# 1. 进入项目目录（⚠️ clone 后直接进 jake，没有 paopao-restore 子目录）
+cd jake
 
 # 2. 同步远程最新
 git checkout main
@@ -132,9 +132,10 @@ cat CLAIM.md
 | 项 | 值 |
 |---|---|
 | GitHub | https://github.com/jakewjy/jake |
-| 代码目录 | `paopao-restore/` |
+| 代码目录 | 仓库根目录（clone 后直接 `cd jake`） |
 | 主分支 | main |
-| 技术栈 | React + TypeScript + Node.js (pnpm) |
+| Node 要求 | **>= 22.18.0**（低了会报 ERR_UNKNOWN_FILE_EXTENSION） |
+| 包管理器 | pnpm（`npm i -g pnpm` 或 `corepack enable`） |
 | 跑起来 | `pnpm install && pnpm dev` |
 | 后端端口 | 8788 |
 | 前端目录 | app/src/ |

@@ -19,13 +19,18 @@ if grep -q "$WHAT" CLAIM.md && grep -q "占用中" CLAIM.md; then
   exit 1
 fi
 
-# 在表格里插入新行
+# 在表格里插入新行（插在表头分隔线 |---|---|---| 下面，第一行数据的位置）
 sed -i.bak "/| （暂无占用）/d" CLAIM.md || true
 LINE="| $NOW | $WHO | $WHAT | 🚧 占用中 |"
-sed -i.bak "/## 占用中的文件\/模块/,/## 空闲区域/{
-  /| 时间 /a\\
-$LINE
-}" CLAIM.md
+# 找到 ## 占用中的文件/模块 → 往下找表格分隔线 → 在分隔线后面插入
+awk -v line="$LINE" '
+  /## 占用中的文件\/模块/,/## 空闲区域/ {
+    print
+    if (/^\| --- \|/) { print line }
+    next
+  }
+  { print }
+' CLAIM.md > CLAIM.md.tmp && mv CLAIM.md.tmp CLAIM.md
 rm -f CLAIM.md.bak
 
 echo "✅ 已声明：[$WHO] 占用 [$WHAT]"
