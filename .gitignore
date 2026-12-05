@@ -18,3 +18,4 @@ logs/
 # 本机/服务器差异（2026-12-03）
 .env
 .claude/settings.local.json
+---node_modules/---
