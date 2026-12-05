@@ -8,8 +8,13 @@ dist/
 shots/
 *.log
 .DS_Store
+._*
 
 # 本地 TURN 凭证（不要提交）
 rtc.config.json
 dist-release/
 logs/
+
+# 本机/服务器差异（2026-12-03）
+.env
+.claude/settings.local.json

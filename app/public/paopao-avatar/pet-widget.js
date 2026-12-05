@@ -30735,15 +30735,33 @@ var CHARACTERS = [
 var CHAR_BY_SLUG = new Map(CHARACTERS.map((c) => [c.slug, c]));
 // 用户自管：可隐藏/恢复皮肤。首次访问（无存储时）按产品决定默认隐藏一批旧角色。
 var HIDDEN_KEY = "paopao-pet-hidden-chars";
-var HIDDEN_DEFAULT = ["anna", "ladyfawn", "moongirl", "amy"];
+var HIDDEN_MIGRATION_KEY = "paopao-pet-hidden-migration";
+// 奶油双马尾已单独公告并确认上架；其余后续候选模型在用户确认编号前先收起。
+// 模型文件不删除，用户可在「皮肤·角色 → 管理」里自行恢复。
+var HIDDEN_DEFAULT = [
+  "anna", "ladyfawn", "moongirl", "amy",
+  "violet", "raven", "amika", "beibei", "alicia", "gin", "vivi", "angel",
+  "hiyori", "haru", "chitose", "epsilon", "miara"
+];
 function readHiddenChars() {
   try {
     var raw = localStorage.getItem(HIDDEN_KEY);
-    if (raw == null) return HIDDEN_DEFAULT.slice();
-    var arr = JSON.parse(raw);
-    return Array.isArray(arr) ? arr.filter((x) => typeof x === "string" && CHAR_BY_SLUG.has(x)) : [];
+    var parsed = raw == null ? [] : JSON.parse(raw);
+    var arr = Array.isArray(parsed)
+      ? parsed.filter((x) => typeof x === "string" && CHAR_BY_SLUG.has(x))
+      : [];
+    // 老用户已有自己的隐藏列表，不能直接覆盖；只在本次迁移中补入新增候选。
+    // 迁移完成后用户手动恢复的选择会被保留，不会在下次刷新时再次隐藏。
+    if (localStorage.getItem(HIDDEN_MIGRATION_KEY) !== "2026-12-04-candidates") {
+      for (const slug of HIDDEN_DEFAULT) if (!arr.includes(slug)) arr.push(slug);
+      localStorage.setItem(HIDDEN_KEY, JSON.stringify(arr));
+      localStorage.setItem(HIDDEN_MIGRATION_KEY, "2026-12-04-candidates");
+    } else if (raw == null) {
+      arr = HIDDEN_DEFAULT.slice();
+    }
+    return arr;
   } catch {
-    return [];
+    return HIDDEN_DEFAULT.slice();
   }
 }
 var hiddenChars = readHiddenChars();

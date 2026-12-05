@@ -114,6 +114,9 @@ async function mediaState(page) {
     const videoSenders = pc.getSenders().filter((sender) => sender.track?.kind === "video");
     const videoSender = videoSenders[0];
     const parameters = videoSender?.getParameters();
+    const audioSender = pc.getSenders().find((sender) => sender.track?.kind === "audio");
+    const audioParameters = audioSender?.getParameters();
+    const audioReceiver = pc.getReceivers().find((receiver) => receiver.track?.kind === "audio");
     const control = document.querySelector(".call-control");
     const remoteVideo = document.querySelector(".call-remote");
     return {
@@ -135,6 +138,15 @@ async function mediaState(page) {
             degradationPreference: parameters?.degradationPreference ?? null,
           }
         : null,
+      audio: audioSender
+        ? {
+            maxBitrate: audioParameters?.encodings?.[0]?.maxBitrate ?? null,
+            priority: audioParameters?.encodings?.[0]?.priority ?? null,
+            networkPriority: audioParameters?.encodings?.[0]?.networkPriority ?? null,
+          }
+        : null,
+      playoutDelay: audioReceiver?.playoutDelayHint ?? null,
+      jitterBufferTarget: audioReceiver?.jitterBufferTarget ?? null,
       controlBackdrop: control ? getComputedStyle(control).backdropFilter : null,
       remoteFit: remoteVideo ? getComputedStyle(remoteVideo).objectFit : null,
     };
@@ -161,14 +173,26 @@ for (const [label, state] of [["A(主叫)", stateA], ["B(被叫)", stateB]]) {
     `count=${state.videoSenderCount}`,
   );
   check(
-    `${label} 视频 sender 有码率上限（移动端 1.8 Mbps）`,
-    state.sender?.maxBitrate === 1_800_000,
+    `${label} 视频 sender 有 1080p 档码率上限（移动端 4 Mbps）`,
+    state.sender?.maxBitrate === 4_000_000,
     `maxBitrate=${state.sender?.maxBitrate}`,
   );
   check(
-    `${label} 视频 sender 有帧率上限（移动端 24fps）`,
-    state.sender?.maxFramerate === 24,
+    `${label} 视频 sender 有 1080p 帧率上限（30fps）`,
+    state.sender?.maxFramerate === 30,
     `maxFramerate=${state.sender?.maxFramerate}`,
+  );
+  check(
+    `${label} 音频 Opus 码率上限 64k + 高优先级`,
+    state.audio?.maxBitrate === 64_000 &&
+      state.audio?.priority === "high" &&
+      state.audio?.networkPriority === "high",
+    JSON.stringify(state.audio),
+  );
+  check(
+    `${label} 接收端低延迟播放（playoutDelayHint=0）`,
+    state.playoutDelay === 0,
+    `playoutDelayHint=${state.playoutDelay}`,
   );
   check(
     `${label} 1:1 优先保分辨率（弱网掉帧而不是掉到 320×180）`,
@@ -181,11 +205,11 @@ for (const [label, state] of [["A(主叫)", stateA], ["B(被叫)", stateB]]) {
     `contentHint=${state.sender?.hint}`,
   );
   const settings = state.sender?.settings ?? {};
+  const landscape1080 = (settings.width ?? 0) <= 1920 && (settings.height ?? 0) <= 1080;
+  const portrait1080 = (settings.width ?? 0) <= 1080 && (settings.height ?? 0) <= 1920;
   check(
-    `${label} 采集不超过 720p/30fps`,
-    (settings.width ?? 0) <= 1280 &&
-      (settings.height ?? 0) <= 720 &&
-      (settings.frameRate ?? 0) <= 30,
+    `${label} 采集不超过 1080p/30fps（横屏或竖屏都算）`,
+    (landscape1080 || portrait1080) && (settings.frameRate ?? 0) <= 30,
     `settings=${JSON.stringify(settings)}`,
   );
   check(

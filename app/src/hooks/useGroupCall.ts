@@ -3,6 +3,8 @@ import type { CallType, Conversation, User } from "../types.ts";
 import { ensureIceServersReady, getIceServers } from "../rtc.ts";
 import {
   CALL_AUDIO_CONSTRAINTS,
+  applyAudioSenderQuality,
+  applyReceiverLowLatency,
   applyVideoSenderQuality,
   callMediaConstraints,
   dismissMobileKeyboard,
@@ -265,7 +267,12 @@ export function useGroupCall({ me, enabled, busyRef, send, onNotice }: Params) {
       readVideoEnvironment(),
       screen ? "screen" : "group-camera",
     );
-    const apply = () => tuneVideoSenders(pc, profile);
+    const apply = () => {
+      tuneVideoSenders(pc, profile);
+      for (const sender of pc.getSenders()) {
+        if (sender.track?.kind === "audio") void applyAudioSenderQuality(sender);
+      }
+    };
     if (pending.length) void Promise.all(pending).then(apply);
     else apply();
   }, []);
@@ -347,6 +354,7 @@ export function useGroupCall({ me, enabled, busyRef, send, onNotice }: Params) {
         }
       };
       pc.ontrack = (event) => {
+        applyReceiverLowLatency(event.receiver);
         // 走 transceiver + replaceTrack 时 track 不一定绑定 MediaStream，
         // 这里把同一成员的音频/视频合成一路远程流，避免后到的轨覆盖先到的轨。
         const tracks =
@@ -365,6 +373,9 @@ export function useGroupCall({ me, enabled, busyRef, send, onNotice }: Params) {
               screenRef.current ? "screen" : "group-camera",
             ),
           );
+          for (const sender of pc.getSenders()) {
+            if (sender.track?.kind === "audio") void applyAudioSenderQuality(sender);
+          }
           patchPeer(user.id, { state: "connected" });
           const live = callRef.current;
           // 发起人一开始就是 active（等人加入），所以不能只看 status，

@@ -22,6 +22,52 @@ let expiresAt = 0;
 let loading: Promise<void> | null = null;
 let prewarmedFor: string | null = null;
 
+/** 缓存 key：刷新/重开页面后首通通话不必再等 /api/rtc-config。 */
+const ICE_CACHE_KEY = "paopao:ice-config-v2";
+
+type CachedIceConfig = {
+  iceServers: RTCIceServer[];
+  relay: boolean;
+  expiresAt: number;
+};
+
+function loadCachedIceConfig(): void {
+  if (typeof window === "undefined") return;
+  try {
+    const raw = window.localStorage.getItem(ICE_CACHE_KEY);
+    if (!raw) return;
+    const cached = JSON.parse(raw) as CachedIceConfig;
+    if (
+      !Array.isArray(cached?.iceServers) ||
+      !cached.iceServers.length ||
+      !Number.isFinite(cached.expiresAt) ||
+      cached.expiresAt <= Date.now() + 60_000
+    ) {
+      window.localStorage.removeItem(ICE_CACHE_KEY);
+      return;
+    }
+    iceServers = cached.iceServers;
+    relay = Boolean(cached.relay);
+    expiresAt = cached.expiresAt;
+  } catch {
+    // 隐私模式 / 损坏缓存：继续用默认 STUN。
+  }
+}
+
+function saveCachedIceConfig(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(
+      ICE_CACHE_KEY,
+      JSON.stringify({ iceServers, relay, expiresAt } satisfies CachedIceConfig),
+    );
+  } catch {
+    // 隐私模式写不了 localStorage，不影响本次通话。
+  }
+}
+
+loadCachedIceConfig();
+
 export function getIceServers(): RTCIceServer[] {
   return iceServers;
 }
@@ -46,6 +92,7 @@ export async function refreshIceServers(force = false): Promise<void> {
           Number(config.expiresAt) || 0,
           Date.now() + 10 * 60_000,
         );
+        saveCachedIceConfig();
       }
     } catch {
       // 拉不到就用默认 STUN；不影响通话本身，只是没有中继。
@@ -78,7 +125,7 @@ export function prewarmIceServers(accountId?: string): Promise<void> {
  * 的网络下这一通就必失败。这里最多等 `timeoutMs`，超时也不阻塞呼叫（继续用
  * 当前配置，后台请求完成后下一通生效）。
  */
-export async function ensureIceServersReady(timeoutMs = 3500): Promise<void> {
+export async function ensureIceServersReady(timeoutMs = 800): Promise<void> {
   if (expiresAt > Date.now() + 30_000) return;
   const refresh = refreshIceServers(true);
   if (timeoutMs <= 0) {

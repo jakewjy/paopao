@@ -2,15 +2,15 @@
  * 通话视频质量策略。
  *
  * 为什么需要这一层：WebRTC 不给 sender 设参数时，浏览器会按「桌面 + 充足带宽」
- * 的默认值工作（720p 起步、码率上限高、带宽一差就连续降分辨率）。手机端的
+ * 的默认值工作（起步分辨率低、带宽一差就连续降分辨率）。手机端的
  * 实际上行通常只有 0.3–1.5 Mbps，还要和系统相机、屏幕合成、页面动画抢 GPU：
  * - 默认码率对手机上行偏高 → 发送队列堆积，画面越来越卡；
  * - 拥塞后浏览器按默认 balanced 策略猛降分辨率 → 对方看到 320×180 的糊图；
  * - 相机默认 30fps + 不设帧率上限 → 编码器和手机发热进一步拖慢。
  *
  * 这里给 1:1 / 群通话 / 屏幕共享分别定义「可预期的码率 + 帧率 + 降级策略」，
- * 并在 getUserMedia 时就把采集分辨率和帧率限定在手机能稳定编码的范围。
- * 参数故意用保守值：质量优先于盲目追高分辨率，稳定不卡比偶尔清晰更重要。
+ * 并在 getUserMedia 时就把采集分辨率定在 1080p、帧率按设备/网络分档。
+ * 1:1 默认保持 1080p；群通话仍按 mesh 上行压力降到 360p。
  */
 
 export type VideoUsage = "camera" | "group-camera" | "screen";
@@ -43,41 +43,40 @@ export type VideoEnvironment = {
 };
 
 const DESKTOP_CAMERA: VideoQualityProfile = {
-  maxBitrate: 2_500_000,
+  maxBitrate: 4_500_000,
   maxFramerate: 30,
-  // 1:1 优先保分辨率：带宽不足时先掉帧，不要一上来就糊成 320×180。
+  // 1:1 默认 1080p：优先保分辨率，弱网先掉帧，不要退回 720p/320p。
   degradationPreference: "maintain-resolution",
   contentHint: "motion",
-  capture: { width: 1280, height: 720, frameRate: 30, maxFrameRate: 30 },
+  capture: { width: 1920, height: 1080, frameRate: 30, maxFrameRate: 30 },
 };
 
 const MOBILE_CAMERA: VideoQualityProfile = {
-  // 720p24 用 1.8 Mbps 已经能给出干净的人脸和背景；比浏览器默认的
-  // 「720p30 + 2.5 Mbps」少 28% 上行，手机编码器压力也小一截。
-  maxBitrate: 1_800_000,
-  maxFramerate: 24,
-  // 手机端最常见的抱怨是「画质特别低」：默认 balanced 会让编码器从 320×180
-  // 起步、几十秒才爬到 720p。1:1 改成保分辨率后实测第一秒就是 1280×720，
-  // 弱网时用帧率换清晰度；真正的 UI 卡顿由 [data-call] 那层单独处理。
+  // 手机前摄普遍支持 1080p30；4 Mbps 足够给出干净的人脸和背景。
+  // 保持 1080p 不主动降分辨率，弱网/发热时由浏览器降帧率。
+  maxBitrate: 4_000_000,
+  maxFramerate: 30,
   degradationPreference: "maintain-resolution",
   contentHint: "motion",
-  capture: { width: 1280, height: 720, frameRate: 24, maxFrameRate: 30 },
+  capture: { width: 1920, height: 1080, frameRate: 30, maxFrameRate: 30 },
 };
 
 const MOBILE_LOW_PERF: VideoQualityProfile = {
-  maxBitrate: 1_100_000,
+  // 低端机也尽量维持 1080p 采集，只把帧率/码率压下来。
+  maxBitrate: 2_500_000,
   maxFramerate: 20,
-  degradationPreference: "balanced",
+  degradationPreference: "maintain-resolution",
   contentHint: "motion",
-  capture: { width: 960, height: 540, frameRate: 20, maxFrameRate: 24 },
+  capture: { width: 1920, height: 1080, frameRate: 20, maxFrameRate: 24 },
 };
 
 const CONSTRAINED_CAMERA: VideoQualityProfile = {
-  maxBitrate: 600_000,
-  maxFramerate: 20,
-  degradationPreference: "balanced",
+  // 3G/省流仍保留 1080p 分辨率，用 15fps + 低码率换稳定。
+  maxBitrate: 1_500_000,
+  maxFramerate: 15,
+  degradationPreference: "maintain-resolution",
   contentHint: "motion",
-  capture: { width: 640, height: 360, frameRate: 20, maxFrameRate: 24 },
+  capture: { width: 1920, height: 1080, frameRate: 15, maxFrameRate: 20 },
 };
 
 const GROUP_CAMERA: VideoQualityProfile = {
@@ -112,7 +111,84 @@ export const CALL_AUDIO_CONSTRAINTS: MediaTrackConstraints = {
   noiseSuppression: true,
   autoGainControl: true,
   channelCount: { ideal: 1 },
+  sampleRate: { ideal: 48_000 },
 };
+
+/**
+ * 在基础音频约束上按浏览器支持追加 `voiceIsolation`（人声隔离）。
+ * 不支持时直接返回基础约束；约束失败时 getMedia 还有一层回退。
+ */
+export function callAudioConstraints(): MediaTrackConstraints {
+  if (typeof navigator === "undefined") return CALL_AUDIO_CONSTRAINTS;
+  try {
+    const supported = navigator.mediaDevices?.getSupportedConstraints?.() as
+      | Record<string, boolean>
+      | undefined;
+    if (supported?.voiceIsolation) {
+      return { ...CALL_AUDIO_CONSTRAINTS, voiceIsolation: true } as MediaTrackConstraints;
+    }
+  } catch {
+    // 老浏览器没有 getSupportedConstraints；用基础约束。
+  }
+  return { ...CALL_AUDIO_CONSTRAINTS };
+}
+
+/**
+ * 音频发送参数：64 kbps Opus + 高优先级。
+ *
+ * 视频和音频抢带宽时，浏览器会先丢低优先级的视频；这里把音频标成 high，
+ * 视频保持 low，避免声音断断续续/延迟飙升。部分 Safari 不接受 priority，
+ * 失败时退回只设 maxBitrate。
+ */
+export async function applyAudioSenderQuality(
+  sender: RTCRtpSender | null | undefined,
+): Promise<boolean> {
+  if (!sender?.track || sender.track.kind !== "audio") return false;
+  try {
+    const parameters = sender.getParameters();
+    if (!parameters.encodings?.length) return false;
+    for (const encoding of parameters.encodings) {
+      encoding.maxBitrate = 64_000;
+      encoding.priority = "high";
+      encoding.networkPriority = "high";
+    }
+    await sender.setParameters(parameters);
+    return true;
+  } catch {
+    try {
+      const parameters = sender.getParameters();
+      for (const encoding of parameters.encodings ?? []) {
+        encoding.maxBitrate = 64_000;
+      }
+      await sender.setParameters(parameters);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+}
+
+/**
+ * 接收端低延迟播放：把抖动缓冲压到最低。
+ *
+ * `playoutDelayHint` 单位是秒，`jitterBufferTarget` 单位是毫秒；Chrome 支持，
+ * Safari 会忽略。网络抖动大时浏览器仍会自动回调，不会因为设为 0 就永久卡死。
+ */
+export function applyReceiverLowLatency(
+  receiver: RTCRtpReceiver | null | undefined,
+): void {
+  if (!receiver) return;
+  try {
+    (receiver as RTCRtpReceiver & { playoutDelayHint?: number }).playoutDelayHint = 0;
+  } catch {
+    // 不支持就保持浏览器默认。
+  }
+  try {
+    (receiver as RTCRtpReceiver & { jitterBufferTarget?: number }).jitterBufferTarget = 0;
+  } catch {
+    // 不支持就保持浏览器默认。
+  }
+}
 
 /**
  * 读当前环境。参数可注入，方便 node:test 直接覆盖。
@@ -181,18 +257,38 @@ export function videoQualityProfile(
  * （见 applyVideoSenderQuality），既能压住 1080p，又不会因为方向判断失败。
  * 帧率仍然给 `max`：30fps 是明确的性能上限，各浏览器都能接受。
  */
-export function cameraCaptureConstraints(
+export function captureConstraintsForProfile(
+  profile: VideoQualityProfile,
   env: VideoEnvironment,
   usage: "camera" | "group-camera" = "camera",
+  portraitOverride?: boolean,
 ): MediaTrackConstraints {
-  const profile = videoQualityProfile(env, usage);
+  // 手机竖屏时请求竖屏采集（1080×1920），对方竖屏 cover 才能显示完整画面，
+  // 而不是把 16:9 横屏画面裁成中间一条造成巨大放大/马赛克。
+  const portrait =
+    usage === "camera" &&
+    (portraitOverride ??
+      (env.mobile && typeof window !== "undefined" && window.innerHeight > window.innerWidth));
   const { width, height, frameRate, maxFrameRate } = profile.capture;
   return {
-    width: { ideal: width },
-    height: { ideal: height },
+    width: { ideal: portrait ? height : width },
+    height: { ideal: portrait ? width : height },
     frameRate: { ideal: frameRate, max: maxFrameRate },
     facingMode: "user",
   };
+}
+
+export function cameraCaptureConstraints(
+  env: VideoEnvironment,
+  usage: "camera" | "group-camera" = "camera",
+  portraitOverride?: boolean,
+): MediaTrackConstraints {
+  return captureConstraintsForProfile(
+    videoQualityProfile(env, usage),
+    env,
+    usage,
+    portraitOverride,
+  );
 }
 
 /** 屏幕共享约束：限制最高分辨率和帧率，避免 4K 屏把上行打满。 */
@@ -313,7 +409,7 @@ export function callMediaConstraints(
   usage: "camera" | "group-camera" = "camera",
 ): MediaStreamConstraints {
   return {
-    audio: CALL_AUDIO_CONSTRAINTS,
+    audio: callAudioConstraints(),
     video: type === "video" ? cameraCaptureConstraints(env, usage) : false,
   };
 }

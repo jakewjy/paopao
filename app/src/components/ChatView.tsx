@@ -950,22 +950,9 @@ const AI_AVATAR_CHARACTERS: Array<{ slug: string; name: string }> = [
   { slug: "conehead", name: "锥头" },
   { slug: "bluepixie", name: "蓝精灵" },
   { slug: "megan", name: "小狐狸" },
-  // 2026-12-03：二批高颜值女性角色（官方样例模型）；上一批 CC0 五个里仅保留大天使，
-  // 其余四个（anna/ladyfawn/moongirl/amy）默认隐藏，可在桌宠抽屉「管理」里恢复。
-  { slug: "violet", name: "紫罗兰" },
-  { slug: "raven", name: "墨黛" },
-  { slug: "amika", name: "亚美可" },
-  { slug: "beibei", name: "蓓蓓" },
-  { slug: "alicia", name: "艾丽西亚" },
-  { slug: "gin", name: "小银" },
-  { slug: "vivi", name: "薇薇" },
-  { slug: "angel", name: "大天使" },
-  // 2026-12-03：Live2D 官方免费样例少女（2D，会眨眼/呼吸/视线跟随）。
-  { slug: "hiyori", name: "阳夜" },
-  { slug: "haru", name: "小春" },
-  { slug: "chitose", name: "千岁" },
-  { slug: "epsilon", name: "艾普西" },
-  { slug: "miara", name: "米娅拉" },
+  // 已公告的手绘 2D 角色。其余候选模型统一在桌宠「皮肤·角色 → 管理」中
+  // 隐藏/恢复，未完成选型确认前不出现在这个角色下拉框。
+  { slug: "girlcream", name: "奶油双马尾" },
 ];
 const AI_AVATAR_DEFAULT = "agnes";
 

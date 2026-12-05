@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>泡泡 · 摄像头能力测试</title>
+<style>
+  :root { color-scheme: dark; --bg:#0d1117; --card:#161b22; --line:#30363d; --ink:#e6edf3; --muted:#8b949e; --ok:#3fb950; --warn:#d29922; --bad:#f85149; --accent:#58a6ff; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100dvh; background:var(--bg); color:var(--ink); font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; }
+  main { max-width:760px; margin:0 auto; padding:24px 16px calc(24px + env(safe-area-inset-bottom)); }
+  h1 { font-size:22px; margin:0 0 6px; }
+  p { color:var(--muted); margin:0 0 18px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin:14px 0; }
+  button { appearance:none; border:0; border-radius:999px; padding:12px 18px; font-size:15px; font-weight:600; background:var(--accent); color:#04121f; }
+  button.secondary { background:#21262d; color:var(--ink); border:1px solid var(--line); }
+  button:disabled { opacity:.5; }
+  video { width:100%; max-height:260px; background:#000; border-radius:10px; display:block; margin:14px 0; object-fit:contain; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th,td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; }
+  .ok { color:var(--ok); } .warn { color:var(--warn); } .bad { color:var(--bad); }
+  pre { white-space:pre-wrap; word-break:break-word; background:#0b0f14; border:1px solid var(--line); border-radius:10px; padding:12px; font-size:12px; max-height:280px; overflow:auto; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .hint { font-size:12px; color:var(--muted); margin-top:8px; }
+  .pill { display:inline-block; padding:2px 8px; border-radius:999px; background:#21262d; color:var(--muted); font-size:12px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>摄像头能力测试</h1>
+  <p>在每台手机上打开这个页面，点一次开始，把结果发回给开发。测试只读取摄像头，不录音、不上传、不写聊天记录。</p>
+  <div class="card">
+    <div class="row">
+      <button id="start">开始测试</button>
+      <button id="copy" class="secondary" disabled>复制结果</button>
+      <span id="status" class="pill">未开始</span>
+    </div>
+    <video id="preview" playsinline muted autoplay></video>
+    <div class="hint" id="device">设备信息读取中…</div>
+  </div>
+  <div class="card">
+    <h2 style="font-size:16px;margin:0 0 10px">测试结果</h2>
+    <table>
+      <thead><tr><th>模式</th><th>实际采集</th><th>实际帧率</th><th>结论</th></tr></thead>
+      <tbody id="results"><tr><td colspan="4" class="hint">还没有结果</td></tr></tbody>
+    </table>
+  </div>
+  <div class="card">
+    <h2 style="font-size:16px;margin:0 0 10px">原始数据</h2>
+    <pre id="json">{}</pre>
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const state = { stream: null, track: null, video: null, results: [], capabilities: null, settings: null, devices: [], errors: [] };
+const modes = [
+  { label: "1080p30", width: 1920, height: 1080, frameRate: 30 },
+  { label: "1080p24", width: 1920, height: 1080, frameRate: 24 },
+  { label: "1080p60", width: 1920, height: 1080, frameRate: 60 },
+  { label: "720p60", width: 1280, height: 720, frameRate: 60 },
+  { label: "720p30", width: 1280, height: 720, frameRate: 30 },
+];
+function setStatus(text, color) { const el = $("status"); el.textContent = text; el.className = "pill " + (color || ""); }
+function safe(value) { try { return JSON.parse(JSON.stringify(value)); } catch { return String(value); } }
+function fmt(value) { return value == null ? "—" : value; }
+function measureFps(video, ms) {
+  return new Promise((resolve) => {
+    if (typeof video.requestVideoFrameCallback !== "function") { resolve(null); return; }
+    let done = false;
+    const finish = (value) => { if (done) return; done = true; clearTimeout(timer); resolve(value); };
+    const timer = setTimeout(() => finish(null), ms + 1500);
+    let frames = 0; const start = performance.now();
+    const tick = () => {
+      frames += 1;
+      const elapsed = performance.now() - start;
+      if (elapsed < ms) video.requestVideoFrameCallback(tick);
+      else finish(Math.round((frames * 1000) / elapsed));
+    };
+    video.requestVideoFrameCallback(tick);
+  });
+}
+async function start() {
+  $("start").disabled = true; $("copy").disabled = true; state.results = []; state.errors = [];
+  setStatus("请求摄像头…");
+  try {
+    if (!navigator.mediaDevices?.getUserMedia) throw new Error("当前浏览器不支持 getUserMedia（需要 HTTPS）");
+    state.stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: "user" } });
+    state.track = state.stream.getVideoTracks()[0];
+    state.video = $("preview"); state.video.srcObject = state.stream; await state.video.play().catch(() => undefined);
+    state.capabilities = safe(state.track.getCapabilities?.() ?? {});
+    state.settings = safe(state.track.getSettings?.() ?? {});
+    try { state.devices = (await navigator.mediaDevices.enumerateDevices()).map((d) => ({ kind: d.kind, label: d.label, deviceId: d.deviceId ? d.deviceId.slice(0, 8) : "" })); } catch {}
+    $("device").textContent = [
+      state.devices.find((d) => d.kind === "videoinput")?.label || "默认摄像头",
+      state.settings.width + "×" + state.settings.height + " @" + (state.settings.frameRate || "?") + "fps",
+      "能力上限 " + (state.capabilities.width?.max || "?") + "×" + (state.capabilities.height?.max || "?") + " @" + (state.capabilities.frameRate?.max || "?") + "fps",
+    ].join(" · ");
+    for (const mode of modes) {
+      setStatus("测试 " + mode.label + "…");
+      const entry = { mode: mode.label, target: mode, ok: false };
+      try {
+        await state.track.applyConstraints({ width: { ideal: mode.width }, height: { ideal: mode.height }, frameRate: { ideal: mode.frameRate, max: mode.frameRate } });
+        await new Promise((r) => setTimeout(r, 400));
+        const actual = safe(state.track.getSettings?.() ?? {});
+        const fps = await measureFps(state.video, 1800);
+        entry.actual = actual; entry.measuredFps = fps;
+        entry.ok = (actual.width || 0) >= mode.width * 0.9 && (actual.height || 0) >= mode.height * 0.9 && (fps == null || fps >= mode.frameRate * 0.6);
+        entry.note = actual.width + "×" + actual.height + " @" + (actual.frameRate || "?") + "fps" + (fps == null ? "（无法测帧率）" : "，实测 " + fps + "fps");
+      } catch (error) {
+        entry.error = error?.name + ": " + error?.message;
+        entry.note = "不支持/失败";
+      }
+      state.results.push(entry);
+      render();
+    }
+    setStatus("完成", "ok");
+  } catch (error) {
+    state.errors.push(error?.name + ": " + error?.message);
+    setStatus("失败", "bad");
+    render();
+  } finally {
+    $("start").disabled = false; $("copy").disabled = false;
+    if (state.stream) state.stream.getTracks().forEach((t) => t.stop());
+  }
+}
+function render() {
+  const body = $("results");
+  if (!state.results.length && !state.errors.length) return;
+  body.innerHTML = state.results.map((r) => {
+    const cls = r.ok ? "ok" : (r.error ? "bad" : "warn");
+    return "<tr><td>" + r.mode + "</td><td>" + (r.actual ? (r.actual.width + "×" + r.actual.height + " @" + (r.actual.frameRate || "?")) : "—") + "</td><td>" + fmt(r.measuredFps) + "</td><td class=\"" + cls + "\">" + (r.note || (r.ok ? "可用" : "受限")) + "</td></tr>";
+  }).join("") + (state.errors.length ? "<tr><td colspan=\"4\" class=\"bad\">" + state.errors.join("<br>") + "</td></tr>" : "");
+  $("json").textContent = JSON.stringify({ userAgent: navigator.userAgent, capabilities: state.capabilities, initial: state.settings, results: state.results, errors: state.errors, devices: state.devices }, null, 2);
+}
+$("start").addEventListener("click", start);
+$("copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("json").textContent); setStatus("已复制", "ok"); }
+  catch { setStatus("复制失败，请手动选择", "warn"); }
+});
+</script>
+</body>
+</html>

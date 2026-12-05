@@ -6,10 +6,14 @@ import {
   getIceTransportPolicy,
   hasTurnRelay,
 } from "../rtc.ts";
+import type { VideoQualityProfile } from "../videoQuality.ts";
 import {
   CALL_AUDIO_CONSTRAINTS,
+  applyAudioSenderQuality,
+  applyReceiverLowLatency,
   applyVideoSenderQuality,
   callMediaConstraints,
+  captureConstraintsForProfile,
   dismissMobileKeyboard,
   readVideoEnvironment,
   screenCaptureConstraints,
@@ -28,6 +32,19 @@ type Params = {
 
 /** 被叫正在通话/呼叫中：和「对方拒绝了通话」区分开，不能都显示成拒绝。 */
 const BUSY_NOTICE = "对方忙，请稍后再拨";
+
+/**
+ * 1:1 视频自适应档位：先保 1080p，CPU/带宽持续吃紧时逐级降帧率，
+ * 最后才退回 720p。目标是长通话不断线，而不是一直硬扛 1080p30。
+ */
+const ADAPTIVE_VIDEO_STEPS: VideoQualityProfile[] = [
+  { maxBitrate: 4_000_000, maxFramerate: 30, degradationPreference: "maintain-resolution", contentHint: "motion", capture: { width: 1920, height: 1080, frameRate: 30, maxFrameRate: 30 } },
+  { maxBitrate: 3_200_000, maxFramerate: 24, degradationPreference: "maintain-resolution", contentHint: "motion", capture: { width: 1920, height: 1080, frameRate: 24, maxFrameRate: 24 } },
+  { maxBitrate: 2_500_000, maxFramerate: 20, degradationPreference: "maintain-resolution", contentHint: "motion", capture: { width: 1920, height: 1080, frameRate: 20, maxFrameRate: 20 } },
+  { maxBitrate: 1_800_000, maxFramerate: 15, degradationPreference: "maintain-resolution", contentHint: "motion", capture: { width: 1920, height: 1080, frameRate: 15, maxFrameRate: 15 } },
+  { maxBitrate: 1_600_000, maxFramerate: 30, degradationPreference: "balanced", contentHint: "motion", capture: { width: 1280, height: 720, frameRate: 30, maxFrameRate: 30 } },
+  { maxBitrate: 1_000_000, maxFramerate: 20, degradationPreference: "balanced", contentHint: "motion", capture: { width: 1280, height: 720, frameRate: 20, maxFrameRate: 20 } },
+];
 
 function mediaError(error: unknown): string {
   if (error instanceof DOMException) {
@@ -142,6 +159,12 @@ export function useCall({ me, enabled, busyRef, send, onNotice }: Params) {
   const mediaFailureHandled = useRef(false);
   /** 网络断开后只做一次 ICE restart，避免反复重协商。 */
   const iceRestarted = useRef(false);
+  /** connectionState=disconnected 的恢复计时器（长通话切网/弱网）。 */
+  const disconnectTimer = useRef<number | null>(null);
+  /** 自适应画质档位：0=1080p30，越大越保守。 */
+  const qualityStep = useRef(0);
+  const qualityBadSamples = useRef(0);
+  const qualityAdjusted = useRef(false);
   /** 这通电话是否真的收到过 relay 候选；用来区分「中继慢」和「中继不可达」。 */
   const seenRelayCandidate = useRef(false);
   /** 方案 A：被叫在振铃阶段预先算好的 answer（点接听后直接回传，不再等 SDP）。 */
@@ -185,6 +208,11 @@ export function useCall({ me, enabled, busyRef, send, onNotice }: Params) {
     offerNudged.current = false;
     if (endTimer.current) window.clearTimeout(endTimer.current);
     endTimer.current = null;
+    if (disconnectTimer.current) window.clearTimeout(disconnectTimer.current);
+    disconnectTimer.current = null;
+    qualityStep.current = 0;
+    qualityBadSamples.current = 0;
+    qualityAdjusted.current = false;
     localRef.current?.getTracks().forEach((track) => track.stop());
     localRef.current = null;
     setLocalStream(null);
@@ -390,8 +418,13 @@ export function useCall({ me, enabled, busyRef, send, onNotice }: Params) {
         transceiver.sender.replaceTrack(track).catch(() => undefined),
       );
     }
-    // 视频 sender 就绪后统一写码率/帧率；协商没完成时 tuneVideoSenders 会重试。
-    const apply = () => tuneVideoSenders(pc, videoProfile);
+    // sender 就绪后统一写码率/帧率 + 音频优先级；协商没完成时 tuneVideoSenders 会重试。
+    const apply = () => {
+      tuneVideoSenders(pc, videoProfile);
+      for (const sender of pc.getSenders()) {
+        if (sender.track?.kind === "audio") void applyAudioSenderQuality(sender);
+      }
+    };
     if (pending.length) void Promise.all(pending).then(apply);
     else apply();
   }, []);
@@ -465,6 +498,8 @@ export function useCall({ me, enabled, busyRef, send, onNotice }: Params) {
         });
       };
       pc.ontrack = (event) => {
+        // 接收端低延迟播放：音频/视频都尽量压低抖动缓冲。
+        applyReceiverLowLatency(event.receiver);
         // 方案 A：预协商可能比点接听更早收到远端轨；未接听前先缓存，
         // 否则会在响铃界面里提前放出对方的声音/画面。
         // 方案 B 且对端支持 early：不缓存远端轨（对方接听前也不会挂本地轨，没有真实媒体）。
@@ -498,6 +533,9 @@ export function useCall({ me, enabled, busyRef, send, onNotice }: Params) {
               screenRef.current ? "screen" : "camera",
             ),
           );
+          for (const sender of pc.getSenders()) {
+            if (sender.track?.kind === "audio") void applyAudioSenderQuality(sender);
+          }
           const current = callRef.current;
           // 方案 A：被叫预协商把 ICE/DTLS 提前握好时，用户还没点接听，
           // 界面必须停在「来电」，不能提前显示「通话中」。
@@ -510,6 +548,31 @@ export function useCall({ me, enabled, busyRef, send, onNotice }: Params) {
           if (current && !waitingAccept && current.status !== "active") {
             commit({ ...current, status: "active", startedAt: Date.now() });
           }
+        }
+        if (pc.connectionState === "disconnected") {
+          // 长通话切 Wi-Fi/流量时先进入 disconnected；给 5 秒自愈窗口，
+          // 期间若恢复就取消计时器，不要立刻结束通话。
+          const live = callRef.current;
+          if (!live || live.status === "ended" || live.status === "failed") return;
+          if (disconnectTimer.current) return;
+          disconnectTimer.current = window.setTimeout(() => {
+            disconnectTimer.current = null;
+            if (pc.connectionState !== "disconnected" && pc.connectionState !== "failed") {
+              return;
+            }
+            const after = callRef.current;
+            if (!after || after.status === "ended" || after.status === "failed") return;
+            if (after.direction === "outgoing" && !iceRestarted.current) {
+              void restartIce(pc);
+            } else {
+              noticeRef.current("网络不稳定，正在尝试恢复通话…");
+            }
+          }, 5_000);
+          return;
+        }
+        if (disconnectTimer.current) {
+          window.clearTimeout(disconnectTimer.current);
+          disconnectTimer.current = null;
         }
         if (pc.connectionState === "failed") {
           const live = callRef.current;
@@ -1534,6 +1597,84 @@ export function useCall({ me, enabled, busyRef, send, onNotice }: Params) {
       stopScreenShare,
     ],
   );
+
+  /** 把一个自适应档位同时应用到采集和 sender。 */
+  const applyQualityStep = useCallback(async (next: number) => {
+    const pc = pcRef.current;
+    const track = localRef.current?.getVideoTracks()[0] ?? null;
+    if (!pc || pc.signalingState === "closed" || !track) return;
+    const profile = ADAPTIVE_VIDEO_STEPS[Math.max(0, Math.min(ADAPTIVE_VIDEO_STEPS.length - 1, next))];
+    qualityStep.current = next;
+    try {
+      await track.applyConstraints(
+        captureConstraintsForProfile(profile, readVideoEnvironment(), "camera"),
+      );
+    } catch {
+      // 某个机型不接受这个组合：保留原采集，只调 sender。
+    }
+    for (const sender of pc.getSenders()) {
+      if (sender.track?.kind === "video") {
+        await applyVideoSenderQuality(sender, profile).catch(() => false);
+      }
+    }
+    if (!qualityAdjusted.current) {
+      qualityAdjusted.current = true;
+      noticeRef.current(
+        next >= 4
+          ? "设备/网络压力较大，已自动切换到 720p 以保证通话稳定"
+          : "设备/网络压力较大，已自动降低帧率以保持 1080p 通话稳定",
+      );
+    }
+  }, []);
+
+  /** 每 3 秒看一次发送质量，CPU/带宽持续吃紧就降一档，稳定后再逐级回升。 */
+  const sampleQuality = useCallback(async () => {
+    const pc = pcRef.current;
+    if (!pc || pc.signalingState === "closed" || pc.connectionState !== "connected") return;
+    if (screenRef.current) return;
+    let fps = 0;
+    let qualityReason = "";
+    let sawVideo = false;
+    try {
+      const report = await pc.getStats();
+      report.forEach((entry) => {
+        if (entry.type === "outbound-rtp" && entry.kind === "video") {
+          sawVideo = true;
+          fps = Number(entry.framesPerSecond) || 0;
+          qualityReason = String(entry.qualityLimitationReason ?? "");
+        }
+      });
+    } catch {
+      return;
+    }
+    if (!sawVideo) return;
+    const step = qualityStep.current;
+    // 只用浏览器的质量限制原因，不用「当前 fps 低于目标」判断：
+    // 很多前摄本身只有 20fps，目标 30 会造成误降档。
+    const limited = qualityReason === "cpu" || qualityReason === "bandwidth";
+    if (limited) {
+      qualityBadSamples.current += 1;
+      // 连续 3 次（约 9 秒）都受限才降一档；降下去后本通电话不再自动升档，
+      // 避免 1080p/720p 来回跳。下一通电话重新从最高档开始。
+      if (
+        qualityBadSamples.current >= 3 &&
+        step < ADAPTIVE_VIDEO_STEPS.length - 1
+      ) {
+        qualityBadSamples.current = 0;
+        await applyQualityStep(step + 1);
+      }
+    } else {
+      qualityBadSamples.current = 0;
+    }
+  }, [applyQualityStep]);
+
+  useEffect(() => {
+    if (call?.status !== "active" || call.type !== "video") return;
+    const timer = window.setInterval(() => {
+      void sampleQuality();
+    }, 3_000);
+    return () => window.clearInterval(timer);
+  }, [call?.status, call?.type, sampleQuality]);
 
   /**
    * 接通看门狗：对称 NAT / 没有 TURN 时 ICE 会一直卡在 checking，

@@ -11117,15 +11117,17 @@ export function createMiniGameRecordCharged(
   const game = findMiniGame(String(input.gameId ?? ""));
   if (!game) throw new AppError(400, "这个小程序不存在");
   const now = Date.now();
-  const ownsTx = !db.inTransaction;
-  if (ownsTx) db.exec("BEGIN IMMEDIATE");
+  // 保存点可以嵌套在联机/派对房间已有的事务里，不依赖不同 Node 版本的
+  // DatabaseSync 事务属性；成功只释放本保存点，失败只回滚本函数的写入。
+  db.exec("SAVEPOINT mini_game_charge");
   try {
     const charged = chargeMiniGamePlayInTx(db, userId, game, now);
     const record = createMiniGameRecord(db, userId, input, opponentId);
-    if (ownsTx) db.exec("COMMIT");
+    db.exec("RELEASE SAVEPOINT mini_game_charge");
     return { ...record, ...(charged > 0 ? { charged } : {}) };
   } catch (error) {
-    if (ownsTx) db.exec("ROLLBACK");
+    db.exec("ROLLBACK TO SAVEPOINT mini_game_charge");
+    db.exec("RELEASE SAVEPOINT mini_game_charge");
     throw error;
   }
 }
