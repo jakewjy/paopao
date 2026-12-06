@@ -11,34 +11,34 @@
 
 /* ---------- 1. 灵动岛容器（固定顶部居中） ---------- */
 
+/* 灵动岛 pill 默认对所有设备显示——桌面浏览器、独立应用、刘海屏都显示
+   只在极小屏（<360px）下隐藏，避免挤占内容空间 */
 .paopao-island {
   position: fixed;
-  top: 10px; /* 先给个默认，JS 读了 safe-area-inset-top 会覆盖 */
-  top: calc(env(safe-area-inset-top, 0px) + 4px);
+  top: calc(env(safe-area-inset-top, 0px) + 10px);
   left: 50%;
   transform: translateX(-50%);
   z-index: 9999;
-  pointer-events: none; /* 默认不拦截点击，展开后才开启 */
+  pointer-events: none;
   will-change: transform, width, height;
   transition: top 200ms linear;
-}
-
-/* 只有 standalone 模式 + 有安全区的设备才显示（避免在普通浏览器里凭空多一个 pill） */
-:root[data-standalone="true"] .paopao-island,
-:root[data-runtime="standalone"] .paopao-island {
   display: block;
 }
 
-/* 有刘海/挖孔/灵动岛（safe-area-inset-top > 20px 基本就是） */
-:root[data-notch="true"] .paopao-island,
-:root[data-platform="ios"][data-device="phone"] .paopao-island,
-:root[data-platform="harmony"][data-device="phone"] .paopao-island {
-  display: block;
+/* 极小屏（<360px）：药丸占屏比例太大，隐藏 */
+@media (max-width: 359px) {
+  .paopao-island {
+    display: none;
+  }
 }
 
-/* 普通桌面浏览器 + 无安全区的手机 → 隐藏 */
-html:not([data-standalone="true"]):not([data-runtime="standalone"]) .paopao-island {
-  display: none;
+/* 折叠屏外展开（≥2000px + 触控）：极靠边缩小，不挡大展开态内容 */
+@media (min-width: 2000px) {
+  :root[data-input="touch"] .paopao-island {
+    top: calc(env(safe-area-inset-top, 0px) + 6px);
+    transform: translateX(calc(-50% - 40vw));
+    opacity: 0.7;
+  }
 }
 
 /* ---------- 2. 灵动岛 Pill（默认收起态） ---------- */
