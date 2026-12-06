@@ -70,13 +70,13 @@ if [ "${1:-}" != "push-and-deploy" ]; then
 fi
 
 # 加锁：避免多个 AI/终端同时跑，互相覆盖
-exec 9>"$LOCK_FILE"
-if ! flock -n 9; then
+# 用 mkdir 当原子锁（跨平台：macOS/Linux/Windows 都支持）
+LOCK_DIR="$PROJECT_DIR/.git/AUTO_PUSH.lock"
+if ! mkdir "$LOCK_DIR" 2>/dev/null; then
   log "🔒 另一个 auto-push 正在跑，跳过这次"
   exit 0
 fi
-
-trap 'rm -f "$LOCK_FILE"' EXIT
+trap 'rm -rf "$LOCK_DIR"' EXIT
 
 # 检查 remote
 if ! git remote get-url "$REMOTE_NAME" >/dev/null 2>&1; then
