@@ -2339,7 +2339,17 @@ export function SettingsModal({
           </span>
           <div>
             <b>关于 Paopao</b>
-            <small>版本 0.1.0 · 个人开发者演示版</small>
+            <small>
+              版本 0.1.0 · 个人开发者演示版 ·{" "}
+              <a
+                href="https://github.com/jakewjy/paopao"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ color: "var(--accent, #3b82f6)", textDecoration: "none" }}
+              >
+                GitHub 源码 ↗
+              </a>
+            </small>
           </div>
           <span className="settings-value">PAOPAO</span>
         </div>

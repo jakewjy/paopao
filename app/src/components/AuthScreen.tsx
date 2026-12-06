@@ -575,7 +575,17 @@ export function AuthScreen({
           但我想知道，你看见了。
         </div>
 
-        <div className="auth-footnote">个人开发者演示版 · 数据保存在本地</div>
+        <div className="auth-footnote">
+          个人开发者演示版 · 数据保存在本地 ·{" "}
+          <a
+            href="https://github.com/jakewjy/paopao"
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ color: "inherit", textDecoration: "underline dotted" }}
+          >
+            GitHub 开源源码 ↗
+          </a>
+        </div>
       </section>
 
       <section className="auth-panel">
