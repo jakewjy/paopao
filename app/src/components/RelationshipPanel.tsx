@@ -45,6 +45,8 @@ import { MoodTag, useActiveMood } from "./MoodChip";
 import { RelationshipHandoverCard } from "./RelationshipHandoverCard";
 import { RollingNumber } from "./RollingNumber";
 import { InviteCodeField } from "./InviteCodeField";
+import { InviteQRCode } from "./InviteQRCode";
+import { ScanCodeModal } from "./ScanCodeModal";
 
 type Props = {
   conversation: Conversation | null;
@@ -176,6 +178,9 @@ export function RelationshipPanel({
   const [editingCustom, setEditingCustom] = useState<CustomRelationshipMode | null>(
     null,
   );
+  /** 绑定卡的 Tab：输入邀请码 / 生成邀请码 */
+  const [bindTab, setBindTab] = useState<"enter" | "create">("enter");
+  const [scanOpen, setScanOpen] = useState(false);
   const heroRef = useMagnetic<HTMLElement>(9);
   const device = useDevice();
   const codeInputRef = useRef<HTMLInputElement | null>(null);
@@ -279,6 +284,8 @@ export function RelationshipPanel({
     setError(null);
     setConfirmUnbind(false);
     setUnbindReason(DEFAULT_HANDOVER_REASON);
+    setBindTab("enter");
+    setScanOpen(false);
   }, [conversation?.id, boundRelationship?.bindingId, boundRelationship?.active, selectedMode]);
 
   /**
@@ -371,6 +378,35 @@ export function RelationshipPanel({
       onNotice("邀请码已复制");
     } catch {
       onNotice(`邀请码：${value}`);
+    }
+  };
+
+  const handleScanResult = (scannedCode: string) => {
+    setScanOpen(false);
+    setError(null);
+    // 扫码结果可能带前后空格，readInviteCode 会自动清理
+    const parsed = readInviteCode(scannedCode);
+    if (!parsed.code) {
+      setError("没有识别到有效的邀请码");
+      return;
+    }
+    setCode(parsed.code);
+    // 自动触发绑定
+    void bindWithCode(parsed.code);
+  };
+
+  const bindWithCode = async (codeToBind: string) => {
+    if (!codeToBind) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await onBind(codeToBind);
+      setCode("");
+      setInvite(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "绑定失败");
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -1179,16 +1215,30 @@ export function RelationshipPanel({
                   一条「或者」分隔线，在 390px 抽屉里要往下滚一屏多才看得到输入框，
                   键盘一弹还会跑到键盘下面。这里合并成一张「绑定这段关系」卡，紧跟模式
                   选择：上半是输入对方的码（手机端主场景），下半才是生成自己的码。 */}
-              <section className="panel-card bind-card" data-testid="bind-card">
-                <div className="panel-card-title">
-                  <span className="panel-icon">
-                    <Icon name="lock" size={16} />
-                  </span>
-                  <div>
-                    <b>绑定这段关系</b>
-                    <small>输入 TA 发来的码，或者生成一个发给 TA</small>
-                  </div>
+              <section className="panel-card bind-card bind-card-v2" data-testid="bind-card">
+                <div className="bind-tabs" role="tablist">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={bindTab === "enter"}
+                    className={`bind-tab${bindTab === "enter" ? " active" : ""}`}
+                    onClick={() => setBindTab("enter")}
+                  >
+                    <Icon name="link" size={14} />
+                    <span>输入邀请码</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={bindTab === "create"}
+                    className={`bind-tab${bindTab === "create" ? " active" : ""}`}
+                    onClick={() => setBindTab("create")}
+                  >
+                    <Icon name="spark" size={14} />
+                    <span>生成邀请码</span>
+                  </button>
                 </div>
+
                 {allModesOccupied && (
                   <p className="panel-note">
                     {customModes.length === 0
@@ -1196,60 +1246,138 @@ export function RelationshipPanel({
                       : `${allDefCount} 种关系都已有归属，先解除一段才能继续绑定。`}
                   </p>
                 )}
-                <InviteCodeField
-                  inputRef={codeInputRef}
-                  className="code-input"
-                  label="输入对方的邀请码"
-                  value={code}
-                  onChange={(next) => {
-                    setCode(next);
-                    if (error) setError(null);
-                  }}
-                  onSubmit={() => void bind()}
-                  onFocus={() => scheduleRevealCodeInput(12)}
-                  placeholder="6 位邀请码"
-                  ariaLabel="对方的邀请码"
-                  testId="relationship-code-input"
-                  disabled={busy}
-                  helper="整段邀请语也能粘，会自动认出 6 位码"
-                />
-                <button
-                  className="primary-btn full bind-submit"
-                  data-testid="relationship-bind-btn"
-                  onClick={() => void bind()}
-                  disabled={busy || code.length < INVITE_CODE_LENGTH}
-                >
-                  绑定
-                </button>
-                <div className="or-divider">
-                  <span>或者，邀请对方</span>
-                </div>
-                {invite ? (
-                  <div className="invite-box">
-                    <span className="invite-code" data-testid="invite-code">
-                      {invite.code}
-                    </span>
-                    <button
-                      className="ghost-btn small"
-                      onClick={() => void copyInvite(invite.code)}
-                    >
-                      <Icon name="copy" size={14} />
-                      复制
-                    </button>
+
+                {bindTab === "enter" && (
+                  <div className="bind-tab-panel" data-testid="bind-enter">
+                    <InviteCodeField
+                      inputRef={codeInputRef}
+                      className="code-input"
+                      label="输入 TA 的邀请码"
+                      value={code}
+                      onChange={(next) => {
+                        setCode(next);
+                        if (error) setError(null);
+                      }}
+                      onSubmit={() => void bind()}
+                      onFocus={() => scheduleRevealCodeInput(12)}
+                      placeholder="6 位邀请码"
+                      ariaLabel="对方的邀请码"
+                      testId="relationship-code-input"
+                      disabled={busy}
+                      helper="整段邀请语也能粘，会自动认出 6 位码"
+                    />
+
+                    <div className="bind-actions-row">
+                      <button
+                        className="ghost-btn bind-scan-btn"
+                        onClick={() => setScanOpen(true)}
+                        aria-label="打开摄像头扫码"
+                      >
+                        <Icon name="camera" size={15} />
+                        <span>扫一扫</span>
+                      </button>
+                      <button
+                        className="primary-btn full bind-submit"
+                        data-testid="relationship-bind-btn"
+                        onClick={() => void bind()}
+                        disabled={busy || code.length < INVITE_CODE_LENGTH}
+                      >
+                        {busy ? "绑定中…" : "确认绑定"}
+                      </button>
+                    </div>
+
+                    <div className="bind-help-card">
+                      <div className="bind-help-title">
+                        <Icon name="spark" size={13} />
+                        <span>怎么拿到邀请码？</span>
+                      </div>
+                      <ol className="bind-help-list">
+                        <li>让 TA 打开泡泡 → 选「{selectedDef.shortLabel}」</li>
+                        <li>TA 点「生成邀请码」→ 把码发你</li>
+                        <li>或者面对面：TA 生成后亮出二维码，你这里点「扫一扫」</li>
+                      </ol>
+                    </div>
                   </div>
-                ) : (
-                  <button
-                    className="ghost-btn full bind-create-btn"
-                    onClick={() => void createInvite()}
-                    disabled={busy || allModesOccupied}
-                  >
-                    <Icon name="plus" size={15} />
-                    {busy ? "生成中…" : `生成${selectedDef.shortLabel}邀请码`}
-                  </button>
+                )}
+
+                {bindTab === "create" && (
+                  <div className="bind-tab-panel" data-testid="bind-create">
+                    {!invite ? (
+                      <button
+                        className="bind-create-cta"
+                        onClick={() => void createInvite()}
+                        disabled={busy || allModesOccupied}
+                        data-testid="bind-create-cta"
+                      >
+                        <div className="bind-create-orb" aria-hidden="true">
+                          <Icon name={selectedDef.icon} size={24} />
+                        </div>
+                        <div className="bind-create-text">
+                          <b>{busy ? "正在生成…" : `生成${selectedDef.shortLabel}邀请码`}</b>
+                          <small>生成后可以复制给 TA，或亮二维码让 TA 扫</small>
+                        </div>
+                        <Icon name="chevronRight" size={16} aria-hidden="true" />
+                      </button>
+                    ) : (
+                      <div className="invite-ceremony" data-testid="invite-ceremony">
+                        <div className="invite-ceremony-label">
+                          这是你的邀请码
+                        </div>
+                        <div className="invite-ceremony-code">{invite.code}</div>
+
+                        <InviteQRCode
+                          code={invite.code}
+                          accent={selectedDef.accent}
+                          displayText={invite.code}
+                        />
+
+                        <div className="invite-ceremony-actions">
+                          <button
+                            className="primary-btn full"
+                            onClick={() => void copyInvite(invite.code)}
+                          >
+                            <Icon name="copy" size={15} />
+                            复制邀请码
+                          </button>
+                          <button
+                            className="ghost-btn small"
+                            onClick={() => {
+                              setInvite(null);
+                              createInvite();
+                            }}
+                            disabled={busy}
+                          >
+                            <Icon name="refresh" size={14} />
+                            换一个
+                          </button>
+                        </div>
+
+                        <div className="bind-help-card">
+                          <div className="bind-help-title">
+                            <Icon name="spark" size={13} />
+                            <span>对方怎么绑定？</span>
+                          </div>
+                          <div className="bind-help-tabs">
+                            <button className="bind-help-tab active">💬 远程发送</button>
+                            <button className="bind-help-tab">📷 面对面扫码</button>
+                          </div>
+                          <p className="bind-help-body">
+                            把邀请码或二维码发给 TA → TA 在自己的泡泡里选「{selectedDef.shortLabel}」→ 点「输入邀请码」填进去，就绑上了。24 小时内有效。
+                          </p>
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 )}
               </section>
 
               {error && <div className="form-error">{error}</div>}
+
+              <ScanCodeModal
+                open={scanOpen}
+                onResult={handleScanResult}
+                onClose={() => setScanOpen(false)}
+              />
 
               {existingRelationships}
 

@@ -1233,3 +1233,566 @@ body.relationship-drawer-open .ai-pet {
     height: 28px;
   }
 }
+
+/* ============================================================
+   7. 绑定卡 V2 —— Tab 切换 + 仪式感二维码
+   ============================================================ */
+
+.relationship-panel .bind-card-v2 {
+  padding: 16px;
+}
+
+/* ---- Tab 切换 ---- */
+
+.relationship-panel .bind-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 14px;
+  background: var(--mode-soft, #fbe9f0);
+  border-radius: 12px;
+}
+
+.relationship-panel .bind-tab {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.relationship-panel .bind-tab:hover {
+  color: var(--ink);
+}
+
+.relationship-panel .bind-tab.active {
+  color: #fff;
+  background: linear-gradient(
+    135deg,
+    var(--mode-accent),
+    color-mix(in srgb, var(--mode-accent) 70%, var(--mode-accent-2, var(--mode-accent)))
+  );
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--mode-accent) 28%, transparent);
+}
+
+/* ---- Tab 面板 ---- */
+
+.relationship-panel .bind-tab-panel {
+  animation: bind-fade-in 0.22s ease;
+}
+
+@keyframes bind-fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 输入 Tab 的按钮行 */
+.relationship-panel .bind-actions-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.relationship-panel .bind-actions-row .bind-submit {
+  flex: 1;
+}
+
+.relationship-panel .bind-scan-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px;
+  height: 42px;
+  font-size: 13px;
+  border-radius: 12px;
+  white-space: nowrap;
+}
+
+/* 帮助卡片 */
+.relationship-panel .bind-help-card {
+  margin-top: 14px;
+  padding: 12px 14px;
+  background: var(--mode-soft, #fbe9f0);
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--mode-accent) 10%, transparent);
+}
+
+.relationship-panel .bind-help-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mode-accent);
+}
+
+.relationship-panel .bind-help-list {
+  padding: 0;
+  margin: 0;
+  padding-left: 18px;
+  font-size: 12.5px;
+  line-height: 1.75;
+  color: var(--muted);
+}
+
+.relationship-panel .bind-help-list li {
+  margin-bottom: 2px;
+}
+
+.relationship-panel .bind-help-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.relationship-panel .bind-help-tab {
+  padding: 4px 10px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.65);
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.relationship-panel .bind-help-tab.active {
+  color: var(--mode-accent);
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--mode-accent) 10%, transparent);
+}
+
+.relationship-panel .bind-help-body {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+/* ---- 生成邀请码 CTA ---- */
+
+.relationship-panel .bind-create-cta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 16px 14px;
+  margin-top: 4px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--mode-accent) 8%, var(--surface)),
+    color-mix(in srgb, var(--mode-accent-2, var(--mode-accent)) 5%, var(--surface))
+  );
+  border: 1px solid color-mix(in srgb, var(--mode-accent) 18%, var(--line));
+  border-radius: 14px;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+  text-align: left;
+}
+
+.relationship-panel .bind-create-cta:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--mode-accent) 32%, var(--line));
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--mode-accent) 14%, transparent);
+}
+
+.relationship-panel .bind-create-cta:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.relationship-panel .bind-create-cta:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.relationship-panel .bind-create-orb {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  color: #fff;
+  background: linear-gradient(
+    145deg,
+    var(--mode-accent),
+    var(--mode-accent-2, var(--mode-accent))
+  );
+  border-radius: 14px;
+  box-shadow:
+    0 6px 16px color-mix(in srgb, var(--mode-accent) 30%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.relationship-panel .bind-create-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.relationship-panel .bind-create-text b {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.relationship-panel .bind-create-text small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ---- 仪式感邀请码展示 ---- */
+
+.relationship-panel .invite-ceremony {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 4px;
+}
+
+.relationship-panel .invite-ceremony-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.relationship-panel .invite-ceremony-code {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  font-family: "SF Mono", "JetBrains Mono", "Fira Code", "Menlo", monospace;
+  color: var(--mode-accent);
+  padding: 6px 20px;
+  margin-bottom: 12px;
+  background: var(--mode-soft, #fbe9f0);
+  border-radius: 12px;
+  user-select: all;
+}
+
+.relationship-panel .invite-ceremony-actions {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  margin-top: 10px;
+  margin-bottom: 4px;
+}
+
+.relationship-panel .invite-ceremony-actions .primary-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+/* ---- 二维码卡片 ---- */
+
+.relationship-panel .invite-qr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 18px;
+  margin-top: 6px;
+  background: var(--surface);
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--mode-accent) 14%, var(--line));
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--mode-accent) 8%, transparent);
+}
+
+.relationship-panel .invite-qr-frame {
+  position: relative;
+  padding: 10px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mode-accent) 8%, transparent);
+}
+
+.relationship-panel .invite-qr-canvas {
+  display: block;
+  border-radius: 6px;
+}
+
+.relationship-panel .invite-qr-decoration {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.relationship-panel .invite-qr-code {
+  margin-top: 10px;
+  font-size: 12px;
+  font-family: "SF Mono", "JetBrains Mono", monospace;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--mode-accent);
+}
+
+/* ============================================================
+   8. 扫码弹窗
+   ============================================================ */
+
+.scan-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.scan-modal-mask {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(2px);
+}
+
+.scan-modal-body {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 420px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface, #fff);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+}
+
+.scan-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line, #eee);
+}
+
+.scan-modal-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.scan-mode-switch {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  margin: 12px 16px;
+  background: var(--cream, #fafafa);
+  border-radius: 10px;
+}
+
+.scan-mode-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.scan-mode-btn.active {
+  color: var(--ink);
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.scan-viewport {
+  position: relative;
+  flex: 1;
+  min-height: 280px;
+  background: #000;
+  overflow: hidden;
+}
+
+.scan-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.scan-hidden-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.scan-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.scan-frame {
+  position: relative;
+  width: 220px;
+  height: 220px;
+}
+
+.scan-corner {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border-width: 3px;
+  border-style: solid;
+  border-color: #fff;
+}
+
+.scan-corner.tl {
+  top: 0; left: 0;
+  border-right: 0; border-bottom: 0;
+  border-top-left-radius: 6px;
+}
+.scan-corner.tr {
+  top: 0; right: 0;
+  border-left: 0; border-bottom: 0;
+  border-top-right-radius: 6px;
+}
+.scan-corner.bl {
+  bottom: 0; left: 0;
+  border-right: 0; border-top: 0;
+  border-bottom-left-radius: 6px;
+}
+.scan-corner.br {
+  bottom: 0; right: 0;
+  border-left: 0; border-top: 0;
+  border-bottom-right-radius: 6px;
+}
+
+.scan-scanline {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 10px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #4ade80, transparent);
+  border-radius: 2px;
+  animation: scan-sweep 2.2s ease-in-out infinite;
+}
+
+@keyframes scan-sweep {
+  0%, 100% { transform: translateY(0); opacity: 0.8; }
+  50% { transform: translateY(196px); opacity: 1; }
+}
+
+.scan-status {
+  position: absolute;
+  bottom: 16px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 13px;
+  color: #fff;
+  padding: 8px 16px;
+}
+
+.scan-status.scan-error {
+  background: rgba(239, 68, 68, 0.85);
+  color: #fff;
+}
+
+.scan-hint {
+  position: absolute;
+  bottom: 16px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.85);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.scan-upload {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+.scan-file-input {
+  display: none;
+}
+
+.scan-upload-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 40px;
+  text-align: center;
+  color: #fff;
+  border: 2px dashed rgba(255, 255, 255, 0.4);
+  border-radius: 16px;
+}
+
+.scan-upload-content small {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.scan-footer-tip {
+  padding: 12px 20px 16px;
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* ---- 手机适配 ---- */
+
+@media (max-width: 480px) {
+  .scan-modal {
+    padding: 0;
+  }
+  .scan-modal-body {
+    max-width: none;
+    height: 100vh;
+    max-height: none;
+    border-radius: 0;
+  }
+  .scan-viewport {
+    min-height: 0;
+    flex: 1;
+  }
+}
