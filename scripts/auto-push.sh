@@ -77,9 +77,13 @@ if ! git remote get-url "$REMOTE_NAME" >/dev/null 2>&1; then
   die "找不到 remote '$REMOTE_NAME'，当前 remotes：$(git remote | tr '\n' ' ')"
 fi
 
-# VPS 连接信息
-[ -n "$VPS_HOST" ] || VPS_HOST="$(cat "$PROJECT_DIR/.data/vps_host" 2>/dev/null || true)"
-[ -f "$PROJECT_DIR/.data/vps_ed25519" ] && VPS_KEY="$PROJECT_DIR/.data/vps_ed25519" || VPS_KEY=""
+# VPS 连接信息（全部用 ${VAR:-} 兜底，防止 set -u 炸）
+VPS_HOST="${VPS_HOST:-$(cat "$PROJECT_DIR/.data/vps_host" 2>/dev/null || true)}"
+if [ -f "$PROJECT_DIR/.data/vps_ed25519" ]; then
+  VPS_KEY="${VPS_KEY:-$PROJECT_DIR/.data/vps_ed25519}"
+else
+  VPS_KEY="${VPS_KEY:-}"
+fi
 VPS_USER="${VPS_USER:-ubuntu}"
 VPS_DB_PATH="${VPS_DB_PATH:-/srv/paopao/.data/paopao.db}"
 VPS_SERVICE="${VPS_SERVICE:-paopao}"
@@ -111,8 +115,8 @@ fi
 # =============== ③ 自动公告（节流 12h） ===============
 
 announce() {
-  [ -n "$VPS_HOST" ] || return 0
-  [ -n "$VPS_KEY" ] || return 0
+  [ -n "${VPS_HOST:-}" ] || return 0
+  [ -n "${VPS_KEY:-}" ] || return 0
 
   # 节流：VPS 上查最近 12 小时内有没有 title 含"自动"的公告
   local last_hours
