@@ -321,10 +321,7 @@
   min-height: 64px;
 }
 
-/* TV 桌宠放超大（远距离也能看清） */
-:root[data-device="tv"] .ai-pet-actor {
-  transform: scale(1.5);
-}
+/* TV 桌宠：cross-browser.css 统一处理（display:none，遥控器导航不挡操作目标） */
 
 /* TV 游戏卡片大 */
 :root[data-device="tv"] .miniapp-card {
@@ -386,11 +383,7 @@
   height: 56px;
 }
 
-/* 游戏机 ChatView 不弹桌宠（占屏太大） */
-:root[data-device="console"] .ai-pet-actor {
-  transform: scale(0.8);
-  bottom: 120px;
-}
+/* 游戏机桌宠：cross-browser.css 统一处理（scale(0.6) 靠边，避免挡手柄导航焦点） */
 
 /* 游戏标签页放最前 */
 :root[data-device="console"] .sidebar-tab[data-nav="miniapps"] {

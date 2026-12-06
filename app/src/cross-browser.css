@@ -36,6 +36,17 @@
     flex-basis: 360px;
   }
 
+  /* 折叠屏外展开态 ≥2000px + 触控：桌宠极靠边缩小，避免遮挡大展开态内容 */
+  :root[data-input="touch"] .ai-pet-actor,
+  :root[data-input="touch"] .pet-mascot,
+  :root[data-input="touch"] .pet3d-root {
+    transform: scale(0.45) !important;
+    opacity: 0.45;
+    bottom: 8px;
+    right: 8px;
+    z-index: 1;
+  }
+
   /* 消息气泡和卡片放大一点 */
   .bubble {
     font-size: 16px;
