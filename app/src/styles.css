@@ -2109,6 +2109,15 @@ button:disabled {
   width: min(500px, 100%);
 }
 
+.modal-card.lg {
+  width: min(720px, 100%);
+}
+
+/* xl 足够宽，触发设置页双栏布局（@media min-width 1024px） */
+.modal-card.xl {
+  width: min(1080px, 90vw);
+}
+
 @keyframes modal-in {
   from {
     opacity: 0;

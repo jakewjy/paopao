@@ -26,7 +26,7 @@
 /* ---------- 0. Modal 基础尺寸 ---------- */
 
 .modal-card:has(.settings-layout) {
-  max-width: 880px !important;
+  max-width: calc(100vw - 48px) !important;
   width: calc(100% - 48px);
   margin: 24px auto !important;
   border-radius: 14px !important;
@@ -48,6 +48,20 @@
     height: var(--app-height, 100dvh) !important;
     padding-top: env(safe-area-inset-top, 0px);
     padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
+
+/* 平板（768-1200px）：稍微收一点 */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .modal-card:has(.settings-layout) {
+    max-width: min(880px, calc(100vw - 48px)) !important;
+  }
+}
+
+/* 桌面宽屏（≥1200px）：xl Modal 展开到 min(1080px, 90vw) */
+@media (min-width: 1200px) {
+  .modal-card.xl:has(.settings-layout) {
+    max-width: min(1080px, 90vw) !important;
   }
 }
 
@@ -76,9 +90,8 @@
 
 /* 宽屏（≥1024px）双栏 */
 @media (min-width: 1024px) and (min-height: 600px) {
-  .modal-card:has(.settings-layout) {
-    max-width: 920px !important;
-  }
+  /* 注意：Modal 宽度控制在上面的 media query 里（基础/平板/桌面分级）
+     这里只管布局从单栏切成双栏 */
 
   .settings-layout {
     display: flex;

@@ -1130,7 +1130,7 @@ export function SettingsModal({
       onClose={onClose}
       title="账号与设置"
       subtitle="这是演示版本，账号数据只保存在本机。"
-      width="md"
+      width="xl"
     >
 
       {/* 整个设置页的外层布局：宽屏是 sidebar + main 双栏，手机隐藏 sidebar 只剩 main。 */}
