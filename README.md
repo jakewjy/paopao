@@ -1,10 +1,17 @@
-# 🫧 泡泡 (Paopao) — 即时聊天 + AI 桌面宠物
+# 🫧 泡泡 (Paopao)
 
-一个充满 AI 角色的即时聊天应用，拥有可互动的桌面宠物、迷你游戏、社交互动等丰富功能。
+> 即时聊天 + AI 桌面宠物 + 迷你游戏 + 社交互动平台
 
-> 🌐 **在线体验**: https://paopao0515.com
-> 
-> 🐙 **GitHub**: https://github.com/jakewjy/jake
+[![online](https://img.shields.io/badge/online-🟢-green.svg)](https://paopao0515.com)
+[![node](https://img.shields.io/badge/node-≥22.18-blue.svg)](https://nodejs.org/)
+[![react](https://img.shields.io/badge/react-19-61dafb.svg)](https://react.dev/)
+
+---
+
+🌐 **在线体验**: https://paopao0515.com · 免费注册试用
+🐙 **GitHub**: 本仓库
+
+---
 
 ---
 
