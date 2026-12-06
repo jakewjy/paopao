@@ -20,12 +20,14 @@ cd "$(dirname "$0")/.."
 SKIP_BUILD=0
 DRY_RUN=0
 ANNOUNCE=1
+FORCE=0
 HOST=""
 for arg in "$@"; do
   case "$arg" in
     --skip-build) SKIP_BUILD=1 ;;
     --dry-run) DRY_RUN=1 ;;
     --no-announce) ANNOUNCE=0 ;;
+    --force|--unlock) FORCE=1 ;;
     -*) echo "未知参数：$arg" >&2; exit 1 ;;
     *) HOST="$arg" ;;
   esac
@@ -77,6 +79,46 @@ echo "  构建版本：$BUILD_ID"
 echo "  校验 PWA 图标缓存（换图标后手机端必须能拿到新图）"
 "$NODE_BIN" scripts/test-pwa-icons.mjs
 
+# ======== 发版门禁 1/2：线上预检（防止别人刚推了新代码你又把它覆盖回去）========
+# 2026-12-04 事故：本地 v=17 还没推，线上已经被另一次推送改成 v=18；
+# 本地的走路动画被悄悄覆盖。
+PRECHECK=1
+if [ "$SKIP_BUILD" = "1" ] || [ "$DRY_RUN" = "1" ] || [ "${FORCE:-0}" = "1" ]; then
+  PRECHECK=0
+fi
+if [ "$PRECHECK" = "1" ]; then
+  LLOCAL_HTML_V=$(grep -oE 'pet-widget\.js\?v=[0-9]+' app/index.html | head -1 | sed 's/.*?v=//')
+  LREMOTE_INFO="$("$NODE_BIN" -e '
+const https=require("https");
+Promise.all([
+  new Promise(r=>{https.get("https://paopao0515.com/api/version",{timeout:8000},res=>{let s="";res.on("data",c=>s+=c);res.on("end",()=>r(JSON.parse(s||"{}")));}).on("error",()=>r({}));}),
+  new Promise(r=>{https.get("https://paopao0515.com/",{timeout:8000},res=>{let s="";res.on("data",c=>s+=c);res.on("end",()=>{const m=s.match(/pet-widget\.js\?v=(\d+)/);r(m?m[1]:"?");});}).on("error",()=>r("?"));})
+]).then(([v,hv])=>{process.stdout.write(JSON.stringify({id:v.id||"?",builtAt:v.builtAt||"?",htmlV:hv}));});')"
+  LREMOTE_ID=$(echo "$LREMOTE_INFO" | "$NODE_BIN" -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>{try{process.stdout.write(JSON.parse(s).id||"?")}catch{process.stdout.write("?")}})')
+  LREMOTE_HTML_V=$(echo "$LREMOTE_INFO" | "$NODE_BIN" -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>{try{process.stdout.write(JSON.parse(s).htmlV||"?")}catch{process.stdout.write("?")}})')
+  echo "  发版预检："
+  echo "    本地  build_id=$BUILD_ID  pet-widget?v=$LLOCAL_HTML_V"
+  echo "    线上  build_id=$LREMOTE_ID  pet-widget?v=$LREMOTE_HTML_V"
+  BLOCK=0
+  if [ "$LREMOTE_ID" != "?" ] && [ "$LREMOTE_ID" != "$BUILD_ID" ]; then
+    echo "    ⚠ 线上 build_id 和本地不一致（有人已经推了不同的版本！）"
+    BLOCK=1
+  fi
+  if [ "$LREMOTE_HTML_V" != "?" ] && [ "$LLOCAL_HTML_V" != "?" ] && [ "$LREMOTE_HTML_V" -gt "$LLOCAL_HTML_V" ] 2>/dev/null; then
+    echo "    ⚠ 线上 pet-widget 版本号领先本地：v=$LREMOTE_HTML_V > 本地 v=$LLOCAL_HTML_V（有人已经推了更新的桌宠！）"
+    BLOCK=1
+  fi
+  if [ "$BLOCK" = "1" ]; then
+    echo ""
+    echo "    ✗ 发布被拒绝。" >&2
+    echo "      如果你确认要覆盖线上这个版本，加 --force 参数：" >&2
+    echo "      bash scripts/vps-push.sh --force" >&2
+    exit 1
+  fi
+  echo "    ✓ 通过（线上 = 本地，或线上无法连）"
+fi
+# ================================================================================
+
 log "2/4 打包 + 上传"
 B=$(mktemp -d /tmp/paopao-push.XXXXXX)
 trap 'rm -rf "$B"' EXIT
@@ -90,6 +132,21 @@ fi
 
 log "3/4 服务器上安装（只覆盖代码，不动 .data）"
 "${SSH[@]}" 'set -e
+# ======== 发布锁检查 ========
+if [ -f /srv/paopao/.DEPLOY_LOCK ]; then
+  echo "⚠ 服务器存在发布锁 /srv/paopao/.DEPLOY_LOCK"
+  cat /srv/paopao/.DEPLOY_LOCK
+  echo ""
+  if [ "'"$FORCE"'" != "1" ]; then
+    echo "✗ 发布被拒绝：服务器有保护锁。" >&2
+    echo "  如果你知道自己在做什么，加 --force 参数强制发布：" >&2
+    echo "  bash scripts/vps-push.sh --force" >&2
+    echo "  或手动解锁：ssh ubuntu@HOST sudo rm /srv/paopao/.DEPLOY_LOCK" >&2
+    exit 1
+  fi
+  echo "  --force 已提供，跳过锁检查"
+fi
+# ============================
 sudo rm -rf /tmp/paopao-push && sudo mkdir -p /tmp/paopao-push
 sudo tar xzf /tmp/paopao-push-app.tgz -C /tmp/paopao-push
 sudo journalctl -u paopao --since "1 min ago" >/dev/null 2>&1 || true
@@ -109,6 +166,20 @@ echo "  本机健康检查：HTTP ${code}（重启前 ${PREV}）"
 sudo find /srv/paopao/dist-release/assets -type f -mmin +1440 -delete 2>/dev/null || true
 rm -f /tmp/paopao-push-app.tgz
 sudo rm -rf /tmp/paopao-push
+# 发布成功后更新锁文件（如果存在）
+if [ -f /srv/paopao/.DEPLOY_LOCK ]; then
+  sudo bash -c "cat > /srv/paopao/.DEPLOY_LOCK <<EOF
+此锁用于保护当前已发布版本 '"$BUILD_ID"' 不被非授权发布覆盖。
+
+owner: $(whoami) via vps-push.sh
+locked_at: $(date -u +"%Y-%m-%dT%H:%M:%SZ")
+protected_build: '"$BUILD_ID"'
+rule: 任何发布前必须先 curl https://paopao0515.com/api/version 确认当前版本
+
+如需解锁：sudo rm /srv/paopao/.DEPLOY_LOCK
+EOF"
+  echo "  发布锁已更新为当前构建 $BUILD_ID"
+fi
 '
 
 log "4/4 线上验收"
@@ -126,6 +197,27 @@ else
   echo "  ⚠ 线上版本和本地不一致：可能 DNS 还没生效/缓存，或 Caddy 没指向 8787；用 bash scripts/vps-status.sh 复查。" >&2
   exit 1
 fi
+
+# ======== 发版门禁 2/2：关键资源哈希二次确认 ========
+# build_id 只是后端版本；前端静态文件（尤其是 pet-widget.js）可能被 nginx 缓存
+# 或服务器文件没覆盖到位，这里拉线上文件和本地哈希对比，确认前端也真的推上去了。
+PWJ_LOCAL_HASH=""
+PWJ_REMOTE_HASH=""
+if [ -f dist/paopao-avatar/pet-widget.js ]; then
+  PWJ_LOCAL_HASH=$(sha1sum dist/paopao-avatar/pet-widget.js 2>/dev/null | cut -d' ' -f1)
+fi
+PWJ_REMOTE_HASH=$(curl -sS --max-time 15 "https://paopao0515.com/paopao-avatar/pet-widget.js?v=999" | sha1sum | cut -d' ' -f1)
+echo "  pet-widget.js 哈希："
+echo "    本地  $PWJ_LOCAL_HASH"
+echo "    线上  $PWJ_REMOTE_HASH"
+if [ -z "$PWJ_LOCAL_HASH" ] || [ -z "$PWJ_REMOTE_HASH" ]; then
+  echo "    ⚠ 无法比对（可能本地没文件或线上连不上），跳过哈希检查"
+elif [ "$PWJ_LOCAL_HASH" != "$PWJ_REMOTE_HASH" ]; then
+  echo "    ✗ pet-widget.js 线上和本地不一致！前端文件没推上去或被缓存挡住了。" >&2
+  echo "      可以等 30 秒再试，或手动清 CDN 缓存。" >&2
+  exit 1
+fi
+echo "    ✓ 一致"
 
 # 图标必须是「内容寻址」的：换图标后 URL 要跟着变，iPhone 主屏幕 / 浏览器
 # 才会重新取（2026-11-12「双泡」上线后手机端还是旧图标的事故，见 APP_ICON_SPEC.md）。
@@ -213,3 +305,16 @@ else
     echo "    设 PAOPAO_ADMIN_PHONE / PAOPAO_ADMIN_PASSWORD（或 PAOPAO_TOKEN），或写 .data/announce.env，再重跑本脚本。"
   fi
 fi
+
+# ======== 门禁 3/3：本地审计日志 ========
+# 每次发布写 .data/deploy.log，追溯谁什么时候推了什么版本。
+# 2026-12-04 事故：线上 build_id 被别人悄悄覆盖，没人知道是谁推的。
+mkdir -p .data
+printf '%s build=%s remote_before=%s operator=%s force=%s\n' \
+  "$(date -u +"%Y-%m-%dT%H:%M:%SZ")" \
+  "$BUILD_ID" \
+  "${LREMOTE_ID:-?}" \
+  "$(whoami)" \
+  "${FORCE:-0}" >> .data/deploy.log
+echo ""
+echo "📝 发布日志已追加到 .data/deploy.log（本机，不会上传到服务器）"
