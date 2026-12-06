@@ -1,6 +1,6 @@
-# 🫧 泡泡 (Paopao)
+# 🫧 Paopao — AI Chat + Desktop Pet + Mini Games
 
-> 即时聊天 + AI 桌面宠物 + 迷你游戏 + 社交互动平台
+> **一个带有 AI 桌面宠物的即时聊天社交平台** · AI Chat App with Interactive Desktop Pet & Mini Games
 
 [![online](https://img.shields.io/badge/online-🟢-green.svg)](https://paopao0515.com)
 [![node](https://img.shields.io/badge/node-≥22.18-blue.svg)](https://nodejs.org/)
@@ -8,152 +8,148 @@
 
 ---
 
-🌐 **在线体验**: https://paopao0515.com · 免费注册试用
-🐙 **GitHub**: 本仓库
+### 🌐 Try it now → [paopao0515.com](https://paopao0515.com) · Free to register
 
 ---
 
----
+## Why Paopao? — 一句话
 
-## ✨ 主要功能
+普通 IM 只有聊天，**Paopao 让 AI 活在你的屏幕上**：可拖拽的桌面宠物、消息气泡通知、自动陪聊，还有内置小游戏一起玩。
 
-### 💬 即时聊天
-- 一对一私聊，支持图片、表情、位置、视频消息
-- 消息已读/未读、撤回、转发
-- AI 自动回复（可开关）
-
-### 🐾 AI 桌面宠物
-- 可拖拽的桌面小精灵常驻页面
-- 显示通知气泡、帮你回复消息
-- 11+ 个可切换角色皮肤（点击"换皮肤"按钮）
-
-### 🎮 迷你游戏
-- 内置多个小游戏，支持在线对战
-- 动态定价：热门游戏稍高，冷门游戏 1 元币
-
-### 💝 社交互动
-- 爱心、戳一戳、赠送礼物
-- 等级系统（熟悉度/亲密度）
-- 关系模式切换
-
-### 🎨 自定义外观
-- 深色/浅色主题
-- 聊天气泡皮肤
-- 聊天气泡背景
+✅ **即时通讯** · ✅ **AI 桌宠** · ✅ **迷你游戏** · ✅ **社交礼物** · ✅ **主题皮肤**
 
 ---
 
-## 🛠️ 技术栈
+## ✨ Features
 
-| 层 | 技术 |
+### 💬 Real-time Messaging
+- Private chat with images, emoji, location, video
+- Read receipts, recall, forward
+- Optional AI auto-reply
+
+### 🐾 AI Desktop Pet
+- Draggable pet lives on your page edge
+- Shows notification bubbles, replies messages for you
+- **11+ character skins** — click "Change Skin" in settings to switch
+
+### 🎮 Mini Games
+- Built-in browser games with online play
+- Dynamic pricing: popular games cost a bit more, unpopular ones = 1 coin
+
+### 💝 Social
+- Hearts, pokes, gift sending
+- Familiarity / Intimacy levels
+- Relationship modes
+
+### 🎨 Customization
+- Light / Dark theme
+- Chat bubble skins + backgrounds
+
+---
+
+## 🧱 Tech Stack
+
+| Layer | Tech |
 |---|---|
-| 前端 | React 19 + TypeScript |
-| 后端 | Node.js + ESM (原生 .ts) |
-| 构建 | Vite + esbuild |
-| 包管理 | pnpm / npm |
-| 部署 | Caddy 反代 + systemd + VPS |
-| 桌面 | Electron |
+| Frontend | React 19 + TypeScript + Vite |
+| Backend | Node.js + ESM native .ts |
+| Database | SQLite |
+| Reverse Proxy | Caddy (auto HTTPS) |
+| Deploy | systemd + VPS |
+| Desktop | Electron |
 
 ---
 
-## 🚀 本地运行
-
-### 前置要求
-- Node.js >= 22.18.0
-- pnpm（推荐）或 npm
-
-### 安装 & 启动
+## 🚀 Run locally
 
 ```bash
 # 1. Clone
-git clone https://github.com/jakewjy/jake.git
-cd jake
+git clone https://github.com/jakewjy/paopao.git
+cd paopao
 
-# 2. 装依赖
-pnpm install          # 或 npm install
+# 2. Install
+npm install          # or pnpm install
 
-# 3. 启动开发服务器
-pnpm dev              # 同时跑前后端
+# 3. Run dev (frontend + backend together)
+npm run dev
 
-# 4. 访问
-# 前端: http://localhost:8788  (由后端静态托管 dist/)
-# API:  http://localhost:8788/api/*
+# 4. Open http://localhost:8788
 ```
 
-### 构建生产版本
+### Build for production
 
 ```bash
-pnpm build            # 前端构建 + TS 类型检查
-pnpm start            # 跑生产 server
+npm run build        # frontend build + TS type check
+npm start            # run production server
 ```
 
 ---
 
-## 📁 项目结构
+## 📁 Structure
 
 ```
-jake/
+paopao/
 ├── app/
-│   ├── src/           # 前端 React + TSX 组件
-│   │   ├── components/
-│   │   ├── main.tsx
-│   │   └── *.css
-│   └── public/        # 静态资源
+│   ├── src/         # React + TSX frontend
+│   └── public/      # static assets
 ├── server/
-│   ├── src/           # 后端 Node.js API
-│   └── test/          # 后端测试
-├── shared/            # 前后端共享的 TS 模块
-├── scripts/           # 构建/部署/同步脚本
-│   ├── sync-all.sh    # ⭐ 一键同步+部署
-│   └── vps-push.sh    # 旧部署脚本
-├── electron/          # 桌面版壳子
-├── dist/              # 构建产物（自动生成）
-├── AGENTS.md          # AI 协作规则
+│   ├── src/         # Node.js API
+│   └── test/        # backend tests
+├── shared/          # shared TS modules (game rules, models)
+├── scripts/         # build / deploy scripts
+├── electron/        # desktop wrapper
 └── package.json
 ```
 
 ---
 
-## 🛠️ 开发者协作
+## 🛠️ For Developers
 
-**改完代码只需要一行命令：**
+One command to sync + deploy:
 
 ```bash
-bash scripts/sync-all.sh --msg "你改了啥"
+bash scripts/sync-all.sh --msg "what you changed"
 ```
 
-自动完成：保存改动 → 拉 GitHub 最新 → 合并 → push → 构建 → 部署。
+Auto: save → pull from GitHub → merge → push → build → deploy.
 
-> 详细规则见 [AGENTS.md](./AGENTS.md)
+See [AGENTS.md](./AGENTS.md) for collaboration rules.
 
 ---
 
-## 🏗️ 架构概览
+## 🏗️ Architecture
 
 ```
-用户浏览器
-    │
-    ▼
-  Caddy (80/443) ← HTTPS 证书自动续签
-    │
-    ▼
-  paopao Node.js (systemd, 端口 8787)
-    │
-    ├── API 路由
-    ├── 静态资源 (dist-release/)
-    └── SQLite 数据库
+Browser
+  │
+  ▼
+Caddy (80/443)  ← HTTPS auto-renew, security headers
+  │
+  ▼
+Paopao Node.js (systemd, :8787, localhost only)
+  │
+  ├── API routes
+  ├── Static files (dist-release/)
+  └── SQLite database
 ```
 
 ---
 
-## 🔒 安全说明
+## 🔒 Security
 
-- `.data/` 和 `.env` 已加入 `.gitignore`，**永远不会被提交**
-- VPS 密钥、SSH 私钥只存在本地
-- 生产环境 VPS Host 请自行配置，不要从仓库泄露的 IP 猜服务器位置
+- `.data/` and `.env` in `.gitignore` — **never committed**
+- VPS keys / SSH private keys stay local only
+- Paopao binds `127.0.0.1` — not directly reachable from outside
+- Caddy blocks `.git`, `.env`, `/debug`, `/swagger`, `/metrics`
+- UFW firewall (default DROP) + Fail2Ban
 
 ---
 
 ## 📜 License
 
-本项目暂未开源完整源码，版权归原作者所有。如需商业合作请联系项目 owner。
+Proprietary. Contact the owner for commercial inquiries.
+
+---
+
+### SEO / 推荐关键词
+`AI chat app`, `desktop pet`, `即时聊天`, `AI桌宠`, `聊天应用`, `mini games online`, `社交应用`, `React chat`, `Node.js IM`, `instant messaging`, `AI companion`, `online chat with AI`, `browser game platform`
