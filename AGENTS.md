@@ -66,7 +66,7 @@ bash scripts/sync-all.sh --msg "你改了啥"
 
 ## 🖥️ VPS 信息
 
-- **IP**: 43.165.131.64
+- **IP**: <YOUR_VPS_IP>
 - **端口**: 8787（不是 8788！）
 - **服务管理**: systemd（`sudo systemctl restart paopao`）
 - **工作目录**: `/srv/paopao`
@@ -99,7 +99,7 @@ bash scripts/sync-all.sh --msg "你改了啥"
 ## ✅ 验证清单
 
 部署完在本地浏览器或 curl 验证：
-- [ ] `curl http://43.165.131.64:8787/api/version` 返回 JSON
+- [ ] `curl http://<YOUR_VPS_IP>:8787/api/version` 返回 JSON
 - [ ] 打开应用设置 → 能看到 3D 桌宠/AI 皮肤选项
 - [ ] 桌宠能换角色、能拖动
 - [ ] 消息能正常收发
