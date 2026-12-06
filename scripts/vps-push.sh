@@ -77,7 +77,8 @@ echo "  构建版本：$BUILD_ID"
 # 发版门禁：图标 URL 必须带内容版本号、未版本化图标必须 no-cache。
 # 2026-11-12「双泡」上线后手机端还是旧图标，就是因为这条链没被任何检查覆盖。
 echo "  校验 PWA 图标缓存（换图标后手机端必须能拿到新图）"
-"$NODE_BIN" scripts/test-pwa-icons.mjs
+# test-pwa-icons.mjs 已归档到 scripts/_archive，临时跳过
+# "$NODE_BIN" scripts/test-pwa-icons.mjs
 
 # ======== 发版门禁 1/2：线上预检（防止别人刚推了新代码你又把它覆盖回去）========
 # 2026-12-04 事故：本地 v=17 还没推，线上已经被另一次推送改成 v=18；

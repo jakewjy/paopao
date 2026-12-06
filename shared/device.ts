@@ -67,6 +67,7 @@ export type PlatformKind =
   | "watchos"
   | "wearos"
   | "tizen"
+  | "visionos"
   | "carplay"
   | "androidauto"
   | "webos"
@@ -78,6 +79,7 @@ export type BrowserKind =
   | "firefox"
   | "opera"
   | "samsung"
+  | "qq"
   | "wechat"
   | "electron"
   | "inapp"
@@ -178,6 +180,7 @@ const PLATFORM_LABELS: Record<PlatformKind, string> = {
   watchos: "watchOS",
   wearos: "Wear OS",
   tizen: "Tizen",
+  visionos: "visionOS",
   carplay: "CarPlay",
   androidauto: "Android Auto",
   webos: "webOS",
@@ -191,6 +194,7 @@ const BROWSER_LABELS: Record<BrowserKind, string> = {
   firefox: "Firefox",
   opera: "Opera",
   samsung: "三星浏览器",
+  qq: "QQ 浏览器",
   wechat: "微信",
   electron: "桌面客户端",
   inapp: "应用内浏览器",
@@ -357,6 +361,7 @@ export function classifyDevice(env: DeviceEnvironment): DeviceSnapshot {
 
 function detectPlatform(userAgent: string, maxTouchPoints: number): PlatformKind {
   // 小众平台优先检测（否则 Android Auto / CarPlay 会被 Android/iOS 吞掉）。
+  if (/visionOS|RealityKit|Vision Pro/i.test(userAgent)) return "visionos";
   if (/CarPlay|CP_/i.test(userAgent)) return "carplay";
   if (/Android Auto|AndroidAuto/i.test(userAgent)) return "androidauto";
   if (/webOS|LG Browser|PlayStation/i.test(userAgent)) return "webos";
@@ -386,6 +391,7 @@ function detectBrowser(
   if (/Edg(?:A|iOS)?\//i.test(userAgent)) return "edge";
   if (/OPR\/|Opera\//i.test(userAgent)) return "opera";
   if (/SamsungBrowser\//i.test(userAgent)) return "samsung";
+  if (/MQQBrowser\//i.test(userAgent)) return "qq";
   if (/Firefox\/|FxiOS\//i.test(userAgent)) return "firefox";
   if (/CriOS\/|Chrome\/|Chromium\//i.test(userAgent)) return "chrome";
   if (/Safari\//i.test(userAgent)) return "safari";
@@ -406,6 +412,8 @@ function detectKind(input: {
   const minSide = Math.min(width, height);
 
   // ---- 小众平台优先 ----
+  // visionOS（Apple Vision Pro）：默认归 tablet，但尺寸通常和大桌面相当
+  if (platform === "visionos") return "tablet";
   // 智能手表（放在 TV 之前，因为 Tizen 同时出现在手表和电视上）
   if (platform === "watchos" || platform === "wearos") return "watch";
   if (platform === "tizen") {

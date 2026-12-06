@@ -148,6 +148,8 @@ import "./v5.css";
 import "./chatHeaderTheme.css";
 // 小众平台适配（车机/手表/TV/游戏机/便携播放器）：最后加载，覆盖所有皮肤层。
 import "./niche-platforms.css";
+// 全浏览器兼容层 + 折叠屏 + 微信/QQ/鸿蒙/visionOS 等专属微调。
+import "./cross-browser.css";
 import { initInstall } from "./install.ts";
 import { initPetAi } from "./petAi.ts";
 

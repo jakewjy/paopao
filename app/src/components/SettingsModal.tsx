@@ -431,7 +431,7 @@ export function SettingsModal({
 
   // L-03：按搜索词过滤现有设置组。
   // 只切 hidden、不删节点也不重排，所以清空搜索后页面结构 100% 恢复原样；
-  // 分区小标题在它后面到下一个标题之间没有可见设置时一起隐藏，避免出现空标题。
+  // 分组标题本身也参与搜索（搜「外观」能直接命中「外观与聊天」分区，整组展开）。
   useEffect(() => {
     if (!open) return;
     const body = settingsSearchRef.current?.closest<HTMLElement>(".modal-body") ?? null;
@@ -443,8 +443,7 @@ export function SettingsModal({
           ":scope > .settings-actions",
       ),
     ];
-    // 脚注 / 安装卡是「说明与推荐」，不算一项设置：有搜索词时一律收起，
-    // 否则搜「通知」会被安装卡里的「消息提醒更及时」带出「设备与隐私」整个分区。
+    // 脚注 / 安装卡是「说明与推荐」，不算一项设置：有搜索词时一律收起。
     const extras = [
       ...body.querySelectorAll<HTMLElement>(
         ":scope > .settings-footnote, :scope > [data-settings-aux]",
@@ -462,8 +461,35 @@ export function SettingsModal({
         groups,
       ),
     );
+    // 1) 先算每个分组标题自己是否命中（标题文字 + data-settings-section 关键词）
+    const titleHits = new Map<Element, boolean>();
+    titles.forEach((title) => {
+      const titleText =
+        `${title.innerText || ""} ${title.dataset.settingsSection ?? ""}`.toLowerCase();
+      titleHits.set(title, settingsTextMatches(titleText, groups));
+    });
+    // 2) 再算每个 item 所在分组的标题是否命中（标题命中则整组显示）
+    const itemsWithTitle = items.map((item) => {
+      // 向上找最近的 section-title（它在 item 之前的兄弟节点链上）
+      let prev: Element | null = item.previousElementSibling;
+      let title: Element | null = null;
+      while (prev) {
+        if (prev.classList?.contains("settings-section-title")) {
+          title = prev;
+          break;
+        }
+        prev = prev.previousElementSibling;
+      }
+      return { item, title };
+    });
+    // 最终命中：自身命中 或 所在分组标题命中
+    const finalHits = itemsWithTitle.map(({ item, title }, index) => {
+      const selfHit = hits[index];
+      const titleHit = title ? titleHits.get(title) ?? false : false;
+      return selfHit || titleHit;
+    });
     items.forEach((item, index) => {
-      item.hidden = active && !hits[index];
+      item.hidden = active && !finalHits[index];
     });
     extras.forEach((item) => {
       item.hidden = active;
@@ -473,18 +499,20 @@ export function SettingsModal({
         ".settings-group, .settings-profile, .settings-edit, .settings-actions",
       );
     titles.forEach((title) => {
+      // 如果标题自己命中了 → 整个 section 显示
+      const titleSelfHit = titleHits.get(title) ?? false;
       let sibling = title.nextElementSibling;
-      let hasVisible = false;
+      let hasVisibleSibling = false;
       while (sibling && !sibling.classList.contains("settings-section-title")) {
         if (isFilterableItem(sibling) && !(sibling as HTMLElement).hidden) {
-          hasVisible = true;
+          hasVisibleSibling = true;
           break;
         }
         sibling = sibling.nextElementSibling;
       }
-      title.hidden = active && !hasVisible;
+      title.hidden = active && !titleSelfHit && !hasVisibleSibling;
     });
-    setSettingsMatchCount(active ? hits.filter(Boolean).length : 0);
+    setSettingsMatchCount(active ? finalHits.filter(Boolean).length : 0);
     if (active && body.scrollTop > 0) body.scrollTop = 0;
   }, [settingsFilter, open]);
 

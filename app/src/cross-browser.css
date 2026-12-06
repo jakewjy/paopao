@@ -1,0 +1,408 @@
+/* ============================================================
+   cross-browser.css · 全浏览器兼容层
+
+   目标：让 Paopao 在任何带浏览器的设备上都能跑。
+   策略：统一用 @supports 加「特性检测」，而不是 @media 或 UA hack。
+         最后加载，覆盖所有皮肤层。
+   
+   覆盖的浏览器 / 特性：
+   - color-mix() 不支持的老浏览器 → 硬编码 fallback 颜色
+   - Firefox 没有 backdrop-filter → 去掉毛玻璃用纯色
+   - Safari < 15.4 没有 :has() → 降级选择器
+   - 折叠屏外展开态 ≥2000px → extra-wide 专用布局
+   - 微信 / QQ / 三星浏览器 / 鸿蒙浏览器 细节微调
+   - 极简浏览器（WebView / 旧 Safari / 旧 Firefox）降级
+   ============================================================ */
+
+/* ---------- 1. 折叠屏外展开态（≥2000px） ---------- */
+
+/* 折叠屏大平板展开（Galaxy Z Fold 展开 2208x1768, Pixel Fold 展开 2208x1920） */
+@media (min-width: 2000px) {
+  :root[data-device="tablet"],
+  :root[data-device="desktop"] {
+    /* 超大屏：限制内容最大宽度，不要占满整块 */
+    --content-max: 1680px;
+  }
+
+  .app-shell {
+    max-width: var(--content-max, 1680px);
+    margin: 0 auto;
+  }
+
+  /* 侧边栏宽一点 */
+  :root[data-two-pane="true"] .sidebar,
+  :root .sidebar:has(.sidebar-tabs) {
+    width: 360px;
+    flex-basis: 360px;
+  }
+
+  /* 消息气泡和卡片放大一点 */
+  .bubble {
+    font-size: 16px;
+  }
+}
+
+/* Surface Duo 折叠屏（两个屏幕拼起来：≥1200px 但触控仍为粗指针）
+   detectKind 已经会归为 tablet，这里只微调间距 */
+@media (min-width: 1200px) and (max-width: 1999px) {
+  :root[data-device="tablet"] {
+    --sidebar-w: 340px;
+  }
+}
+
+/* ---------- 2. 超宽显示器（≥2560px） ---------- */
+
+@media (min-width: 2560px) {
+  :root {
+    --ctl-scale: 1.12;
+  }
+}
+
+/* ---------- 3. 鸿蒙浏览器（HarmonyOS NEXT） ---------- */
+
+/* 鸿蒙浏览器渲染引擎（ArkWeb）基于 Chromium，但仍有一些细节差异 */
+:root[data-platform="harmony"] {
+  /* ArkWeb 对 backdrop-filter 支持不稳定 */
+  --no-blur-fallback: rgba(255, 255, 255, 0.85);
+}
+
+:root[data-platform="harmony"][data-input="touch"] {
+  /* 鸿蒙手机默认字体稍大一点 */
+  font-size: 15px;
+}
+
+/* 鸿蒙平板：允许更宽的侧边栏 */
+:root[data-platform="harmony"][data-device="tablet"] {
+  --sidebar-w: 320px;
+}
+
+/* ---------- 4. 微信浏览器 ---------- */
+
+:root[data-runtime="wechat"] {
+  /* 微信内：去掉一些视觉噪声，符合微信 UI 规范 */
+  --wechat-safe-top: env(safe-area-inset-top, 0px);
+  --wechat-safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+:root[data-runtime="wechat"] .chat-header {
+  padding-top: calc(12px + var(--wechat-safe-top));
+}
+
+:root[data-runtime="wechat"] .chat-input-bar {
+  padding-bottom: calc(8px + var(--wechat-safe-bottom));
+}
+
+/* 微信内禁止选中文本（防止长按复制菜单干扰气泡点击） */
+:root[data-runtime="wechat"] .bubble {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* ---------- 5. QQ 浏览器 ---------- */
+
+:root[data-browser="qq"] {
+  /* QQ 浏览器（手机版）对 viewport 元标签处理略有差异，这里补一个兜底 */
+}
+
+/* ---------- 6. Firefox 专属 ---------- */
+
+/* Firefox 从 103 起支持 color-mix()，从 102 起支持 :has()
+   但 Firefox 至今（v130）不支持 backdrop-filter */
+
+:root[data-browser="firefox"] {
+  /* 毛玻璃降级：纯色半透明 */
+}
+
+/* Firefox 不支持 backdrop-filter → 降级为纯色半透明层 */
+@supports not ((backdrop-filter: blur(10px)) or (-webkit-backdrop-filter: blur(10px))) {
+  .chat-header,
+  .settings-search-wrap,
+  .bubble.me {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: var(--surface, #fff) !important;
+    background-color: var(--surface, #fff) !important;
+  }
+}
+
+/* Firefox 对 :has() 的支持较晚（121+），在不支持的浏览器降级 */
+@supports not (selector(:has(*))) {
+  body:has(.app-shell),
+  #root:has(.app-shell) {
+    /* 无 :has() 时 body 默认就是 app-shell 的父元素，CSS 变量直接在 :root 上设 */
+  }
+}
+
+/* ---------- 7. color-mix() 全局降级 ---------- */
+
+/* 老浏览器（Safari < 16.2, Chrome < 111, Firefox < 103）直接忽略 color-mix() 声明，
+   所以我们只需要在 @supports not 里补一个硬编码 fallback */
+
+@supports not (color: color-mix(in srgb, red 10%, transparent)) {
+  :root {
+    /* 苹果风格按钮蓝色背景 fallback */
+    --btn-blue-soft: rgba(0, 122, 255, 0.15);
+    --btn-green-soft: rgba(52, 199, 89, 0.15);
+    --btn-orange-soft: rgba(255, 149, 0, 0.15);
+    --btn-purple-soft: rgba(88, 86, 214, 0.15);
+    --btn-pink-soft: rgba(175, 82, 222, 0.15);
+    --btn-red-soft: rgba(255, 59, 48, 0.12);
+  }
+}
+
+/* ---------- 8. Safari 老版本降级（非 iOS 专用的 Safari） ---------- */
+
+/* Safari 15.4 之前不支持 :has()，用 @supports 降级 */
+@supports not (selector(:has(*))) {
+  /* 把 device.css 里 body:has(.app-shell) 的作用复制出来
+     因为 Safari < 15.4 不会解析带 :has() 的规则，我们需要等价的选择器 */
+  html[data-device],
+  body[data-device] {
+    font-family: var(--font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui);
+  }
+}
+
+/* Safari iOS 的 100vh bug（键盘弹出时视口高度算错） */
+:root[data-platform="ios"] {
+  /* iOS 15+ 已有 100dvh，旧版本 fallback 由 device.ts 里的 visualViewport 计算 */
+}
+
+/* Safari iOS 禁止把已输入的文字自动大写（聊天输入框） */
+:root[data-platform="ios"] textarea,
+:root[data-platform="ios"] input[type="text"],
+:root[data-platform="ios"] input[type="search"] {
+  text-transform: none;
+  -webkit-text-translate: none;
+  -webkit-appearance: none;
+}
+
+/* ---------- 9. 应用内浏览器（FB / IG / 微博等） ---------- */
+
+:root[data-runtime="inapp"] {
+  /* 应用内浏览器没有固定定位安全区，走回原生滚动 */
+}
+
+:root[data-runtime="inapp"] .chat-header {
+  position: relative;
+}
+
+:root[data-runtime="inapp"] .chat-input-bar {
+  position: relative;
+}
+
+/* ---------- 10. visionOS（Apple Vision Pro） ---------- */
+
+:root[data-platform="visionos"] {
+  font-size: 16px;
+  /* visionOS 窗口可大可小，但整体交互接近 iPad */
+  --sidebar-w: 320px;
+}
+
+/* visionOS 没有物理键盘，所有输入区都要够大 */
+:root[data-platform="visionos"] input,
+:root[data-platform="visionos"] textarea {
+  font-size: 17px;
+  min-height: 44px;
+}
+
+/* visionOS 悬浮窗口圆角更大 */
+:root[data-platform="visionos"] .modal-card {
+  border-radius: 28px;
+}
+
+/* ---------- 11. iMac / Studio Display / 外接显示器（≥27 寸，≥2560px） ---------- */
+
+@media (min-width: 2560px) {
+  :root {
+    /* 大显示器上整体放大 1.08 倍 */
+    font-size: calc(16px * var(--ctl-scale, 1.08));
+  }
+}
+
+/* ---------- 12. Apple Silicon vs Intel Mac ---------- */
+/* 不需要特殊适配，但可以在 electron 场景下优化 */
+
+/* ---------- 13. PS5 / Xbox 内置浏览器（低分辨率 TV 浏览器） ---------- */
+
+:root[data-device="tv"] .sidebar-tabs {
+  height: 120px;
+}
+
+:root[data-device="tv"] .sidebar-tab {
+  height: 100px;
+  font-size: 22px;
+}
+
+:root[data-device="tv"] .sidebar-tab .icon {
+  font-size: 32px;
+}
+
+/* TV 模式下禁用所有 hover 和动画（遥控器场景下体验更差） */
+:root[data-device="tv"] * {
+  transition: none !important;
+}
+
+/* ---------- 14. Steam Deck OLED / Nintendo Switch 浏览器 ---------- */
+
+:root[data-device="console"] {
+  font-size: 15px;
+  --sidebar-w: 280px;
+}
+
+:root[data-device="console"] .bubble {
+  font-size: 15px;
+}
+
+/* ---------- 15. iPod touch 极小屏（≤320px） ---------- */
+
+@media (max-width: 320px) {
+  :root[data-device="phone"] {
+    font-size: 13px;
+  }
+
+  :root[data-device="phone"] .sidebar-tabs {
+    height: 48px;
+  }
+
+  :root[data-device="phone"] .sidebar-tab {
+    font-size: 11px;
+    padding: 4px 2px;
+  }
+
+  :root[data-device="phone"] .sidebar-tab .icon {
+    font-size: 18px;
+  }
+
+  :root[data-device="phone"] .bubble {
+    font-size: 13px;
+    padding: 8px 10px;
+  }
+}
+
+/* ---------- 16. iPad 分屏（iOS 13 split view 1/3 ≈ 375px, 2/3 ≈ 768px） ---------- */
+
+@media (min-width: 376px) and (max-width: 639px) {
+  :root[data-device="tablet"] {
+    /* iPad 分屏 1/3 宽度（375-639px）→ 走手机单栏布局 */
+    --sidebar-w: 0px;
+  }
+
+  :root[data-device="tablet"] .sidebar {
+    display: none !important;
+  }
+}
+
+/* ---------- 17. 折叠屏半展开（800-1199px + 有粗指针） ---------- */
+
+@media (min-width: 800px) and (max-width: 1199px) and (orientation: landscape) {
+  :root[data-device="tablet"][data-input="touch"] {
+    /* Surface Duo / Galaxy Fold 半展开：用中间值 */
+    --sidebar-w: 300px;
+  }
+}
+
+/* ---------- 18. 低性能设备统一降级 ---------- */
+
+:root[data-perf="low"] .ai-pet-actor,
+:root[data-perf="low"] .pet-mascot,
+:root[data-perf="low"] .pet3d-root {
+  /* 低性能：桌宠简化成静态图 */
+  animation: none !important;
+}
+
+:root[data-perf="low"] * {
+  transition-duration: 150ms !important;
+  animation-duration: 150ms !important;
+}
+
+:root[data-perf="low"] .bubble {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+:root[data-perf="low"] .modal-card {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+/* ---------- 19. 实时尺寸 CSS 变量兜底 ---------- */
+
+/* device.ts 会把 --app-width / --app-height 写在 :root 上，
+   但某些特殊场景（首次渲染前）JS 还没跑，这里给一个合理默认值 */
+:root {
+  --app-width: 1280px;
+  --app-height: 800px;
+  --app-dpr: 1;
+}
+
+/* ---------- 20. 浏览器专属细节 ---------- */
+
+/* Edge 对 scrollbar 更敏感：隐藏滚动条 */
+:root[data-browser="edge"] ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+:root[data-browser="edge"] ::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 3px;
+}
+
+/* Samsung Internet（三星浏览器）：对 safe-area 的支持较旧 */
+:root[data-browser="samsung"][data-platform="android"] {
+  --safe-top: 0px;
+  --safe-bottom: 0px;
+}
+
+/* Opera：默认字体渲染更粗 */
+:root[data-browser="opera"] {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ---------- 21. 终极降级：无任何 data-* 标记的老浏览器 ---------- */
+
+/* 某些极简浏览器不会跑 classifyDevice（没有 UA API），
+   这时 :root 没有任何 data-* 属性，但我们仍然给个合理默认：
+   — 小窗口走手机、大窗口走桌面 */
+@media (max-width: 767px) {
+  html:not([data-device]),
+  html:not([data-device]) body {
+    --sidebar-w: 0px;
+  }
+}
+
+@media (min-width: 768px) {
+  html:not([data-device]) {
+    --sidebar-w: 280px;
+  }
+}
+
+/* ---------- 22. 屏幕阅读器 / 辅助技术 ---------- */
+
+/* 强制 focus ring，提高可访问性 */
+:focus-visible {
+  outline: 2px solid var(--blue, #007aff) !important;
+  outline-offset: 2px !important;
+  border-radius: 4px;
+}
+
+@media (prefers-contrast: high) {
+  :root {
+    --ink: #000;
+    --surface: #fff;
+    --muted: #333;
+  }
+}
+
+/* ---------- 23. 减少动画 ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
