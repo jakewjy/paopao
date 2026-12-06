@@ -1,167 +1,329 @@
 /* ============================================================
-   ux10-settings.css · 严格对齐 iOS Settings HIG
-
-   iOS Settings 规范（来自 Apple Human Interface Guidelines）：
-   ┌──────────────────────────────────────────────┐
-   │ Section Header  13pt Semibold  #6D6D72        │
-   │ ┌────────────────────────────────────────┐   │
-   │ │  ┌────┐  标题        副标题      [开关] │   │
-   │ │  │icon│  15pt        13pt               │   │
-   │ │  └────┘  #1D1D1F     #6D6D72            │   │
-   │ │  ───────────────── 0.5pt hairline ─── │   │
-   │ │  ...下一行...                           │   │
-   │ └────────────────────────────────────────┘   │
-   │ Footer 12pt #6D6D72 (card 下方 6pt)          │
-   └──────────────────────────────────────────────┘
-   行高 56pt · 图标框 30×30 圆角 7 · 卡片圆角 12 · 卡片外间距 20pt
-   卡片之间：12pt（紧凑）/ 24pt（宽松）
-
-   macOS Settings 宽屏（≥1024px）：
-   左侧 220px sidebar（分区导航）+ 右侧主内容卡（820-220=600px 居中）
-   搜索框在 sidebar 顶部
+   ux10-settings.css · macOS Settings + iOS Settings 双模式
+   
+   ┌─────────────────────────────────────────────────────┐
+   │ 手机 / 窄屏（< 1024px）                              │
+   │  纯 iOS Settings：单栏滚 · 搜索吸顶 · Grouped Inset │
+   │  卡片 · Hairline 分隔 · 彩色图标方块                │
+   └─────────────────────────────────────────────────────┘
+   ┌─────────────────────────────────────────────────────┐
+   │ 桌面 / 宽屏（≥ 1024px）                              │
+   │  macOS Settings 风格：                              │
+   │  ┌──────────┐  ┌────────────────────────────┐       │
+   │  │ 搜索      │  │  右侧主内容（iOS 卡片风） │       │
+   │  │───👤 资料 │  │                            │       │
+   │  │   🎨 外观 │  │                            │       │
+   │  │   🔐 账号 │  │                            │       │
+   │  │   🔔 通知 │  │                            │       │
+   │  │   📱 设备 │  │                            │       │
+   │  │   💾 会话 │  │                            │       │
+   │  │────────────│  │                            │       │
+   │  │   ℹ️ 关于 │  │                            │       │
+   │  └──────────┘  └────────────────────────────┘       │
+   └─────────────────────────────────────────────────────┘
    ============================================================ */
 
-/* ---------- 0. Modal 尺寸与内边距 ---------- */
+/* ---------- 0. Modal 基础尺寸 ---------- */
 
-/* 设置页 Modal 单独控制宽度：对齐 iOS 设置 sheet */
-.modal-card:has(.settings-search-wrap) {
-  /* iPhone 全屏；iPad / macOS 居中 sheet */
-  max-width: 540px !important;
-  width: 100%;
+.modal-card:has(.settings-layout) {
+  max-width: 880px !important;
+  width: calc(100% - 48px);
   margin: 24px auto !important;
   border-radius: 14px !important;
-  max-height: calc(100vh - 48px);
+  max-height: calc(100dvh - 48px);
+  max-height: calc(var(--app-height, 100dvh) - 48px);
   overflow: hidden;
   display: flex;
   flex-direction: column;
 }
 
-/* 宽屏：更宽，对齐 macOS Settings sheet */
-@media (min-width: 1024px) and (min-height: 600px) {
-  .modal-card:has(.settings-search-wrap) {
-    max-width: 880px !important;
-  }
-}
-
-/* 手机竖屏：全屏 sheet */
 @media (max-width: 767px) {
-  .modal-card:has(.settings-search-wrap) {
+  .modal-card:has(.settings-layout) {
     max-width: 100% !important;
     margin: 0 !important;
     border-radius: 0 !important;
-    max-height: 100vh !important;
-    height: 100vh !important;
+    max-height: 100dvh !important;
+    max-height: var(--app-height, 100dvh) !important;
+    height: 100dvh !important;
+    height: var(--app-height, 100dvh) !important;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 }
 
-/* Modal body 作为滚动容器，flex:1 占满剩余空间 */
-.modal-card:has(.settings-search-wrap) > .modal-body {
+/* ---------- 1. 外层布局：宽屏双栏 / 手机单栏 ---------- */
+
+.settings-layout {
   flex: 1 1 auto;
-  overflow-y: auto;
-  padding: 0 !important; /* 内边距由内部各区块自己管 */
-  scrollbar-width: thin;
+  display: flex;
+  min-height: 0;
+  overflow: hidden;
 }
 
-/* ---------- 1. 搜索框（iOS Settings 顶部搜索栏） ---------- */
+/* 手机默认：sidebar 隐藏，main 占满 */
+.settings-sidebar {
+  display: none;
+}
 
-.settings-search-wrap {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 12px 20px 10px;
-  margin: 0;
-  background: var(--surface);
-  backdrop-filter: saturate(180%) blur(20px);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  border-bottom: 0.5px solid var(--line, rgba(60, 60, 67, 0.29));
-  flex-shrink: 0;
+.settings-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 0;
+  scrollbar-width: thin;
+  padding-bottom: 40px; /* 给回到顶部按钮留空间 */
+}
+
+/* 宽屏（≥1024px）双栏 */
+@media (min-width: 1024px) and (min-height: 600px) {
+  .modal-card:has(.settings-layout) {
+    max-width: 920px !important;
+  }
+
+  .settings-layout {
+    display: flex;
+  }
+
+  /* 左侧 Sidebar */
+  .settings-sidebar {
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 220px;
+    width: 220px;
+    background: var(--fill-1, rgba(118, 118, 128, 0.12));
+    border-right: 0.5px solid var(--line, rgba(60, 60, 67, 0.29));
+    overflow-y: auto;
+    padding: 16px 12px;
+    box-sizing: border-box;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .settings-sidebar {
+      background: var(--fill-1, rgba(118, 118, 128, 0.24));
+    }
+  }
+
+  /* Sidebar 顶部标题 + 搜索 */
+  .settings-sidebar-head {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 0 6px 12px;
+    border-bottom: 0.5px solid var(--line, rgba(60, 60, 67, 0.29));
+    margin-bottom: 8px;
+  }
+
+  .settings-sidebar-title {
+    font-family: var(--font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ink, #1D1D1F);
+    line-height: 1.2;
+    padding: 2px 4px;
+  }
+
+  /* Sidebar 里的搜索框（覆盖 .settings-search-wrap 的 sticky 样式） */
+  .settings-sidebar .settings-search-wrap {
+    position: static;
+    z-index: auto;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border-bottom: none;
+    flex-shrink: 0;
+  }
+
+  .settings-sidebar .settings-search {
+    width: 100%;
+    height: 32px;
+    padding: 0 10px;
+    font-size: 13px;
+    line-height: 32px;
+    background: var(--surface);
+    border: 0.5px solid var(--line, rgba(60, 60, 67, 0.29));
+    border-radius: 8px;
+  }
+
+  .settings-sidebar .settings-search-icon {
+    font-size: 12px;
+    left: 10px;
+  }
+
+  .settings-sidebar .settings-search-row {
+    position: relative;
+    display: flex;
+  }
+
+  /* Sidebar 列表 */
+  .settings-sidebar-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 4px 4px 12px;
+  }
+
+  /* Sidebar 导航项 */
+  .settings-sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 36px;
+    padding: 6px 10px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--ink, #1D1D1F);
+    font-family: var(--font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui);
+    font-size: 13px;
+    font-weight: 400;
+    text-align: left;
+    cursor: pointer;
+    transition: background 120ms linear, color 120ms linear;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .settings-sidebar-item:hover {
+    background: color-mix(in srgb, var(--ink) 6%, transparent);
+  }
+
+  .settings-sidebar-item:active {
+    background: color-mix(in srgb, var(--ink) 10%, transparent);
+  }
+
+  /* Sidebar 选中态（macOS Settings 蓝色高亮） */
+  .settings-sidebar-item.active {
+    background: var(--blue, #007aff);
+    color: #fff;
+    font-weight: 500;
+  }
+
+  .settings-sidebar-item.active:hover {
+    background: var(--blue, #007aff);
+    color: #fff;
+  }
+
+  /* Sidebar 图标 */
+  .settings-sidebar-icon {
+    flex: 0 0 auto;
+    width: 22px;
+    height: 22px;
+    display: inline-grid;
+    place-items: center;
+    font-size: 14px;
+    line-height: 1;
+  }
+
+  .settings-sidebar-label {
+    font-size: 13px;
+    letter-spacing: -0.01em;
+  }
+
+  /* Sidebar 分隔线 */
+  .settings-sidebar-divider {
+    height: 0.5px;
+    background: var(--line, rgba(60, 60, 67, 0.29));
+    margin: 8px 6px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .settings-sidebar-item.active {
+      background: rgba(10, 132, 255, 0.95);
+    }
+  }
+
+  /* 右侧主内容：居中卡片布局 */
+  .settings-main {
+    padding: 20px 28px 40px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+}
+
+/* ---------- 2. 手机侧的吸顶搜索 ---------- */
+
+@media (max-width: 1023px) {
+  .settings-main {
+    padding: 0;
+  }
+
+  .settings-search-wrap {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px 20px 10px;
+    margin: 0;
+    background: var(--surface);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 0.5px solid var(--line, rgba(60, 60, 67, 0.29));
+    flex-shrink: 0;
+  }
+
+  .settings-search-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0;
+  }
+
+  .settings-search-icon {
+    position: absolute;
+    left: 12px;
+    color: var(--muted, #6D6D72);
+    pointer-events: none;
+  }
+
+  .settings-search {
+    width: 100%;
+    height: 36px;
+    padding: 0 32px 0 34px;
+    border: none;
+    border-radius: 10px;
+    background: var(--fill-2, rgba(120, 120, 128, 0.16));
+    color: var(--ink);
+    font-family: var(--font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui);
+    font-size: 15px;
+    line-height: 36px;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .settings-search::placeholder {
+    color: var(--muted, #6D6D72);
+  }
+
+  .settings-search-clear {
+    position: absolute;
+    right: 6px;
+    width: 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+    border: none;
+    border-radius: 50%;
+    background: var(--muted-2, #C7C7CC);
+    color: #fff;
+    font-size: 13px;
+    cursor: pointer;
+  }
 }
 
 @supports not ((backdrop-filter: blur(10px)) or (-webkit-backdrop-filter: blur(10px))) {
   .settings-search-wrap {
     background: var(--surface);
-    background-color: var(--surface);
   }
 }
 
-.settings-search-row {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 0;
-}
+/* ---------- 3. Section Header（iOS Settings section header） ---------- */
 
-.settings-search-icon {
-  position: absolute;
-  left: 12px;
-  color: var(--muted, #6D6D72);
-  pointer-events: none;
-}
-
-.settings-search {
-  width: 100%;
-  height: 36px;
-  padding: 0 32px 0 34px;
-  border: none;
-  border-radius: 10px;
-  background: var(--fill-2, rgba(120, 120, 128, 0.16));
-  color: var(--ink);
-  font-family: var(--font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui);
-  font-size: 15px;
-  line-height: 36px;
-  -webkit-appearance: none;
-  appearance: none;
-  transition: background 120ms;
-}
-
-.settings-search::placeholder {
-  color: var(--muted, #6D6D72);
-}
-
-.settings-search:focus {
-  outline: none;
-  background: var(--fill-3, rgba(120, 120, 128, 0.24));
-}
-
-.settings-search-clear {
-  position: absolute;
-  right: 6px;
-  width: 24px;
-  height: 24px;
-  display: grid;
-  place-items: center;
-  border: none;
-  border-radius: 50%;
-  background: var(--muted-2, #C7C7CC);
-  color: #fff;
-  font-size: 13px;
-  cursor: pointer;
-}
-
-.settings-search-status {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  font-size: 12px;
-  color: var(--muted, #6D6D72);
-  padding: 0;
-  margin: 0;
-  line-height: 1.3;
-}
-
-/* 触屏 44px 热区 */
-:root[data-input="touch"] .settings-search {
-  height: 40px;
-  line-height: 40px;
-}
-
-/* ---------- 2. Section Header（iOS Settings section header） ---------- */
-
-.modal-body .settings-section-title {
+.settings-section-title {
   font-family: var(--font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui);
   font-size: 13px;
   font-weight: 600;
@@ -174,15 +336,23 @@
 }
 
 /* 紧跟搜索框的第一个 section title 往上收 */
-.modal-body > .settings-section-title:first-of-type {
+.settings-main > .settings-section-title:first-of-type {
   margin-top: 20px;
 }
 
-/* ---------- 3. Grouped Inset Card ---------- */
+/* 宽屏：右侧主内容区的 section title 左边距和卡片对齐 */
+@media (min-width: 1024px) {
+  .settings-section-title {
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
 
-.modal-body .settings-group,
-.modal-body .settings-profile,
-.modal-body .settings-edit {
+/* ---------- 4. Grouped Inset Card ---------- */
+
+.settings-group,
+.settings-profile,
+.settings-edit {
   background: var(--fill-1, rgba(118, 118, 128, 0.12));
   border-radius: 12px;
   padding: 10px 18px;
@@ -191,18 +361,28 @@
   box-shadow: none;
 }
 
-/* 深色模式下 card 背景 */
 @media (prefers-color-scheme: dark) {
-  .modal-body .settings-group,
-  .modal-body .settings-profile,
-  .modal-body .settings-edit {
+  .settings-group,
+  .settings-profile,
+  .settings-edit {
     background: var(--fill-1, rgba(118, 118, 128, 0.24));
   }
 }
 
-/* ---------- 4. Row（iOS Settings cell） ---------- */
+/* 宽屏：右侧卡片左右 auto margin + 限宽 */
+@media (min-width: 1024px) {
+  .settings-group,
+  .settings-profile,
+  .settings-edit {
+    margin-left: 0;
+    margin-right: 0;
+    max-width: 560px;
+  }
+}
 
-.modal-body .settings-row {
+/* ---------- 5. Row（iOS Settings cell） ---------- */
+
+.settings-row {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -213,75 +393,70 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-/* 触屏设备 row 再高一点（防误触） */
-:root[data-input="touch"] .modal-body .settings-row {
+:root[data-input="touch"] .settings-row {
   min-height: 60px;
   padding: 12px 0;
 }
 
-/* Row 点击态（iOS 高亮） */
-.modal-body .settings-row:active {
+.settings-row:active {
   background: color-mix(in srgb, var(--ink) 6%, transparent);
   border-radius: 10px;
 }
 
-/* ---------- 5. Hairline 分隔线（iOS 风格） ---------- */
+/* ---------- 6. Hairline 分隔线 ---------- */
 
-.modal-body .settings-group .settings-row + .settings-row::before,
-.modal-body .settings-group .settings-row + .appearance-control-row::before,
-.modal-body .settings-group .appearance-control-row + .settings-row::before {
+.settings-group .settings-row + .settings-row::before,
+.settings-group .settings-row + .appearance-control-row::before,
+.settings-group .appearance-control-row + .settings-row::before {
   content: "";
   display: block;
   height: 0.5px;
   background: var(--line, rgba(60, 60, 67, 0.29));
-  /* 关键：让分隔线从图标框右边（30px + 12px gap = 42px）开始，不是整宽 */
   margin: 0 -18px;
-  padding-left: 42px; /* icon 30 + gap 12 */
+  padding-left: 42px;
   background-clip: content-box;
 }
 
-/* 深色模式分隔线更淡 */
 @media (prefers-color-scheme: dark) {
-  .modal-body .settings-group .settings-row + .settings-row::before,
-  .modal-body .settings-group .settings-row + .appearance-control-row::before,
-  .modal-body .settings-group .appearance-control-row + .settings-row::before {
+  .settings-group .settings-row + .settings-row::before,
+  .settings-group .settings-row + .appearance-control-row::before,
+  .settings-group .appearance-control-row + .settings-row::before {
     background: rgba(84, 84, 88, 0.6);
   }
 }
 
-/* ---------- 6. 设置图标（iOS Settings 彩色 30×30 方块） ---------- */
+/* ---------- 7. 设置图标 ---------- */
 
-.modal-body .settings-icon {
+.settings-icon {
   flex: 0 0 auto;
   width: 30px;
   height: 30px;
   display: inline-grid;
   place-items: center;
   border-radius: 7px;
-  background: var(--blue-soft, rgba(0, 122, 255, 0.15));
-  color: var(--blue, #007aff);
+  background: rgba(0, 122, 255, 0.15);
+  color: #007aff;
   font-size: 15px;
   padding: 0;
   align-self: center;
 }
 
-/* 不同分区的彩色图标（iOS 设置页每个功能区一种颜色） */
-.modal-body .poke-settings .settings-icon { background: rgba(0, 122, 255, 0.15); color: #007aff; }
-.modal-body .mood-settings .settings-icon { background: rgba(255, 149, 0, 0.15); color: #ff9500; }
-.modal-body .nearby-settings .settings-icon { background: rgba(175, 82, 222, 0.15); color: #af52de; }
-.modal-body .appearance-settings .settings-icon,
-.modal-body .theme-settings .settings-icon { background: rgba(175, 82, 222, 0.15); color: #af52de; }
-.modal-body .pet-settings .settings-icon,
-.modal-body .pet3d-settings .settings-icon { background: rgba(255, 149, 0, 0.15); color: #ff9500; }
-.modal-body .notify-settings .settings-icon { background: rgba(255, 149, 0, 0.15); color: #ff9500; }
-.modal-body .security-settings .settings-icon { background: rgba(52, 199, 89, 0.15); color: #34c759; }
-.modal-body .device-settings .settings-icon { background: rgba(88, 86, 214, 0.15); color: #5856d6; }
-.modal-body .coin-settings .settings-icon { background: rgba(255, 149, 0, 0.15); color: #ff9500; }
-.modal-body .keyboard-settings .settings-icon { background: rgba(52, 199, 89, 0.15); color: #34c759; }
+.poke-settings .settings-icon { background: rgba(0, 122, 255, 0.15); color: #007aff; }
+.mood-settings .settings-icon { background: rgba(255, 149, 0, 0.15); color: #ff9500; }
+.nearby-settings .settings-icon { background: rgba(175, 82, 222, 0.15); color: #af52de; }
+.appearance-settings .settings-icon,
+.theme-settings .settings-icon { background: rgba(175, 82, 222, 0.15); color: #af52de; }
+.pet-settings .settings-icon,
+.pet3d-settings .settings-icon { background: rgba(255, 149, 0, 0.15); color: #ff9500; }
+.notify-settings .settings-icon { background: rgba(255, 149, 0, 0.15); color: #ff9500; }
+.security-settings .settings-icon { background: rgba(52, 199, 89, 0.15); color: #34c759; }
+.device-settings .settings-icon { background: rgba(88, 86, 214, 0.15); color: #5856d6; }
+.coin-settings .settings-icon { background: rgba(255, 149, 0, 0.15); color: #ff9500; }
+.keyboard-settings .settings-icon { background: rgba(52, 199, 89, 0.15); color: #34c759; }
 
-/* ---------- 7. 标题与副标题 ---------- */
+/* ---------- 8. 标题和副标题 ---------- */
 
-.modal-body .settings-row b {
+.settings-row b {
   font-family: var(--font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui);
   font-size: 15px;
   font-weight: 400;
@@ -291,7 +466,7 @@
   display: block;
 }
 
-.modal-body .settings-row small {
+.settings-row small {
   font-family: var(--font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui);
   font-size: 13px;
   font-weight: 400;
@@ -301,9 +476,9 @@
   display: block;
 }
 
-/* ---------- 8. iOS UISwitch 开关 ---------- */
+/* ---------- 9. iOS UISwitch ---------- */
 
-.modal-body .switch {
+.settings-row .switch {
   width: 51px;
   height: 31px;
   flex-shrink: 0;
@@ -312,7 +487,7 @@
   display: inline-block;
 }
 
-.modal-body .switch input {
+.settings-row .switch input {
   position: absolute;
   inset: 0;
   opacity: 0;
@@ -320,7 +495,7 @@
   margin: 0;
 }
 
-.modal-body .switch span {
+.settings-row .switch span {
   position: absolute;
   inset: 0;
   background: rgba(120, 120, 128, 0.32);
@@ -328,7 +503,7 @@
   transition: background 200ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.modal-body .switch span::after {
+.settings-row .switch span::after {
   content: "";
   position: absolute;
   width: 27px;
@@ -337,46 +512,43 @@
   left: 2px;
   background: #fff;
   border-radius: 50%;
-  box-shadow:
-    0 3px 8px rgba(0, 0, 0, 0.15),
-    0 3px 1px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15), 0 3px 1px rgba(0, 0, 0, 0.06);
   transition: transform 200ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.modal-body .switch input:checked + span {
-  background: #34c759; /* iOS 系统绿 */
+.settings-row .switch input:checked + span {
+  background: #34c759;
 }
 
-.modal-body .switch input:checked + span::after {
+.settings-row .switch input:checked + span::after {
   transform: translateX(20px);
 }
 
-.modal-body .switch:active span::after {
+.settings-row .switch:active span::after {
   transform: scale(0.92);
 }
-.modal-body .switch:active input:checked + span::after {
+.settings-row .switch:active input:checked + span::after {
   transform: translateX(20px) scale(0.92);
 }
 
-/* 触屏更大 */
-:root[data-input="touch"] .modal-body .switch {
+:root[data-input="touch"] .settings-row .switch {
   width: 54px;
   height: 33px;
 }
-:root[data-input="touch"] .modal-body .switch span::after {
+:root[data-input="touch"] .settings-row .switch span::after {
   width: 29px;
   height: 29px;
 }
-:root[data-input="touch"] .modal-body .switch input:checked + span::after {
+:root[data-input="touch"] .settings-row .switch input:checked + span::after {
   transform: translateX(21px);
 }
 
-/* ---------- 9. Ghost Button（iOS 风格小按钮） ---------- */
+/* ---------- 10. Ghost Button ---------- */
 
-.modal-body .settings-group .ghost-btn.compact,
-.modal-body .settings-group .ghost-btn.small {
+.settings-row .ghost-btn.compact,
+.settings-row .ghost-btn.small {
   min-height: 30px;
-  min-width: 44px; /* 44px 热区 */
+  min-width: 44px;
   padding: 0 12px;
   border-radius: 8px;
   border: none;
@@ -392,17 +564,7 @@
   flex-shrink: 0;
 }
 
-.modal-body .settings-group .ghost-btn.compact:hover,
-.modal-body .settings-group .ghost-btn.small:hover {
-  background: color-mix(in srgb, var(--blue) 14%, var(--surface));
-}
-
-.modal-body .settings-group .ghost-btn.compact:active {
-  background: color-mix(in srgb, var(--blue) 22%, var(--surface));
-}
-
-/* iOS 行尾 ">" 箭头效果：ghost-btn 靠右 + 一个 chevron */
-.modal-body .settings-row .ghost-btn.compact::after {
+.settings-row .ghost-btn.compact::after {
   content: "›";
   margin-left: 2px;
   color: var(--muted, #6D6D72);
@@ -410,19 +572,17 @@
   font-weight: 300;
 }
 
-/* ---------- 10. Profile 卡 ---------- */
+/* ---------- 11. Profile 卡 ---------- */
 
-.modal-body .settings-profile {
+.settings-profile {
   display: flex;
   align-items: center;
   gap: 16px;
   padding: 14px 18px;
-  margin: 0 20px 24px;
-  background: var(--fill-1, rgba(118, 118, 128, 0.12));
   border-radius: 12px;
 }
 
-.modal-body .settings-profile .avatar-edit {
+.settings-profile .avatar-edit {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -434,13 +594,7 @@
   cursor: pointer;
 }
 
-.modal-body .settings-profile .avatar-edit span {
-  font-size: 11px;
-  color: var(--blue, #007aff);
-  font-weight: 500;
-}
-
-.modal-body .settings-profile h3 {
+.settings-profile h3 {
   font-family: var(--font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui);
   font-size: 20px;
   font-weight: 600;
@@ -450,21 +604,16 @@
   line-height: 1.2;
 }
 
-.modal-body .settings-profile p {
+.settings-profile p {
   font-size: 13px;
   color: var(--muted, #6D6D72);
   margin: 4px 0 0;
   line-height: 1.3;
 }
 
-.modal-body .settings-profile span {
-  font-size: 12px;
-  color: var(--muted-2, #C7C7CC);
-}
+/* ---------- 12. settings-value（右侧状态文字） ---------- */
 
-/* ---------- 11. 右侧状态文字（iOS 灰色小字） ---------- */
-
-.modal-body .settings-value {
+.settings-value {
   margin-left: auto;
   font-family: var(--font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui);
   font-size: 14px;
@@ -473,26 +622,25 @@
   flex-shrink: 0;
 }
 
-.modal-body .settings-value.muted {
+.settings-value.muted {
   color: var(--muted-2, #C7C7CC);
 }
 
-/* ---------- 12. 设置编辑展开区 ---------- */
+/* ---------- 13. 设置编辑展开区 ---------- */
 
-.modal-body .settings-edit {
+.settings-edit {
   display: flex;
   flex-direction: column;
   gap: 12px;
   padding: 14px 18px;
-  margin: -4px 20px 16px;
   border-radius: 12px;
 }
 
-.modal-body .settings-edit .field {
+.settings-edit .field {
   gap: 6px;
 }
 
-.modal-body .settings-edit .field > span {
+.settings-edit .field > span {
   font-size: 12px;
   font-weight: 500;
   color: var(--muted, #6D6D72);
@@ -500,24 +648,32 @@
   letter-spacing: 0.02em;
 }
 
-.modal-body .settings-edit .input-shell {
+.settings-edit .input-shell {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 10px;
   min-height: 40px;
 }
 
-/* ---------- 13. 操作按钮区 ---------- */
+/* ---------- 14. 操作按钮区 ---------- */
 
-.modal-body .settings-actions {
+.settings-actions {
   display: flex;
   flex-direction: column;
   gap: 10px;
   margin: 16px 20px 8px;
 }
 
-.modal-body .settings-actions .ghost-btn,
-.modal-body .settings-actions .danger-ghost {
+@media (min-width: 1024px) {
+  .settings-actions {
+    margin-left: 0;
+    margin-right: 0;
+    max-width: 560px;
+  }
+}
+
+.settings-actions .ghost-btn,
+.settings-actions .danger-ghost {
   width: 100%;
   min-height: 44px;
   padding: 0 18px;
@@ -531,35 +687,27 @@
   cursor: pointer;
 }
 
-.modal-body .settings-actions .ghost-btn:hover {
+.settings-actions .ghost-btn:hover {
   background: var(--fill-2, rgba(120, 120, 128, 0.16));
 }
 
-.modal-body .settings-actions .ghost-btn:active {
-  background: var(--fill-3, rgba(120, 120, 128, 0.2));
-}
-
-.modal-body .settings-actions .danger-ghost {
+.settings-actions .danger-ghost {
   color: var(--red, #ff3b30);
 }
 
-.modal-body .settings-actions .danger-ghost:hover {
+.settings-actions .danger-ghost:hover {
   background: color-mix(in srgb, var(--red, #ff3b30) 12%, var(--surface));
 }
 
-.modal-body .danger-btn {
+.danger-btn {
   background: var(--red, #ff3b30) !important;
   color: #fff !important;
   border: none !important;
 }
 
-.modal-body .danger-btn:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--red, #ff3b30) 85%, #000) !important;
-}
+/* ---------- 15. Footer ---------- */
 
-/* ---------- 14. Footer / 脚注 ---------- */
-
-.modal-body .settings-footnote {
+.settings-footnote {
   font-family: var(--font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui);
   font-size: 12px;
   line-height: 1.4;
@@ -568,7 +716,15 @@
   padding: 0;
 }
 
-/* ---------- 15. 关于 Paopao（iOS about cell） ---------- */
+@media (min-width: 1024px) {
+  .settings-footnote {
+    margin-left: 0;
+    margin-right: 0;
+    max-width: 560px;
+  }
+}
+
+/* ---------- 16. 关于 Paopao ---------- */
 
 .settings-about-row {
   align-items: flex-start;
@@ -647,29 +803,18 @@
   background: color-mix(in srgb, var(--blue) 10%, transparent);
 }
 
-:root[data-input="touch"] .settings-about-link {
-  min-height: 44px;
-}
+/* ---------- 17. 显隐 ---------- */
 
-/* ---------- 16. 过滤时显隐 ---------- */
-
-.modal-body > .settings-group[hidden],
-.modal-body > .settings-profile[hidden],
-.modal-body > .settings-edit[hidden],
-.modal-body > .settings-actions[hidden],
-.modal-body > .settings-footnote[hidden],
-.modal-body > .settings-section-title[hidden],
-.modal-body > .settings-aux-item[hidden] {
+.settings-group[hidden],
+.settings-profile[hidden],
+.settings-edit[hidden],
+.settings-actions[hidden],
+.settings-footnote[hidden],
+.settings-section-title[hidden] {
   display: none !important;
 }
 
-.settings-aux-item {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-/* ---------- 17. 回到顶部浮标 ---------- */
+/* ---------- 18. 回到顶部 ---------- */
 
 .settings-back-top {
   position: absolute;
@@ -686,9 +831,7 @@
   border-radius: 999px;
   background: var(--surface);
   color: var(--blue, #007aff);
-  box-shadow:
-    0 2px 8px rgba(0, 0, 0, 0.12),
-    0 1px 2px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.06);
   font-family: var(--font);
   font-size: 13px;
   font-weight: 500;
@@ -699,7 +842,6 @@
 
 .settings-back-top:hover { transform: scale(1.02); }
 .settings-back-top:active { transform: scale(0.96); }
-
 .settings-back-top:focus-visible {
   outline: 2px solid var(--blue);
   outline-offset: 2px;
@@ -710,63 +852,62 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
-:root[data-input="touch"] .settings-back-top {
-  height: 44px;
-  padding: 0 16px;
+/* ---------- 19. 搜索状态文字 ---------- */
+
+.settings-search-status {
+  font-size: 12px;
+  color: var(--muted, #6D6D72);
+  text-align: center;
+  margin: 0;
+  padding: 4px 0 0;
+  line-height: 1.3;
 }
 
-/* ---------- 18. 手机横屏紧凑 ---------- */
-
-:root[data-compact-height="true"] .modal-body .settings-group,
-:root[data-compact-height="true"] .modal-body .settings-profile,
-:root[data-compact-height="true"] .modal-body .settings-edit {
-  padding: 6px 14px;
-  margin-bottom: 12px;
-}
-
-:root[data-compact-height="true"] .modal-body .settings-row {
-  min-height: 44px;
-  padding: 4px 0;
-}
-
-:root[data-compact-height="true"] .modal-body .settings-section-title {
-  margin-top: 16px;
-  margin-bottom: 6px;
-}
-
-/* ---------- 19. 减少动画 ---------- */
-
-@media (prefers-reduced-motion: reduce) {
-  .settings-back-top { animation: none; }
-  .modal-body .switch span,
-  .modal-body .switch span::after { transition: none; }
-}
-
-/* ---------- 20. 手机竖屏再窄一点 ---------- */
+/* ---------- 20. 极小屏 ≤375px ---------- */
 
 @media (max-width: 375px) {
-  .modal-body .settings-group,
-  .modal-body .settings-profile,
-  .modal-body .settings-edit {
+  .settings-group,
+  .settings-profile,
+  .settings-edit {
     padding: 8px 14px;
     margin-left: 16px;
     margin-right: 16px;
   }
-  .modal-body .settings-section-title {
+  .settings-section-title {
     margin-left: 16px;
     margin-right: 16px;
   }
   .settings-search-wrap {
     padding: 10px 16px 8px;
   }
-  .modal-body .settings-row b { font-size: 14.5px; }
-  .modal-body .settings-row small { font-size: 12px; }
+  .settings-row b { font-size: 14.5px; }
+  .settings-row small { font-size: 12px; }
 }
 
-/* ---------- 21. 深色模式补充 ---------- */
+/* ---------- 21. 紧凑横屏 ---------- */
 
-@media (prefers-color-scheme: dark) {
-  .settings-about-icon {
-    box-shadow: 0 2px 12px rgba(0, 122, 255, 0.4);
-  }
+:root[data-compact-height="true"] .settings-group,
+:root[data-compact-height="true"] .settings-profile,
+:root[data-compact-height="true"] .settings-edit {
+  padding: 6px 14px;
+  margin-bottom: 12px;
+}
+
+:root[data-compact-height="true"] .settings-row {
+  min-height: 44px;
+  padding: 4px 0;
+}
+
+:root[data-compact-height="true"] .settings-section-title {
+  margin-top: 16px;
+  margin-bottom: 6px;
+}
+
+/* ---------- 22. 减少动画 ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-back-top { animation: none; }
+  .settings-row .switch span,
+  .settings-row .switch span::after { transition: none; }
+  .settings-sidebar-item { transition: none; }
 }

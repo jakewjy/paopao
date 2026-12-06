@@ -2735,6 +2735,13 @@ async function handleApi(
     return;
   }
 
+  // 跨设备互动：返回当前用户的在线设备数 + 当前设备的 sessionId。
+  if (pathname === "/api/devices" && method === "GET") {
+    const deviceCount = realtime.getDeviceCount(userId);
+    json(res, 200, { count: deviceCount });
+    return;
+  }
+
   // 「泡泡 AI 助手」使用时长：AI 助手会话可见时客户端每 30 秒上报一次，
   // 服务端按时间差累计，满 1 小时发 10 币（每天 1 次）。
   if (pathname === "/api/coins/ai-assistant-usage" && method === "POST") {

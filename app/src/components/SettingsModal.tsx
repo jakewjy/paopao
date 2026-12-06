@@ -263,6 +263,35 @@ export function SettingsModal({
         ? "tablet"
         : "monitor";
   const [appearance] = useAppearance();
+  /** 跨设备互动：当前账号的在线设备数（从服务端 /api/devices 拿） */
+  const [deviceCount, setDeviceCount] = useState<number | null>(null);
+  useEffect(() => {
+    if (!open) return;
+    let mounted = true;
+    fetch("/api/devices", { credentials: "include" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!mounted) return;
+        setDeviceCount(data?.count ?? null);
+      })
+      .catch(() => {
+        if (mounted) setDeviceCount(null);
+      });
+    // 每 15 秒刷新一次（多设备互动的基础）
+    const t = window.setInterval(() => {
+      fetch("/api/devices", { credentials: "include" })
+        .then((r) => r.ok ? r.json() : null)
+        .then((data) => {
+          if (!mounted) return;
+          setDeviceCount(data?.count ?? null);
+        })
+        .catch(() => { /* 静默忽略 */ });
+    }, 15_000);
+    return () => {
+      mounted = false;
+      window.clearInterval(t);
+    };
+  }, [open]);
   // 关怀 / 大字号：先把状态种到 <html data-familiar-size>，CSS 覆盖层跟着切换；
   // 选择写进 localStorage，刷新 / 重开桌面版都保留。
   const [familiarScale, setFamiliarScaleState] = useState<FamiliarScale>(
@@ -375,6 +404,10 @@ export function SettingsModal({
   const settingsSearchRef = useRef<HTMLDivElement>(null);
   const settingsSearchInputRef = useRef<HTMLInputElement>(null);
   const settingsBodyRef = useRef<HTMLElement | null>(null);
+  /** sidebar 当前高亮哪个 section（滚动时同步、点击导航时切换） */
+  const [settingsActiveSection, setSettingsActiveSection] = useState<string>("profile");
+  /** 点击 sidebar 后平滑滚动时抑制 scroll-spy（避免滚动过程中高亮乱跳） */
+  const settingsScrollSpying = useRef(true);
   /** 点了「回到顶部」后在滚动结束前别因为 scrollTop 还大于一屏又把按钮弹回来。 */
   const settingsBackTopPending = useRef(false);
   const myMood = useActiveMood(me.mood);
@@ -542,6 +575,71 @@ export function SettingsModal({
     settingsBackTopPending.current = true;
     setSettingsBackTopVisible(false);
     body.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  /** 滚动时自动高亮 sidebar 对应的 section（IntersectionObserver 太复杂，用手动计算即可） */
+  useEffect(() => {
+    if (!open) return;
+    const body = settingsSearchRef.current?.closest<HTMLElement>(".modal-body") ?? null;
+    settingsBodyRef.current = body;
+    if (!body) return;
+    const titles = [
+      ...body.querySelectorAll<HTMLElement>(".settings-section-title"),
+    ];
+    const updateActive = () => {
+      if (!settingsScrollSpying.current) return;
+      const scrollTop = body.scrollTop;
+      // 把每个 title 的 top 和 scrollTop 对比，找最近的那个
+      let current = titles[0];
+      let minDist = Infinity;
+      for (const title of titles) {
+        if (title.hidden) continue;
+        const rect = title.getBoundingClientRect();
+        const bodyRect = body.getBoundingClientRect();
+        const top = rect.top - bodyRect.top + scrollTop;
+        // 减去一个阈值：让 section-title 滚到视口顶部附近就高亮
+        const dist = Math.abs(top - scrollTop - 40);
+        if (dist < minDist) {
+          minDist = dist;
+          current = title;
+        }
+      }
+      if (current) {
+        const sectionId = current.dataset.settingsSection ?? "";
+        if (sectionId) setSettingsActiveSection(sectionId);
+      }
+    };
+    updateActive();
+    body.addEventListener("scroll", updateActive, { passive: true });
+    window.addEventListener("resize", updateActive);
+    return () => {
+      body.removeEventListener("scroll", updateActive);
+      window.removeEventListener("resize", updateActive);
+    };
+  }, [open]);
+
+  /** 点 sidebar 导航 → 平滑滚动到对应 section，滚动期间抑制 scroll-spy 高亮 */
+  const jumpToSection = (sectionId: string) => {
+    const body = settingsBodyRef.current;
+    if (!body) return;
+    setSettingsActiveSection(sectionId);
+    let target: HTMLElement | null = body.querySelector<HTMLElement>(
+      `.settings-section-title[data-settings-section="${sectionId}"]`,
+    );
+    // about 没有独立 section-title → fallback 到 about 卡片本身
+    if (!target && sectionId === "about") {
+      target = body.querySelector<HTMLElement>(".settings-about-row");
+    }
+    if (!target) return;
+    const bodyRect = body.getBoundingClientRect();
+    const targetRect = target.getBoundingClientRect();
+    const targetTop =
+      body.scrollTop + targetRect.top - bodyRect.top - 8;
+    settingsScrollSpying.current = false;
+    body.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
+    window.setTimeout(() => {
+      settingsScrollSpying.current = true;
+    }, 500);
   };
 
   const clearSettingsSearch = () => {
@@ -1035,38 +1133,124 @@ export function SettingsModal({
       width="md"
     >
 
-      {/* L-03：吸顶搜索框。按设置组内文字 + 同义词过滤；Esc 先清空搜索，再按一次才关弹窗。 */}
-      <div className="settings-search-wrap" ref={settingsSearchRef}>
-        <div className="settings-search-row">
-          <Icon name="search" size={15} className="settings-search-icon" />
-          <input
-            ref={settingsSearchInputRef}
-            type="search"
-            className="settings-search"
-            data-testid="settings-search"
-            placeholder="搜索设置项"
-            aria-label="搜索设置项"
-            autoComplete="off"
-            value={settingsFilter}
-            onChange={(event) => setSettingsFilter(event.currentTarget.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Escape" && settingsFilter) {
-                event.stopPropagation();
-                setSettingsFilter("");
-              }
-            }}
-          />
-          {settingsFilter && (
+      {/* 整个设置页的外层布局：宽屏是 sidebar + main 双栏，手机隐藏 sidebar 只剩 main。 */}
+      <div className="settings-layout">
+
+        {/* ============ 左侧 Sidebar（仅宽屏显示） ============ */}
+        <nav
+          className="settings-sidebar"
+          aria-label="设置分类导航"
+        >
+          {/* Sidebar 里的搜索框（宽屏时搜索固定在侧栏顶部） */}
+          <div className="settings-sidebar-head">
+            <div className="settings-sidebar-title">Paopao 设置</div>
+            <div className="settings-search-wrap" ref={settingsSearchRef}>
+              <div className="settings-search-row">
+                <Icon name="search" size={15} className="settings-search-icon" />
+                <input
+                  ref={settingsSearchInputRef}
+                  type="search"
+                  className="settings-search"
+                  data-testid="settings-search"
+                  placeholder="搜索设置"
+                  aria-label="搜索设置"
+                  autoComplete="off"
+                  value={settingsFilter}
+                  onChange={(event) => setSettingsFilter(event.currentTarget.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Escape" && settingsFilter) {
+                      event.stopPropagation();
+                      setSettingsFilter("");
+                    }
+                  }}
+                />
+                {settingsFilter && (
+                  <button
+                    type="button"
+                    className="settings-search-clear"
+                    aria-label="清空搜索"
+                    onClick={clearSettingsSearch}
+                  >
+                    <Icon name="close" size={14} />
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Sidebar 导航项：6 个 section + 底部 About */}
+          <div className="settings-sidebar-list">
             <button
               type="button"
-              className="settings-search-clear"
-              aria-label="清空搜索"
-              onClick={clearSettingsSearch}
+              className={`settings-sidebar-item ${settingsActiveSection === "profile" ? "active" : ""}`}
+              onClick={() => jumpToSection("profile")}
+              data-sidebar-item="profile"
             >
-              <Icon name="close" size={14} />
+              <span className="settings-sidebar-icon profile" aria-hidden="true">👤</span>
+              <span className="settings-sidebar-label">资料与隐私</span>
             </button>
-          )}
-        </div>
+            <button
+              type="button"
+              className={`settings-sidebar-item ${settingsActiveSection === "appearance" ? "active" : ""}`}
+              onClick={() => jumpToSection("appearance")}
+              data-sidebar-item="appearance"
+            >
+              <span className="settings-sidebar-icon appearance" aria-hidden="true">🎨</span>
+              <span className="settings-sidebar-label">外观与聊天</span>
+            </button>
+            <button
+              type="button"
+              className={`settings-sidebar-item ${settingsActiveSection === "account" ? "active" : ""}`}
+              onClick={() => jumpToSection("account")}
+              data-sidebar-item="account"
+            >
+              <span className="settings-sidebar-icon account" aria-hidden="true">🔐</span>
+              <span className="settings-sidebar-label">账号与安全</span>
+            </button>
+            <button
+              type="button"
+              className={`settings-sidebar-item ${settingsActiveSection === "notify" ? "active" : ""}`}
+              onClick={() => jumpToSection("notify")}
+              data-sidebar-item="notify"
+            >
+              <span className="settings-sidebar-icon notify" aria-hidden="true">🔔</span>
+              <span className="settings-sidebar-label">通知与声音</span>
+            </button>
+            <button
+              type="button"
+              className={`settings-sidebar-item ${settingsActiveSection === "device" ? "active" : ""}`}
+              onClick={() => jumpToSection("device")}
+              data-sidebar-item="device"
+            >
+              <span className="settings-sidebar-icon device" aria-hidden="true">📱</span>
+              <span className="settings-sidebar-label">设备与隐私</span>
+            </button>
+            <button
+              type="button"
+              className={`settings-sidebar-item ${settingsActiveSection === "session" ? "active" : ""}`}
+              onClick={() => jumpToSection("session")}
+              data-sidebar-item="session"
+            >
+              <span className="settings-sidebar-icon session" aria-hidden="true">💾</span>
+              <span className="settings-sidebar-label">会话与缓存</span>
+            </button>
+            <div className="settings-sidebar-divider" />
+            <button
+              type="button"
+              className={`settings-sidebar-item ${settingsActiveSection === "about" ? "active" : ""}`}
+              onClick={() => jumpToSection("about")}
+              data-sidebar-item="about"
+            >
+              <span className="settings-sidebar-icon about" aria-hidden="true">ℹ️</span>
+              <span className="settings-sidebar-label">关于 Paopao</span>
+            </button>
+          </div>
+        </nav>
+
+        {/* ============ 右侧主内容区 ============ */}
+        <div className="settings-main">
+
+        {/* 搜索状态（手机上的窄屏才显示；宽屏侧栏顶部的搜索框已有这个） */}
         {settingsFilter.trim() && (
           <p
             className="settings-search-status"
@@ -1078,7 +1262,6 @@ export function SettingsModal({
               : "没有找到设置项"}
           </p>
         )}
-      </div>
 
       {/* L-03 分区标题：按文件里的现有顺序切段，不重排任何设置组。 */}
       <h3
@@ -2225,6 +2408,27 @@ export function SettingsModal({
           </div>
           <span className="settings-value">当前</span>
         </div>
+        {/* 跨设备互动：显示当前账号有几台设备在线 */}
+        <div className="settings-row" data-settings-keywords="在线 设备 多端 其他设备">
+          <span className="settings-icon">
+            <Icon name="smartphone" size={17} />
+          </span>
+          <div>
+            <b>在线设备</b>
+            <small>
+              {deviceCount === null
+                ? "加载中…"
+                : deviceCount === 0
+                  ? "暂无设备在线"
+                  : deviceCount === 1
+                    ? "只有这一台设备在线"
+                    : `有 ${deviceCount} 台设备正在使用 Paopao`}
+            </small>
+          </div>
+          <span className="settings-value">
+            {deviceCount === null ? "…" : `${deviceCount}`}
+          </span>
+        </div>
         <div className="settings-row">
           <span className="settings-icon">
             <Icon name="expand" size={17} />
@@ -2478,6 +2682,10 @@ export function SettingsModal({
           回到顶部
         </button>
       )}
+
+        {/* settings-main 和 settings-layout 关闭 */}
+        </div>
+      </div>
 
       <MessageSoundModal
         open={soundPickerOpen}

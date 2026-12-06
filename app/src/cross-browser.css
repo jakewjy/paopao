@@ -243,6 +243,13 @@
   transition: none !important;
 }
 
+/* TV 模式下禁用桌宠（遥控器场景焦点导航时会挡操作目标） */
+:root[data-device="tv"] .ai-pet-actor,
+:root[data-device="tv"] .pet-mascot,
+:root[data-device="tv"] .pet3d-root {
+  display: none !important;
+}
+
 /* ---------- 14. Steam Deck OLED / Nintendo Switch 浏览器 ---------- */
 
 :root[data-device="console"] {
@@ -252,6 +259,29 @@
 
 :root[data-device="console"] .bubble {
   font-size: 15px;
+}
+
+/* 游戏主机浏览器：桌宠缩小靠边 + 简化（手柄导航时避免挡焦点） */
+:root[data-device="console"] .ai-pet-actor,
+:root[data-device="console"] .pet-mascot {
+  transform: scale(0.6);
+  opacity: 0.75;
+  bottom: 40px;
+  right: 24px;
+}
+
+/* ---------- 15. 折叠屏外展开态（≥2000px + 有粗指针） ---------- */
+
+@media (min-width: 2000px) and (orientation: landscape) {
+  /* 折叠屏完全展开：桌宠藏到右下角极靠边位置 */
+  :root[data-input="touch"] .ai-pet-actor,
+  :root[data-input="touch"] .pet-mascot {
+    transform: scale(0.5);
+    opacity: 0.5;
+    bottom: 16px;
+    right: 16px;
+    z-index: 1;
+  }
 }
 
 /* ---------- 15. iPod touch 极小屏（≤320px） ---------- */
@@ -392,6 +422,18 @@
     --surface: #fff;
     --muted: #333;
   }
+}
+
+/* ---------- 22. 全局触屏 44px 热区强制 ---------- */
+
+:root[data-input="touch"] button:not([disabled]):not(:disabled),
+:root[data-input="touch"] .ghost-btn,
+:root[data-input="touch"] .icon-btn,
+:root[data-input="touch"] .primary-btn,
+:root[data-input="touch"] [role="button"],
+:root[data-input="touch"] a[href] {
+  min-height: 44px;
+  min-width: 44px;
 }
 
 /* ---------- 23. 减少动画 ---------- */

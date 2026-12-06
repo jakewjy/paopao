@@ -330,6 +330,8 @@ function paintDevice(snapshot: DeviceSnapshot): void {
   dataset.compactHeight = snapshot.compactLandscape ? "true" : "false";
   dataset.perf = snapshot.performance;
   dataset.standalone = snapshot.standalone ? "true" : "false";
+  // 刘海 / 灵动岛 / 挖孔屏检测：safe-area-inset-top > 20px 基本就是
+  dataset.notch = snapshot.safeArea.top > 20 ? "true" : "false";
   const style = document.documentElement.style;
   // 软键盘弹出时，手机上的 app-shell / chat 用这个真实可视高度，输入框不会被顶到屏幕外。
   style.setProperty("--app-height", `${snapshot.viewportHeight}px`);

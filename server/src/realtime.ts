@@ -446,6 +446,11 @@ export class Realtime {
     }
   }
 
+  /** 返回当前用户的在线 socket 数量（跨设备计数）。 */
+  getDeviceCount(userId: string): number {
+    return this.sockets.get(userId)?.size ?? 0;
+  }
+
   /**
    * 下线某台设备：只断开属于这次登录的连接，其它设备不受影响。
    * 不这样做的话，用户点了「下线」，那台设备的页面还会继续收消息 ——

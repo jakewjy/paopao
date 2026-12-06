@@ -150,6 +150,8 @@ import "./chatHeaderTheme.css";
 import "./niche-platforms.css";
 // 全浏览器兼容层 + 折叠屏 + 微信/QQ/鸿蒙/visionOS 等专属微调。
 import "./cross-browser.css";
+// Paopao 灵动岛网页版：独立应用模式 + 刘海/挖孔屏上的 pill 状态指示。
+import "./dynamic-island.css";
 import { initInstall } from "./install.ts";
 import { initPetAi } from "./petAi.ts";
 

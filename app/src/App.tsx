@@ -47,6 +47,7 @@ import { CallOverlay } from "./components/CallOverlay";
 import { AvatarPreviewProvider } from "./components/AvatarPreview";
 import { ChatView } from "./components/ChatView";
 import { CoupleCertificateModal, type CoupleCertificateArtifact } from "./components/CoupleCertificateModal";
+import { DynamicIsland, type IslandMessage, type IslandState } from "./components/DynamicIsland";
 import { ChatStyleModal } from "./components/ChatStyleModal";
 import { ChatBackgroundModal } from "./components/ChatBackgroundModal";
 import { CoinCenter } from "./components/CoinCenter";
@@ -482,7 +483,20 @@ export default function App() {
   const [online, setOnline] = useState<Set<string>>(new Set());
   const [typing, setTyping] = useState<Record<string, boolean>>({});
   const [wsStatus, setWsStatus] = useState<WsStatus>("connecting");
-  const [toast, setToast] = useState<string | null>(null);
+  /** 灵动岛状态：映射 wsStatus → online/connecting/idle */
+  const islandState: IslandState =
+    wsStatus === "open"
+      ? "online"
+      : wsStatus === "connecting"
+        ? "connecting"
+        : "idle";
+  /** 灵动岛最新消息（新消息到了就展开 5 秒） */
+  const [islandMsg, setIslandMsg] = useState<IslandMessage | null>(null);
+  /** Toast 三态：info=默认 / success=绿（成功）/ error=红（失败）/ warning=橙（警告）
+   *  签名兼容：showToast(text) 或 showToast(text, duration) 或 showToast(text, type) 或 showToast(text, type, duration) */
+  type ToastType = "info" | "success" | "error" | "warning";
+  type ToastState = { text: string; type: ToastType } | null;
+  const [toast, setToast] = useState<ToastState>(null);
   /**
    * 金币总览（余额 / 签到 / 今日任务 / 商店）。
    * null = 还没拿到（金币后端不可用或网络抖动）：所有入口静默降级，
@@ -869,11 +883,45 @@ export default function App() {
     [applyRelationships],
   );
 
-  const showToast = useCallback((text: string, duration = 3200) => {
-    setToast(text);
-    if (toastTimer.current) window.clearTimeout(toastTimer.current);
-    toastTimer.current = window.setTimeout(() => setToast(null), duration);
-  }, []);
+  const showToast = useCallback(
+    (
+      text: string,
+      typeOrDuration?: ToastType | number,
+      duration?: number,
+    ) => {
+      // 兼容两种旧签名：showToast(text, duration) 和新签名 showToast(text, type, duration)
+      let type: ToastType = "info";
+      let ms = 3200;
+      if (typeof typeOrDuration === "number") {
+        // 旧：showToast(text, duration)
+        ms = typeOrDuration;
+      } else if (typeOrDuration) {
+        // 新：showToast(text, type) 或 showToast(text, type, duration)
+        type = typeOrDuration;
+        ms = duration ?? 3200;
+      }
+      setToast({ text, type });
+      if (toastTimer.current) window.clearTimeout(toastTimer.current);
+      toastTimer.current = window.setTimeout(() => setToast(null), ms);
+    },
+    [],
+  );
+
+  /** 快捷：成功提示（绿色，短时长） */
+  const toastSuccess = useCallback(
+    (text: string, duration = 2400) => showToast(text, "success", duration),
+    [showToast],
+  );
+  /** 快捷：错误提示（红色，长时长，需要用户注意） */
+  const toastError = useCallback(
+    (text: string, duration = 4000) => showToast(text, "error", duration),
+    [showToast],
+  );
+  /** 快捷：警告提示（橙色，中等时长） */
+  const toastWarning = useCallback(
+    (text: string, duration = 3200) => showToast(text, "warning", duration),
+    [showToast],
+  );
 
   // 切换账号：先用本地缓存把首屏画对（服务端的权威值随 bootstrap 覆盖）。
   useEffect(() => {
@@ -6296,7 +6344,20 @@ export default function App() {
           busy={authBusy}
           error={authError}
         />
-        {toast && <div className="toast">{toast}</div>}
+        {/* Paopao 灵动岛：独立应用模式 + 刘海/挖孔屏才显示 */}
+        <DynamicIsland
+          state={islandState}
+          message={islandMsg}
+          autoCollapseMs={5000}
+          onDismiss={() => setIslandMsg(null)}
+          onMarkRead={() => setIslandMsg(null)}
+        />
+
+        {toast && (
+          <div className={`toast toast-${toast.type}`} data-toast-type={toast.type}>
+            {toast.text}
+          </div>
+        )}
       </>
     );
   }
@@ -7484,7 +7545,11 @@ export default function App() {
           onForward={edgeSwipeForward}
         />
 
-        {toast && !onboardingVisible && <div className="toast">{toast}</div>}
+        {toast && !onboardingVisible && (
+          <div className={`toast toast-${toast.type}`} data-toast-type={toast.type}>
+            {toast.text}
+          </div>
+        )}
       </div>
     </AvatarPreviewProvider>
   );

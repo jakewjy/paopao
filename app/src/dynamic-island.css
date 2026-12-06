@@ -1,0 +1,350 @@
+/* ============================================================
+   dynamic-island.css · Paopao 灵动岛网页版
+
+   设计目标：
+   - 独立应用模式（standalone）+ 有刘海/挖孔/灵动岛的设备上显示
+   - 普通 Safari / Chrome 浏览器不显示（浏览器自己有通知中心）
+   - 默认收在安全区里的一个小 pill（28px 高），有事件时展开
+   - 支持：新消息 / 在线状态变化 / 推送到达 / 连接状态
+   - 兼容 iOS（真正有灵动岛的设备）+ 安卓挖孔屏 + HarmonyOS 药丸屏
+   ============================================================ */
+
+/* ---------- 1. 灵动岛容器（固定顶部居中） ---------- */
+
+.paopao-island {
+  position: fixed;
+  top: 10px; /* 先给个默认，JS 读了 safe-area-inset-top 会覆盖 */
+  top: calc(env(safe-area-inset-top, 0px) + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  pointer-events: none; /* 默认不拦截点击，展开后才开启 */
+  will-change: transform, width, height;
+  transition: top 200ms linear;
+}
+
+/* 只有 standalone 模式 + 有安全区的设备才显示（避免在普通浏览器里凭空多一个 pill） */
+:root[data-standalone="true"] .paopao-island,
+:root[data-runtime="standalone"] .paopao-island {
+  display: block;
+}
+
+/* 有刘海/挖孔/灵动岛（safe-area-inset-top > 20px 基本就是） */
+:root[data-notch="true"] .paopao-island,
+:root[data-platform="ios"][data-device="phone"] .paopao-island,
+:root[data-platform="harmony"][data-device="phone"] .paopao-island {
+  display: block;
+}
+
+/* 普通桌面浏览器 + 无安全区的手机 → 隐藏 */
+html:not([data-standalone="true"]):not([data-runtime="standalone"]) .paopao-island {
+  display: none;
+}
+
+/* ---------- 2. 灵动岛 Pill（默认收起态） ---------- */
+
+.paopao-island-pill {
+  position: relative;
+  width: 120px;
+  height: 36px;
+  border-radius: 999px;
+  background: #000;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 12px;
+  pointer-events: auto;
+  cursor: pointer;
+  box-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.3),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.12);
+  animation: island-pulse 2.4s ease-in-out infinite;
+  transition: width 300ms cubic-bezier(0.4, 0, 0.2, 1),
+    height 300ms cubic-bezier(0.4, 0, 0.2, 1),
+    border-radius 300ms cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 300ms cubic-bezier(0.4, 0, 0.2, 1),
+    background-color 200ms ease;
+  transform-origin: top center;
+}
+
+/* 鸿蒙药丸屏 + 安卓挖孔屏：直接盖在系统药丸上就行，不用自己画 */
+:root[data-platform="harmony"][data-device="phone"] .paopao-island-pill {
+  background: transparent;
+  box-shadow: none;
+  animation: none;
+}
+
+@keyframes island-pulse {
+  0%, 100% { box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3), inset 0 0 0 0.5px rgba(255, 255, 255, 0.12); }
+  50% { box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4), inset 0 0 0 0.5px rgba(255, 255, 255, 0.18); }
+}
+
+/* 连接态：蓝色呼吸 */
+.paopao-island-pill[data-state="connecting"] {
+  background: #16161a;
+}
+.paopao-island-pill[data-state="connecting"] .island-dot {
+  background: #0a84ff;
+  animation: dot-blink 1.2s ease-in-out infinite;
+}
+
+/* 在线态：绿色稳定 */
+.paopao-island-pill[data-state="online"] {
+  background: #16161a;
+}
+.paopao-island-pill[data-state="online"] .island-dot {
+  background: #30d158;
+}
+
+/* 新消息：红色闪烁 */
+.paopao-island-pill[data-state="pulse"] {
+  background: #16161a;
+}
+.paopao-island-pill[data-state="pulse"] .island-dot {
+  background: #ff453a;
+  animation: dot-blink 0.8s ease-in-out infinite;
+}
+
+@keyframes dot-blink {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.7); }
+}
+
+/* ---------- 3. Pill 内部 ---------- */
+
+.island-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #30d158;
+  flex-shrink: 0;
+  transition: background 200ms;
+}
+
+.island-label {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #fff;
+}
+
+.island-badge {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: #ff375f;
+  color: #fff;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-grid;
+  place-items: center;
+  line-height: 1;
+}
+
+/* ---------- 4. 展开态（有事件） ---------- */
+
+.paopao-island.island-expanded .paopao-island-pill {
+  width: 340px;
+  height: 56px;
+  border-radius: 28px;
+  padding: 0 16px;
+  gap: 12px;
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.45),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.15);
+  animation: none;
+}
+
+.paopao-island.island-message .paopao-island-pill {
+  background: #1c1c1e;
+  gap: 14px;
+}
+
+.island-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  overflow: hidden;
+}
+
+.island-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0a84ff, #bf5af2);
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  color: #fff;
+  font-weight: 600;
+}
+
+.island-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow: hidden;
+}
+
+.island-name {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.island-msg {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui;
+  font-size: 12px;
+  font-weight: 400;
+  color: rgba(235, 235, 245, 0.75);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.island-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.island-action {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  font-size: 14px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 120ms;
+}
+
+.island-action:active {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* 展开态下 pill 内部要全部可见 */
+.paopao-island:not(.island-expanded) .island-avatar,
+.paopao-island:not(.island-expanded) .island-text,
+.paopao-island:not(.island-expanded) .island-actions {
+  display: none;
+}
+
+/* 展开时 dot + label + badge 都隐藏，让新内容出来 */
+.paopao-island.island-expanded .island-dot,
+.paopao-island.island-expanded .island-label,
+.paopao-island.island-expanded .island-badge {
+  display: none;
+}
+
+/* ---------- 5. 展开/收起过渡 ---------- */
+
+.paopao-island .island-expand {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: scale(0.9);
+  transition: opacity 200ms ease, transform 250ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: none;
+}
+
+.paopao-island.island-expanded .island-expand {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+}
+
+/* ---------- 6. 自动折叠动画 ---------- */
+
+.paopao-island.island-collapsing .paopao-island-pill {
+  transition: width 400ms cubic-bezier(0.4, 0, 1, 1),
+    height 400ms cubic-bezier(0.4, 0, 1, 1),
+    border-radius 400ms cubic-bezier(0.4, 0, 1, 1);
+}
+
+/* ---------- 7. 小屏兼容 ---------- */
+
+@media (max-width: 375px) {
+  .paopao-island-pill {
+    width: 104px;
+  }
+  .paopao-island.island-expanded .paopao-island-pill {
+    width: calc(100vw - 32px);
+    max-width: 340px;
+  }
+}
+
+@media (max-width: 374px) {
+  .paopao-island-pill {
+    width: 96px;
+    height: 32px;
+  }
+  .paopao-island.island-expanded .paopao-island-pill {
+    height: 52px;
+  }
+}
+
+/* ---------- 8. 减少动画 ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .paopao-island-pill {
+    animation: none !important;
+    transition: none !important;
+  }
+  .island-dot {
+    animation: none !important;
+  }
+  .paopao-island .island-expand {
+    transition: none !important;
+  }
+}
+
+/* ---------- 9. 灵动岛 vs 刘海屏 fallback ---------- */
+
+/* 传统刘海屏（iPhone 12-14 Pro）：没有灵动岛，只有一个大刘海
+   灵动岛组件依然起作用，但我们稍微下移一点避免和刘海重叠 */
+:root[data-notch="true"] .paopao-island {
+  top: calc(env(safe-area-inset-top, 0px) + 2px);
+}
+
+/* 灵动岛设备（iPhone 14 Pro+）：safe-area-inset-top 大概是 59px 左右
+   灵动岛 pill 应该和系统灵动岛重叠（顶部 59px, 高 34px），但我们的是 36px，刚好对上 */
+:root[data-notch="true"][data-platform="ios"] .paopao-island {
+  top: 2px;
+}
+
+/* 安卓挖孔屏：safe-area-inset-top 一般是 28-36px，
+   挖孔在角落，我们的 pill 居中放没问题 */
+:root[data-platform="android"][data-notch="true"] .paopao-island {
+  top: calc(env(safe-area-inset-top, 0px) + 2px);
+}
+
+/* 鸿蒙药丸屏（Mate 40/50 Pro）：系统自带黑色药丸，我们的透明 pill 直接盖上去 */
+:root[data-platform="harmony"][data-device="phone"][data-notch="true"] .paopao-island-pill {
+  width: 122px;
+  height: 37px;
+  background: #000;
+  opacity: 0.92;
+}

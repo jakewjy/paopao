@@ -3035,20 +3035,51 @@ button:disabled {
 .toast {
   position: fixed;
   left: 50%;
-  bottom: 28px;
+  bottom: calc(28px + env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%);
   z-index: 100;
   max-width: min(86vw, 460px);
-  padding: 10px 16px;
+  min-height: 32px;
+  padding: 8px 16px;
   border-radius: 99px;
   background: rgba(24, 32, 50, 0.92);
   color: #fff;
-  font-size: 10.5px;
-  line-height: 1.5;
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 400;
   text-align: center;
   box-shadow: 0 14px 36px rgba(15, 23, 42, 0.24);
   backdrop-filter: blur(8px);
   animation: toast-in 0.2s ease-out;
+  transition: background 150ms ease-out, border-color 150ms ease-out;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-family: var(--font, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui);
+}
+
+/* 触屏强制 44px 热区 */
+:root[data-input="touch"] .toast {
+  min-height: 44px;
+  padding: 10px 20px;
+  font-size: 14px;
+}
+
+/* toast 三态：成功绿 / 错误红 / 警告橙 */
+.toast-success {
+  background: rgba(52, 199, 89, 0.95) !important;
+  border-color: rgba(52, 199, 89, 0.6) !important;
+  box-shadow: 0 14px 36px rgba(52, 199, 89, 0.25) !important;
+}
+
+.toast-error {
+  background: rgba(255, 59, 48, 0.95) !important;
+  border-color: rgba(255, 59, 48, 0.6) !important;
+  box-shadow: 0 14px 36px rgba(255, 59, 48, 0.25) !important;
+}
+
+.toast-warning {
+  background: rgba(255, 149, 0, 0.95) !important;
+  border-color: rgba(255, 149, 0, 0.6) !important;
+  box-shadow: 0 14px 36px rgba(255, 149, 0, 0.25) !important;
 }
 
 @keyframes toast-in {
@@ -8073,7 +8104,8 @@ html:root #root .chat .message-row.other .message-stack > .message-bubble.media-
   width: auto;
   height: auto;
   max-width: 100%;
-  max-height: calc(100vh - 118px);
+  max-height: calc(100dvh - 118px);
+  max-height: calc(var(--app-height, 100dvh) - 118px);
   object-fit: contain;
   border-radius: 10px;
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
@@ -8140,7 +8172,8 @@ html:root #root .chat .message-row.other .message-stack > .message-bubble.media-
   }
 
   .photo-lightbox-stage img {
-    max-height: calc(100vh - 96px);
+    max-height: calc(100dvh - 96px);
+    max-height: calc(var(--app-height, 100dvh) - 96px);
   }
 
   .photo-lightbox-foot {
