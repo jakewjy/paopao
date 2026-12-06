@@ -3,7 +3,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
-HOST="${1:-$(cat .data/vps_host 2>/dev/null || echo 43.165.131.64)}"
+HOST="${1:-$(cat .data/vps_host 2>/dev/null || echo <YOUR_SERVER_IP>)}"
 KEY="$PWD/.data/vps_ed25519"
 KH="$PWD/.data/vps_known_hosts"
 SSH=(ssh -i "$KEY" -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new \

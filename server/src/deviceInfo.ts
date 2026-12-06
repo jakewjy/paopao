@@ -63,7 +63,7 @@ export function sanitizeDeviceLabel(raw: unknown): string {
 
 /**
  * 回给前端的 IP：只留前两段（IPv4）/ 前两组（IPv6），其余用 * 打码。
- * 例：43.165.131.64 → 43.165.*.*；2001:db8:1:2::1 → 2001:db8:*:*
+ * 例：<YOUR_SERVER_IP> → 43.165.*.*；2001:db8:1:2::1 → 2001:db8:*:*
  */
 export function maskIp(ip: string | undefined): string {
   const raw = (ip ?? "").trim();

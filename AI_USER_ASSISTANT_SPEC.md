@@ -650,7 +650,7 @@ Markdown 能力保留（用户明确要清单 / 步骤 / 代码时才用），�
 
 ### 11.4 正式发布（生产盘，2026-11-12 11:09）
 
-- 发布方式：`bash scripts/vps-push.sh`（东京 VPS `43.165.131.64`：构建 → 上传 `dist/server/shared/package.json`
+- 发布方式：`bash scripts/vps-push.sh`（东京 VPS `<YOUR_SERVER_IP>`：构建 → 上传 `dist/server/shared/package.json`
   → 重启 `paopao.service` → 公网版本校验；**不碰** `/srv/paopao/.data` 数据库 / 媒体 / 密钥）。
 - 线上版本：`mwcyy6dv-zlqifw`（build `2026-11-12T03:09:02Z`），`https://paopao0515.com/api/version` 与本地构建一致。
 - 重启自动迁移：`users.is_ai` 列由 `ensureColumn` 补齐，系统账号 `u_ai_assistant` 幂等播种成功，

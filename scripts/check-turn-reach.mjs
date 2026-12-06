@@ -15,7 +15,7 @@
  *   3. 任何一个通，就说明至少有一条中继路径。
  *
  * Usage:
- *   node scripts/check-turn-reach.mjs 43.165.131.64 3478
+ *   node scripts/check-turn-reach.mjs <YOUR_SERVER_IP> 3478
  *   TURN_HOST=... TURN_PORT=3478 node scripts/check-turn-reach.mjs
  *   TIMEOUT_MS=6000 node scripts/check-turn-reach.mjs <host> <port>
  *
@@ -31,7 +31,7 @@ const timeoutMs = Number(process.env.TIMEOUT_MS ?? 4500);
 
 if (!host || !Number.isInteger(port) || port < 1 || port > 65535) {
   console.log("用法: node scripts/check-turn-reach.mjs <host> <port>");
-  console.log("例如: node scripts/check-turn-reach.mjs 43.165.131.64 3478");
+  console.log("例如: node scripts/check-turn-reach.mjs <YOUR_SERVER_IP> 3478");
   process.exit(2);
 }
 

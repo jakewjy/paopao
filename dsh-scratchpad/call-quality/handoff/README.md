@@ -9,7 +9,7 @@
   `/srv/paopao/dist-release-ours-mx8fdx2k`
   （回滚备份：`/srv/paopao/dist-release.bak-20261204-113031`）。
 - TURN 云防火墙规则已放行并验证：TCP/UDP 3478、UDP 49160-49200。
-  `scripts/check-turn-reach.mjs 43.165.131.64 3478` 与 `scripts/check-rtc.mjs`
+  `scripts/check-turn-reach.mjs <YOUR_SERVER_IP> 3478` 与 `scripts/check-rtc.mjs`
   均通过，relay 候选可用。
 
 ## 需要合并的内容

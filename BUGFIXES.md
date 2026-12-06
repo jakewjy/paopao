@@ -1544,7 +1544,7 @@ Sidebar / ChatView / shortcuts.ts / CSS 全量），结论 P0 0、P1 6、P2 11�
 ## 公网入口从「家里 Mac + Cloudflare 隧道」迁到东京云服务器（2026-11-12 上午）
 
 - **背景**：Mac 睡眠/合盖/换网络就 1033；大陆 → Cloudflare 免费版丢包 25%、RTT 300~800ms。守护进程只能缩短故障时间，治不了根。
-- **新架构**：腾讯云轻量 **东京 2C1G**（IP `43.165.131.64`，约 30 元/月）→ Node 24（systemd `paopao.service`，127.0.0.1:8787）→ **Caddy 自动 HTTPS**；
+- **新架构**：腾讯云轻量 **东京 2C1G**（IP `<YOUR_SERVER_IP>`，约 30 元/月）→ Node 24（systemd `paopao.service`，127.0.0.1:8787）→ **Caddy 自动 HTTPS**；
   `/srv/paopao/.data` 放 SQLite 和媒体；数据库每 6 小时备份到 `/srv/backup/`（保留 14 份）。
 - **数据迁移**：`scripts/vps-deploy.sh` 打包上传（代码 28M / 媒体 256M / 库 1.4M），服务器 `scripts/vps-bootstrap.sh` 一键装 Node/Caddy/systemd/ufw；
   最后冻结 Mac → `sqlite3 .backup` 热备 → 同步 → 换库重启。`APP_SECRET` 不变（用户会话不失效），核对：messages 1328=1328、media 107=107、媒体文件 826=826。
@@ -1863,7 +1863,7 @@ Sidebar / ChatView / shortcuts.ts / CSS 全量），结论 P0 0、P1 6、P2 11�
 - **验证**：`node --test server/test/ai-user.test.ts server/test/ai-config.test.ts` → 29/29 通过
   （新增 BYOK-only 用例：入口可见 / provider=none / 只回引导 / 不调模型 / 不扣额度 / 查询照常）；
   全量 `node --test server/test/*.test.ts` → **476 / 476 通过**；`tsc -p server/tsconfig.json --noEmit` 0 错误。
-- **线上验收（2026-11-12 20:00，生产 43.165.131.64）**：`AI_SHARED_KEY=0` 已通过 systemd drop-in
+- **线上验收（2026-11-12 20:00，生产 <YOUR_SERVER_IP>）**：`AI_SHARED_KEY=0` 已通过 systemd drop-in
   `/etc/systemd/system/paopao.service.d/ai-byok.conf` 生效；管理员账号（未接 Key）实测 24/24 项通过——
   `/api/ai/status` 返回 `available=true / sharedAvailable=false / provider=none`；AI 助手入口与会话仍在，
   发消息只收到固定引导「接入自己的 API」、不调模型、不扣额度；查询命令照常；保存假 Key 后 `provider=own`，
@@ -1989,7 +1989,7 @@ Sidebar / ChatView / shortcuts.ts / CSS 全量），结论 P0 0、P1 6、P2 11�
   - 独立探针 B（完整 Chromium + CDP `deliverPushMessage` 真跑 sw.js：message push 的 title/body/tag/data、requireInteraction/renotify/silent、来电行为不变、坏 payload 兜底、notificationclick → SW postMessage → App 打开会话）：**15/15**；headless 限制下 `client.focus()` 会抛 InvalidAccessError，已单独用 postMessage 链路验证；
   - 独立临时服务端探针 C（离线/多设备 away/限时免打扰/特别关心/无订阅）：**7/7**；
   - 三套 tsc（app / server / electron）0 错误；服务端全量 **500 / 500**；`scripts/test-mobile-notifications.mjs` **34 / 34** 连跑两次；`scripts/test-message-sounds.mjs` **60 / 60**、`scripts/test-call-alerts.mjs` **67 / 67**（接 verifier 私有构建 + BASE_URL 跑）。
-- **线上验收（生产 43.165.131.64，2026-11-12 20:46 发布）**：
+- **线上验收（生产 <YOUR_SERVER_IP>，2026-11-12 20:46 发布）**：
   - `bash scripts/vps-push.sh --no-announce` 发布成功，线上 `/api/version` = `mwdjl3dn-ek5f4d`（与本地构建一致）；线上 `sw.js` 含新逻辑标记 `paopao:open-conversation` 与消息分支；服务正常重启（systemd active，日志无推送报错，`[push] Web Push 已就绪` VAPID 公钥与迁移前一致）。
   - **服务端真实推送链路自检**（VPS 本机假 HTTPS 推送端点，不碰真实设备）：`notifyMessagePush` → 真实 web-push 加密 + VAPID 签名 → `POST` 收到请求，`ttl=3600`、`content-encoding=aes128gcm`、`content-type=application/octet-stream`、`hasVapidAuth=true`、body 363B，假订阅已清理 → **ok=true**。
   - **线上客户端实测**（Playwright 手机 390×844 iPhone UA，用演示账号「林一 / 谦哥(苏晚)」，不使用/不打扰真实用户设备）：列表页收到刚打开会话的新消息 → 页面请求系统通知（标题=林一、正文含内容、tag=`paopao-c_lin_su`）；停留 1.8s 后服务端 unread=1（没被误标已读）；再点开会话 → unread=0 且 `lastReadSeq` 前进到该消息 seq；0 pageerror / console error → **6/6 通过**；测试消息已撤回。截图：`dsh-scratchpad/mobile-notify-fix-2026-11-12/prod-mobile-*.png`。

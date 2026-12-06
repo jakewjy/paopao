@@ -1,6 +1,6 @@
 # 泡泡（paopao）· 服务器开发副本
 
-这是从张弼夏的 Mac 同步到东京服务器（`ubuntu@43.165.131.64`）的**开发副本**，路径 `/home/ubuntu/paopao`。
+这是从张弼夏的 Mac 同步到东京服务器（`ubuntu@<YOUR_SERVER_IP>`）的**开发副本**，路径 `/home/ubuntu/paopao`。
 线上生产**不在这里**：`/srv/paopao`，用户 `paopao`，systemd `paopao.service`，Caddy 反代 `127.0.0.1:8787`，站点 `https://paopao0515.com`。
 
 ## 三条红线

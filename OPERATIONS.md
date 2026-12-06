@@ -3,13 +3,13 @@
 > **2026-11-12 10:40 已迁移到东京服务器，公网入口不再依赖家里那台 Mac。** 现在的架构：
 
 ```
-访客 → paopao0515.com（A 记录 43.165.131.64，Cloudflare 只做 DNS，灰云直连）
+访客 → paopao0515.com（A 记录 <YOUR_SERVER_IP>，Cloudflare 只做 DNS，灰云直连）
       → 腾讯云轻量 东京（2C1G）· Caddy 自动 HTTPS :443
       → 127.0.0.1:8787 Node（systemd: paopao.service）
       → /srv/paopao/.data/paopao.db + media（每 6 小时自动备份到 /srv/backup）
 ```
 
-- 服务器：`ubuntu@43.165.131.64`，SSH 密钥 `.data/vps_ed25519`；
+- 服务器：`ubuntu@<YOUR_SERVER_IP>`，SSH 密钥 `.data/vps_ed25519`；
 - 服务：`paopao`（Node API）、`caddy`（HTTPS）、`cloudflared-paopao`（旧隧道，**留作回滚，暂时别关**）；
 - 从北京联通实测：HTTPS TTFB **0.20~0.27s**、5/5 成功（迁移前经 Cloudflare 代理要 2~10s，还会 1033）。
 
@@ -18,7 +18,7 @@
 ```bash
 bash scripts/vps-status.sh                        # 远程看服务/资源/公网探测
 bash scripts/vps-push.sh                          # 构建并发布新版本（只更新代码，不动数据库/媒体）
-ssh -i .data/vps_ed25519 ubuntu@43.165.131.64     # 登录服务器
+ssh -i .data/vps_ed25519 ubuntu@<YOUR_SERVER_IP>     # 登录服务器
 # 服务器上：
 sudo systemctl status paopao caddy                # 服务状态
 sudo journalctl -u paopao -f                      # 实时日志
@@ -37,7 +37,7 @@ sudo journalctl -u paopao -f                      # 实时日志
   - 数据库：每 6 小时 `sqlite3 .backup` 到 `/srv/backup/`，保留 14 份（`/etc/cron.d/paopao-backup`）；
   - 媒体：每天 04:15 rsync 镜像到 `/srv/backup/media-mirror/`（`/etc/cron.d/paopao-media-backup`）。
 - **通话 TURN（coturn）**：`/etc/turnserver.conf`（realm `paopao0515.com`、静态账号 `paopao`、
-  UDP/TCP 3478、relay 端口 49160-49200、`external-ip=43.165.131.64/10.7.0.10`）；
+  UDP/TCP 3478、relay 端口 49160-49200、`external-ip=<YOUR_SERVER_IP>/10.7.0.10`）；
   应用侧凭证在 `/srv/paopao/rtc.config.json`（改完下一次请求自动生效，**不用重启**）。
   **腾讯云控制台防火墙还要额外放行 UDP 3478、TCP 3478、UDP 49160-49200**（ufw 已放行，控制台是独立一层）。
   验证：`sudo systemctl status coturn`；最准的是两台手机打一通电话看能否接通。

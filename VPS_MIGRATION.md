@@ -1,7 +1,7 @@
 # 把泡泡从「家里 Mac + Cloudflare 隧道」迁到云服务器
 
 > ✅ **2026-11-12 10:40 已完成迁移。**
-> 结果：腾讯云轻量 **东京**（2C1G/40G/30M）、IP `43.165.131.64`；
+> 结果：腾讯云轻量 **东京**（2C1G/40G/30M）、IP `<YOUR_SERVER_IP>`；
 > DNS 从「CNAME → cfargotunnel（橙色代理）」改成「**A 记录 + 灰云直连**」，Caddy 自动签好 Let's Encrypt 证书；
 > 数据已同步（1328 条消息 / 107 条 media / 826 个媒体文件），`APP_SECRET` 未变 —— 用户不用重新登录；
 > 北京联通实测 HTTPS TTFB **0.20~0.27s**（迁移前走 Cloudflare 代理 2~10s，还偶发 1033）。
@@ -302,9 +302,9 @@ DNS 是 Cloudflare 代理（橙云）时，旧连接会缓存边缘 IP，切灰�
 
 ## 8. 迁移完成 + 本次验收记录（2026-11-12 11:05）
 
-**状态：已完成。** 线上入口 = 腾讯云轻量东京 `43.165.131.64`；Cloudflare 只做 DNS（`@`/`www` 两条 A 记录、**灰云直连**、TTL 60，10:41 切换）。
+**状态：已完成。** 线上入口 = 腾讯云轻量东京 `<YOUR_SERVER_IP>`；Cloudflare 只做 DNS（`@`/`www` 两条 A 记录、**灰云直连**、TTL 60，10:41 切换）。
 
-- 服务器：腾讯云轻量 东京（2C1G，Ubuntu 24.04.4），`ubuntu@43.165.131.64`，密钥 `.data/vps_ed25519`；
+- 服务器：腾讯云轻量 东京（2C1G，Ubuntu 24.04.4），`ubuntu@<YOUR_SERVER_IP>`，密钥 `.data/vps_ed25519`；
 - 服务：`paopao`（Node + systemd）、`caddy`（自动 HTTPS，证书有效期到 2027-02-10）、
   `cloudflared-paopao`（旧隧道，**留作回滚，暂时别关**）、`coturn`（通话 TURN）；
 - 自愈 / 备份：`/srv/paopao/watchdog.sh`（每分钟，`/etc/cron.d/paopao-watchdog`）、
