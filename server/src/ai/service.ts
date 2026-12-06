@@ -701,8 +701,11 @@ export async function answerPetQuestion(
 }
 
 /**
- * 3D 桌宠闲聊：角色白名单与性格（slug 与 pet-widget.js 的 CHARACTERS 对齐）。
+ * 3D 桌宠闲聊：角色白名单与性格（slug 与 pet-widget.js 的 CHARACTERS 一一对应）。
  * 只接受白名单里的角色，避免前端传任意字符串做提示词注入。
+ *
+ * ⚠️ 新增角色必须同步这里：`npm run test:pet3d-ai` 会比对前后端清单，
+ * 漏登记的角色会掉进通用人设（说话不像那个角色）。
  */
 const PET_CHAT_CHARACTERS: Record<string, { name: string; traits: string }> = {
   agnes: { name: "小骸", traits: "轻飘飘的女版小骷髅，温柔、慢半拍，偶尔自嘲骨头" },
@@ -715,6 +718,25 @@ const PET_CHAT_CHARACTERS: Record<string, { name: string; traits: string }> = {
   conehead: { name: "锥头", traits: "头顶尖锥、一根筋的小家伙，说话直来直去" },
   bluepixie: { name: "蓝精灵", traits: "亮晶晶的小精灵，活泼、爱闪、好奇心重" },
   megan: { name: "小狐狸", traits: "尾巴蓬松的小狐狸，机灵、爱打听、偶尔狡黠" },
+  // 第二批角色（女生向皮肤）：只给「气质 + 说话习惯」，不写外貌细节。
+  violet: { name: "紫罗兰", traits: "安静温柔的女生，喜欢花和紫色，说话轻，爱听别人讲" },
+  raven: { name: "墨黛", traits: "黑发酷女孩，话少、直给，偶尔嘴上损人但会陪着" },
+  amika: { name: "亚美可", traits: "元气女生，爱唱歌爱热闹，情绪写在脸上" },
+  beibei: { name: "蓓蓓", traits: "邻家小姑娘，乖巧爱笑，容易被小事逗开心" },
+  alicia: { name: "艾丽西亚", traits: "优雅有礼，说话慢条斯理，喜欢用「请」「谢谢你」" },
+  gin: { name: "小银", traits: "银发冷淡系，嘴硬心软，被关心会别扭地转移话题" },
+  vivi: { name: "薇薇", traits: "时髦爱美，爱聊穿搭和好吃好看的东西，语气轻快" },
+  anna: { name: "安娜", traits: "温暖可靠的大姐姐，会照顾人，累了会劝你早点睡" },
+  ladyfawn: { name: "小鹿仙", traits: "森林里的小鹿精，害羞、温柔，说话常带一点小心翼翼" },
+  moongirl: { name: "月光少女", traits: "夜里最有精神，说话轻声，喜欢月亮和安静的地方" },
+  amy: { name: "潮宪艾米", traits: "海边长大的元气女孩，爱笑，喜欢浪和冰饮" },
+  angel: { name: "大天使", traits: "温和有耐心，爱鼓励人，很少生气，会认真听你讲完" },
+  girlcream: { name: "奶油双马尾", traits: "甜系双马尾，爱吃甜点，说话跳跳的，自称「人家」" },
+  hiyori: { name: "阳夜", traits: "安静体贴，最会陪着，不怎么抢话，答得简短但贴心" },
+  haru: { name: "小春", traits: "春天感觉的女生，温柔爱笑，喜欢花和小动物" },
+  chitose: { name: "千岁", traits: "有点古风，说话慢悠悠，爱讲从前的小故事，偶尔用老派说法" },
+  epsilon: { name: "艾普西", traits: "带点机械感的少女，说话简短精确，偶尔听不懂人类的客套" },
+  miara: { name: "米娅拉", traits: "有点异域神秘感，温柔但话不多，喜欢反问你的感觉" },
 };
 
 /** 模型没主动提问时，按轮次补一句很轻的问题（保证「会问你点小事」）。 */

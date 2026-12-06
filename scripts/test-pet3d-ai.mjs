@@ -76,6 +76,28 @@ check(/AI 生成/.test(note ?? ""), "抽屉有 AI 提示", note);
 
 check(errors.filter((e) => !/ERR_FAILED/.test(e)).length === 0, "无页面报错", errors.slice(0, 3).join(" | "));
 
+// 静态校验：前后端角色清单必须一一对应，否则新角色会掉进通用人设。
+const { readFileSync } = await import("node:fs");
+const widgetSrc = readFileSync("app/public/paopao-avatar/pet-widget.js", "utf8");
+const serviceSrc = readFileSync("server/src/ai/service.ts", "utf8");
+const widgetSlugs = new Set(
+  [...widgetSrc.matchAll(/slug: "([a-z][a-z0-9]*)", name: "/g)].map((m) => m[1]),
+);
+const serviceBlock = serviceSrc.slice(
+  serviceSrc.indexOf("const PET_CHAT_CHARACTERS"),
+  serviceSrc.indexOf("};", serviceSrc.indexOf("const PET_CHAT_CHARACTERS")),
+);
+const serviceSlugs = new Set([...serviceBlock.matchAll(/^ {2}([a-z][a-z0-9]*): \{ name:/gm)].map((m) => m[1]));
+const missing = [...widgetSlugs].filter((s) => !serviceSlugs.has(s));
+const extra = [...serviceSlugs].filter((s) => !widgetSlugs.has(s));
+check(
+  missing.length === 0 && extra.length === 0,
+  "前后端角色清单一致",
+  `前端 ${widgetSlugs.size} / 服务端 ${serviceSlugs.size}` +
+    (missing.length ? `；服务端缺：${missing.join(",")}` : "") +
+    (extra.length ? `；服务端多：${extra.join(",")}` : ""),
+);
+
 await browser.close();
 console.log(`\n通过 ${checks.length} 项，失败 ${failures.length} 项`);
 if (failures.length) {
