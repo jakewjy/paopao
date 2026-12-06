@@ -50,7 +50,7 @@ if [ "${1:-}" = "install-hook" ]; then
 # git post-commit hook — commit 完自动 push + 部署 + 验版本
 # 由 scripts/auto-push.sh install-hook 生成；改 hook 请编辑这个脚本重跑
 set -euo pipefail
-PROJECT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+PROJECT_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
 exec "$PROJECT_DIR/scripts/auto-push.sh" push-and-deploy || exit 0
 HOOK_EOF
   chmod +x "$HOOK_PATH"
