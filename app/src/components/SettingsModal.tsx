@@ -78,6 +78,7 @@ import { formatCombo } from "../shortcuts.ts";
 import { Modal } from "./Modal";
 import { useActiveMood } from "./MoodChip";
 import { listAccounts } from "../accounts.ts";
+import { BUILD_ID } from "../version.ts";
 
 type Props = {
   open: boolean;
@@ -2333,25 +2334,30 @@ export function SettingsModal({
             <span className="settings-value muted">待填</span>
           </div>
         )}
-        <div className="settings-row">
-          <span className="settings-icon">
-            <Icon name="spark" size={17} />
+        <div className="settings-row settings-about-row">
+          <span className="settings-icon settings-about-icon" aria-hidden="true">
+            <span className="paopao-logo-mini" aria-hidden="true">🫧</span>
           </span>
-          <div>
+          <div className="settings-about-info">
             <b>关于 Paopao</b>
             <small>
-              版本 0.1.0 · 个人开发者演示版 ·{" "}
+              跨设备网页 · 免安装 · 打开即用
+            </small>
+            <div className="settings-about-meta">
+              <span className="settings-about-version">
+                构建 {BUILD_ID === "dev" ? "开发版" : BUILD_ID.slice(0, 12)}
+              </span>
               <a
                 href="https://github.com/jakewjy/paopao"
                 target="_blank"
                 rel="noopener noreferrer"
-                style={{ color: "var(--accent, #3b82f6)", textDecoration: "none" }}
+                className="settings-about-link"
               >
-                GitHub 源码 ↗
+                <Icon name="globe" size={12} />
+                GitHub 源码
               </a>
-            </small>
+            </div>
           </div>
-          <span className="settings-value">PAOPAO</span>
         </div>
       </section>
 

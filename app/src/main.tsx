@@ -146,6 +146,8 @@ import "./v5.css";
 // 聊天顶栏主题层：8 套皮肤各自的底色 / 上框浮卡 / 签名线。
 // 必须排在 v5 之后，才能接住默认主题的顶栏；聊天壁纸透明度仍由 chatBackground.css 消费 --ch-wall-*。
 import "./chatHeaderTheme.css";
+// 小众平台适配（车机/手表/TV/游戏机/便携播放器）：最后加载，覆盖所有皮肤层。
+import "./niche-platforms.css";
 import { initInstall } from "./install.ts";
 import { initPetAi } from "./petAi.ts";
 

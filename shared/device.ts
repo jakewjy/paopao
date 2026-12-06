@@ -40,7 +40,22 @@ const COMPACT_LANDSCAPE_MAX_WIDTH = 1100;
 /** 软键盘至少占掉这么多高度才认为是「键盘弹出」，避免把浏览器地址栏收起当成键盘。 */
 const KEYBOARD_THRESHOLD = 120;
 
-export type DeviceKind = "phone" | "tablet" | "desktop";
+/** 设备形态：从纯手机/平板/桌面扩展到小众平台（车机/手表/TV/游戏机/便携媒体）。 */
+export type DeviceKind =
+  | "phone"
+  | "tablet"
+  | "desktop"
+  /** 智能手表：圆形/方形小屏（≤400px），触控或表冠输入。 */
+  | "watch"
+  /** 车机：横屏大尺寸（通常 ≥1200px 宽），触控 + 方向盘按键。 */
+  | "car"
+  /** 电视/机顶盒：大屏（≥1920px），遥控器方向键导航。 */
+  | "tv"
+  /** 游戏机（Switch / Steam Deck / ROG Ally 等）：横屏带手柄。 */
+  | "console"
+  /** 便携媒体播放器（MP3 / 迷你播放器）：极小屏，无触控或极简触控。 */
+  | "portable";
+
 export type PlatformKind =
   | "ios"
   | "android"
@@ -49,6 +64,12 @@ export type PlatformKind =
   | "windows"
   | "linux"
   | "chromeos"
+  | "watchos"
+  | "wearos"
+  | "tizen"
+  | "carplay"
+  | "androidauto"
+  | "webos"
   | "unknown";
 export type BrowserKind =
   | "safari"
@@ -154,6 +175,12 @@ const PLATFORM_LABELS: Record<PlatformKind, string> = {
   windows: "Windows",
   linux: "Linux",
   chromeos: "ChromeOS",
+  watchos: "watchOS",
+  wearos: "Wear OS",
+  tizen: "Tizen",
+  carplay: "CarPlay",
+  androidauto: "Android Auto",
+  webos: "webOS",
   unknown: "未知系统",
 };
 
@@ -183,6 +210,11 @@ const KIND_LABELS: Record<DeviceKind, string> = {
   phone: "手机",
   tablet: "平板",
   desktop: "桌面",
+  watch: "智能手表",
+  car: "车机",
+  tv: "电视",
+  console: "游戏机",
+  portable: "便携播放器",
 };
 
 export const EMPTY_SAFE_AREA: SafeAreaInsets = { top: 0, right: 0, bottom: 0, left: 0 };
@@ -324,6 +356,13 @@ export function classifyDevice(env: DeviceEnvironment): DeviceSnapshot {
 }
 
 function detectPlatform(userAgent: string, maxTouchPoints: number): PlatformKind {
+  // 小众平台优先检测（否则 Android Auto / CarPlay 会被 Android/iOS 吞掉）。
+  if (/CarPlay|CP_/i.test(userAgent)) return "carplay";
+  if (/Android Auto|AndroidAuto/i.test(userAgent)) return "androidauto";
+  if (/webOS|LG Browser|PlayStation/i.test(userAgent)) return "webos";
+  if (/Tizen|SMART-TV/i.test(userAgent)) return "tizen";
+  if (/WatchOS|AppleWatch/i.test(userAgent)) return "watchos";
+  if (/Wear OS|WearOS/i.test(userAgent)) return "wearos";
   // iPadOS 13 起默认伪装成 macOS（Macintosh + 多点触控），只能靠触点数区分。
   const iPadOS = /Macintosh/i.test(userAgent) && maxTouchPoints > 1;
   if (/iPhone|iPod|iPad/i.test(userAgent) || iPadOS) return "ios";
@@ -364,6 +403,36 @@ function detectKind(input: {
   hover: boolean;
 }): DeviceKind {
   const { userAgent, platform, width, height, maxTouchPoints } = input;
+  const minSide = Math.min(width, height);
+
+  // ---- 小众平台优先 ----
+  // 智能手表（放在 TV 之前，因为 Tizen 同时出现在手表和电视上）
+  if (platform === "watchos" || platform === "wearos") return "watch";
+  if (platform === "tizen") {
+    // Tizen 既可能是手表也可能是电视：看 UA 里有没有 Watch 关键字
+    if (/Watch/i.test(userAgent) || minSide <= 400) return "watch";
+    return "tv";
+  }
+  // CarPlay / Android Auto：车机横屏
+  if (platform === "carplay" || platform === "androidauto") return "car";
+  // TV / webOS：大屏机顶盒
+  if (platform === "webos") return "tv";
+
+  // 运行时尺寸兜底：极小屏（≤220px）→ 便携播放器
+  if (minSide <= 220) return "portable";
+
+  // 游戏机：Steam Deck / Switch / ROG Ally 等（检测 UA 关键字）
+  if (/Steam Deck|Nintendo Switch|ROG Ally|Legion Go|Portable/i.test(userAgent)) {
+    return "console";
+  }
+  // TV 尺寸推断：超大屏（≥1920 宽 + 无触控）
+  if (width >= 1920 && !input.coarsePointer && maxTouchPoints === 0) return "tv";
+  // 车机：横屏 + ≥800 宽 + 有触控 + 极端宽高比
+  if (width >= 800 && height < width && input.coarsePointer && width <= 2000) {
+    if (width / height >= 1.8) return "car";
+  }
+
+  // ---- 常规平台 ----
   if (platform === "ios") {
     const iPad =
       /iPad/i.test(userAgent) ||
@@ -371,17 +440,16 @@ function detectKind(input: {
     return iPad ? "tablet" : "phone";
   }
   if (platform === "android") {
-    // Android 平板 UA 通常没有 Mobile 标记。
-    return /Mobile/i.test(userAgent) ? "phone" : "tablet";
+    if (/Mobile/i.test(userAgent)) return "phone";
+    return minSide < 600 ? "phone" : "tablet";
   }
   if (platform === "harmony") {
     if (!input.coarsePointer && maxTouchPoints === 0) return "desktop";
-    return Math.min(width, height) < 600 ? "phone" : "tablet";
+    return minSide < 600 ? "phone" : "tablet";
   }
   // 只看「只有粗指针」的设备：触屏笔记本同时有鼠标，仍然算桌面。
   const coarseOnly = input.coarsePointer && !input.finePointer;
   if (coarseOnly && maxTouchPoints > 0) {
-    const minSide = Math.min(width, height);
     if (minSide < 600) return "phone";
     if (minSide < 1100) return "tablet";
   }

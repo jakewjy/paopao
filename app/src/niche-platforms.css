@@ -1,0 +1,576 @@
+/* ============================================================
+   niche-platforms.css · 小众平台适配
+   
+   覆盖 data-device="car|watch|tv|console|portable" 五种形态。
+   所有选择器都是 :root[data-device="X"] 前缀，不影响手机/平板/桌面。
+   加载顺序：main.tsx 所有皮肤层最后。
+   ============================================================ */
+
+/* ---------- 通用：触屏设备的热区下限 ---------- */
+:root[data-input="touch"] {
+  --touch-target: 44px;
+}
+
+/* ============================================================
+   1. 车机 (data-device="car")
+      特征：横屏、大尺寸、触控 + 方向盘按键
+      策略：大按钮、20px+ 字号、简化导航、防误触
+   ============================================================ */
+
+:root[data-device="car"] {
+  /* 车机字号全面放大 */
+  font-size: 18px;
+}
+
+:root[data-device="car"] .app-shell {
+  /* 车机通常 1200+px 宽，强制双栏 */
+  --sidebar-w: 360px;
+}
+
+:root[data-device="car"] .sidebar {
+  width: var(--sidebar-w);
+  flex-basis: var(--sidebar-w);
+}
+
+:root[data-device="car"] .sidebar-head .brand-name {
+  font-size: 22px;
+}
+
+:root[data-device="car"] .sidebar-head .brand-sub {
+  font-size: 15px;
+}
+
+/* 车机底部 Tab Bar 放大 */
+:root[data-device="car"] .sidebar-tabs {
+  height: 72px;
+}
+
+:root[data-device="car"] .sidebar-tab {
+  height: 64px;
+  font-size: 16px;
+}
+
+:root[data-device="car"] .sidebar-tab .icon {
+  font-size: 24px;
+}
+
+/* 车机输入框：大触控目标 */
+:root[data-device="car"] .input-shell,
+:root[data-device="car"] input,
+:root[data-device="car"] textarea {
+  min-height: 56px;
+  font-size: 18px;
+}
+
+:root[data-device="car"] .chat-input-bar {
+  min-height: 60px;
+}
+
+/* 车机按钮放大 */
+:root[data-device="car"] .ghost-btn,
+:root[data-device="car"] .primary-btn {
+  min-height: 52px;
+  font-size: 16px;
+  border-radius: 14px;
+}
+
+:root[data-device="car"] .icon-btn {
+  width: 48px;
+  height: 48px;
+  font-size: 22px;
+}
+
+/* 车机禁止桌宠漂浮（影响驾驶安全） */
+:root[data-device="car"] .ai-pet-actor,
+:root[data-device="car"] .pet-mascot,
+:root[data-device="car"] .pet3d-root {
+  display: none !important;
+}
+
+/* 车机设置页简化：隐藏不适合驾驶时操作的选项 */
+:root[data-device="car"] .mood-settings,
+:root[data-device="car"] .pet-settings,
+:root[data-device="car"] .pet3d-settings {
+  opacity: 0.6;
+}
+
+/* 车机消息气泡加大 */
+:root[data-device="car"] .bubble {
+  font-size: 17px;
+  padding: 14px 18px;
+  border-radius: 20px;
+}
+
+/* 车机游戏卡片更大 */
+:root[data-device="car"] .miniapp-card {
+  min-height: 140px;
+  font-size: 16px;
+}
+
+/* 车机安全提示：驾驶中请勿操作 */
+:root[data-device="car"] .car-safety-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  margin: 0;
+  background: linear-gradient(90deg, #fff3e0, #ffe0b2);
+  color: #e65100;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-device="car"] .car-safety-banner {
+    background: linear-gradient(90deg, rgba(255, 149, 0, 0.15), rgba(255, 149, 0, 0.08));
+    color: #ff9500;
+  }
+}
+
+/* ============================================================
+   2. 智能手表 (data-device="watch")
+      特征：圆形/方形极小屏、触控或表冠输入
+      策略：极简布局、单列大行、字号适中但热区足够
+   ============================================================ */
+
+:root[data-device="watch"] {
+  font-size: 15px;
+  /* 手表强制单栏，不用双栏 */
+  --sidebar-w: 0px;
+}
+
+/* 手表隐藏侧栏（没有空间） */
+:root[data-device="watch"] .sidebar,
+:root[data-device="watch"] .sidebar-tabs {
+  display: none !important;
+}
+
+/* 手表 chat 全屏占 */
+:root[data-device="watch"] .app-shell > .chat {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+}
+
+/* 手表消息气泡简化：无边框、紧凑 */
+:root[data-device="watch"] .bubble {
+  font-size: 14px;
+  padding: 8px 12px;
+  max-width: 90%;
+  border-radius: 16px;
+  box-shadow: none;
+}
+
+/* 手表不显示图片/文件/游戏（太挤） */
+:root[data-device="watch"] .msg-image,
+:root[data-device="watch"] .msg-file,
+:root[data-device="watch"] .miniapps-tab,
+:root[data-device="watch"] .moments-view {
+  display: none !important;
+}
+
+/* 手表输入条简化：只有按钮 */
+:root[data-device="watch"] .chat-input-bar textarea {
+  display: none !important;
+}
+
+:root[data-device="watch"] .chat-input-bar .quick-replies {
+  font-size: 13px;
+}
+
+/* 手表头像圆形小 */
+:root[data-device="watch"] .avatar {
+  width: 36px;
+  height: 36px;
+}
+
+/* 手表设置页极度简化：只留关键开关 */
+:root[data-device="watch"] .modal-card {
+  max-width: 100% !important;
+  margin: 0 !important;
+  border-radius: 0;
+  height: 100%;
+}
+
+:root[data-device="watch"] .modal-body {
+  padding: 8px !important;
+}
+
+:root[data-device="watch"] .settings-group,
+:root[data-device="watch"] .settings-profile,
+:root[data-device="watch"] .settings-edit {
+  padding: 8px 12px;
+  border-radius: 10px;
+}
+
+:root[data-device="watch"] .settings-section-title {
+  font-size: 10px;
+  margin: 12px 0 4px;
+}
+
+:root[data-device="watch"] .settings-icon {
+  width: 26px;
+  height: 26px;
+  font-size: 13px;
+  border-radius: 6px;
+}
+
+:root[data-device="watch"] .settings-row b {
+  font-size: 13px;
+}
+
+:root[data-device="watch"] .settings-row small {
+  font-size: 11px;
+}
+
+/* 手表禁用桌宠和游戏 */
+:root[data-device="watch"] .ai-pet-actor,
+:root[data-device="watch"] .miniapps-tab,
+:root[data-device="watch"] .miniapps-view {
+  display: none !important;
+}
+
+/* ============================================================
+   3. TV / 机顶盒 (data-device="tv")
+      特征：大屏、遥控器方向键导航、远距离观看
+      策略：焦点导航样式、大字号、高对比度、D-pad 友好
+   ============================================================ */
+
+:root[data-device="tv"] {
+  font-size: 20px;
+  --sidebar-w: 280px;
+}
+
+/* TV 禁用悬停（遥控器没有 hover），改用 focus 焦点环 */
+:root[data-device="tv"] * {
+  cursor: none !important;
+}
+
+:root[data-device="tv"] :focus {
+  outline: none;
+}
+
+:root[data-device="tv"] :focus-visible {
+  outline: 4px solid var(--blue, #007aff) !important;
+  outline-offset: 4px !important;
+  border-radius: 12px;
+}
+
+/* TV 聊天字号大、气泡大 */
+:root[data-device="tv"] .bubble {
+  font-size: 20px;
+  padding: 18px 22px;
+  border-radius: 22px;
+}
+
+/* TV 按钮巨大 */
+:root[data-device="tv"] .ghost-btn,
+:root[data-device="tv"] .primary-btn {
+  min-height: 64px;
+  min-width: 200px;
+  font-size: 20px;
+  border-radius: 16px;
+}
+
+/* TV 设置行更高 */
+:root[data-device="tv"] .modal-body .settings-row {
+  min-height: 64px;
+  font-size: 20px;
+}
+
+:root[data-device="tv"] .modal-body .settings-row b {
+  font-size: 20px;
+}
+
+:root[data-device="tv"] .modal-body .settings-row small {
+  font-size: 16px;
+}
+
+:root[data-device="tv"] .modal-body .switch {
+  width: 70px;
+  height: 42px;
+}
+
+:root[data-device="tv"] .modal-body .switch span::after {
+  width: 38px;
+  height: 38px;
+}
+
+:root[data-device="tv"] .modal-body .switch input:checked + span::after {
+  transform: translateX(28px);
+}
+
+/* TV 侧栏 Tab 高 */
+:root[data-device="tv"] .sidebar-tabs {
+  height: 96px;
+}
+
+:root[data-device="tv"] .sidebar-tab {
+  height: 80px;
+  font-size: 18px;
+}
+
+/* TV 输入框巨无霸 */
+:root[data-device="tv"] input,
+:root[data-device="tv"] textarea {
+  font-size: 22px;
+  min-height: 60px;
+}
+
+:root[data-device="tv"] .input-shell {
+  min-height: 64px;
+}
+
+/* TV 桌宠放超大（远距离也能看清） */
+:root[data-device="tv"] .ai-pet-actor {
+  transform: scale(1.5);
+}
+
+/* TV 游戏卡片大 */
+:root[data-device="tv"] .miniapp-card {
+  min-height: 180px;
+  font-size: 20px;
+}
+
+/* TV 遥控器焦点指示 */
+:root[data-device="tv"] .dpad-focused {
+  outline: 4px solid var(--blue, #007aff);
+  outline-offset: 4px;
+  border-radius: 12px;
+  box-shadow: 0 0 20px rgba(0, 122, 255, 0.4);
+}
+
+/* ============================================================
+   4. 游戏机 (data-device="console")
+      特征：横屏、手柄触控板
+      策略：类似车机但允许游戏功能、简化为手柄友好
+   ============================================================ */
+
+:root[data-device="console"] {
+  font-size: 17px;
+  --sidebar-w: 300px;
+}
+
+/* 手柄设备用方向键导航，需要 focus ring */
+:root[data-device="console"] :focus-visible {
+  outline: 3px solid var(--blue, #007aff);
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+
+/* 手柄热区：大按钮 */
+:root[data-device="console"] .ghost-btn,
+:root[data-device="console"] .primary-btn {
+  min-height: 52px;
+  font-size: 17px;
+  border-radius: 14px;
+}
+
+:root[data-device="console"] .icon-btn {
+  width: 44px;
+  height: 44px;
+}
+
+/* 游戏机消息气泡 */
+:root[data-device="console"] .bubble {
+  font-size: 16px;
+  padding: 12px 16px;
+}
+
+/* 游戏机侧栏 */
+:root[data-device="console"] .sidebar-tabs {
+  height: 64px;
+}
+
+:root[data-device="console"] .sidebar-tab {
+  height: 56px;
+}
+
+/* 游戏机 ChatView 不弹桌宠（占屏太大） */
+:root[data-device="console"] .ai-pet-actor {
+  transform: scale(0.8);
+  bottom: 120px;
+}
+
+/* 游戏标签页放最前 */
+:root[data-device="console"] .sidebar-tab[data-nav="miniapps"] {
+  order: -1;
+}
+
+/* ============================================================
+   5. 便携播放器 (data-device="portable")
+      特征：极小屏（≤220px）、极简交互
+      策略：纯文字列表、单屏显示、禁止复杂 UI
+   ============================================================ */
+
+:root[data-device="portable"] {
+  font-size: 12px;
+  --sidebar-w: 0px;
+}
+
+/* 播放器隐藏侧栏 */
+:root[data-device="portable"] .sidebar,
+:root[data-device="portable"] .sidebar-tabs {
+  display: none !important;
+}
+
+/* 播放器只有极简的消息列表 */
+:root[data-device="portable"] .app-shell > .chat {
+  position: fixed;
+  inset: 0;
+}
+
+/* 播放器消息气泡：单行、无头像 */
+:root[data-device="portable"] .chat-header,
+:root[data-device="portable"] .avatar,
+:root[data-device="portable"] .msg-image,
+:root[data-device="portable"] .msg-file,
+:root[data-device="portable"] .msg-gift {
+  display: none !important;
+}
+
+:root[data-device="portable"] .bubble {
+  font-size: 12px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  max-width: 100%;
+  box-shadow: none;
+}
+
+/* 播放器输入条简化成按钮 */
+:root[data-device="portable"] .chat-input-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  padding: 6px 8px;
+}
+
+:root[data-device="portable"] .chat-input-bar textarea,
+:root[data-device="portable"] .chat-input-bar .quick-replies {
+  display: none !important;
+}
+
+:root[data-device="portable"] .chat-input-bar .send-btn {
+  width: 100%;
+  height: 36px;
+  font-size: 14px;
+}
+
+/* 播放器设置页极度简化 */
+:root[data-device="portable"] .modal-card {
+  max-width: 100% !important;
+  margin: 0 !important;
+  border-radius: 0;
+  height: 100%;
+}
+
+:root[data-device="portable"] .modal-body {
+  padding: 6px !important;
+  gap: 4px !important;
+}
+
+:root[data-device="portable"] .settings-group,
+:root[data-device="portable"] .settings-profile,
+:root[data-device="portable"] .settings-edit {
+  padding: 6px 10px;
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+
+:root[data-device="portable"] .settings-row {
+  min-height: 36px;
+  padding: 4px 2px;
+  gap: 8px;
+}
+
+:root[data-device="portable"] .settings-icon {
+  width: 22px;
+  height: 22px;
+  font-size: 11px;
+  border-radius: 5px;
+}
+
+:root[data-device="portable"] .settings-row b {
+  font-size: 12px;
+}
+
+:root[data-device="portable"] .settings-row small {
+  font-size: 10px;
+  display: none; /* 说明没空间显示 */
+}
+
+/* 播放器禁用所有复杂功能 */
+:root[data-device="portable"] .ai-pet-actor,
+:root[data-device="portable"] .pet-mascot,
+:root[data-device="portable"] .pet3d-root,
+:root[data-device="portable"] .miniapps-tab,
+:root[data-device="portable"] .miniapps-view,
+:root[data-device="portable"] .moments-view,
+:root[data-device="portable"] .nearby-view,
+:root[data-device="portable"] .love-space-view {
+  display: none !important;
+}
+
+/* ============================================================
+   6. 通用：所有小众平台的桌宠行为（防遮挡/防干扰）
+   ============================================================ */
+
+/* 车机 / TV / 游戏机：桌宠缩小靠边，不挡内容 */
+:root[data-device="car"] .ai-pet-actor,
+:root[data-device="tv"] .ai-pet-actor {
+  transform: scale(0.9);
+  bottom: 20px;
+  right: 20px;
+}
+
+/* 手表 / 播放器：完全禁用桌宠 */
+:root[data-device="watch"] .ai-pet-actor,
+:root[data-device="watch"] .pet-mascot,
+:root[data-device="watch"] .pet3d-root,
+:root[data-device="portable"] .ai-pet-actor,
+:root[data-device="portable"] .pet-mascot,
+:root[data-device="portable"] .pet3d-root {
+  display: none !important;
+}
+
+/* 所有小众平台禁用全屏模式（交互太复杂） */
+:root[data-device="car"] .fullscreen-btn,
+:root[data-device="watch"] .fullscreen-btn,
+:root[data-device="portable"] .fullscreen-btn {
+  display: none !important;
+}
+
+/* ============================================================
+   7. 平板横屏（类似车机但有触控）
+   ============================================================ */
+
+@media (min-width: 1024px) and (orientation: landscape) {
+  :root[data-device="tablet"] {
+    font-size: 16px;
+  }
+}
+
+/* ============================================================
+   8. iPhone SE / 极小手机（≤375px）
+   ============================================================ */
+
+@media (max-width: 375px) {
+  :root[data-device="phone"] .settings-row small {
+    font-size: 11.5px;
+  }
+
+  :root[data-device="phone"] .settings-group,
+  :root[data-device="phone"] .settings-profile {
+    padding: 8px 14px;
+  }
+
+  :root[data-device="phone"] .settings-icon {
+    width: 28px;
+    height: 28px;
+    font-size: 14px;
+    border-radius: 6px;
+  }
+}

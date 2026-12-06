@@ -1,133 +1,542 @@
-/* 2026-11-13 三端 UX 十条优化 · ux10-settings
- * 只放本次新增/覆盖样式；加载顺序在 main.tsx 所有皮肤层之后，确保能覆盖固定像素规则。
- * 颜色走语义 token（--ink/--muted/--surface/--line/--blue/--red 等），深浅色与主题自动跟随。
- *
- * L-03：设置分组标题 + 吸顶搜索 + 回到顶部。
- * 所有样式只挂在 SettingsModal 自己新增的节点上（.settings-search* /
- * .settings-section-title / .settings-back-top / .settings-aux-item），不改 Modal.tsx。
- */
+/* ============================================================
+   ux10-settings.css · 苹果风格设置页
+   
+   参考 Apple Human Interface Guidelines：
+   - iOS Settings：Grouped Inset 卡片 + hairline 分隔 + 绿色开关
+   - macOS Settings：侧边栏导航 + 右侧内容面板（宽屏自动切换）
+   - SF Pro 字体层级、系统蓝 tint、克制的圆角 (10/12px)
+   
+   加载顺序：main.tsx 所有皮肤层之后，覆盖旧样式。
+   ============================================================ */
 
-/* ---------- 1. 吸顶搜索框 ---------- */
+/* ---------- 0. 基础变量（苹果语义 token） ---------- */
 
-/* .modal-body 是设置弹层唯一滚动容器（flex column）。
-   负 margin 抵消它的 6px 上内边距 + 20px 左右内边距：搜索条横向铺满卡片，
-   吸顶后背景能完全盖住下面滚过的设置行，不出现半透明穿透。 */
+:root {
+  /* iOS Settings 分组卡片内边距 */
+  --apple-group-px: 18px;
+  --apple-group-py: 10px;
+  --apple-group-radius: 12px;
+  --apple-row-height: 44px;
+  --apple-row-gap: 12px;
+  /* iOS UISwitch 的系统绿 */
+  --apple-switch-on: #34c759;
+  --apple-switch-off: rgba(120, 120, 128, 0.32);
+}
+
+/* 深色模式下卡片背景和分隔线微调 */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --apple-switch-off: rgba(120, 120, 128, 0.36);
+  }
+}
+
+/* ---------- 1. iOS Grouped Inset 卡片 ---------- */
+
+/* 设置组 = 白色/深色圆角卡片包裹行 */
+.modal-body .settings-group,
+.modal-body .settings-profile,
+.modal-body .settings-edit {
+  background: var(--fill-1, rgba(118, 118, 128, 0.12));
+  border-radius: var(--apple-group-radius);
+  padding: var(--apple-group-py) var(--apple-group-px);
+  margin: 0 0 24px;
+  border: none;
+  box-shadow: none;
+}
+
+/* iOS 设置行之间的 hairline 分隔：用伪元素避免影响 border-radius */
+.modal-body .settings-group .settings-row + .settings-row::before,
+.modal-body .settings-group .settings-row + .appearance-control-row::before,
+.modal-body .settings-group .appearance-control-row + .settings-row::before,
+.modal-body .settings-group .settings-row + .settings-value::before {
+  content: "";
+  display: block;
+  height: 0.5px;
+  background: var(--line, rgba(60, 60, 67, 0.29));
+  margin: 0 calc(var(--apple-group-px) * -1);
+  margin-left: calc(var(--apple-group-px) + 44px); /* 让分隔线跳过左侧 44px 图标 */
+  margin-right: var(--apple-group-px);
+}
+
+/* 深色模式下分隔线更淡 */
+@media (prefers-color-scheme: dark) {
+  .modal-body .settings-group .settings-row + .settings-row::before,
+  .modal-body .settings-group .settings-row + .appearance-control-row::before,
+  .modal-body .settings-group .settings-row + .settings-value::before {
+    background: rgba(84, 84, 88, 0.65);
+  }
+}
+
+/* ---------- 2. 设置行（iOS UITableViewCell 风格） ---------- */
+
+.modal-body .settings-row {
+  display: flex;
+  align-items: center;
+  gap: var(--apple-row-gap);
+  min-height: var(--apple-row-height);
+  padding: 10px 4px;
+  border-bottom: none;
+  transition: background 120ms var(--ease, ease-out);
+}
+
+.modal-body .settings-row:last-child {
+  border-bottom: none;
+}
+
+/* 点击态（iOS 高亮） */
+.modal-body .settings-row:active {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  border-radius: 8px;
+}
+
+/* ---------- 3. 设置图标（iOS 彩色方块） ---------- */
+
+.modal-body .settings-icon {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 7px;
+  background: var(--blue-soft, rgba(0, 122, 255, 0.15));
+  color: var(--blue, #007aff);
+  font-size: 15px;
+  /* 覆盖 styles.css 里旧的 inline-flex + 17px icon 设置 */
+  padding: 0;
+  align-self: center;
+}
+
+/* 不同功能区的图标颜色（仿 iOS 设置页的彩色 icon） */
+.modal-body .pet-settings .settings-icon,
+.modal-body .pet3d-settings .settings-icon {
+  background: color-mix(in srgb, #ff9500 15%, transparent);
+  color: #ff9500;
+}
+.modal-body .notify-settings .settings-icon {
+  background: color-mix(in srgb, #ff9500 15%, transparent);
+  color: #ff9500;
+}
+.modal-body .security-settings .settings-icon {
+  background: color-mix(in srgb, #34c759 15%, transparent);
+  color: #34c759;
+}
+.modal-body .device-settings .settings-icon {
+  background: color-mix(in srgb, #5856d6 15%, transparent);
+  color: #5856d6;
+}
+.modal-body .appearance-settings .settings-icon {
+  background: color-mix(in srgb, #af52de 15%, transparent);
+  color: #af52de;
+}
+.modal-body .theme-settings .settings-icon {
+  background: color-mix(in srgb, #007aff 15%, transparent);
+  color: #007aff;
+}
+.modal-body .coin-settings .settings-icon {
+  background: color-mix(in srgb, #ff9500 15%, transparent);
+  color: #ff9500;
+}
+.modal-body .keyboard-settings .settings-icon {
+  background: color-mix(in srgb, #34c759 15%, transparent);
+  color: #34c759;
+}
+
+/* ---------- 4. 设置标题与描述 ---------- */
+
+.modal-body .settings-row b {
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  display: block;
+}
+
+.modal-body .settings-row small {
+  font-family: var(--font);
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--muted, #8e8e93);
+  line-height: 1.4;
+  margin-top: 2px;
+  display: block;
+}
+
+/* ---------- 5. iOS 风格开关（UISwitch） ---------- */
+
+/* 覆盖旧的 .switch 样式，换成 iOS 系统绿 */
+.modal-body .switch {
+  width: 51px;
+  height: 31px;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.modal-body .switch span {
+  background: var(--apple-switch-off);
+  border-radius: 99px;
+  transition: background 200ms var(--ease, ease-out);
+  box-shadow: none;
+}
+
+.modal-body .switch span::after {
+  width: 27px;
+  height: 27px;
+  top: 2px;
+  left: 2px;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow:
+    0 3px 8px rgba(0, 0, 0, 0.15),
+    0 3px 1px rgba(0, 0, 0, 0.06);
+  transition:
+    transform 200ms var(--ease, ease-out);
+}
+
+.modal-body .switch input:checked + span {
+  background: var(--apple-switch-on, #34c759);
+}
+
+.modal-body .switch input:checked + span::after {
+  transform: translateX(20px);
+}
+
+/* 按下时的微缩反馈 */
+.modal-body .switch:active span::after {
+  transform: scale(0.92);
+}
+.modal-body .switch:active input:checked + span::after {
+  transform: translateX(20px) scale(0.92);
+}
+
+/* ---------- 6. 分区标题（iOS Settings section header） ---------- */
+
+.modal-body .settings-section-title {
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--muted, #6d6d72);
+  margin: 28px 0 8px;
+  padding: 0 4px;
+}
+
+/* 第一组的标题往上收，贴近 profile 卡 */
+.modal-body > .settings-section-title:first-of-type {
+  margin-top: 12px;
+}
+
+/* ---------- 7. 设置搜索框（iOS 风格圆角搜索） ---------- */
+
 .settings-search-wrap {
   position: sticky;
   top: -6px;
-  z-index: 6;
+  z-index: 10;
   display: flex;
   flex-direction: column;
   gap: 6px;
   margin: -6px -20px 0;
   padding: 8px 20px;
   background: var(--surface);
-  box-shadow: 0 1px 0 var(--line);
-}
-
-.settings-search-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.settings-search-icon {
-  flex: 0 0 auto;
-  color: var(--muted-2);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  box-shadow: 0 0.5px 0 var(--line);
 }
 
 .settings-search {
   flex: 1 1 auto;
   min-width: 0;
-  height: 38px;
+  height: 36px;
   padding: 0 10px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  background: var(--fill-1);
+  border: none;
+  border-radius: 10px;
+  background: var(--fill-1, rgba(120, 120, 128, 0.12));
   color: var(--ink);
   font-family: var(--font);
-  font-size: 13px;
-  line-height: 38px;
+  font-size: 15px;
+  line-height: 36px;
   -webkit-appearance: none;
   appearance: none;
 }
 
-.settings-search::placeholder {
-  color: var(--muted-2);
-}
-
 .settings-search:focus {
   outline: none;
-  border-color: var(--blue);
-  box-shadow: 0 0 0 3px var(--blue-soft);
+  background: var(--fill-2, rgba(120, 120, 128, 0.16));
 }
 
-/* 自己画了清空按钮，隐藏 WebKit 自带的 ×，避免出现两个清空入口。 */
-.settings-search::-webkit-search-cancel-button,
-.settings-search::-webkit-search-decoration {
-  -webkit-appearance: none;
-  display: none;
-}
-
-.settings-search-clear {
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: var(--fill-2);
-  color: var(--muted);
-  cursor: pointer;
-}
-
-.settings-search-clear:hover {
-  background: var(--fill-3);
-  color: var(--ink);
-}
-
-.settings-search-status {
-  margin: 0;
-  padding: 0 2px;
-  font-family: var(--font);
-  font-size: 11.5px;
-  line-height: 1.4;
-  color: var(--muted-2);
-}
-
-/* 触屏（手机 / iPad）上把输入框和清空按钮抬到 40px 左右，避免 iOS 聚焦时
-   输入框被键盘挤到不可见；桌面保持紧凑。 */
+/* 触屏设备抬到 40px */
 :root[data-input="touch"] .settings-search {
   height: 40px;
   line-height: 40px;
 }
 
-:root[data-input="touch"] .settings-search-clear {
-  width: 32px;
-  height: 32px;
+/* ---------- 8. 底部回到顶部浮标 ---------- */
+
+.modal-card:has(.settings-search-wrap) {
+  position: relative;
 }
 
-/* ---------- 2. 分区小标题 ---------- */
-
-/* .modal-body 的 flex gap 是 12px：标题用 margin 微调成「上方 18px / 下方 6px」，
-   分组之间的节奏和原来的纯 12px 间距接近，不显突兀。 */
-.settings-section-title {
-  margin: 6px 0 -6px;
-  padding: 0 4px;
+.settings-back-top {
+  position: absolute;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 7;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 36px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--blue, #007aff);
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.12),
+    0 1px 2px rgba(0, 0, 0, 0.06);
   font-family: var(--font);
-  font-size: 12px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    transform 150ms var(--ease, ease-out),
+    box-shadow 150ms var(--ease, ease-out);
+  animation: settings-back-top-in 180ms var(--ease, ease-out);
+}
+
+.settings-back-top:hover {
+  transform: scale(1.02);
+}
+
+.settings-back-top:active {
+  transform: scale(0.96);
+}
+
+.settings-back-top:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+@keyframes settings-back-top-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 触屏 44px 下限 */
+:root[data-input="touch"] .settings-back-top {
+  height: 44px;
+  padding: 0 16px;
+}
+
+@supports not selector(:has(*)) {
+  .settings-back-top {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+  }
+}
+
+/* ---------- 9. Profile 卡（iOS 头像卡风格） ---------- */
+
+.modal-body .settings-profile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  margin-bottom: 24px;
+}
+
+.modal-body .avatar-edit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.modal-body .avatar-edit span {
+  font-size: 11px;
+  color: var(--blue, #007aff);
+  font-weight: 500;
+}
+
+.modal-body .settings-profile h3 {
+  font-family: var(--font);
+  font-size: 20px;
   font-weight: 600;
-  letter-spacing: 0.02em;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin: 0;
+  line-height: 1.3;
+}
+
+.modal-body .settings-profile p {
+  font-family: var(--font);
+  font-size: 13px;
+  color: var(--muted, #8e8e93);
+  margin: 2px 0 0;
   line-height: 1.4;
+}
+
+.modal-body .settings-profile span {
+  font-size: 12px;
   color: var(--muted-2);
 }
 
-/* 搜索过滤时用 hidden 属性切显隐。.settings-actions / .modal-body > * 里有
-   display:flex 之类的作者样式会盖过浏览器默认的 [hidden]，这里统一兜底。 */
+/* ---------- 10. Ghost Button 在分组卡内的 iOS 风格 ---------- */
+
+.modal-body .settings-group .ghost-btn.compact,
+.modal-body .settings-group .ghost-btn.small {
+  min-height: 30px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: none;
+  background: var(--fill-2, rgba(120, 120, 128, 0.16));
+  color: var(--blue, #007aff);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.modal-body .settings-group .ghost-btn.compact:hover,
+.modal-body .settings-group .ghost-btn.small:hover {
+  background: color-mix(in srgb, var(--blue) 14%, var(--surface));
+}
+
+.modal-body .settings-group .ghost-btn.compact:active {
+  background: color-mix(in srgb, var(--blue) 22%, var(--surface));
+  transform: none;
+}
+
+/* ">" 尾部箭头（iOS 设置行右侧）——用 chevron 替代 ghost btn */
+.modal-body .settings-row:has(.ghost-btn.compact) > .ghost-btn.compact {
+  margin-left: auto;
+}
+
+/* settings-value（右侧状态文字，iOS 灰色小字） */
+.modal-body .settings-value {
+  margin-left: auto;
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--muted, #8e8e93);
+  flex-shrink: 0;
+}
+
+.modal-body .settings-value.muted {
+  color: var(--muted-2);
+}
+
+/* ---------- 11. 设置编辑展开区 ---------- */
+
+.modal-body .settings-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--fill-1, rgba(120, 120, 128, 0.12));
+  border-radius: var(--apple-group-radius);
+  padding: 14px 18px;
+  margin-bottom: 16px;
+}
+
+.modal-body .settings-edit .field {
+  gap: 6px;
+}
+
+.modal-body .settings-edit .field > span {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted, #6d6d72);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.modal-body .settings-edit .input-shell {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  min-height: 40px;
+}
+
+.modal-body .settings-edit .input-shell input {
+  font-size: 15px;
+}
+
+/* ---------- 12. 操作按钮区 ---------- */
+
+.modal-body .settings-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 16px 0 8px;
+}
+
+.modal-body .settings-actions .ghost-btn,
+.modal-body .settings-actions .danger-ghost {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 12px;
+  font-size: 17px;
+  font-weight: 400;
+  background: var(--fill-1, rgba(120, 120, 128, 0.12));
+  border: none;
+  color: var(--ink);
+  transition: background 120ms var(--ease, ease-out);
+}
+
+.modal-body .settings-actions .ghost-btn:hover {
+  background: var(--fill-2, rgba(120, 120, 128, 0.16));
+}
+
+.modal-body .settings-actions .ghost-btn:active {
+  background: var(--fill-3, rgba(120, 120, 128, 0.2));
+}
+
+.modal-body .settings-actions .danger-ghost {
+  color: var(--red, #ff3b30);
+}
+
+.modal-body .settings-actions .danger-ghost:hover {
+  background: color-mix(in srgb, var(--red, #ff3b30) 12%, var(--surface));
+}
+
+/* 确认注销的危险按钮 */
+.modal-body .danger-btn {
+  background: var(--red, #ff3b30) !important;
+  color: #fff !important;
+  border: none !important;
+}
+
+.modal-body .danger-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--red, #ff3b30) 85%, #000) !important;
+}
+
+/* ---------- 13. 脚注说明（iOS Settings footer text） ---------- */
+
+.modal-body .settings-footnote {
+  font-family: var(--font);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted, #6d6d72);
+  margin: 0 0 16px;
+  padding: 0 2px;
+}
+
+/* ---------- 14. 搜索过滤时显隐 ---------- */
+
 .modal-body > .settings-group[hidden],
 .modal-body > .settings-profile[hidden],
 .modal-body > .settings-edit[hidden],
@@ -144,115 +553,221 @@
   gap: 12px;
 }
 
-/* ---------- 3. 回到顶部浮标 ---------- */
+/* ---------- 15. 关于 Paopao（苹果风格信息卡） ---------- */
 
-/* 浮标是 .modal-body 的子节点，但要贴卡片右下角而不是跟着内容滚：
-   给承载它的 .modal-card 建立定位上下文（:has 只在设置弹层生效，不影响其它弹窗），
-   再把按钮绝对定位到卡片右下角；绝对定位的包含块在滚动容器之外，所以不会被裁切。 */
-.modal-card:has(.settings-search-wrap) {
-  position: relative;
+.settings-about-row {
+  align-items: flex-start;
+  padding: 6px 4px;
 }
 
-.settings-back-top {
-  position: absolute;
-  right: 16px;
-  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-  z-index: 7;
-  display: inline-flex;
+.settings-about-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #007aff 0%, #5856d6 100%);
+  color: #fff;
+  font-size: 22px;
+  box-shadow:
+    0 2px 8px rgba(0, 122, 255, 0.3),
+    0 1px 2px rgba(0, 0, 0, 0.1);
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  height: 36px;
-  padding: 0 14px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--ink-soft);
-  box-shadow: var(--shadow-md);
-  font-family: var(--font);
+}
+
+.paopao-logo-mini {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.settings-about-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.settings-about-info b {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.settings-about-info small {
+  font-size: 12.5px;
+  color: var(--muted, #8e8e93);
+}
+
+.settings-about-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+
+.settings-about-version {
+  font-family: "SF Mono", ui-monospace, "JetBrains Mono", Menlo, monospace;
+  font-size: 11px;
+  color: var(--muted, #6d6d72);
+  background: var(--fill-2, rgba(120, 120, 128, 0.16));
+  padding: 3px 8px;
+  border-radius: 6px;
+  letter-spacing: -0.01em;
+}
+
+.settings-about-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   font-size: 12.5px;
   font-weight: 500;
-  line-height: 1;
-  cursor: pointer;
-  animation: settings-back-top-in 160ms var(--ease, ease-out);
+  color: var(--blue, #007aff);
+  text-decoration: none;
+  padding: 3px 8px;
+  border-radius: 6px;
+  transition: background 120ms;
 }
 
-.settings-back-top:hover {
-  background: var(--fill-1);
-  color: var(--ink);
+.settings-about-link:hover {
+  background: color-mix(in srgb, var(--blue) 10%, transparent);
 }
 
-.settings-back-top:focus-visible {
-  outline: 2px solid var(--blue);
-  outline-offset: 2px;
-}
+/* ---------- 16. macOS 宽屏双栏（≥1024px） ---------- */
 
-@keyframes settings-back-top-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
+@media (min-width: 1024px) and (min-height: 600px) {
+  /* 宽屏时 Modal 更宽 */
+  .modal-card:has(.settings-search-wrap) {
+    max-width: 900px !important;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+
+  /* 把 modal-body 变成两栏：左侧 section 标题列表 + 右侧卡片内容 */
+  .modal-body:has(.settings-section-title) {
+    display: grid !important;
+    grid-template-columns: 180px 1fr;
+    gap: 0 24px;
+    align-items: start;
+  }
+
+  /* 搜索框跨两栏 */
+  .settings-search-wrap {
+    grid-column: 1 / -1;
+  }
+
+  /* 左侧：把 section-title 变成侧边导航（简化版 macOS Settings） */
+  .modal-body .settings-section-title {
+    position: sticky;
+    top: 4px;
+    z-index: 5;
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--ink);
+    background: transparent;
+    padding: 8px 12px;
+    margin: 4px 0;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 120ms;
+    /* 用 grid-auto-flow: dense 让它自动落在左栏 */
+    grid-column: 1;
+  }
+
+  .modal-body .settings-section-title:hover {
+    background: var(--fill-2, rgba(120, 120, 128, 0.16));
+  }
+
+  /* profile 也靠左栏顶部 */
+  .modal-body .settings-profile {
+    grid-column: 1 / -1;
+  }
+
+  /* 卡片（group/edit）落右栏 */
+  .modal-body .settings-group,
+  .modal-body .settings-edit,
+  .modal-body .settings-aux-item,
+  .modal-body .settings-actions,
+  .modal-body .settings-footnote {
+    grid-column: 2;
+  }
+
+  /* 分组间距在双栏里更紧凑 */
+  .modal-body .settings-group,
+  .modal-body .settings-edit {
+    margin-bottom: 16px;
   }
 }
 
-/* 触屏：44px 下限，避免底部 sheet 里误触/点不中。 */
-:root[data-input="touch"] .settings-back-top {
-  height: 44px;
-  padding: 0 16px;
-  font-size: 13px;
-}
+/* ---------- 17. 深色模式整体微调 ---------- */
 
-@media (max-width: 520px) {
-  .settings-back-top {
-    right: 12px;
-    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+@media (prefers-color-scheme: dark) {
+  .modal-body .settings-group,
+  .modal-body .settings-profile,
+  .modal-body .settings-edit {
+    background: var(--fill-1, rgba(118, 118, 128, 0.24));
+  }
+
+  .modal-body .settings-row:active {
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .modal-body .settings-group .ghost-btn.compact,
+  .modal-body .settings-group .ghost-btn.small {
+    background: var(--fill-2, rgba(120, 120, 128, 0.32));
+  }
+
+  .settings-about-icon {
+    box-shadow:
+      0 2px 12px rgba(0, 122, 255, 0.4),
+      0 1px 2px rgba(0, 0, 0, 0.3);
   }
 }
 
-/* 不支持 :has 的旧浏览器：退化成视口右下角的浮标，仍然可点可用。 */
-@supports not selector(:has(*)) {
-  .settings-back-top {
-    position: fixed;
-    right: 16px;
-    bottom: 16px;
-  }
+/* ---------- 18. 触屏设备（44px 热区下限） ---------- */
+
+:root[data-input="touch"] .modal-body .settings-row {
+  min-height: 50px;
+  padding: 12px 4px;
 }
+
+:root[data-input="touch"] .modal-body .switch {
+  width: 54px;
+  height: 33px;
+}
+
+:root[data-input="touch"] .modal-body .switch span::after {
+  width: 29px;
+  height: 29px;
+}
+
+:root[data-input="touch"] .modal-body .switch input:checked + span::after {
+  transform: translateX(21px);
+}
+
+/* ---------- 19. 横屏紧凑 ---------- */
+
+:root[data-compact-height="true"] .modal-body .settings-group,
+:root[data-compact-height="true"] .modal-body .settings-profile,
+:root[data-compact-height="true"] .modal-body .settings-edit {
+  padding: 6px 14px;
+  margin-bottom: 12px;
+}
+
+:root[data-compact-height="true"] .modal-body .settings-row {
+  min-height: 38px;
+  padding: 6px 2px;
+}
+
+/* ---------- 20. 减少动画 ---------- */
 
 @media (prefers-reduced-motion: reduce) {
   .settings-back-top {
     animation: none;
   }
-}
-
-/* ---------- 拍一拍自定义内容（设置 → 资料与隐私） ---------- */
-.settings-poke-form .settings-poke-preview {
-  margin: 0;
-  font-size: 10px;
-  line-height: 1.55;
-  color: var(--muted-2, #8e8e93);
-}
-
-.settings-poke-hint {
-  margin: 0;
-  font-size: 10px;
-  line-height: 1.5;
-  color: #0f766e;
-}
-
-/* 好友专属文案条数摘要：跟在默认说明后面，用主题蓝区分。 */
-.settings-poke-override-summary {
-  color: var(--blue);
-}
-
-.settings-poke-actions {
-  display: flex;
-  gap: 8px;
-}
-
-.settings-poke-actions .ghost-btn {
-  flex: 1;
-  justify-content: center;
+  .modal-body .switch span,
+  .modal-body .switch span::after {
+    transition: none;
+  }
 }
