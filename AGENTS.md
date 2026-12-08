@@ -89,8 +89,8 @@ bash scripts/sync-all.sh --msg "你改了啥"
 
 > 把下面这段发给队友的 AI 助手：
 > 
-> 仓库：https://github.com/jakewjy/jake （私有，你是 Collaborator）
-> Clone 后：cd jake && npm install && pnpm install && pnpm dev
+> 仓库：https://github.com/jakewjy/paopao （私有，你是 Collaborator）
+> Clone 后：cd paopao-restore && npm install && pnpm install && pnpm dev
 > 协作规则：先读 AGENTS.md 和 AGENT_COLLAB_RULES.md
 > 改完必须跑：bash scripts/sync-all.sh --msg "改了啥"
 
