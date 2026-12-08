@@ -145,9 +145,9 @@ $SSH $V "sudo cp -r /srv/paopao/dist-release /srv/paopao/dist-release.bak-$(date
 
 # rsync（用 sudo，因为 /srv/paopao 是 paopao 用户的）
 echo "   📤 rsync 文件..."
-rsync -az --rsync-path="sudo rsync" --delete -e "ssh -i $K -o StrictHostKeyChecking=no" dist/ $V:/srv/paopao/dist-release/ 2>&1 | tail -3
-rsync -az --rsync-path="sudo rsync" --delete -e "ssh -i $K -o StrictHostKeyChecking=no" server/ $V:/srv/paopao/server/ 2>&1 | tail -3
-rsync -az --rsync-path="sudo rsync" --delete -e "ssh -i $K -o StrictHostKeyChecking=no" shared/ $V:/srv/paopao/shared/ 2>&1 | tail -3
+rsync -az --rsync-path="sudo rsync" --delete-delay -e "ssh -i $K -o StrictHostKeyChecking=no" dist/ $V:/srv/paopao/dist-release/ 2>&1 | tail -3
+rsync -az --rsync-path="sudo rsync" --delete-delay -e "ssh -i $K -o StrictHostKeyChecking=no" server/ $V:/srv/paopao/server/ 2>&1 | tail -3
+rsync -az --rsync-path="sudo rsync" --delete-delay -e "ssh -i $K -o StrictHostKeyChecking=no" shared/ $V:/srv/paopao/shared/ 2>&1 | tail -3
 rsync -az --rsync-path="sudo rsync" -e "ssh -i $K -o StrictHostKeyChecking=no" package.json $V:/srv/paopao/ 2>&1
 
 # 修权限（rsync sudo 传的文件 owner 是 root，systemd 用 paopao 用户跑读不了）
@@ -156,10 +156,21 @@ $SSH $V "sudo chown -R paopao:paopao /srv/paopao/" 2>/dev/null
 # 重启 systemd 服务
 echo "   🔄 restart paopao (systemd)..."
 $SSH $V "sudo systemctl restart paopao" 2>&1
-sleep 4
 
-# 验证
-ONLINE_HASH=$($SSH $V "curl -s http://localhost:8787/api/version" 2>/dev/null || echo '{}')
+# 轮询等待服务真的起来（最多等 30 秒），代替固定 sleep 4
+echo -n "   ⏳ 等待服务就绪"
+for i in $(seq 1 30); do
+  if ONLINE_HASH=$($SSH $V "curl -s http://localhost:8787/api/version" 2>/dev/null) && \
+     echo "$ONLINE_HASH" | grep -q '"id"'; then
+    echo " ✓"
+    break
+  fi
+  echo -n "."
+  sleep 1
+done
+if [ "$i" -eq 30 ]; then
+  echo " ⚠️ 30 秒内没起来，继续往下走但可能有问题"
+fi
 SERVICE_STATE=$($SSH $V "sudo systemctl is-active paopao" 2>/dev/null || echo "unknown")
 
 echo ""
