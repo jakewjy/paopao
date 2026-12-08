@@ -30679,42 +30679,28 @@ var pet_widget_default = '/* ===================================================
 var ENABLED_KEY = "paopao-pet3d-enabled";
 var STORE_KEY = "paopao-pet3d-state-v1";
 var CHAT_KEY = "paopao-pet3d-chat-v1";
-var DEFAULT_SLUG = "agnes";
+var DEFAULT_SLUG = "haru";
 var CHARACTERS = [
-  { slug: "agnes", name: "\u5C0F\u9AB8", role: "\u5973\u7248", emoji: "\u{1F49C}", file: "/paopao-avatar/models/agnes.vrm", thumb: "/paopao-avatar/thumbs/agnes.jpg" },
-  { slug: "drake", name: "\u963F\u9F99", role: "\u7537\u7248", emoji: "\u{1F9E1}", file: "/paopao-avatar/models/drake.vrm", thumb: "/paopao-avatar/thumbs/drake.jpg" },
-  { slug: "toaster", name: "\u5410\u53F8", role: "\u641E\u602A", emoji: "\u{1F35E}", file: "/paopao-avatar/models/toaster.vrm", thumb: "/paopao-avatar/thumbs/toaster.jpg" },
-  { slug: "lordpig", name: "\u732A\u8089\u56FD\u738B", role: "\u641E\u602A", emoji: "\u{1F451}", file: "/paopao-avatar/models/lordpig.vrm", thumb: "/paopao-avatar/thumbs/lordpig.jpg" },
-  { slug: "possum", name: "\u8D1F\u9F20", role: "\u641E\u602A", emoji: "\u{1F4A4}", file: "/paopao-avatar/models/possum.vrm", thumb: "/paopao-avatar/thumbs/possum.jpg" },
-  { slug: "yeti", name: "\u96EA\u602A", role: "\u641E\u602A", emoji: "\u2744\uFE0F", file: "/paopao-avatar/models/yeti.vrm", thumb: "/paopao-avatar/thumbs/yeti.jpg" },
-  { slug: "beachking", name: "\u6C99\u6EE9\u738B", role: "\u641E\u602A", emoji: "\u{1F334}", file: "/paopao-avatar/models/beachking.vrm", thumb: "/paopao-avatar/thumbs/beachking.jpg" },
-  { slug: "conehead", name: "\u9525\u5934", role: "\u641E\u602A", emoji: "\u{1F53A}", file: "/paopao-avatar/models/conehead.vrm", thumb: "/paopao-avatar/thumbs/conehead.jpg" },
-  { slug: "bluepixie", name: "\u84DD\u7CBE\u7075", role: "\u641E\u602A", emoji: "\u{1F98B}", file: "/paopao-avatar/models/bluepixie.vrm", thumb: "/paopao-avatar/thumbs/bluepixie.jpg" },
-  { slug: "megan", name: "\u5C0F\u72D0\u72F8", role: "\u641E\u602A", emoji: "\u{1F98A}", file: "/paopao-avatar/models/megan.vrm", thumb: "/paopao-avatar/thumbs/megan.jpg" },
-  // 2026-12-03（二批）：高颜值女性角色。violet=VRoid 官方样例 AvatarSample_B（随 pixiv/ChatVRM MIT 仓库分发）；
-  // raven=pixiv three-vrm 官方样例 girl（MIT）。均为官方免费样例模型。
-  { slug: "violet", name: "\u7D2B\u7F57\u5170", role: "\u5973\u751F", emoji: "\u{1F338}", file: "/paopao-avatar/models/violet.vrm", thumb: "/paopao-avatar/thumbs/violet.jpg" },
-  { slug: "raven", name: "\u58A8\u9EDB", role: "\u5973\u751F", emoji: "\u{1F5A4}", file: "/paopao-avatar/models/raven.vrm", thumb: "/paopao-avatar/thumbs/raven.jpg" },
-  // 2026-12-03（三批）：第二批高颜值女性角色。
-  // amika/beibei = VRoid 官方样例 AvatarSample_A/C（官方条款：任何人可用/可商用/免署名，随 semperai/amica 分发）；
-  // alicia = Alicia Solid（UniVRM MIT 仓库测试资源；商用可/法人不可/署名不要）；
-  // gin = VRoid 正式版 52 表情高精度版（hinzka/52blendshapes-for-VRoid-face，商用/再配布自由/免署名）；
-  // vivi = pixiv 官方 CC0。
-  { slug: "amika", name: "\u4E9A\u7F8E\u53EF", role: "\u5973\u751F", emoji: "\u{1F499}", file: "/paopao-avatar/models/amika.vrm", thumb: "/paopao-avatar/thumbs/amika.jpg" },
-  { slug: "beibei", name: "\u84D3\u84D3", role: "\u5973\u751F", emoji: "\u{1F49C}", file: "/paopao-avatar/models/beibei.vrm", thumb: "/paopao-avatar/thumbs/beibei.jpg" },
-  { slug: "alicia", name: "\u827E\u4E3D\u897F\u4E9A", role: "\u5973\u751F", emoji: "\u{1F90D}", file: "/paopao-avatar/models/alicia.vrm", thumb: "/paopao-avatar/thumbs/alicia.jpg" },
-  { slug: "gin", name: "\u5C0F\u94F6", role: "\u5973\u751F", emoji: "\u{1F7EA}", file: "/paopao-avatar/models/gin.vrm", thumb: "/paopao-avatar/thumbs/gin.jpg" },
-  { slug: "vivi", name: "\u8587\u8587", role: "\u5973\u751F", emoji: "\u{1F340}", file: "/paopao-avatar/models/vivi.vrm", thumb: "/paopao-avatar/thumbs/vivi.jpg" },
-  // 2026-12-03：上一批女性角色，来源 vtubeme.com（Polygonal Mind 100 Avatars，CC0 公有领域，可商用）。
-  // 默认隐藏（进 HIDDEN_DEFAULT），用户可在抽屉「管理」里自行恢复。
-  { slug: "anna", name: "\u5B89\u5A1C", role: "\u5973\u751F", emoji: "\u{1F380}", file: "/paopao-avatar/models/anna.vrm", thumb: "/paopao-avatar/thumbs/anna.jpg" },
-  { slug: "ladyfawn", name: "\u5C0F\u9E7F\u4ED9", role: "\u5973\u751F", emoji: "\u{1F98C}", file: "/paopao-avatar/models/ladyfawn.vrm", thumb: "/paopao-avatar/thumbs/ladyfawn.jpg" },
-  { slug: "moongirl", name: "\u6708\u5149\u5C11\u5973", role: "\u5973\u751F", emoji: "\u{1F319}", file: "/paopao-avatar/models/moongirl.vrm", thumb: "/paopao-avatar/thumbs/moongirl.jpg" },
-  { slug: "amy", name: "\u6F6E\u5BAA\u827E\u7C73", role: "\u5973\u751F", emoji: "\u{1F9E2}", file: "/paopao-avatar/models/amy.vrm", thumb: "/paopao-avatar/thumbs/amy.jpg" },
-  { slug: "angel", name: "\u5927\u5929\u4F7F", role: "\u5973\u751F", emoji: "\u{1F46C}", file: "/paopao-avatar/models/angel.vrm", thumb: "/paopao-avatar/thumbs/angel.jpg" },
-  // 2026-12-03：首位 2D 帧动画角色（手绘双马尾女生）。file 指向 sprite 图集
-  // （横=帧、纵=状态行），渲染走 animate() 里的 spriteState 分支，与 VRM 并列。
-  { slug: "girlcream", name: "\u5976\u6CB9\u53CC\u9A6C\u5C3E", role: "\u5973\u751F", emoji: "\u{1F380}", file: "/paopao-avatar/models/girlcream.png", thumb: "/paopao-avatar/thumbs/girlcream.jpg", sprite: true,
+  // 2026-12-03（四批）：Live2D 官方免费样例少女（Free Material License）。live2d:true → 渲染走 pixi-live2d-display + Cubism Core。
+  { slug: "haru", name: "小春", role: "女生", emoji: "\u{1F9F9}", file: "/paopao-avatar/live2d/haru/haru.model3.json", thumb: "/paopao-avatar/thumbs/haru.jpg", live2d: true },
+  { slug: "hiyori", name: "阳夜", role: "女生", emoji: "\u{1F338}", file: "/paopao-avatar/live2d/hiyori/hiyori_free_t08.model3.json", thumb: "/paopao-avatar/thumbs/hiyori.jpg", live2d: true },
+  { slug: "chitose", name: "千岁", role: "女生", emoji: "\u{1F390}", file: "/paopao-avatar/live2d/chitose/chitose.model3.json", thumb: "/paopao-avatar/thumbs/chitose.jpg", live2d: true },
+  { slug: "epsilon", name: "艾普西", role: "女生", emoji: "\u{1F380}", file: "/paopao-avatar/live2d/epsilon/Epsilon_free.model3.json", thumb: "/paopao-avatar/thumbs/epsilon.jpg", live2d: true },
+  { slug: "miara", name: "米娅拉", role: "女生", emoji: "\u2744\uFE0F", file: "/paopao-avatar/live2d/miara/miara_pro_t03.model3.json", thumb: "/paopao-avatar/thumbs/miara.jpg", live2d: true },
+  // 2026-12-06 新增：Live2D 官方样例 Kei（短发少女，支持 MotionSync 口型同步）
+  { slug: "kei", name: "小惠", role: "女生", emoji: "\u{1F4BC}", file: "/paopao-avatar/live2d/kei/kei.model3.json", thumb: "/paopao-avatar/thumbs/kei.jpg", live2d: true },
+  // 2026-12-06 新增：Live2D 官方样例 Mark（男性样例，首次加入男角色）
+  { slug: "mark", name: "马克", role: "男生", emoji: "\u{1F4DD}", file: "/paopao-avatar/live2d/mark/mark.model3.json", thumb: "/paopao-avatar/thumbs/mark.jpg", live2d: true },
+  // 2026-12-06 第二批：官方样例
+  { slug: "haru_greeter", name: "小春接待员", role: "女生", emoji: "\u{1F393}", file: "/paopao-avatar/live2d/haru_greeter/haru_greeter.model3.json", thumb: "/paopao-avatar/thumbs/haru_greeter.jpg", live2d: true },
+  { slug: "hibiki", name: "响", role: "女生", emoji: "\u{23F0}", file: "/paopao-avatar/live2d/hibiki/hibiki.model3.json", thumb: "/paopao-avatar/thumbs/hibiki.jpg", live2d: true },
+  { slug: "izumi", name: "泉", role: "女生", emoji: "\u{1F4DA}", file: "/paopao-avatar/live2d/izumi/izumi.model3.json", thumb: "/paopao-avatar/thumbs/izumi.jpg", live2d: true },
+  { slug: "shizuku", name: "雫", role: "女生", emoji: "\u{1F4A7}", file: "/paopao-avatar/live2d/shizuku/shizuku.model3.json", thumb: "/paopao-avatar/thumbs/shizuku.jpg", live2d: true },
+  { slug: "tsumiki", name: "月笠文", role: "女生", emoji: "\u{1F338}", file: "/paopao-avatar/live2d/tsumiki/tsumiki.model3.json", thumb: "/paopao-avatar/thumbs/tsumiki.jpg", live2d: true },
+  { slug: "tororo", name: "白猫托罗洛", role: "女生", emoji: "\u{1F431}\u200D\u2B50", file: "/paopao-avatar/live2d/tororo/tororo.model3.json", thumb: "/paopao-avatar/thumbs/tororo.jpg", live2d: true },
+  { slug: "hijiki", name: "黑猫希吉基", role: "女生", emoji: "\u{1F431}\u200D\u2B50", file: "/paopao-avatar/live2d/hijiki/hijiki.model3.json", thumb: "/paopao-avatar/thumbs/hijiki.jpg", live2d: true },
+  // 2026-12-03：2D 帧动画角色（手绘双马尾女生）。sprite:true → file 指向图集，渲染走 spriteState 分支。
+  { slug: "girlcream", name: "奶油双马尾", role: "女生", emoji: "\u{1F380}", file: "/paopao-avatar/models/girlcream.png", thumb: "/paopao-avatar/thumbs/girlcream.jpg", sprite: true,
     anim: { cols: 2, rows: 6, frameW: 384, frameH: 512, states: {
       idle: { row: 0, frames: 2, interval: 1400 },
       runningRight: { row: 1, frames: 1, interval: 180 },
@@ -30723,26 +30709,22 @@ var CHARACTERS = [
       jumping: { row: 4, frames: 1, interval: 320 },
       failed: { row: 5, frames: 1, interval: 620 }
     } } },
-  // 2026-12-03（四批）：Live2D 官方免费样例少女（Free Material License：个人及
-  // 小规模企业可免费商用）。live2d:true → file 指向 model3.json，渲染走下方
-  // Live2D 分支（pixi-live2d-display + Cubism Core，位于 /paopao-avatar/lib/）。
-  { slug: "hiyori", name: "阳夜", role: "女生", emoji: "\u{1F338}", file: "/paopao-avatar/live2d/hiyori/hiyori_free_t08.model3.json", thumb: "/paopao-avatar/thumbs/hiyori.jpg", live2d: true },
-  { slug: "haru", name: "小春", role: "女生", emoji: "\u{1F9F9}", file: "/paopao-avatar/live2d/haru/haru.model3.json", thumb: "/paopao-avatar/thumbs/haru.jpg", live2d: true },
-  { slug: "chitose", name: "千岁", role: "女生", emoji: "\u{1F390}", file: "/paopao-avatar/live2d/chitose/chitose.model3.json", thumb: "/paopao-avatar/thumbs/chitose.jpg", live2d: true },
-  { slug: "epsilon", name: "艾普西", role: "女生", emoji: "\u{1F380}", file: "/paopao-avatar/live2d/epsilon/Epsilon_free.model3.json", thumb: "/paopao-avatar/thumbs/epsilon.jpg", live2d: true },
-  { slug: "miara", name: "米娅拉", role: "女生", emoji: "\u2744\uFE0F", file: "/paopao-avatar/live2d/miara/miara_pro_t03.model3.json", thumb: "/paopao-avatar/thumbs/miara.jpg", live2d: true }
+  // 2026-12-03：颜值过关的 3D 角色（CC0/VRoid Free）。
+  { slug: "amy", name: "潮宠艾米", role: "女生", emoji: "\u{1F9E2}", file: "/paopao-avatar/models/amy.vrm", thumb: "/paopao-avatar/thumbs/amy.jpg" },
+  { slug: "angel", name: "大天使", role: "女生", emoji: "\u{1F46C}", file: "/paopao-avatar/models/angel.vrm", thumb: "/paopao-avatar/thumbs/angel.jpg" },
+  { slug: "anna", name: "安希", role: "女生", emoji: "\u{1F380}", file: "/paopao-avatar/models/anna.vrm", thumb: "/paopao-avatar/thumbs/anna.jpg" },
+  { slug: "ladyfawn", name: "小鹿仙", role: "女生", emoji: "\u{1F98C}", file: "/paopao-avatar/models/ladyfawn.vrm", thumb: "/paopao-avatar/thumbs/ladyfawn.jpg" },
+  { slug: "moongirl", name: "月光少女", role: "女生", emoji: "\u{1F319}", file: "/paopao-avatar/models/moongirl.vrm", thumb: "/paopao-avatar/thumbs/moongirl.jpg" },
+  { slug: "rice", name: "米饭", role: "女生", emoji: "\u{1F33E}", file: "/paopao-avatar/live2d/rice/rice_pro_t03.model3.json", thumb: "/paopao-avatar/thumbs/rice.jpg", live2d: true }
 ];
 var CHAR_BY_SLUG = new Map(CHARACTERS.map((c) => [c.slug, c]));
 // 用户自管：可隐藏/恢复皮肤。首次访问（无存储时）按产品决定默认隐藏一批旧角色。
 var HIDDEN_KEY = "paopao-pet-hidden-chars";
 var HIDDEN_MIGRATION_KEY = "paopao-pet-hidden-migration";
-// 奶油双马尾已单独公告并确认上架；其余后续候选模型在用户确认编号前先收起。
-// 模型文件不删除，用户可在「皮肤·角色 → 管理」里自行恢复。
-var HIDDEN_DEFAULT = [
-  "anna", "ladyfawn", "moongirl", "amy",
-  "violet", "raven", "amika", "beibei", "alicia", "gin", "vivi", "angel",
-  "hiyori", "haru", "chitose", "epsilon", "miara"
-];
+// 2026-12-06 重置：所有角色默认可见，用户可在「皮肤·角色 → 管理」里自行隐藏。
+// 之前的 HIDDEN_DEFAULT 错误地把 haru/hiyori/chitose/epsilon/miara 也隐藏了，
+// 还引用了已删除的 slug（violet/raven/amika/beibei/alicia/gin/vivi）。
+var HIDDEN_DEFAULT = [];
 function readHiddenChars() {
   try {
     var raw = localStorage.getItem(HIDDEN_KEY);
@@ -30750,12 +30732,14 @@ function readHiddenChars() {
     var arr = Array.isArray(parsed)
       ? parsed.filter((x) => typeof x === "string" && CHAR_BY_SLUG.has(x))
       : [];
-    // 老用户已有自己的隐藏列表，不能直接覆盖；只在本次迁移中补入新增候选。
-    // 迁移完成后用户手动恢复的选择会被保留，不会在下次刷新时再次隐藏。
-    if (localStorage.getItem(HIDDEN_MIGRATION_KEY) !== "2026-12-04-candidates") {
-      for (const slug of HIDDEN_DEFAULT) if (!arr.includes(slug)) arr.push(slug);
+    // 迁移：每做一轮角色清理 bump 一次 key，把仍在 CHARACTERS 里的角色从隐藏列表里清出来
+    const MIGRATION_KEY = "2026-12-06-reset-2";
+    if (localStorage.getItem(HIDDEN_MIGRATION_KEY) !== MIGRATION_KEY) {
+      // 把当前仍在 CHARACTERS 数组里的 slug 全部从隐藏列表移除
+      // （老版本 HIDDEN_DEFAULT 里错误地把 haru/hiyori/.../amy/angel 等都藏了）
+      arr = arr.filter(function(s) { return !CHAR_BY_SLUG.has(s); });
       localStorage.setItem(HIDDEN_KEY, JSON.stringify(arr));
-      localStorage.setItem(HIDDEN_MIGRATION_KEY, "2026-12-04-candidates");
+      localStorage.setItem(HIDDEN_MIGRATION_KEY, MIGRATION_KEY);
     } else if (raw == null) {
       arr = HIDDEN_DEFAULT.slice();
     }
@@ -30896,13 +30880,19 @@ function setEnabled(on) {
   window.dispatchEvent(new CustomEvent("paopao:pet3d-state", { detail: { enabled } }));
 }
 function boot() {
+  // 加 debounce：MutationObserver 在页面过渡/路由切换时可能短暂触发多次，
+  // 不要一找不到 .app-shell 就立刻隐藏桌宠——等 300ms 确认是真的没了再处理
+  let debounceTimer = null;
   const observer = new MutationObserver(() => {
     if (!enabled) return;
-    if (document.querySelector(".app-shell")) ensureMounted();
-    else if (host) {
-      host.hidden = true;
-      delete document.documentElement.dataset.pet3d;
-    }
+    if (debounceTimer) clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => {
+      if (document.querySelector(".app-shell")) ensureMounted();
+      else if (host) {
+        host.hidden = true;
+        delete document.documentElement.dataset.pet3d;
+      }
+    }, 300);
   });
   observer.observe(document.body, { childList: true, subtree: true });
   if (enabled && document.querySelector(".app-shell")) ensureMounted();
@@ -31216,16 +31206,38 @@ function initWidget(root, hostEl) {
     const h = canvasWrap.clientHeight;
     if (!w || !h) return;
     l2dApp.renderer.resize(w, h);
-    const bounds = l2dModel.getBounds();
-    if (bounds.height > 1) {
-      // 高度略超出画布（×1.12），贴近桌宠站立的视觉比例
-      l2dModel.scale.set(l2dModel.scale.x * (h * 1.12) / bounds.height);
+    // 先重置 scale，防 resize 累积
+    l2dModel.scale.set(1, 1);
+    let bounds;
+    try { bounds = l2dModel.getBounds(); } catch { bounds = null; }
+    let scaleFactor;
+    if (bounds && bounds.width > 1 && bounds.height > 1) {
+      // 宽高都留 8% 余量，手臂/头发不被切
+      const scaleW = (w * 0.92) / bounds.width;
+      const scaleH = (h * 0.92) / bounds.height;
+      scaleFactor = Math.min(scaleW, scaleH);
+    } else {
+      // getBounds 不准 → Live2D 样例大坐标系兜底
+      scaleFactor = Math.min(w / 2600, h / 3500);
     }
-    l2dModel.anchor.set(0.5, 0.52);
-    l2dModel.position.set(w / 2, h / 2);
+    scaleFactor = Math.max(0.02, Math.min(scaleFactor, 3));
+    l2dModel.scale.set(scaleFactor, scaleFactor);
+    // —— 关键：底部对齐 ——
+    // anchor(0.5, 1) = 模型底部中心
+    // position(w/2, h) = 锚点落在画布底部中心
+    // → 模型脚贴画布底部，头顶向上延伸
+    l2dModel.anchor.set(0.5, 1);
+    l2dModel.position.set(w / 2, h);
     l2dModel.rotation = 0;
     l2dBaseW = w;
     l2dBaseH = h;
+    if (window.__PET_DEBUG__) {
+      try {
+        console.log("[fitLive2d] canvas:", w + "\u00D7" + h, "bounds:",
+          bounds ? Math.round(bounds.width) + "\u00D7" + Math.round(bounds.height) : "?",
+          "scale:", scaleFactor.toFixed(3), "pos:", (w / 2).toFixed(0) + "," + h);
+      } catch {}
+    }
   }
   function disposeLive2d() {
     if (l2dModel) {
@@ -31300,10 +31312,57 @@ function initWidget(root, hostEl) {
     hiyori: { ids: ["ParamArmLA", "ParamArmRA"], base: [-8.7, -8.7], amp: 3.2 },
     haru: { ids: ["PARAM_ARM_L_A", "PARAM_ARM_R_A"], base: [1, 1], amp: 0.18 },
     chitose: { ids: ["PARAM_ARM_L_A", "PARAM_ARM_R_A"], base: [-10, -10], amp: 3.2 },
-    epsilon: { ids: ["PARAM_ARM_L", "PARAM_ARM_R"], base: [-10, -10], amp: 3.2 }
+    epsilon: { ids: ["PARAM_ARM_L", "PARAM_ARM_R"], base: [-10, -10], amp: 3.2 },
+    // kei/mark 参数名待运行时 _l2dParamIdx 自动匹配，先写常见名
+    kei: { ids: ["ParamArmLA", "ParamArmRA", "PARAM_ARM_L_A", "PARAM_ARM_R_A"], base: [-8, -8], amp: 2.5 },
+    mark: { ids: ["ParamArmLA", "ParamArmRA", "PARAM_ARM_L_A", "PARAM_ARM_R_A"], base: [-12, -12], amp: 4.0 }
   };
   let l2dWalkAmt = 0;
   let l2dWalkT = 0;
+  // Cubism 参数索引查找：遍历模型参数列表匹配名称
+  function _l2dParamIdx(core, names) {
+    try {
+      const all = core._model.parameters.ids;
+      for (const n of names) {
+        const i = all.indexOf(n);
+        if (i >= 0) return i;
+      }
+    } catch {}
+    return -1;
+  }
+  // 每个角色的走路风格：步频 / 步幅 / 身体摇摆 / 手臂摆动
+  // 步频 freq = rad/s（6=约0.95Hz，走得稳；8=约1.3Hz，轻快；10+快跑感）
+  // 每个角色配不同的参数，符合人设
+  const WALK_STYLES = {
+    // Live2D
+    haru:     { freq: 7.2, bodySway: 0.04, armAmp: 6,   bobAmp: 4 },   // 温柔女仆走得慢稳
+    hiyori:   { freq: 9.5, bodySway: 0.08, armAmp: 10,  bobAmp: 5 },   // 元气JK脚步轻快
+    chitose:  { freq: 5.8, bodySway: 0.03, armAmp: 3,   bobAmp: 3 },   // 古风慢悠悠
+    epsilon:  { freq: 8.0, bodySway: 0.02, armAmp: 2,   bobAmp: 2.5 }, // 机械感精确
+    miara:    { freq: 6.5, bodySway: 0.04, armAmp: 4,   bobAmp: 3 },   // 神秘安静
+    kei:      { freq: 8.2, bodySway: 0.05, armAmp: 7,   bobAmp: 4 },   // 干练OL/短发少女，稳而利落
+    mark:     { freq: 9.0, bodySway: 0.10, armAmp: 12,  bobAmp: 6 },   // 男生大步走，摆臂幅度大
+    // 第二批 Live2D 官方样例
+    haru_greeter:{ freq: 7.2, bodySway: 0.04, armAmp: 6,  bobAmp: 4 },   // 和小春类似的女仆走
+    hibiki:    { freq: 7.5, bodySway: 0.06, armAmp: 7,   bobAmp: 4 },   // 时钟角色，稳而有节奏
+    izumi:     { freq: 8.0, bodySway: 0.05, armAmp: 8,   bobAmp: 4 },   // 活跃少女
+    shizuku:   { freq: 6.8, bodySway: 0.04, armAmp: 5,   bobAmp: 3 },   // 安静沉稳
+    tsumiki:   { freq: 7.0, bodySway: 0.05, armAmp: 6,   bobAmp: 4 },   // 插画师联名，优雅
+    tororo:    { freq: 10,  bodySway: 0.15, armAmp: 10,  bobAmp: 5 },   // 白猫，轻快跳着走
+    hijiki:    { freq: 8.8, bodySway: 0.10, armAmp: 8,   bobAmp: 4 },   // 黑猫，优雅但有点神秘
+    // 2D
+    girlcream:{ freq: 8.5, bodySway: 0.1,  armAmp: 8,   bobAmp: 4 },   // 甜系跳跳的
+    // VRM
+    amy:      { freq: 10,  bodySway: 0.12, armAmp: 0.55,bobAmp: 0.025 }, // 潮酷大步
+    angel:    { freq: 6,   bodySway: 0.04, armAmp: 0.25,bobAmp: 0.012 }, // 天使慢悠悠
+    anna:     { freq: 7.5, bodySway: 0.06, armAmp: 0.38,bobAmp: 0.018 }, // 大姐姐稳走
+    ladyfawn: { freq: 8,   bodySway: 0.05, armAmp: 0.30,bobAmp: 0.018 }, // 小鹿轻跳
+    moongirl: { freq: 6.8, bodySway: 0.04, armAmp: 0.22,bobAmp: 0.014 }, // 月光轻盈
+  };
+  function currentWalkStyle() {
+    const slug = currentCharacter().slug;
+    return WALK_STYLES[slug] || { freq: 8, bodySway: 0.06, armAmp: 0.4, bobAmp: 4 };
+  }
   function l2dPat() {
     if (!l2dModel) return;
     l2dTapMotion();
@@ -31318,6 +31377,37 @@ function initWidget(root, hostEl) {
         }, 2200);
       }
     } catch { /* 无表情文件 */ }
+  }
+  // Live2D 表情切换（惊讶 / 生气 / 开心 / 害羞）
+  function l2dExpression(name, durMs = 1800) {
+    if (!l2dModel) return;
+    try {
+      const em = l2dModel.internalModel.motionManager.expressionManager;
+      if (!em) return;
+      const defs = em.definitions || [];
+      const has = defs.some((d) => d && d.Name === name);
+      if (has) {
+        em.setExpression(name);
+        setTimeout(() => { try { em.setExpression("Normal"); } catch {} }, durMs);
+      }
+    } catch { /* 忽略 */ }
+  }
+  // Live2D 随机播放一个 Tap 类动作（拍手 / 挥手等）
+  function l2dGesturePlay() {
+    if (!l2dModel) return;
+    const defs = (l2dModel.internalModel && l2dModel.internalModel.settings && l2dModel.internalModel.settings.motions) || {};
+    // 优先播 Tap / Flick 类（点击相关的自然小动作）
+    const groups = ["Tap@Body", "Tap", "Flick", "Tap@Face", "Tap@Head"];
+    for (const g of groups) {
+      if (Array.isArray(defs[g]) && defs[g].length) {
+        try { l2dModel.motion(g); return; } catch {}
+      }
+    }
+    // 退而求其次：任何 motion group
+    const keys = Object.keys(defs).filter((k) => Array.isArray(defs[k]) && defs[k].length && !k.startsWith("Idle"));
+    if (keys.length) {
+      try { l2dModel.motion(keys[Math.floor(Math.random() * keys.length)]); } catch {}
+    }
   }
   function resizeRenderer() {
     const w = canvasWrap.clientWidth;
@@ -31922,6 +32012,24 @@ function initWidget(root, hostEl) {
     if (/摸头|摸摸|拍拍|揉揉|rua/i.test(t)) {
       return { text: "\u597D\u8212\u670D\u2026\u518D\u6478\u4E00\u4E0B\u561B\u3002", action: "pat" };
     }
+    if (/惊讶|吃惊|哇|吓一跳/.test(t)) {
+      return { text: "\u554A\uFF1F\uFF01\uFF08\u773C\u775B\u7728\u5927\uFF09", action: "surprise" };
+    }
+    if (/生气|讨厌|生气了|哼/.test(t)) {
+      return { text: "\u563F\uFF01\u6211\u4E5F\u4F1A\u751F\u6C14\u7684\u5440~", action: "angry" };
+    }
+    if (/开心|高兴|笑一个|快乐/.test(t)) {
+      return { text: "\u559C\u6B22\u4F60\uFF0C\u4E5F\u5F00\u5FC3\u8D77\u6765\u5440~", action: "happy" };
+    }
+    if (/害羞|脸红/.test(t)) {
+      return { text: "\uFF08\u8138\u7EA2\u4E86\uFF09\u522B\u8BF4\u4E86\u2026", action: "shy" };
+    }
+    if (/伤心|难过|哭|委屈/.test(t)) {
+      return { text: "\u555A\u2026\u8981\u4E0D\u8981\u6211\u966A\u4F60\u5546\u91CF\u4E2A\uFF1F", action: "sad" };
+    }
+    if (/鼓掌|拍手|好耶|太棒了|挥手/.test(t)) {
+      return { text: "\u55E8~ \u597D\u5389\u5BB3\uFF01", action: "clap" };
+    }
     if (/皮肤|换装|主题/.test(t)) {
       openDrawer();
       return { text: "\u5916\u89C2\u9762\u677F\u5E2E\u4F60\u6253\u5F00\u5566\uFF0C\u7D2B\u3001\u6A31\u82B1\u3001\u8584\u8377\u3001\u5348\u591C\u56DB\u5957\u3002" };
@@ -31959,6 +32067,24 @@ function initWidget(root, hostEl) {
       if (id === "pat") {
         l2dPat();
         say("\u597D\u8212\u670D\u2026\u518D\u6478\u4E00\u4E0B\u561B\u3002", 2400);
+      } else if (id === "surprise" || id === "surprised") {
+        l2dExpression("Surprised", 2000);
+        say("\u554A\uFF1F\uFF01", 1200);
+      } else if (id === "angry") {
+        l2dExpression("Angry", 2000);
+        say("\u563F\uFF01\u4E0D\u8981\u8FD9\u6837\u2026", 1400);
+      } else if (id === "happy" || id === "smile") {
+        l2dExpression("Smile", 2000);
+        say("\u559C\u6B22\u4F60\u554A~", 1400);
+      } else if (id === "shy" || id === "blush") {
+        l2dExpression("Blushing", 2200);
+        say("\u305D\u3001\u305D\u3093\u306A\u306B\u89B1\u3048\u306A\u3044\u3067\u2026", 1400);
+      } else if (id === "clap" || id === "wave") {
+        l2dGesturePlay();
+        say("\u55E8~ \u597D\u5389\u5BB3\uFF01", 1400);
+      } else if (id === "sad") {
+        l2dExpression("Sad", 2200);
+        say("\u555A\u2026\u90A3\u786E\u5B9E\u96BE\u8FC7\u5462", 1600);
       } else {
         l2dGestureStart();
         say("\u770B\u6211\u53D8\u4E2A\u59FF\u52BF\uFF5E", 1600);
@@ -32407,17 +32533,37 @@ function initWidget(root, hostEl) {
       state.actionUntil = now() + 4800 + Math.random() * 3000;
       idleVariantAt = now() + 15000 + Math.random() * 20000;
     }
-    // Live2D：眼神/头跟随鼠标 + 偶尔手部小动作
+    // Live2D：身体摆动 + 手臂前后摆 + 轻微 bob（不是蹦跳！）
     if (l2dModel) {
-      // 行走动画混合：颠步上下弹 + 身体左右轻摇 + 摆臂（钩子里写参数）
+      const walk = currentWalkStyle();
       l2dWalkAmt = clamp2(l2dWalkAmt + (walking ? dt * 5 : -dt * 5), 0, 1);
       l2dWalkT = t;
+      const s = Math.sin(t * walk.freq);       // 主导步态
+      const s2 = Math.sin(t * walk.freq * 2);  // 倍频做 bob
       if (l2dBaseW > 0) {
-        const bob = Math.abs(Math.sin(t * 10)) * 6 * l2dWalkAmt;
-        l2dModel.position.y = l2dBaseH / 2 - bob;
-        l2dModel.rotation = Math.sin(t * 10) * 0.05 * l2dWalkAmt;
-        l2dModel.position.x = l2dBaseW / 2 + Math.sin(t * 10) * 1.5 * l2dWalkAmt;
+        // bob 幅度缩小（之前 Math.abs(s)*6 太蹦 → 改成 s2 负值小幅度）
+        const bob = Math.abs(s2) * walk.bobAmp * l2dWalkAmt;
+        l2dModel.position.y = l2dBaseH - bob;
+        // 身体左右摇摆（不是整体 rotation！rotation 只是小幅度）
+        l2dModel.rotation = Math.sin(t * walk.freq) * walk.bodySway * l2dWalkAmt;
+        // 左右微移（之前只有 1.5px → 跨步感）
+        l2dModel.position.x = l2dBaseW / 2 + Math.sin(t * walk.freq) * 6 * l2dWalkAmt;
       }
+      // 用 Cubism 参数做手臂摆动（如果模型支持）
+      try {
+        const internal = l2dModel.internalModel;
+        if (internal && internal.coreModel) {
+          const core = internal.coreModel;
+          // 找手臂参数（通用 ParamArmL/R 或模型自定义）
+          const L = _l2dParamIdx(core, ["PARAM_ARM_L_A", "PARAM_ARM_L", "ParamArmL"]);
+          const R = _l2dParamIdx(core, ["PARAM_ARM_R_A", "PARAM_ARM_R", "ParamArmR"]);
+          if (L >= 0) core.setParameterValueById(L, -s * walk.armAmp * l2dWalkAmt);
+          if (R >= 0) core.setParameterValueById(R, s * walk.armAmp * l2dWalkAmt);
+          // 身体侧摆（如果有 ParamBodyAngleX/Y）
+          const BX = _l2dParamIdx(core, ["ParamBodyAngleX"]);
+          if (BX >= 0) core.setParameterValueById(BX, s * walk.bodySway * 12 * l2dWalkAmt);
+        }
+      } catch { /* 参数操作可能不支持 */ }
       if (mouse.active && !state.dragging) {
         const r = canvasWrap.getBoundingClientRect();
         // 坐标围绕画布中心外推 1.7 倍 → 转头/眼神幅度更明显
@@ -32452,17 +32598,26 @@ function initWidget(root, hostEl) {
       rot("leftLowerArm", 0.08, 0, -0.12);
       rot("rightLowerArm", 0.08, 0, 0.12);
       if (walking) {
-        // 步行：手臂与腿反相（避免顺拐），前摆腿伸直、后摆腿屈膝，步幅小而稳
-        const s = Math.sin(t * 10);
-        rot("leftUpperArm", -s * 0.38, 0, 1.12);
-        rot("rightUpperArm", s * 0.38, 0, -1.12);
-        rot("leftLowerArm", 0.08, Math.max(0, -s) * 0.4, -0.12);
-        rot("rightLowerArm", 0.08, Math.max(0, s) * 0.4, 0.12);
-        rot("leftUpperLeg", s * 0.5, 0, 0);
-        rot("rightUpperLeg", -s * 0.5, 0, 0);
-        rot("leftLowerLeg", Math.max(0, -s) * 0.5, 0, 0);
-        rot("rightLowerLeg", Math.max(0, s) * 0.5, 0, 0);
-        bones.hips.position.y += Math.abs(s) * 0.009 * walkAmt;
+        // VRM 走路：步频/步幅都按角色风格（步频慢一点像走不是小跑）
+        const walk = currentWalkStyle();
+        const s = Math.sin(t * walk.freq);
+        const c = Math.cos(t * walk.freq);
+        const amp = walk.armAmp;
+        // 手臂与腿反相（避免顺拐），走路是自然摆不是大甩
+        rot("leftUpperArm", -s * amp, 0, 1.12);
+        rot("rightUpperArm", s * amp, 0, -1.12);
+        // 前臂自然弯曲（走路时屈肘约 30° = 0.52rad）
+        rot("leftLowerArm", c > 0 ? c * 0.45 : 0, 0, -0.12);
+        rot("rightLowerArm", c < 0 ? -c * 0.45 : 0, 0, 0.12);
+        // 腿：前摆伸直、后摆微屈膝（步幅小一点，不像蹦）
+        rot("leftUpperLeg", s * 0.32, 0, 0);
+        rot("rightUpperLeg", -s * 0.32, 0, 0);
+        rot("leftLowerLeg", Math.max(0, -s) * 0.38, 0, 0);
+        rot("rightLowerLeg", Math.max(0, s) * 0.38, 0, 0);
+        // 身体随脚步上下 bob + 左右轻摇
+        bones.hips.position.y += Math.abs(s) * walk.bobAmp * walkAmt;
+        rot("spine", breathe + walk.bodySway * 0.5 * walkAmt, s * walk.bodySway * walkAmt, 0);
+        rot("chest", breathe * 1.1 + walk.bodySway * 0.3 * walkAmt, s * walk.bodySway * 0.8 * walkAmt, 0);
       }
       if (air) {
         rot("leftUpperArm", 0.1, 0, -2.05);
@@ -32595,8 +32750,10 @@ function initWidget(root, hostEl) {
     }
     if (vrm) vrm.update(dt);
   }
+  // 全局帧循环状态
+  let rafId = null;
   function tick() {
-    requestAnimationFrame(tick);
+    rafId = requestAnimationFrame(tick);
     if (hostEl.hidden) return;
     const t = now();
     const dt = Math.min((t - lastTick) / 1e3, 0.04);

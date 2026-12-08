@@ -13,8 +13,9 @@ import process from "node:process";
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
 import type { DB } from "../db.ts";
+import { isAdminUser } from "../db.ts";
 import { AppError } from "../errors.ts";
-import { getAiConfig } from "./config.ts";
+import { getAiConfig, publicFallbackEnabled } from "./config.ts";
 import {
   AI_PROVIDER_PRESETS,
   defaultModelFor,
@@ -306,33 +307,65 @@ export function getUserAiConfig(db: DB, userId: string): UserAiConfig | null {
   }
 }
 
-/** 平台默认 key 是否允许普通用户使用；运营方可以用 AI_SHARED_KEY=0 关掉，强制人人自带。 */
-export function sharedKeyAllowed(): boolean {
-  return (process.env.AI_SHARED_KEY ?? "1") !== "0";
+/**
+ * 运营方付费 key 是否配置好了（环境变量 / .data/ai.json）。
+ * 这个是全局能力检测，不涉及用户权限。
+ */
+export function platformPaidKeyConfigured(): boolean {
+  const cfg = getAiConfig();
+  return cfg !== null && cfg.free !== true;
 }
 
 /**
- * 平台默认额度当前是否对普通用户生效：平台配了 key 且没被 AI_SHARED_KEY=0 关掉。
- * `AI_SHARED_KEY=0` 的 BYOK-only 模式下，没接入自己 Key 的调用一律 503 引导去接入，
- * 平台 key 只留给「入口可见性 / 申请引导」用，不再真正花钱。
+ * 平台付费 key 对某个用户是否可用：只有 admin 能用运营方付费 key。
+ * 非 admin 用户即使平台配了付费 key 也看不到，强制 BYOK 或走免费池。
  */
-export function isSharedKeyUsable(): boolean {
-  return sharedKeyAllowed() && getAiConfig() !== null;
+export function isSharedKeyUsable(db: DB, userId: string): boolean {
+  const isAdmin = isAdminUser(db, userId);
+  if (!isAdmin) return false;
+  return platformPaidKeyConfigured();
 }
 
 /**
  * 解析某个用户实际使用的 AI 供应商：
- * 优先用户自己的配置；没有就回落到运营方默认 key（可按环境变量关闭）。
+ * 1. 优先用户自己配的 BYOK key（source: "own"）；
+ * 2. admin 可以用运营方配置的付费 key（source: "shared"）；
+ * 3. 非 admin 没配自己的 key → 走免费公共端点池（source: "shared", free: true）；
+ * 4. 免费池也关了 → 返回 null。
+ *
+ * 设计意图：运营方的付费额度只给自己（admin）用，普通用户要么接自己的 API，
+ * 要么用免费端点池兜底。关掉免费池（AI_PUBLIC_FALLBACK=0）+ 不自己配 key
+ * 就会得到 503，前端引导去接入自己的 API。
  */
 export function resolveAiProvider(db: DB, userId: string): AiProvider | null {
+  // ① 用户自己配了 key → 优先用
   const own = getUserAiConfig(db, userId);
   if (own) {
     return { ...own, timeoutMs: 30_000, source: "own" };
   }
-  if (!sharedKeyAllowed()) return null;
+
+  const isAdmin = isAdminUser(db, userId);
   const shared = getAiConfig();
-  if (!shared) return null;
-  return { ...shared, source: "shared" };
+
+  // ② admin 且运营方配了付费 key → 可以用
+  if (isAdmin && shared && shared.free !== true) {
+    return { ...shared, source: "shared" };
+  }
+
+  // ③ 非 admin / 运营方没配付费 key → 只允许走免费公共端点池
+  if (shared && shared.free === true) {
+    return { ...shared, source: "shared", free: true };
+  }
+
+  // ④ getAiConfig() 在没配任何 key 且免费池开着时已经返回 free:true 的配置了；
+  //    到这里要么免费池关了（getAiConfig 返回 null），要么配置不存在。
+  //    再做一次兜底检查，防止 getAiConfig() 内部行为变化。
+  if (publicFallbackEnabled() && shared === null) {
+    // 免费池开着但 getAiConfig 没返回（理论上不会，防御性）
+    return null;
+  }
+
+  return null;
 }
 
 export function hasUsableAi(db: DB, userId: string): boolean {

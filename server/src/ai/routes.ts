@@ -15,7 +15,6 @@ import {
   AI_ASSISTANT_USER_ID,
   aiUsageResetAt,
 } from "../../../shared/aiUser.ts";
-import { isAiEnabled } from "./config.ts";
 import { AiError, complete, type ProviderConfig } from "./client.ts";
 import { getAiUserStatus, getUserLocalModel, setUserLocalModel } from "./userEngine.ts";
 import {
@@ -24,7 +23,6 @@ import {
   getUserAiConfig,
   getUserAiConfigPublic,
   hasUsableAi,
-  isSharedKeyUsable,
   resolveAiProvider,
   saveUserAiConfig,
   validateApiKey,
@@ -239,14 +237,14 @@ export async function handleAiRequest(context: Context): Promise<boolean> {
     if (pathname === "/api/ai/status" && method === "GET") {
       ensureUserAiSchema(db);
       const own = getUserAiConfigPublic(db, userId);
-      // 平台只「配着」key 和「允许给用户兜底」是两件事：BYOK-only（AI_SHARED_KEY=0）时
-      // sharedAvailable=false，但入口仍要显示，让没接入的人能点进 AI 助手去接自己的 Key。
-      const platformConfigured = isAiEnabled();
-      const sharedAvailable = isSharedKeyUsable();
+      // 非 admin 即使平台配了付费 key 也不共享：available 要把「自己配了」算进去，
+      // 还要算「免费公共端点池」兜底（getAiConfig 在没配 key 时会回落免费池）。
+      const provider = resolveAiProvider(db, userId);
+      const sharedAvailable = provider?.source === "shared" && provider.free !== true;
       json(res, 200, {
-        available: own.configured || platformConfigured,
+        available: provider !== null,
         sharedAvailable,
-        provider: own.configured ? "own" : sharedAvailable ? "shared" : "none",
+        provider: provider?.source === "own" ? "own" : sharedAvailable ? "shared" : "none",
         own,
       });
       return true;
@@ -255,9 +253,10 @@ export async function handleAiRequest(context: Context): Promise<boolean> {
     // 自己的 API 配置：GET / PUT / DELETE / test 都不依赖平台 key。
     if (pathname === "/api/ai/config" && method === "GET") {
       ensureUserAiSchema(db);
+      const provider = resolveAiProvider(db, userId);
       json(res, 200, {
         own: getUserAiConfigPublic(db, userId),
-        sharedAvailable: isSharedKeyUsable(),
+        sharedAvailable: provider?.source === "shared" && provider.free !== true,
         available: hasUsableAi(db, userId),
       });
       return true;
@@ -282,15 +281,16 @@ export async function handleAiRequest(context: Context): Promise<boolean> {
         model: endpoint.model,
         apiKey,
       });
-      json(res, 200, { own, sharedAvailable: isSharedKeyUsable(), available: true });
+      json(res, 200, { own, sharedAvailable: false, available: true });
       return true;
     }
 
     if (pathname === "/api/ai/config" && method === "DELETE") {
       clearUserAiConfig(db, userId);
+      const provider = resolveAiProvider(db, userId);
       json(res, 200, {
         own: getUserAiConfigPublic(db, userId),
-        sharedAvailable: isSharedKeyUsable(),
+        sharedAvailable: provider?.source === "shared" && provider.free !== true,
         available: hasUsableAi(db, userId),
       });
       return true;

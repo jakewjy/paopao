@@ -6344,7 +6344,6 @@ export default function App() {
           busy={authBusy}
           error={authError}
         />
-        {/* Paopao 灵动岛：独立应用模式 + 刘海/挖孔屏才显示 */}
         <DynamicIsland
           state={islandState}
           message={islandMsg}
@@ -6352,7 +6351,6 @@ export default function App() {
           onDismiss={() => setIslandMsg(null)}
           onMarkRead={() => setIslandMsg(null)}
         />
-
         {toast && (
           <div className={`toast toast-${toast.type}`} data-toast-type={toast.type}>
             {toast.text}
@@ -7550,6 +7548,15 @@ export default function App() {
             {toast.text}
           </div>
         )}
+
+        {/* Paopao 灵动岛：登录后也显示 */}
+        <DynamicIsland
+          state={islandState}
+          message={islandMsg}
+          autoCollapseMs={5000}
+          onDismiss={() => setIslandMsg(null)}
+          onMarkRead={() => setIslandMsg(null)}
+        />
       </div>
     </AvatarPreviewProvider>
   );
