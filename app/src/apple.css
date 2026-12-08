@@ -21,20 +21,16 @@
   height: 22px;
   border: 1.6px solid currentColor;
   border-radius: 50%;
-  /* 给泡泡加一个柔和的内高光，看起来真的像漂浮的泡泡 */
-  box-shadow:
-    inset 1px -1px 0 rgba(255, 255, 255, 0.55),
-    0 1px 2px rgba(80, 60, 40, 0.06);
 }
 
 .brand-mark i:first-child {
   color: var(--blue);
-  background: rgba(201, 138, 152, 0.18);
+  background: color-mix(in srgb, var(--blue) 10%, transparent);
 }
 
 .brand-mark i:last-child {
   color: var(--ink);
-  background: rgba(255, 253, 249, 0.85);
+  background: var(--surface);
 }
 
 .brand-mark.large {
@@ -48,11 +44,9 @@
 }
 
 .brand-name {
-  font-family: var(--serif);
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  color: var(--ink);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
 .eyebrow {
@@ -78,29 +72,22 @@
   font-size: 14px;
   font-weight: 590;
   letter-spacing: -0.01em;
-  box-shadow:
-    0 2px 6px rgba(201, 138, 152, 0.22),
-    0 8px 20px rgba(201, 138, 152, 0.18);
+  box-shadow: none;
   transition:
     background var(--dur-fast) var(--ease),
     transform var(--dur-fast) var(--ease),
-    box-shadow var(--dur-fast) var(--ease),
     opacity var(--dur-fast) linear;
 }
 
 .primary-btn:hover:not(:disabled) {
   background: var(--blue-hover);
-  transform: translateY(-1px);
-  box-shadow:
-    0 4px 10px rgba(201, 138, 152, 0.28),
-    0 14px 28px rgba(201, 138, 152, 0.22);
+  transform: none;
+  box-shadow: none;
 }
 
 .primary-btn:active:not(:disabled) {
   background: var(--blue-press);
-  transform: scale(0.985) translateY(0);
-  box-shadow:
-    0 1px 2px rgba(201, 138, 152, 0.2);
+  transform: scale(0.985);
 }
 
 .primary-btn:disabled {
@@ -222,7 +209,7 @@
 .input-shell:focus-within {
   background: var(--surface);
   border-color: var(--blue);
-  box-shadow: 0 0 0 3.5px rgba(201, 138, 152, 0.18);
+  box-shadow: 0 0 0 3.5px var(--blue-soft);
 }
 
 .input-shell input {
@@ -255,7 +242,7 @@
 .field textarea:focus {
   background: var(--surface);
   border-color: var(--blue);
-  box-shadow: 0 0 0 3.5px rgba(201, 138, 152, 0.18);
+  box-shadow: 0 0 0 3.5px var(--blue-soft);
 }
 
 .form-error {
@@ -306,8 +293,8 @@
   color: var(--ink);
   font-weight: 590;
   box-shadow:
-    0 1px 2px rgba(80, 60, 40, 0.05),
-    0 3px 8px rgba(80, 60, 40, 0.06);
+    0 1px 2px rgba(0, 0, 0, 0.08),
+    0 3px 8px rgba(0, 0, 0, 0.06);
 }
 
 .appearance-segmented {

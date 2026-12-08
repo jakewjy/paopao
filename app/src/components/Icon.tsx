@@ -106,9 +106,7 @@ export type IconName =
   | "quiz"
   | "poster"
   // 手机端邀请码输入框的「粘贴」按钮：剪贴板 + 一页纸。
-  | "paste"
-  // 桌宠全局静音：扬声器带叉，表达「闭嘴 / 别出声」。
-  | "volumeOff";
+  | "paste";
 
 type Props = SVGProps<SVGSVGElement> & {
   name: IconName;
@@ -889,13 +887,6 @@ export function Icon({ name, size = 18, ...rest }: Props) {
           <rect x="5.5" y="4.5" width="13" height="16" rx="2.5" />
           <path d="M9 4.5V3.6c0-.6.5-1.1 1.1-1.1h3.8c.6 0 1.1.5 1.1 1.1v.9" />
           <path d="M9 11.5h6M9 15h4.5" />
-        </svg>
-      );
-    case "volumeOff":
-      return (
-        <svg {...common}>
-          <path d="M11 5 6 9H3v6h3l5 4V5Z" />
-          <path d="m22 9-6 6M16 9l6 6" />
         </svg>
       );
     default:

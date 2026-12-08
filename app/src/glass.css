@@ -60,26 +60,6 @@
   --glass-edge-soft: rgba(255, 255, 255, 0.36);
   --glass-shadow: 0 30px 80px rgba(17, 19, 24, 0.2), 0 4px 16px rgba(17, 19, 24, 0.08);
   --glass-blur: blur(42px) saturate(175%);
-
-  /* --- Liquid Glass 液态玻璃 token（浅色）--- */
-  --lg-highlight-top: rgba(255, 255, 255, 0.82);
-  --lg-highlight-side: rgba(255, 255, 255, 0.38);
-  --lg-edge-glow: rgba(255, 255, 255, 0.5);
-  --lg-inner-shadow: rgba(17, 19, 24, 0.06);
-  --lg-refraction: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.14) 0%,
-    transparent 40%,
-    rgba(255, 255, 255, 0.06) 55%,
-    transparent 75%,
-    rgba(255, 255, 255, 0.1) 100%
-  );
-  --lg-scan: linear-gradient(
-    105deg,
-    transparent 30%,
-    rgba(255, 255, 255, 0.35) 50%,
-    transparent 70%
-  );
 }
 
 /* ---------- 2. 深色玻璃 token：跟随系统 ---------- */
@@ -127,26 +107,6 @@
     --glass-edge-soft: rgba(255, 255, 255, 0.1);
     --glass-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 4px 16px rgba(0, 0, 0, 0.4);
     --glass-blur: blur(42px) saturate(150%);
-
-    /* --- Liquid Glass 液态玻璃 token（深色）--- */
-    --lg-highlight-top: rgba(255, 255, 255, 0.12);
-    --lg-highlight-side: rgba(255, 255, 255, 0.06);
-    --lg-edge-glow: rgba(255, 255, 255, 0.1);
-    --lg-inner-shadow: rgba(0, 0, 0, 0.3);
-    --lg-refraction: linear-gradient(
-      135deg,
-      rgba(255, 255, 255, 0.04) 0%,
-      transparent 40%,
-      rgba(255, 255, 255, 0.02) 55%,
-      transparent 75%,
-      rgba(255, 255, 255, 0.03) 100%
-    );
-    --lg-scan: linear-gradient(
-      105deg,
-      transparent 30%,
-      rgba(255, 255, 255, 0.08) 50%,
-      transparent 70%
-    );
   }
 }
 
@@ -194,26 +154,6 @@
   --glass-edge-soft: rgba(255, 255, 255, 0.1);
   --glass-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 4px 16px rgba(0, 0, 0, 0.4);
   --glass-blur: blur(42px) saturate(150%);
-
-  /* --- Liquid Glass 液态玻璃 token（深色）--- */
-  --lg-highlight-top: rgba(255, 255, 255, 0.12);
-  --lg-highlight-side: rgba(255, 255, 255, 0.06);
-  --lg-edge-glow: rgba(255, 255, 255, 0.1);
-  --lg-inner-shadow: rgba(0, 0, 0, 0.3);
-  --lg-refraction: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.04) 0%,
-    transparent 40%,
-    rgba(255, 255, 255, 0.02) 55%,
-    transparent 75%,
-    rgba(255, 255, 255, 0.03) 100%
-  );
-  --lg-scan: linear-gradient(
-    105deg,
-    transparent 30%,
-    rgba(255, 255, 255, 0.08) 50%,
-    transparent 70%
-  );
 }
 
 /* ---------- 3. 背景墙 ---------- */
@@ -492,42 +432,13 @@ html[data-skin="glass"] body::after {
 }
 
 :root[data-skin="glass"] .modal-card {
-  position: relative;
-  background:
-    var(--lg-refraction),
-    rgba(255, 255, 255, 0.68);
-  background-attachment: fixed, fixed;
-  border: 0.5px solid rgba(255, 255, 255, 0.4);
-  outline: 0.5px solid rgba(255, 255, 255, 0.25);
-  outline-offset: 1px;
+  background: rgba(255, 255, 255, 0.68);
+  border: 1px solid var(--glass-edge);
   -webkit-backdrop-filter: blur(46px) saturate(180%);
   backdrop-filter: blur(46px) saturate(180%);
   box-shadow:
-    /* 底部投影层 */
     var(--glass-shadow),
-    /* 边缘发光：模拟玻璃对背景光的折射扩散 */
-    0 0 0 0.5px rgba(255, 255, 255, 0.18),
-    /* 内部顶部高光：模拟玻璃上表面的反光 */
-    inset 0 1px 0 0 var(--lg-highlight-top),
-    /* 内部左侧高光：模拟侧面入射光 */
-    inset 1px 0 0 0 var(--lg-highlight-side),
-    /* 内部右侧微暗：玻璃厚度造成的光吸收 */
-    inset -1px 0 0 0 rgba(0, 0, 0, 0.04),
-    /* 内部底部阴影：玻璃底面 */
-    inset 0 -1px 0 0 var(--lg-inner-shadow);
-}
-
-:root[data-skin="glass"] .modal-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  background: var(--lg-scan);
-  background-size: 200% 100%;
-  opacity: 0.15;
-  animation: lg-scan-drift 12s ease-in-out infinite;
-  mix-blend-mode: screen;
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 
 :root[data-skin="glass"] .modal-foot {
@@ -540,51 +451,32 @@ html[data-skin="glass"] body::after {
 }
 
 :root[data-skin="glass"] .toast {
-  background:
-    var(--lg-refraction),
-    rgba(255, 255, 255, 0.66);
-  border: 0.5px solid rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.66);
+  border: 1px solid var(--glass-edge);
   -webkit-backdrop-filter: blur(26px) saturate(180%);
   backdrop-filter: blur(26px) saturate(180%);
   box-shadow:
     0 16px 40px rgba(17, 19, 24, 0.14),
-    0 0 0 0.5px rgba(255, 255, 255, 0.18),
-    inset 0 1px 0 0 var(--lg-highlight-top),
-    inset 1px 0 0 0 var(--lg-highlight-side),
-    inset -1px 0 0 0 rgba(0, 0, 0, 0.04),
-    inset 0 -1px 0 0 var(--lg-inner-shadow);
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 
 /* 通用浮层（下拉菜单 / 表情面板等）的磨砂底 */
 :root[data-skin="glass"] .menu-popover,
 :root[data-skin="glass"] .chat-menu,
 :root[data-skin="glass"] .dropdown {
-  background:
-    var(--lg-refraction),
-    rgba(255, 255, 255, 0.68);
-  border: 0.5px solid rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.68);
+  border: 1px solid var(--glass-edge);
   -webkit-backdrop-filter: blur(30px) saturate(180%);
   backdrop-filter: blur(30px) saturate(180%);
-  box-shadow:
-    var(--glass-shadow),
-    0 0 0 0.5px rgba(255, 255, 255, 0.18),
-    inset 0 1px 0 0 var(--lg-highlight-top),
-    inset 1px 0 0 0 var(--lg-highlight-side),
-    inset -1px 0 0 0 rgba(0, 0, 0, 0.04),
-    inset 0 -1px 0 0 var(--lg-inner-shadow);
+  box-shadow: var(--glass-shadow);
 }
 
 /* 新版本提示胶囊 */
 :root[data-skin="glass"] .update-pill {
-  background:
-    var(--lg-refraction),
-    rgba(255, 255, 255, 0.66);
-  border: 0.5px solid rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.66);
+  border: 1px solid var(--glass-edge);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
   backdrop-filter: blur(24px) saturate(180%);
-  box-shadow:
-    0 0 0 0.5px rgba(255, 255, 255, 0.18),
-    inset 0 1px 0 0 var(--lg-highlight-top);
 }
 
 /* ---------- 8. 设置 ---------- */
@@ -616,19 +508,13 @@ html[data-skin="glass"] body::after {
 }
 
 :root[data-skin="glass"] .auth-card {
-  background:
-    var(--lg-refraction),
-    rgba(255, 255, 255, 0.5);
-  border: 0.5px solid rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.5);
+  border: 1px solid var(--glass-edge);
   -webkit-backdrop-filter: blur(40px) saturate(180%);
   backdrop-filter: blur(40px) saturate(180%);
   box-shadow:
     0 30px 80px rgba(17, 19, 24, 0.18),
-    0 0 0 0.5px rgba(255, 255, 255, 0.18),
-    inset 0 1px 0 0 var(--lg-highlight-top),
-    inset 1px 0 0 0 var(--lg-highlight-side),
-    inset -1px 0 0 0 rgba(0, 0, 0, 0.04),
-    inset 0 -1px 0 0 var(--lg-inner-shadow);
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
 }
 
 :root[data-skin="glass"] .auth-quote {
@@ -777,13 +663,14 @@ html[data-skin="glass"] body::after {
   }
 
   :root[data-skin="glass"]:not([data-appearance="light"]) .modal-card {
-    /* 液态玻璃效果继承自浅色基础定义，token 已区分深浅色 */
+    background: rgba(28, 28, 34, 0.68);
+    box-shadow:
+      0 30px 80px rgba(0, 0, 0, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.1);
   }
 
   :root[data-skin="glass"]:not([data-appearance="light"]) .toast {
-    background:
-      var(--lg-refraction),
-      rgba(28, 28, 34, 0.72);
+    background: rgba(28, 28, 34, 0.72);
   }
 
   :root[data-skin="glass"]:not([data-appearance="light"]) .settings-group,
@@ -928,13 +815,14 @@ html[data-skin="glass"] body::after {
 }
 
 :root[data-skin="glass"][data-appearance="dark"] .modal-card {
-  /* 液态玻璃效果继承自浅色基础定义，token 已区分深浅色 */
+  background: rgba(28, 28, 34, 0.68);
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 
 :root[data-skin="glass"][data-appearance="dark"] .toast {
-  background:
-    var(--lg-refraction),
-    rgba(28, 28, 34, 0.72);
+  background: rgba(28, 28, 34, 0.72);
 }
 
 :root[data-skin="glass"][data-appearance="dark"] .settings-group,
@@ -1717,62 +1605,5 @@ html[data-skin="glass"] #root::before {
     background: #f4f5f7;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-  }
-}
-
-/* ============================================================
-   Liquid Glass · 液态玻璃光流动画与降级
-   ============================================================ */
-
-/* 高光扫过动画：模拟光线穿透玻璃时的折射漂移 */
-@keyframes lg-scan-drift {
-  0%,
-  100% {
-    background-position: -60% 0;
-    opacity: 0.1;
-  }
-  40% {
-    background-position: 160% 0;
-    opacity: 0.2;
-  }
-  60% {
-    background-position: 200% 0;
-    opacity: 0.18;
-  }
-}
-
-/* 低端机 / 无 backdrop-filter：完全退回基础样式 */
-:root[data-perf="low"][data-skin="glass"] .modal-card,
-:root[data-perf="low"][data-skin="glass"] .toast,
-:root[data-perf="low"][data-skin="glass"] .auth-card,
-:root[data-perf="low"][data-skin="glass"] .menu-popover,
-:root[data-perf="low"][data-skin="glass"] .chat-menu,
-:root[data-perf="low"][data-skin="glass"] .dropdown,
-:root[data-perf="low"][data-skin="glass"] .update-pill {
-  background: #ffffff;
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  outline: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-}
-
-:root[data-perf="low"][data-skin="glass"] .modal-card::before {
-  display: none;
-}
-
-/* 减少动态效果：关掉所有光流动画 */
-@media (prefers-reduced-motion: reduce) {
-  :root[data-skin="glass"] .modal-card::before {
-    animation: none;
-    opacity: 0.08;
-  }
-}
-
-/* 不支持 mix-blend-mode 的老 WebKit：降级光扫透明度 */
-@supports not (mix-blend-mode: screen) {
-  :root[data-skin="glass"] .modal-card::before {
-    mix-blend-mode: normal;
-    opacity: 0.06;
   }
 }
