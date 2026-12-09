@@ -517,6 +517,11 @@ export function speakPetText(
     handlers.onError?.("没有要朗读的内容");
     return;
   }
+  // 全局静音：pref 里 enabled=false 时直接跳过朗读（桌宠菜单一键静音开关）。
+  if (!prefs.enabled) {
+    handlers.onError?.("已静音");
+    return;
+  }
   const synth = synthNow();
   if (!synth || typeof SpeechSynthesisUtterance === "undefined") {
     handlers.onError?.("当前浏览器不支持语音朗读");

@@ -3777,6 +3777,18 @@ export function AiPet(props: AiPetProps) {
     );
   }
 
+  // ---- 桌宠静音：关掉语音朗读、新消息语音提醒，立即停正在说的话。
+  const petMuted = !voicePrefs.enabled;
+  menuItems.push({
+    id: "toggleMute",
+    label: petMuted ? "取消静音" : "静音",
+    icon: "volumeOff",
+    run: () => {
+      closeMenu(false);
+      applyVoicePrefs({ enabled: petMuted });
+    },
+  });
+
   menuItems.push(
     {
       id: "settings",
@@ -3884,6 +3896,16 @@ export function AiPet(props: AiPetProps) {
                   aria-hidden="true"
                 >
                   {badgeText}
+                </span>
+              )}
+              {petMuted && (
+                <span
+                  className="ai-pet-mute-badge"
+                  data-testid="ai-pet-mute-badge"
+                  aria-label="桌宠已静音"
+                  title="桌宠已静音"
+                >
+                  <Icon name="volumeOff" size={11} />
                 </span>
               )}
             </button>

@@ -1232,7 +1232,7 @@ export function SettingsModal({
               data-sidebar-item="session"
             >
               <span className="settings-sidebar-icon session" aria-hidden="true">💾</span>
-              <span className="settings-sidebar-label">会话与缓存</span>
+              <span className="settings-sidebar-label">切换与退出</span>
             </button>
             <div className="settings-sidebar-divider" />
             <button
@@ -1701,6 +1701,103 @@ export function SettingsModal({
             <Icon name="spark" size={15} />
             查看全部快捷键
           </button>
+        </div>
+      </section>
+
+      {asrFeature?.enabled && (
+        <section className="settings-group asr-settings">
+          <div className="settings-row">
+            <span className="settings-icon">
+              <Icon name="textMic" size={17} />
+            </span>
+            <div>
+              <b>语音转文字</b>
+              <small>
+                {asrFeature.engine === "native"
+                  ? "本机离线识别，语音不出这台设备"
+                  : "云端识别"}
+                {" · "}
+                {asrFeature.auto ? "发出的语音会自动转成文字" : "需要手动点「转文字」"}
+              </small>
+            </div>
+            <span className="settings-value">{languageLabel(asrLang)}</span>
+          </div>
+          <div className="settings-row asr-lang-row">
+            <div>
+              <b>识别语言</b>
+              <small>中英混说用「自动」；纯英文语音选 English 会明显更准</small>
+            </div>
+          </div>
+          <div className="asr-lang-options" data-testid="asr-lang-options">
+            <button
+              type="button"
+              className={`ghost-btn small asr-lang-option${asrLang === "auto" ? " active" : ""}`}
+              onClick={() => chooseAsrLang("auto")}
+            >
+              自动
+            </button>
+            {(asrFeature.languages ?? []).map((code) => (
+              <button
+                key={code}
+                type="button"
+                className={`ghost-btn small asr-lang-option${asrLang === code ? " active" : ""}`}
+                onClick={() => chooseAsrLang(code)}
+              >
+                {languageLabel(code)}
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section
+        className="settings-group translate-settings"
+        data-testid="translate-settings"
+        data-settings-keywords="翻译 语言 译文 英文 中译 英译"
+      >
+        <div className="settings-row">
+          <span className="settings-icon">
+            <Icon name="globe" size={17} />
+          </span>
+          <div>
+            <b>消息翻译</b>
+            <small>长按消息点「翻译」，把不同语言翻成你能读的语言</small>
+          </div>
+          <span className="settings-value">{translateTargetLabel(translateTarget)}</span>
+        </div>
+        <div className="settings-row asr-lang-row">
+          <div>
+            <b>目标语言</b>
+            <small>「自动」= 中文消息翻英文、其它语言翻中文</small>
+          </div>
+        </div>
+        <div className="asr-lang-options" data-testid="translate-target-options">
+          {TRANSLATE_TARGET_OPTIONS.map((option) => (
+            <button
+              key={option.id}
+              type="button"
+              className={`ghost-btn small asr-lang-option${
+                translateTarget === option.id ? " active" : ""
+              }`}
+              onClick={() => chooseTranslateTarget(option.id)}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+        <div className="settings-row">
+          <div>
+            <b>自动翻译外语消息</b>
+            <small>收到不是你能读的语言时，自动在气泡下方显示译文</small>
+          </div>
+          <label className="switch" title="开启/关闭自动翻译">
+            <input
+              type="checkbox"
+              checked={translateAuto}
+              onChange={(event) => toggleTranslateAuto(event.target.checked)}
+            />
+            <span />
+          </label>
         </div>
       </section>
 
@@ -2265,127 +2362,6 @@ export function SettingsModal({
         )}
       </section>
 
-      {/* 极速接通（方案 B 预连接）：默认开启；关闭后响铃阶段不提前握手（安全模式）。 */}
-      <section className="settings-group">
-        <div className="settings-row">
-          <span className="settings-icon">
-            <Icon name="spark" size={17} />
-          </span>
-          <div>
-            <b>极速接通</b>
-            <small>
-              提前完成网络握手，接听后几乎立刻有声音；关闭后更省流量、响铃阶段不暴露网络地址（安全模式）
-            </small>
-            {fastCallHint && <small>{fastCallHint}</small>}
-          </div>
-          <label className="switch" title="开启/关闭极速接通">
-            <input
-              type="checkbox"
-              checked={fastCall}
-              onChange={(event) => changeFastCall(event.target.checked)}
-            />
-            <span />
-          </label>
-        </div>
-      </section>
-
-      {asrFeature?.enabled && (
-        <section className="settings-group asr-settings">
-          <div className="settings-row">
-            <span className="settings-icon">
-              <Icon name="textMic" size={17} />
-            </span>
-            <div>
-              <b>语音转文字</b>
-              <small>
-                {asrFeature.engine === "native"
-                  ? "本机离线识别，语音不出这台设备"
-                  : "云端识别"}
-                {" · "}
-                {asrFeature.auto ? "发出的语音会自动转成文字" : "需要手动点「转文字」"}
-              </small>
-            </div>
-            <span className="settings-value">{languageLabel(asrLang)}</span>
-          </div>
-          <div className="settings-row asr-lang-row">
-            <div>
-              <b>识别语言</b>
-              <small>中英混说用「自动」；纯英文语音选 English 会明显更准</small>
-            </div>
-          </div>
-          <div className="asr-lang-options" data-testid="asr-lang-options">
-            <button
-              type="button"
-              className={`ghost-btn small asr-lang-option${asrLang === "auto" ? " active" : ""}`}
-              onClick={() => chooseAsrLang("auto")}
-            >
-              自动
-            </button>
-            {(asrFeature.languages ?? []).map((code) => (
-              <button
-                key={code}
-                type="button"
-                className={`ghost-btn small asr-lang-option${asrLang === code ? " active" : ""}`}
-                onClick={() => chooseAsrLang(code)}
-              >
-                {languageLabel(code)}
-              </button>
-            ))}
-          </div>
-        </section>
-      )}
-
-      <section
-        className="settings-group translate-settings"
-        data-testid="translate-settings"
-        data-settings-keywords="翻译 语言 译文 英文 中译 英译"
-      >
-        <div className="settings-row">
-          <span className="settings-icon">
-            <Icon name="globe" size={17} />
-          </span>
-          <div>
-            <b>消息翻译</b>
-            <small>长按消息点「翻译」，把不同语言翻成你能读的语言</small>
-          </div>
-          <span className="settings-value">{translateTargetLabel(translateTarget)}</span>
-        </div>
-        <div className="settings-row asr-lang-row">
-          <div>
-            <b>目标语言</b>
-            <small>「自动」= 中文消息翻英文、其它语言翻中文</small>
-          </div>
-        </div>
-        <div className="asr-lang-options" data-testid="translate-target-options">
-          {TRANSLATE_TARGET_OPTIONS.map((option) => (
-            <button
-              key={option.id}
-              type="button"
-              className={`ghost-btn small asr-lang-option${
-                translateTarget === option.id ? " active" : ""
-              }`}
-              onClick={() => chooseTranslateTarget(option.id)}
-            >
-              {option.label}
-            </button>
-          ))}
-        </div>
-        <div className="settings-row">
-          <div>
-            <b>自动翻译外语消息</b>
-            <small>收到不是你能读的语言时，自动在气泡下方显示译文</small>
-          </div>
-          <label className="switch" title="开启/关闭自动翻译">
-            <input
-              type="checkbox"
-              checked={translateAuto}
-              onChange={(event) => toggleTranslateAuto(event.target.checked)}
-            />
-            <span />
-          </label>
-        </div>
-      </section>
-
       <h3
         className="settings-section-title"
         data-settings-section="device"
@@ -2453,6 +2429,31 @@ export function SettingsModal({
           </button>
         </div>
       </section>
+
+      {/* 极速接通（方案 B 预连接）：默认开启；关闭后响铃阶段不提前握手（安全模式）。 */}
+      <section className="settings-group">
+        <div className="settings-row">
+          <span className="settings-icon">
+            <Icon name="spark" size={17} />
+          </span>
+          <div>
+            <b>极速接通</b>
+            <small>
+              提前完成网络握手，接听后几乎立刻有声音；关闭后更省流量、响铃阶段不暴露网络地址（安全模式）
+            </small>
+            {fastCallHint && <small>{fastCallHint}</small>}
+          </div>
+          <label className="switch" title="开启/关闭极速接通">
+            <input
+              type="checkbox"
+              checked={fastCall}
+              onChange={(event) => changeFastCall(event.target.checked)}
+            />
+            <span />
+          </label>
+        </div>
+      </section>
+
       <p className="settings-footnote device-footnote">
         同一账号可以在多台设备同时登录：消息、已读、免打扰和备注会实时同步；上面只是当前这台设备的识别结果。
       </p>
@@ -2566,6 +2567,16 @@ export function SettingsModal({
             <span className="settings-value muted">待填</span>
           </div>
         )}
+      </section>
+
+      <h3
+        className="settings-section-title"
+        data-settings-section="about"
+        data-testid="settings-section-title"
+      >
+        关于
+      </h3>
+      <section className="settings-group">
         <div className="settings-row settings-about-row">
           <span className="settings-icon settings-about-icon" aria-hidden="true">
             <span className="paopao-logo-mini" aria-hidden="true">🫧</span>
