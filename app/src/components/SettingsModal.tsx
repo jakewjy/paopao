@@ -406,6 +406,8 @@ export function SettingsModal({
   const settingsBodyRef = useRef<HTMLElement | null>(null);
   /** sidebar 当前高亮哪个 section（滚动时同步、点击导航时切换） */
   const [settingsActiveSection, setSettingsActiveSection] = useState<string>("profile");
+  /** pin 住某个 section 只显示它的内容（macOS Settings 交互模式）；null = 全部显示 */
+  const [settingsPinnedSection, setSettingsPinnedSection] = useState<string | null>(null);
   /** 点击 sidebar 后平滑滚动时抑制 scroll-spy（避免滚动过程中高亮乱跳） */
   const settingsScrollSpying = useRef(true);
   /** 点了「回到顶部」后在滚动结束前别因为 scrollTop 还大于一屏又把按钮弹回来。 */
@@ -430,6 +432,9 @@ export function SettingsModal({
     setSettingsMatchCount(0);
     setSettingsBackTopVisible(false);
     settingsBackTopPending.current = false;
+    // L-04：每次打开设置都回到「无 pin 高亮、无 section 过滤」状态。
+    setSettingsPinnedSection(null);
+    setSettingsActiveSection("profile");
     setPushBusy(false);
     setPushTestBusy(false);
     setPushHint(null);
@@ -549,6 +554,68 @@ export function SettingsModal({
     if (active && body.scrollTop > 0) body.scrollTop = 0;
   }, [settingsFilter, open]);
 
+  // L-04：section pin 过滤（macOS Settings 交互）。
+  // 点侧边栏某项 → 右侧只显示该 section，隐藏其余 section。
+  // 搜索框优先：有搜索词时 pin 自动失效，搜索清空后恢复。
+  useEffect(() => {
+    const body = settingsBodyRef.current;
+    if (!body || !open) return;
+
+    // 搜索优先：有搜索词时 pin 不接管 DOM，全部恢复让搜索过滤来管。
+    if (settingsFilter.trim()) {
+      return;
+    }
+
+    const items = [
+      ...body.querySelectorAll<HTMLElement>(
+        ":scope > .settings-group, :scope > .settings-profile, :scope > .settings-edit, :scope > .settings-actions",
+      ),
+    ];
+    const titles = [
+      ...body.querySelectorAll<HTMLElement>(":scope > .settings-section-title"),
+    ];
+    const extras = [
+      ...body.querySelectorAll<HTMLElement>(
+        ":scope > .settings-footnote, :scope > [data-settings-aux]",
+      ),
+    ];
+
+    const pinned = settingsPinnedSection;
+
+    if (!pinned) {
+      // 无 pin：全部显示
+      items.forEach((el) => (el.hidden = false));
+      titles.forEach((el) => (el.hidden = false));
+      extras.forEach((el) => (el.hidden = false));
+      return;
+    }
+
+    // 遍历 items，根据前面最近的 section-title 判定归属
+    items.forEach((item) => {
+      let prev: Element | null = item.previousElementSibling;
+      let ownerSection: string | null = null;
+      while (prev) {
+        if (prev.classList?.contains("settings-section-title")) {
+          ownerSection = (prev as HTMLElement).dataset.settingsSection ?? null;
+          break;
+        }
+        prev = prev.previousElementSibling;
+      }
+      // about 卡片（settings-about-row）之前会先经过 "about" section-title
+      item.hidden = ownerSection !== pinned;
+    });
+
+    titles.forEach((title) => {
+      const sec = title.dataset.settingsSection;
+      title.hidden = sec !== pinned;
+    });
+
+    extras.forEach((el) => {
+      // footnote 属于 section，但 aux-item（InstallShortcut）不算任何 section，也隐藏
+      el.hidden = true;
+    });
+  }, [settingsPinnedSection, settingsFilter, open]);
+
   // L-03：滚动容器是 Modal 的 .modal-body（不改 Modal.tsx，用 closest 找）；
   // 滚过一屏才露「回到顶部」浮标，回到顶部或重新打开时自动收起。
   useEffect(() => {
@@ -618,28 +685,50 @@ export function SettingsModal({
     };
   }, [open]);
 
-  /** 点 sidebar 导航 → 平滑滚动到对应 section，滚动期间抑制 scroll-spy 高亮 */
+  /** 点 sidebar 导航 → 切换 pin（macOS 风格）。
+   *  - 当前未 pin → pin 该 section，右侧只显示它
+   *  - 当前 pin 的就是这个 → 取消 pin，恢复全部
+   *  - 当前 pin 的是另一个 → 切换到新的
+   *  - 无 pin 时才做平滑滚动（滚动定位到 section 位置）
+   *  - 有 pin 时直接切 DOM 隐藏，瞬间显示（目标 section 会出现在顶部）
+   */
   const jumpToSection = (sectionId: string) => {
     const body = settingsBodyRef.current;
     if (!body) return;
+
     setSettingsActiveSection(sectionId);
-    let target: HTMLElement | null = body.querySelector<HTMLElement>(
-      `.settings-section-title[data-settings-section="${sectionId}"]`,
-    );
-    // about 没有独立 section-title → fallback 到 about 卡片本身
-    if (!target && sectionId === "about") {
-      target = body.querySelector<HTMLElement>(".settings-about-row");
+
+    // ---- pin 模式切换 ----
+    if (settingsPinnedSection === sectionId) {
+      // 再点一次已 pin 的 → 取消 pin，恢复全部
+      setSettingsPinnedSection(null);
+      return;
     }
-    if (!target) return;
-    const bodyRect = body.getBoundingClientRect();
-    const targetRect = target.getBoundingClientRect();
-    const targetTop =
-      body.scrollTop + targetRect.top - bodyRect.top - 8;
-    settingsScrollSpying.current = false;
-    body.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
-    window.setTimeout(() => {
-      settingsScrollSpying.current = true;
-    }, 500);
+    // 有搜索词时不 pin（搜索优先）
+    if (settingsFilter.trim()) {
+      // 只做平滑滚动定位
+      let target: HTMLElement | null = body.querySelector<HTMLElement>(
+        `.settings-section-title[data-settings-section="${sectionId}"]`,
+      );
+      if (!target && sectionId === "about") {
+        target = body.querySelector<HTMLElement>(".settings-about-row");
+      }
+      if (!target) return;
+      const bodyRect = body.getBoundingClientRect();
+      const targetRect = target.getBoundingClientRect();
+      const targetTop =
+        body.scrollTop + targetRect.top - bodyRect.top - 8;
+      settingsScrollSpying.current = false;
+      body.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
+      window.setTimeout(() => {
+        settingsScrollSpying.current = true;
+      }, 500);
+      return;
+    }
+
+    // 正常 pin：切 section + 滚到顶部
+    setSettingsPinnedSection(sectionId);
+    body.scrollTop = 0;
   };
 
   const clearSettingsSearch = () => {
@@ -1158,9 +1247,13 @@ export function SettingsModal({
                   value={settingsFilter}
                   onChange={(event) => setSettingsFilter(event.currentTarget.value)}
                   onKeyDown={(event) => {
-                    if (event.key === "Escape" && settingsFilter) {
+                    if (event.key === "Escape") {
                       event.stopPropagation();
-                      setSettingsFilter("");
+                      if (settingsFilter) {
+                        setSettingsFilter("");
+                      } else if (settingsPinnedSection) {
+                        setSettingsPinnedSection(null);
+                      }
                     }
                   }}
                 />
