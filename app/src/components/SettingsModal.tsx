@@ -404,6 +404,8 @@ export function SettingsModal({
   const settingsSearchRef = useRef<HTMLDivElement>(null);
   const settingsSearchInputRef = useRef<HTMLInputElement>(null);
   const settingsBodyRef = useRef<HTMLElement | null>(null);
+  /** .settings-main 容器：真正的 section-title / settings-group 直接父容器 */
+  const settingsMainRef = useRef<HTMLElement | null>(null);
   /** sidebar 当前高亮哪个 section（滚动时同步、点击导航时切换） */
   const [settingsActiveSection, setSettingsActiveSection] = useState<string>("profile");
   /** pin 住某个 section 只显示它的内容（macOS Settings 交互模式）；null = 全部显示 */
@@ -474,21 +476,23 @@ export function SettingsModal({
     if (!open) return;
     const body = settingsSearchRef.current?.closest<HTMLElement>(".modal-body") ?? null;
     settingsBodyRef.current = body;
-    if (!body) return;
+    const main = body?.querySelector<HTMLElement>(".settings-main") ?? null;
+    settingsMainRef.current = main;
+    if (!body || !main) return;
     const items = [
-      ...body.querySelectorAll<HTMLElement>(
+      ...main.querySelectorAll<HTMLElement>(
         ":scope > .settings-group, :scope > .settings-profile, :scope > .settings-edit, " +
           ":scope > .settings-actions",
       ),
     ];
     // 脚注 / 安装卡是「说明与推荐」，不算一项设置：有搜索词时一律收起。
     const extras = [
-      ...body.querySelectorAll<HTMLElement>(
+      ...main.querySelectorAll<HTMLElement>(
         ":scope > .settings-footnote, :scope > [data-settings-aux]",
       ),
     ];
     const titles = [
-      ...body.querySelectorAll<HTMLElement>(":scope > .settings-section-title"),
+      ...main.querySelectorAll<HTMLElement>(":scope > .settings-section-title"),
     ];
     const groups = settingsSearchGroups(settingsFilter);
     const active = groups.length > 0;
@@ -559,7 +563,8 @@ export function SettingsModal({
   // 搜索框优先：有搜索词时 pin 自动失效，搜索清空后恢复。
   useEffect(() => {
     const body = settingsBodyRef.current;
-    if (!body || !open) return;
+    const main = settingsMainRef.current;
+    if (!body || !main || !open) return;
 
     // 搜索优先：有搜索词时 pin 不接管 DOM，全部恢复让搜索过滤来管。
     if (settingsFilter.trim()) {
@@ -567,15 +572,15 @@ export function SettingsModal({
     }
 
     const items = [
-      ...body.querySelectorAll<HTMLElement>(
+      ...main.querySelectorAll<HTMLElement>(
         ":scope > .settings-group, :scope > .settings-profile, :scope > .settings-edit, :scope > .settings-actions",
       ),
     ];
     const titles = [
-      ...body.querySelectorAll<HTMLElement>(":scope > .settings-section-title"),
+      ...main.querySelectorAll<HTMLElement>(":scope > .settings-section-title"),
     ];
     const extras = [
-      ...body.querySelectorAll<HTMLElement>(
+      ...main.querySelectorAll<HTMLElement>(
         ":scope > .settings-footnote, :scope > [data-settings-aux]",
       ),
     ];
@@ -622,6 +627,7 @@ export function SettingsModal({
     if (!open) return;
     const body = settingsSearchRef.current?.closest<HTMLElement>(".modal-body") ?? null;
     settingsBodyRef.current = body;
+    settingsMainRef.current = body?.querySelector<HTMLElement>(".settings-main") ?? null;
     if (!body) return;
     const update = () => {
       if (settingsBackTopPending.current) {
@@ -649,6 +655,7 @@ export function SettingsModal({
     if (!open) return;
     const body = settingsSearchRef.current?.closest<HTMLElement>(".modal-body") ?? null;
     settingsBodyRef.current = body;
+    settingsMainRef.current = body?.querySelector<HTMLElement>(".settings-main") ?? null;
     if (!body) return;
     const titles = [
       ...body.querySelectorAll<HTMLElement>(".settings-section-title"),
