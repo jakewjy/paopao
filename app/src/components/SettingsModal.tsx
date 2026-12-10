@@ -566,8 +566,11 @@ export function SettingsModal({
     const main = settingsMainRef.current;
     if (!body || !main || !open) return;
 
-    // 搜索优先：有搜索词时 pin 不接管 DOM，全部恢复让搜索过滤来管。
+    // 搜索优先：有搜索词时 pin 不接管 DOM，先把之前 pin 隐藏的全部恢复，让搜索过滤从头接管。
     if (settingsFilter.trim()) {
+      items.forEach((el) => (el.hidden = false));
+      titles.forEach((el) => (el.hidden = false));
+      extras.forEach((el) => (el.hidden = false));
       return;
     }
 
@@ -620,6 +623,44 @@ export function SettingsModal({
       el.hidden = true;
     });
   }, [settingsPinnedSection, settingsFilter, open]);
+
+  // L-04b：搜索清空时自动取消 pin（恢复全部 section）。
+  // 有搜索词 → 搜索优先，pin 被覆盖；清空搜索 → 不再处于搜索模式，
+  // 此时不应该继续停留在 pin 状态（pin 的目的就是帮用户"筛一个分类"，
+  // 已经搜过了=用户想"重新看全部"，符合 macOS Settings 的直觉）。
+  const prevFilterRef = useRef<string>("");
+  useEffect(() => {
+    if (!open) return;
+    const prev = prevFilterRef.current;
+    prevFilterRef.current = settingsFilter;
+    // 从有值 → 空（用户清空搜索）
+    if (prev.trim() && !settingsFilter.trim() && settingsPinnedSection) {
+      setSettingsPinnedSection(null);
+    }
+  }, [settingsFilter, settingsPinnedSection, open]);
+
+  // L-04c：全局 Esc 拦截。
+  // Modal.tsx 会把 Esc 直接关掉整个弹窗，但 macOS 风格下：
+  // Esc 先取消当前 pin / 清空搜索，再按一次才关闭。
+  useEffect(() => {
+    if (!open) return;
+    const handler = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      if (isComposingEvent(event)) return; // 输入法组词
+      // 有搜索词 → 清空搜索（搜索框自己的 onKeyDown 也会处理，但兜底一下）
+      if (settingsFilter.trim()) {
+        // 只清空搜索、不关 pin；搜索框 onKeyDown 会处理
+        return;
+      }
+      if (settingsPinnedSection) {
+        event.preventDefault();
+        event.stopPropagation();
+        setSettingsPinnedSection(null);
+      }
+    };
+    window.addEventListener("keydown", handler, true); // capture 阶段抢在 Modal 之前
+    return () => window.removeEventListener("keydown", handler, true);
+  }, [open, settingsPinnedSection, settingsFilter]);
 
   // L-03：滚动容器是 Modal 的 .modal-body（不改 Modal.tsx，用 closest 找）；
   // 滚过一屏才露「回到顶部」浮标，回到顶部或重新打开时自动收起。
