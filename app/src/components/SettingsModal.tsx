@@ -74,7 +74,7 @@ import { LoginDevicesPanel } from "./LoginDevicesPanel";
 import { InstallShortcut } from "./InstallShortcut";
 import { MessageSoundModal } from "./MessageSoundModal";
 import { listMessageSounds } from "../messageSounds.ts";
-import { formatCombo } from "../shortcuts.ts";
+import { formatCombo, isComposingEvent } from "../shortcuts.ts";
 import { Modal } from "./Modal";
 import { useActiveMood } from "./MoodChip";
 import { listAccounts } from "../accounts.ts";
@@ -566,14 +566,6 @@ export function SettingsModal({
     const main = settingsMainRef.current;
     if (!body || !main || !open) return;
 
-    // 搜索优先：有搜索词时 pin 不接管 DOM，先把之前 pin 隐藏的全部恢复，让搜索过滤从头接管。
-    if (settingsFilter.trim()) {
-      items.forEach((el) => (el.hidden = false));
-      titles.forEach((el) => (el.hidden = false));
-      extras.forEach((el) => (el.hidden = false));
-      return;
-    }
-
     const items = [
       ...main.querySelectorAll<HTMLElement>(
         ":scope > .settings-group, :scope > .settings-profile, :scope > .settings-edit, :scope > .settings-actions",
@@ -587,6 +579,14 @@ export function SettingsModal({
         ":scope > .settings-footnote, :scope > [data-settings-aux]",
       ),
     ];
+
+    // 搜索优先：有搜索词时 pin 不接管 DOM，先把之前 pin 隐藏的全部恢复，让搜索过滤从头接管。
+    if (settingsFilter.trim()) {
+      items.forEach((el) => (el.hidden = false));
+      titles.forEach((el) => (el.hidden = false));
+      extras.forEach((el) => (el.hidden = false));
+      return;
+    }
 
     const pinned = settingsPinnedSection;
 
