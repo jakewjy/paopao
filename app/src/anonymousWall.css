@@ -1,0 +1,600 @@
+/* 匿名留言墙：飘屏上墙 + 异步回声。所有颜色走主题 token，适配深浅 / 玻璃主题。 */
+
+.anon-wall {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* ── 飘屏舞台 ───────────────────────────────────────────── */
+.anon-stage {
+  --anon-stage-h: 148px;
+  position: relative;
+  height: var(--anon-stage-h);
+  flex: 0 0 auto;
+  overflow: hidden;
+  border-radius: var(--r-xl, 20px);
+  border: 1px solid var(--line);
+  background: var(--cream);
+}
+
+.anon-stage-glow {
+  position: absolute;
+  inset: -40% -10%;
+  pointer-events: none;
+  background:
+    radial-gradient(42% 55% at 18% 45%, var(--accent-soft), transparent 72%),
+    radial-gradient(34% 46% at 78% 38%, color-mix(in srgb, var(--purple) 14%, transparent), transparent 76%),
+    radial-gradient(28% 38% at 52% 80%, color-mix(in srgb, var(--teal) 14%, transparent), transparent 78%);
+  filter: blur(6px);
+  opacity: 0.9;
+}
+
+.anon-stage-head,
+.anon-stage-foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--cream) 92%, transparent),
+    color-mix(in srgb, var(--cream) 60%, transparent)
+  );
+}
+
+.anon-stage-head {
+  top: 0;
+  justify-content: space-between;
+}
+
+.anon-stage-foot {
+  bottom: 0;
+  color: var(--muted);
+  font-size: 11px;
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--cream) 92%, transparent),
+    color-mix(in srgb, var(--cream) 60%, transparent)
+  );
+}
+
+.anon-stage-head > *,
+.anon-stage-foot > * {
+  pointer-events: auto;
+}
+
+.anon-stage-foot i {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--muted-2, var(--muted));
+}
+
+.anon-stage-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: var(--r-pill, 999px);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.anon-stage-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border: 0;
+  border-radius: var(--r-pill, 999px);
+  background: var(--accent);
+  color: #fff;
+  font-family: var(--font);
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.anon-stage-pick:disabled { opacity: 0.5; cursor: default; }
+
+.anon-drift {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+}
+
+.anon-drift-item {
+  --mood-color: var(--accent);
+  position: absolute;
+  left: 100%;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 76%;
+  padding: 7px 12px;
+  white-space: nowrap;
+  border-radius: var(--r-pill, 999px);
+  border: 1px solid color-mix(in srgb, var(--mood-color) 30%, var(--line));
+  background: color-mix(in srgb, var(--mood-color) 9%, var(--surface));
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 12px;
+  cursor: pointer;
+  animation: anon-drift linear infinite;
+  will-change: transform;
+}
+
+.anon-drift-item:hover {
+  animation-play-state: paused;
+  background: color-mix(in srgb, var(--mood-color) 16%, var(--surface));
+}
+
+@keyframes anon-drift {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(-100vw - 120%)); }
+}
+
+.anon-drift-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 44vw;
+}
+
+.anon-drift-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* ── 输入区 ─────────────────────────────────────────────── */
+.anon-compose {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl, 20px);
+  background: var(--surface);
+}
+
+.anon-compose-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.anon-alias-chip,
+.anon-reroll {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.anon-alias-chip {
+  padding: 4px 10px;
+  border-radius: var(--r-pill, 999px);
+  background: var(--fill-2);
+}
+
+.anon-reroll {
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-family: var(--font);
+  cursor: pointer;
+}
+
+.anon-moods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.anon-mood-chip {
+  --mood-color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill, 999px);
+  background: var(--cream);
+  color: var(--muted);
+  font-family: var(--font);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.anon-mood-chip.active {
+  border-color: var(--mood-color);
+  background: color-mix(in srgb, var(--mood-color) 10%, var(--surface));
+  color: var(--mood-color);
+  font-weight: 600;
+}
+
+.anon-compose-input {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.anon-compose textarea,
+.anon-reply-compose textarea {
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg, 16px);
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 13.5px;
+  line-height: 1.55;
+  resize: vertical;
+}
+
+.anon-compose textarea:focus,
+.anon-reply-compose textarea:focus {
+  outline: 2px solid var(--accent-soft);
+  outline-offset: 1px;
+}
+
+.anon-compose-actions,
+.anon-reply-compose-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.anon-counter {
+  color: var(--muted-2, var(--muted));
+  font-size: 11px;
+}
+
+.anon-send,
+.anon-reply-compose-foot button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 17px;
+  border: 0;
+  border-radius: var(--r-pill, 999px);
+  background: var(--accent);
+  color: #fff;
+  font-family: var(--font);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.anon-send:disabled,
+.anon-reply-compose-foot button:disabled { opacity: 0.45; cursor: default; }
+
+.anon-list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.anon-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px;
+  border-radius: var(--r-pill, 999px);
+  background: var(--fill-2);
+}
+
+.anon-tabs button {
+  padding: 6px 12px;
+  border: 0;
+  border-radius: var(--r-pill, 999px);
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.anon-tabs button.active {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: var(--shadow-xs);
+}
+
+.anon-mood-select {
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm, 10px);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+/* ── 留言卡片 ───────────────────────────────────────────── */
+.anon-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.anon-note-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.anon-note {
+  --mood-color: var(--accent);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 13px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg, 16px);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+
+.anon-note-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.anon-note-mood {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: var(--r-pill, 999px);
+  background: color-mix(in srgb, var(--mood-color) 10%, transparent);
+  color: var(--mood-color);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.anon-note-time {
+  color: var(--muted-2, var(--muted));
+  font-size: 10.5px;
+}
+
+.anon-note-body {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  font-family: var(--font);
+  font-size: 13.5px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.anon-note-meta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.anon-mine-tag {
+  padding: 1px 6px;
+  border-radius: var(--r-pill, 999px);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 10px;
+}
+
+.anon-note-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: auto;
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+}
+
+.anon-note-actions button,
+.anon-detail-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 9px;
+  border: 0;
+  border-radius: var(--r-sm, 10px);
+  background: none;
+  color: var(--muted);
+  font-family: var(--font);
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.anon-note-actions button:hover,
+.anon-detail-actions button:hover { background: var(--fill-2); }
+.anon-note-actions button.liked,
+.anon-detail-actions button.liked { color: var(--red); }
+
+.anon-note.demo { opacity: 0.78; }
+.anon-demo-badge {
+  display: inline-block;
+  padding: 1px 6px;
+  margin-left: 6px;
+  border-radius: var(--r-pill, 999px);
+  background: var(--fill-2);
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.anon-demo-hint {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 12px;
+  border-radius: var(--r-lg, 16px);
+  background: var(--accent-soft);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.anon-loading {
+  padding: 30px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* ── 留言详情 / 回声 ─────────────────────────────────────── */
+.anon-detail {
+  --mood-color: var(--accent);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+}
+
+.anon-detail-note {
+  padding: 14px;
+  border-radius: var(--r-lg, 16px);
+  background: color-mix(in srgb, var(--mood-color) 7%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--mood-color) 25%, var(--line));
+}
+
+.anon-detail-note p {
+  margin: 8px 0;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.anon-detail-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.anon-replies {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.anon-replies h4 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.anon-replies h4 span {
+  color: var(--accent);
+}
+
+.anon-replies-empty {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.anon-reply {
+  padding: 10px 12px;
+  border-radius: var(--r-md, 12px);
+  background: var(--fill-2);
+}
+
+.anon-reply.mine {
+  background: var(--accent-soft);
+}
+
+.anon-reply-head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.anon-reply-head time {
+  margin-left: auto;
+}
+
+.anon-reply p {
+  margin: 6px 0 0;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.anon-reply-compose {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.anon-reply-compose-foot {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* 情绪色：深浅色都靠 token 调和，不写死背景色 */
+.anon-mood-heart { --mood-color: var(--rose); }
+.anon-mood-vent { --mood-color: var(--blue); }
+.anon-mood-wish { --mood-color: var(--purple); }
+.anon-mood-praise { --mood-color: var(--orange); }
+.anon-mood-ask { --mood-color: var(--teal); }
+.anon-mood-random { --mood-color: var(--green); }
+
+/* ── 自适应：手机单栏 / 平板双栏 / 桌面收口 ─────────────── */
+@media (max-width: 720px) {
+  .anon-stage { --anon-stage-h: 128px; }
+  .anon-note-grid { grid-template-columns: minmax(0, 1fr); }
+  .anon-drift-text { max-width: 62vw; }
+  .anon-stage-foot { font-size: 10px; }
+  /* 手机端只有两条跑道，避开顶部按钮和底部统计 */
+  .anon-drift-item:nth-child(3n + 1) { top: 28% !important; }
+  .anon-drift-item:nth-child(3n + 2) { top: 52% !important; }
+  .anon-drift-item:nth-child(3n) { top: 28% !important; animation-delay: -9s !important; }
+}
+
+@media (min-width: 1024px) {
+  .anon-note-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anon-drift-item { animation: none; left: 0; right: 0; max-width: 100%; }
+  .anon-drift { display: flex; flex-direction: column; justify-content: center; gap: 5px; padding: 34px 12px; }
+}

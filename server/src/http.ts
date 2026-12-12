@@ -397,6 +397,17 @@ import { AsrError, createAsr, type AsrService } from "./asr/index.ts";
 import { parseWav } from "./asr/wav.ts";
 import { ASR_DEFAULTS } from "./asr/types.ts";
 import { moderateMedia, moderateText } from "./moderation.ts";
+import {
+  addAnonReply,
+  anonWallStats,
+  createAnonNote,
+  getAnonNote,
+  hideOwnAnonNote,
+  listAnonNotes,
+  pickAnonNote,
+  reportAnonNote,
+  toggleAnonLike,
+} from "./anonymousWall.ts";
 import { getDemoTrack } from "./demoMusic.ts";
 import {
   createLinkPreview,
@@ -2358,6 +2369,101 @@ async function handleApi(
   if (pathname === "/api/me" && method === "GET") {
     json(res, 200, { user: getUserById(db, userId) });
     return;
+  }
+
+  /* ── 匿名留言墙（异步漂流；不要求同时在线） ───────────────── */
+
+  if (pathname === "/api/anonymous/notes" && method === "GET") {
+    const scopeRaw = String(url.searchParams.get("scope") ?? "all");
+    const scope = scopeRaw === "mine" || scopeRaw === "answered" ? scopeRaw : "all";
+    const moodRaw = String(url.searchParams.get("mood") ?? "");
+    const mood = ["heart", "vent", "wish", "praise", "ask", "random"].includes(moodRaw)
+      ? (moodRaw as "heart" | "vent" | "wish" | "praise" | "ask" | "random")
+      : undefined;
+    json(res, 200, {
+      notes: listAnonNotes(db, userId, {
+        scope,
+        mood,
+        limit: Number(url.searchParams.get("limit") ?? 80),
+        before: Number(url.searchParams.get("before") ?? 0),
+      }, now()),
+      stats: anonWallStats(db, now()),
+    });
+    return;
+  }
+
+  if (pathname === "/api/anonymous/notes" && method === "POST") {
+    if (!allowRate(`anon-note:${userId}`, 8, 60_000)) {
+      throw new AppError(429, "留言太快啦，休息一下再写");
+    }
+    const body = await readBody(req);
+    const note = createAnonNote(db, userId, body, now());
+    realtime.broadcastAll({ type: "anon-wall:changed", reason: "note", noteId: note.id });
+    json(res, 201, { note });
+    return;
+  }
+
+  if (pathname === "/api/anonymous/notes/pick" && method === "GET") {
+    const note = pickAnonNote(db, userId, now());
+    json(res, 200, { note });
+    return;
+  }
+
+  if (pathname === "/api/anonymous/stats" && method === "GET") {
+    json(res, 200, { stats: anonWallStats(db, now()) });
+    return;
+  }
+
+  const anonNoteMatch = pathname.match(/^\/api\/anonymous\/notes\/([^/]+)(?:\/(replies|like|report))?$/);
+  if (anonNoteMatch) {
+    const noteId = decodeURIComponent(anonNoteMatch[1]!);
+    const action = anonNoteMatch[2] ?? "";
+
+    if (!action && method === "GET") {
+      const note = getAnonNote(db, userId, noteId, now());
+      if (!note) throw new AppError(404, "这条留言已经漂走了");
+      json(res, 200, { note });
+      return;
+    }
+
+    if (action === "replies" && method === "POST") {
+      if (!allowRate(`anon-reply:${userId}`, 20, 60_000)) {
+        throw new AppError(429, "回声太快啦，歇一会儿");
+      }
+      const body = await readBody(req);
+      const reply = addAnonReply(db, userId, noteId, body, now());
+      realtime.broadcastAll({ type: "anon-wall:changed", reason: "reply", noteId });
+      json(res, 201, { reply });
+      return;
+    }
+
+    if (action === "like" && method === "POST") {
+      if (!allowRate(`anon-like:${userId}`, 40, 60_000)) {
+        throw new AppError(429, "点得太快啦");
+      }
+      const result = toggleAnonLike(db, userId, noteId, now());
+      realtime.broadcastAll({ type: "anon-wall:changed", reason: "like", noteId });
+      json(res, 200, result);
+      return;
+    }
+
+    if (action === "report" && method === "POST") {
+      if (!allowRate(`anon-report:${userId}`, 10, 60 * 60_000)) {
+        throw new AppError(429, "举报太频繁了");
+      }
+      const body = await readBody(req).catch(() => ({}));
+      reportAnonNote(db, userId, noteId, body?.reason ?? "");
+      json(res, 200, { ok: true });
+      return;
+    }
+
+    if (!action && method === "DELETE") {
+      const ok = hideOwnAnonNote(db, userId, noteId);
+      if (!ok) throw new AppError(404, "只能撤回自己的留言");
+      realtime.broadcastAll({ type: "anon-wall:changed", reason: "delete", noteId });
+      json(res, 200, { ok: true });
+      return;
+    }
   }
 
   /* ── 登录设备（多设备同步 + 单设备下线） ─────────────────── */

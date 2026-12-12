@@ -1398,6 +1398,42 @@ CREATE TABLE IF NOT EXISTS love_checkins (
 
 CREATE INDEX IF NOT EXISTS idx_love_checkins_binding_day
   ON love_checkins(binding_id, day);
+
+-- 匿名留言墙：留言 / 回声都落库，异步互动，不要求双方同时在线。
+-- author_key 是 userId 的单向摘要，服务端也不保存真实身份；前端只看到随机马甲。
+CREATE TABLE IF NOT EXISTS anon_notes (
+  id TEXT PRIMARY KEY,
+  author_key TEXT NOT NULL,
+  alias TEXT NOT NULL,
+  mood TEXT NOT NULL,
+  text TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  expires_at INTEGER NOT NULL,
+  reply_count INTEGER NOT NULL DEFAULT 0,
+  like_count INTEGER NOT NULL DEFAULT 0,
+  hidden INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS anon_replies (
+  id TEXT PRIMARY KEY,
+  note_id TEXT NOT NULL,
+  author_key TEXT NOT NULL,
+  alias TEXT NOT NULL,
+  text TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  hidden INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS anon_likes (
+  note_id TEXT NOT NULL,
+  author_key TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  PRIMARY KEY (note_id, author_key)
+);
+
+CREATE INDEX IF NOT EXISTS idx_anon_notes_created ON anon_notes(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_anon_replies_note ON anon_replies(note_id, created_at ASC);
+CREATE INDEX IF NOT EXISTS idx_anon_replies_author ON anon_replies(author_key);
 `;
 
 // 头像底色跟随 Apple 系统色，白色首字母在每种颜色上都够清晰。

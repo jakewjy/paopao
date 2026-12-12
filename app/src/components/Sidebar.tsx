@@ -109,7 +109,7 @@ type Props = {
   favoritesActive?: boolean;
   onOpenMoments: () => void;
   onOpenNearby: () => void;
-  /** 打开匿名聊天（随机匹配，聊完即散）。 */
+  /** 打开匿名留言墙（飘屏留言 + 异步回声）。 */
   onOpenAnonymous: () => void;
   onOpenMiniApps: () => void;
   /** 打开「恋爱空间」二级页（始终显示；没有情侣关系时进去是锁定页）。 */
@@ -1599,13 +1599,13 @@ export function Sidebar({
                     <button
                       className="discover-tile anon"
                       onClick={onOpenAnonymous}
-                      aria-label="打开匿名聊天"
+                      aria-label="打开匿名留言墙"
                     >
                       <span className="discover-tile-icon">
                         <Icon name="shield" size={20} />
                       </span>
-                      <span className="discover-tile-title">匿名聊天</span>
-                      <span className="discover-tile-sub">随机匹配，聊完即散</span>
+                      <span className="discover-tile-title">匿名留言墙</span>
+                      <span className="discover-tile-sub">飘屏留言，等一个回声</span>
                     </button>
                     <button
                       className={`discover-tile couple${relationships.length > 0 ? " bound" : ""}`}
@@ -2082,13 +2082,13 @@ export function Sidebar({
             <button
               className="discover-link dock-item tone-nearby"
               onClick={onOpenAnonymous}
-              aria-label="打开匿名聊天"
-              title="匿名聊天 · 随机匹配，聊完即散"
+              aria-label="打开匿名留言墙"
+              title="匿名留言墙 · 飘屏留言，等一个回声"
             >
               <span className="discover-icon nearby">
                 <Icon name="shield" size={17} />
               </span>
-              <span className="discover-label">匿名聊天</span>
+              <span className="discover-label">匿名留言墙</span>
             </button>
             {/* 恋爱空间：始终显示；没有情侣关系时进去是锁定页，入口不做权限判断。 */}
             <button
@@ -2352,8 +2352,8 @@ export function Sidebar({
           <button
             className="rail-btn anon"
             onClick={onOpenAnonymous}
-            aria-label="打开匿名聊天"
-            title="匿名聊天"
+            aria-label="打开匿名留言墙"
+            title="匿名留言墙"
           >
             <Icon name="shield" size={18} />
           </button>
