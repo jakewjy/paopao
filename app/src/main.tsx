@@ -16,6 +16,8 @@ import "./comicEffect.css";
 import "./birthdayCake.css";
 import "./moments.css";
 import "./nearby.css";
+// 匿名聊天（初版）：只新增 .anon-* 类，配色走主题 token。
+import "./anonymousChat.css";
 import "./miniapps.css";
 import "./reminders.css";
 import "./theme.css";

@@ -49,12 +49,22 @@ export class ChatSocket {
   private retry = 0;
   private closedByUser = false;
   private timer: number | null = null;
+  /** 只读旁路订阅：同一个 socket 的事件可以分给多个页面（如匿名聊天）。 */
+  private readonly listeners = new Set<(event: ServerEvent) => void>();
 
   constructor(
     private readonly token: string,
     private readonly onEvent: (event: ServerEvent) => void,
     private readonly onStatus: (status: WsStatus) => void,
   ) {}
+
+  /** 订阅所有服务端事件；返回取消订阅函数。自己的异常不会影响其他人。 */
+  addListener(listener: (event: ServerEvent) => void): () => void {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  }
 
   connect(): void {
     this.closedByUser = false;
@@ -77,7 +87,16 @@ export class ChatSocket {
     ws.onmessage = (message) => {
       try {
         const event = JSON.parse(String(message.data)) as ServerEvent;
-        if (event?.type) this.onEvent(event);
+        if (event?.type) {
+          this.onEvent(event);
+          for (const listener of this.listeners) {
+            try {
+              listener(event);
+            } catch {
+              // 订阅方自己的异常不能影响 socket 生命周期。
+            }
+          }
+        }
       } catch {
         // Ignore malformed frames; the server owns the protocol.
       }

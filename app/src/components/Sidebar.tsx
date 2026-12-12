@@ -109,6 +109,8 @@ type Props = {
   favoritesActive?: boolean;
   onOpenMoments: () => void;
   onOpenNearby: () => void;
+  /** 打开匿名聊天（随机匹配，聊完即散）。 */
+  onOpenAnonymous: () => void;
   onOpenMiniApps: () => void;
   /** 打开「恋爱空间」二级页（始终显示；没有情侣关系时进去是锁定页）。 */
   onOpenLoveSpace: () => void;
@@ -310,6 +312,7 @@ export function Sidebar({
   onOpenFavorites,
   onOpenMoments,
   onOpenNearby,
+  onOpenAnonymous,
   onOpenMiniApps,
   onOpenLoveSpace,
   onOpenModeration,
@@ -1594,6 +1597,17 @@ export function Sidebar({
                       <span className="discover-tile-sub">开启定位，看看谁在附近</span>
                     </button>
                     <button
+                      className="discover-tile anon"
+                      onClick={onOpenAnonymous}
+                      aria-label="打开匿名聊天"
+                    >
+                      <span className="discover-tile-icon">
+                        <Icon name="shield" size={20} />
+                      </span>
+                      <span className="discover-tile-title">匿名聊天</span>
+                      <span className="discover-tile-sub">随机匹配，聊完即散</span>
+                    </button>
+                    <button
                       className={`discover-tile couple${relationships.length > 0 ? " bound" : ""}`}
                       onClick={onOpenCouple}
                       aria-label="打开关系空间"
@@ -2065,6 +2079,17 @@ export function Sidebar({
               </span>
               <span className="discover-label">附近的人</span>
             </button>
+            <button
+              className="discover-link dock-item tone-nearby"
+              onClick={onOpenAnonymous}
+              aria-label="打开匿名聊天"
+              title="匿名聊天 · 随机匹配，聊完即散"
+            >
+              <span className="discover-icon nearby">
+                <Icon name="shield" size={17} />
+              </span>
+              <span className="discover-label">匿名聊天</span>
+            </button>
             {/* 恋爱空间：始终显示；没有情侣关系时进去是锁定页，入口不做权限判断。 */}
             <button
               className={`discover-link love dock-item tone-love${loveActive ? " active" : ""}`}
@@ -2323,6 +2348,14 @@ export function Sidebar({
             title="附近的人"
           >
             <Icon name="mapPin" size={18} />
+          </button>
+          <button
+            className="rail-btn anon"
+            onClick={onOpenAnonymous}
+            aria-label="打开匿名聊天"
+            title="匿名聊天"
+          >
+            <Icon name="shield" size={18} />
           </button>
           <button
             className={`rail-btn love${loveActive ? " active" : ""}`}

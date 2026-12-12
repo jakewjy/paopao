@@ -32,6 +32,7 @@ import type { CallRecordStatus } from "../../shared/callRecords.ts";
 import type { PollState } from "../../shared/polls.ts";
 import type { LoveEventKind } from "../../shared/love.ts";
 import { AppError } from "./errors.ts";
+import { AnonymousChatService } from "./anonymousChat.ts";
 import { MiniGameService } from "./miniGames.ts";
 import { PartyGameService } from "./partyGames.ts";
 import {
@@ -229,6 +230,10 @@ export class Realtime {
   readonly miniGames: MiniGameService;
   /** 多人派对房间：你画我猜 / 狼人杀。 */
   readonly partyGames: PartyGameService;
+  /** 匿名聊天：纯内存匹配/转发，不碰数据库。 */
+  readonly anonymousChats = new AnonymousChatService((userId, payload) =>
+    this.sendToUser(userId, payload),
+  );
   /** AI 自动回复：在线状态由本类提供，生成的消息也走本类的广播。 */
   readonly aiAutoReply: AutoReplyEngine;
   /** 「泡泡 AI 助手」用户：用户发消息给它时按额度 / 命令 / 闲聊回复。 */
@@ -318,6 +323,7 @@ export class Realtime {
     }
     this.miniGames.close();
     this.partyGames.close();
+    this.anonymousChats.close();
     for (const set of this.sockets.values()) {
       for (const ws of set) ws.close();
     }
@@ -907,6 +913,7 @@ export class Realtime {
       current?.delete(ws);
       if (!current || current.size === 0) {
         this.sockets.delete(userId);
+        this.anonymousChats.disconnect(userId);
         this.broadcastToUsers([...peers], {
           type: "presence",
           userId,
@@ -970,6 +977,19 @@ export class Realtime {
     switch (type) {
       case "ping":
         safeSend(ws, { type: "pong" });
+        return;
+      // 匿名聊天：只转发随机昵称和文本，服务端不落盘。
+      case "anon:find":
+        this.anonymousChats.find(userId);
+        return;
+      case "anon:send":
+        this.anonymousChats.sendMessage(userId, event.text);
+        return;
+      case "anon:next":
+        this.anonymousChats.next(userId);
+        return;
+      case "anon:stop":
+        this.anonymousChats.stop(userId);
         return;
       case "presence:away": {
         // 锁屏 / 切到别的 App / 页面隐藏超过 3 分钟后上报；回来时立刻上报 false。

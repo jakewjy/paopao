@@ -85,6 +85,7 @@ import { MomentComposer } from "./components/MomentComposer";
 import { MomentSettingsModal } from "./components/MomentSettingsModal";
 import { MomentsView } from "./components/MomentsView";
 import { NearbyView } from "./components/NearbyView";
+import { AnonymousChatView } from "./components/AnonymousChatView";
 import { LoveSpaceView } from "./components/LoveSpaceView";
 import { ReminderCenter } from "./components/ReminderCenter";
 import { MoodPicker } from "./components/MoodPicker";
@@ -567,6 +568,8 @@ export default function App() {
   // 浏览器一直留在后台，不刷新就会一直跑旧代码，看起来像功能「消失」了）。
   const [updateReady, setUpdateReady] = useState(false);
   const [modal, setModal] = useState<ModalName>(null);
+  // 匿名聊天弹窗独立于 modal 状态机，和设置页可以互相叠加。
+  const [anonChatOpen, setAnonChatOpen] = useState(false);
   // 「切换账号」弹窗独立于 modal 状态机：可以从设置页叠一层打开，关闭后仍回设置页。
   const [accountSwitchOpen, setAccountSwitchOpen] = useState(false);
   const [chatStyleOpen, setChatStyleOpen] = useState(false);
@@ -1767,6 +1770,13 @@ export default function App() {
     setView("chat");
     setMobileChat(false);
     void refreshBootstrap().catch(() => undefined);
+  };
+
+  // ---------- 匿名聊天 ----------
+
+  const openAnonymousChat = () => {
+    setAnonChatOpen(true);
+    setModal(null);
   };
 
   // ---------- 小程序 ----------
@@ -6496,6 +6506,14 @@ export default function App() {
       run: () => openNearby(),
     },
     {
+      id: "anonymous-chat",
+      label: "匿名聊天",
+      hint: "随机匹配，聊完即散",
+      icon: "shield",
+      keywords: ["匿名", "陌生人", "随机聊天"],
+      run: openAnonymousChat,
+    },
+    {
       id: "love-space",
       label: LOVE_SPACE_NAME,
       hint: LOVE_SPACE_TAGLINE,
@@ -6759,6 +6777,7 @@ export default function App() {
           onOpenFavorites={() => setFavoritesOpen(true)}
           onOpenMoments={openMoments}
           onOpenNearby={openNearby}
+          onOpenAnonymous={openAnonymousChat}
           onOpenMiniApps={openMiniApps}
           onOpenLoveSpace={openLoveSpace}
           onOpenModeration={openModeration}
@@ -6933,6 +6952,14 @@ export default function App() {
             me={me}
             onClose={closeNearby}
             onOpenChat={openNearbyChat}
+            onNotice={showToast}
+          />
+        )}
+
+        {anonChatOpen && (
+          <AnonymousChatView
+            getSocket={() => socketRef.current}
+            onClose={() => setAnonChatOpen(false)}
             onNotice={showToast}
           />
         )}
