@@ -1,7 +1,7 @@
 {
   "autoAnnounce": true,
-  "nextVersion": "0.9.66",
-  "lastSyncedAt": "2026-12-06T09:46:15.749Z",
+  "nextVersion": "0.9.67",
+  "lastSyncedAt": "2026-12-12T14:54:30.169Z",
   "syncedSpecs": {
     "APPLE_MESSAGES_SPEC.md": "2026-11-11T02:53:01.630Z",
     "ASR_SPEC.md": "2026-11-11T02:53:01.630Z",
@@ -997,6 +997,19 @@
       "status": "published",
       "version": "0.9.65",
       "publishedAt": 1796550375691
+    },
+    {
+      "slug": "anonymous_chat",
+      "audience": "users",
+      "title": "匿名聊天初版上线：随机匹配，聊完即散",
+      "items": [
+        "侧栏和 ⌘K 搜索新增「匿名聊天」入口：点开始匹配，系统会给你一个随机昵称，并把你和一个也在等待的陌生人连起来。",
+        "对方只看到临时昵称，看不到真实昵称、头像和资料；聊天不进会话列表，也不保存记录，关掉就没了。",
+        "聊不来可以「换一个」立刻重新匹配，不想聊就「结束」；每人每分钟最多 10 条，带基础内容过滤。"
+      ],
+      "status": "published",
+      "version": "0.9.66",
+      "publishedAt": 1797087270133
     }
   ]
 }
