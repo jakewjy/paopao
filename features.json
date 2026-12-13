@@ -1,7 +1,7 @@
 {
   "autoAnnounce": true,
-  "nextVersion": "0.9.68",
-  "lastSyncedAt": "2026-12-12T15:12:50.489Z",
+  "nextVersion": "0.9.69",
+  "lastSyncedAt": "2026-12-13T14:43:23.636Z",
   "syncedSpecs": {
     "APPLE_MESSAGES_SPEC.md": "2026-11-11T02:53:01.630Z",
     "ASR_SPEC.md": "2026-11-11T02:53:01.630Z",
@@ -1023,6 +1023,19 @@
       "status": "published",
       "version": "0.9.67",
       "publishedAt": 1797088370413
+    },
+    {
+      "slug": "anonymous_wall_empty_state",
+      "audience": "users",
+      "title": "匿名留言墙空墙更好看了，还能一键邀请好友",
+      "items": [
+        "墙面还空着的时候，示例留言也会带着「演示」标记上屏飘动，新进来的人一眼就能看懂怎么玩；点演示气泡会直接帮你聚焦输入框。",
+        "飘屏区新增「邀请好友」按钮，点一下复制邀请文案和网址，发给朋友就能一起留言、互送回声。",
+        "修掉撤回留言后统计里还留着幽灵回声的问题，数字现在只算还挂在墙上的留言。"
+      ],
+      "status": "published",
+      "version": "0.9.68",
+      "publishedAt": 1797173003585
     }
   ]
 }
