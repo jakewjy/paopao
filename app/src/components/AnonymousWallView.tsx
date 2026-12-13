@@ -65,6 +65,7 @@ export function AnonymousWallView({ getSocket, onClose, onNotice }: Props) {
   const [picking, setPicking] = useState(false);
 
   const noticeRef = useRef(onNotice);
+  const composerRef = useRef<HTMLTextAreaElement>(null);
   noticeRef.current = onNotice;
 
   const refresh = useCallback(async () => {
@@ -228,7 +229,22 @@ export function AnonymousWallView({ getSocket, onClose, onNotice }: Props) {
     noticeRef.current(`新马甲：${next}`);
   };
 
-  const driftNotes = notes.slice(0, 10);
+  // 空墙时让示例留言也上屏（明确标注「演示」），否则飘屏区是一块死空白，
+  // 新用户看不出这个功能是干什么的。
+  const driftItems: { id: string; mood: AnonymousMood; text: string; demo: boolean }[] =
+    notes.length > 0
+      ? notes.slice(0, 10).map((note) => ({
+          id: note.id,
+          mood: note.mood,
+          text: note.text,
+          demo: false,
+        }))
+      : ANON_DEMO_NOTES.map((item, index) => ({
+          id: `demo-${index}`,
+          mood: item.mood,
+          text: item.text,
+          demo: true,
+        }));
   const showDemo = !loading && notes.length === 0;
 
   return (
@@ -248,32 +264,48 @@ export function AnonymousWallView({ getSocket, onClose, onNotice }: Props) {
               <Icon name="spark" size={13} />
               正在飘屏
             </span>
-            <button className="anon-stage-pick" onClick={pick} disabled={picking}>
-              <Icon name="shuffle" size={14} />
-              {picking ? "捞一条…" : "捞一条"}
-            </button>
+            <div className="anon-stage-buttons">
+              <button className="anon-stage-invite" onClick={() => {
+                const text = "泡泡匿名留言墙：写一句话飘上墙，等一个陌生人的回声。来留一句：https://paopao0515.com";
+                void navigator.clipboard?.writeText(text).then(
+                  () => noticeRef.current("邀请文案已复制，发给朋友就能来留言"),
+                  () => noticeRef.current("复制失败，请手动复制：https://paopao0515.com"),
+                );
+              }}>
+                <Icon name="link" size={14} />
+                邀请好友
+              </button>
+              <button className="anon-stage-pick" onClick={pick} disabled={picking}>
+                <Icon name="shuffle" size={14} />
+                {picking ? "捞一条…" : "捞一条"}
+              </button>
+            </div>
           </div>
           <div className="anon-drift">
-            {driftNotes.length > 0 ? (
-              driftNotes.map((note, index) => (
-                <button
-                  key={note.id}
-                  className={`anon-drift-item ${moodClass(note.mood)}`}
-                  style={{
-                    animationDuration: `${18 + (index % 4) * 4}s`,
-                    animationDelay: `-${(index * 3.1) % 18}s`,
-                    top: `${26 + (index % 3) * 20}%`,
-                  }}
-                  onClick={() => void openDetail(note.id)}
-                  title={note.text}
-                >
-                  <span>{anonMoodMeta(note.mood).emoji}</span>
-                  <span className="anon-drift-text">{note.text}</span>
-                </button>
-              ))
-            ) : (
-              <div className="anon-drift-empty">墙面还空着，写下第一句话吧</div>
-            )}
+            {driftItems.map((item, index) => (
+              <button
+                key={item.id}
+                className={`anon-drift-item ${moodClass(item.mood)}${item.demo ? " demo" : ""}`}
+                style={{
+                  animationDuration: `${18 + (index % 4) * 4}s`,
+                  animationDelay: `-${(index * 3.1) % 18}s`,
+                  top: `${26 + (index % 3) * 20}%`,
+                }}
+                onClick={() => {
+                  if (item.demo) {
+                    composerRef.current?.focus();
+                    noticeRef.current("这是演示留言；写下第一句就能收到真实回声");
+                    return;
+                  }
+                  void openDetail(item.id);
+                }}
+                title={item.demo ? `演示：${item.text}` : item.text}
+              >
+                <span>{anonMoodMeta(item.mood).emoji}</span>
+                <span className="anon-drift-text">{item.text}</span>
+                {item.demo && <span className="anon-drift-demo">演示</span>}
+              </button>
+            ))}
           </div>
           <div className="anon-stage-foot">
             <span>{stats.notes} 张留言</span>
@@ -311,6 +343,7 @@ export function AnonymousWallView({ getSocket, onClose, onNotice }: Props) {
           </div>
           <div className="anon-compose-input">
             <textarea
+              ref={composerRef}
               value={draft}
               onChange={(event) => setDraft(event.target.value.slice(0, ANON_NOTE_MAX))}
               placeholder="此刻想说点什么？匿名写下来，不必解释太多…"

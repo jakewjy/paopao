@@ -90,6 +90,14 @@
   font-weight: 600;
 }
 
+.anon-stage-buttons {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.anon-stage-invite,
 .anon-stage-pick {
   display: inline-flex;
   align-items: center;
@@ -97,11 +105,21 @@
   padding: 5px 11px;
   border: 0;
   border-radius: var(--r-pill, 999px);
-  background: var(--accent);
-  color: #fff;
   font-family: var(--font);
   font-size: 11.5px;
+  white-space: nowrap;
   cursor: pointer;
+}
+
+.anon-stage-invite {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--accent);
+}
+
+.anon-stage-pick {
+  background: var(--accent);
+  color: #fff;
 }
 
 .anon-stage-pick:disabled { opacity: 0.5; cursor: default; }
@@ -150,13 +168,18 @@
   max-width: 44vw;
 }
 
-.anon-drift-empty {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
+.anon-drift-item.demo {
+  opacity: 0.72;
+  border-style: dashed;
+}
+
+.anon-drift-demo {
+  padding: 1px 5px;
+  border-radius: var(--r-pill, 999px);
+  background: var(--fill-3);
   color: var(--muted);
-  font-size: 13px;
+  font-size: 9px;
+  flex: 0 0 auto;
 }
 
 /* ── 输入区 ─────────────────────────────────────────────── */

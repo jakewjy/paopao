@@ -287,6 +287,8 @@ export function hideOwnAnonNote(db: DB, userId: string, noteId: string): boolean
     .prepare("UPDATE anon_notes SET hidden = 1 WHERE id = ? AND author_key = ?")
     .run(noteId, authorKey(userId));
   if (result.changes === 0) return false;
+  // UI 承诺「回声也会一起消失」，这里必须真的删掉，否则统计会残留幽灵回声。
+  db.prepare("DELETE FROM anon_replies WHERE note_id = ?").run(noteId);
   db.prepare("DELETE FROM anon_likes WHERE note_id = ?").run(noteId);
   return true;
 }
@@ -312,11 +314,20 @@ export function anonWallStats(db: DB, now = Date.now()): AnonymousStats {
   const notes = (
     db.prepare("SELECT COUNT(*) AS count FROM anon_notes WHERE hidden = 0 AND expires_at > ?").get(now) as any
   ).count;
+  // 只统计「还挂在当前可见留言下」的回声；撤回/过期的留言不留幽灵数字。
   const replies = (
-    db.prepare("SELECT COUNT(*) AS count FROM anon_replies WHERE hidden = 0").get() as any
+    db.prepare(
+      `SELECT COUNT(*) AS count FROM anon_replies r
+       JOIN anon_notes n ON n.id = r.note_id
+       WHERE r.hidden = 0 AND n.hidden = 0 AND n.expires_at > ?`,
+    ).get(now) as any
   ).count;
   const voices = (
-    db.prepare("SELECT COUNT(DISTINCT author_key) AS count FROM anon_replies WHERE hidden = 0").get() as any
+    db.prepare(
+      `SELECT COUNT(DISTINCT r.author_key) AS count FROM anon_replies r
+       JOIN anon_notes n ON n.id = r.note_id
+       WHERE r.hidden = 0 AND n.hidden = 0 AND n.expires_at > ?`,
+    ).get(now) as any
   ).count;
   return {
     notes: Number(notes ?? 0),
