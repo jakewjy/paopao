@@ -320,6 +320,11 @@
   z-index: 60;
 }
 
+/* 关闭动画期间遮罩就不再拦截点击了，避免 opacity:0 但 pointer-events:auto 还挡住背后 */
+.modal-overlay.is-closing {
+  pointer-events: none;
+}
+
 .modal-overlay .modal-card {
   position: relative;
   z-index: 1;

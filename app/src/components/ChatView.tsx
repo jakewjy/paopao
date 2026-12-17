@@ -940,21 +940,31 @@ function CallRecordRow({
 
 /** AI 助手 3D 角色页（app/public/paopao-avatar/）里的角色 slug 与中文名。 */
 const AI_AVATAR_CHARACTERS: Array<{ slug: string; name: string }> = [
-  { slug: "agnes", name: "小骸" },
-  { slug: "drake", name: "阿龙" },
-  { slug: "toaster", name: "吐司" },
-  { slug: "lordpig", name: "猪肉国王" },
-  { slug: "possum", name: "负鼠" },
-  { slug: "yeti", name: "雪怪" },
-  { slug: "beachking", name: "沙滩王" },
-  { slug: "conehead", name: "锥头" },
-  { slug: "bluepixie", name: "蓝精灵" },
-  { slug: "megan", name: "小狐狸" },
-  // 已公告的手绘 2D 角色。其余候选模型统一在桌宠「皮肤·角色 → 管理」中
-  // 隐藏/恢复，未完成选型确认前不出现在这个角色下拉框。
+  // Live2D 官方免费样例少女（Free Material License）
+  { slug: "haru", name: "小春" },
+  { slug: "hiyori", name: "阳夜" },
+  { slug: "chitose", name: "千岁" },
+  { slug: "epsilon", name: "艾普西" },
+  { slug: "miara", name: "米娅拉" },
+  { slug: "kei", name: "小惠" },
+  { slug: "mark", name: "马克" },
+  { slug: "haru_greeter", name: "小春接待员" },
+  { slug: "hibiki", name: "响" },
+  { slug: "izumi", name: "泉" },
+  { slug: "shizuku", name: "雫" },
+  { slug: "tsumiki", name: "月笠文" },
+  { slug: "tororo", name: "白猫托罗洛" },
+  { slug: "hijiki", name: "黑猫希吉基" },
+  // 手绘 2D 角色
   { slug: "girlcream", name: "奶油双马尾" },
+  // 颜值过关的 3D 角色（CC0/VRoid Free）
+  { slug: "amy", name: "潮宠艾米" },
+  { slug: "angel", name: "大天使" },
+  { slug: "anna", name: "安希" },
+  { slug: "ladyfawn", name: "小鹿仙" },
+  { slug: "moongirl", name: "月光少女" },
 ];
-const AI_AVATAR_DEFAULT = "agnes";
+const AI_AVATAR_DEFAULT = "haru";
 
 export function ChatView({
   conversation,

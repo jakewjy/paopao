@@ -335,6 +335,7 @@ import {
   upsertPushSubscription,
   upsertUploadChunk,
 } from "./db.ts";
+import { getHotNews } from "./news.ts";
 import type { DB } from "./db.ts";
 import { AppError } from "./errors.ts";
 import { isDemoCodeEnabled } from "./demoCode.ts";
@@ -1668,6 +1669,12 @@ export function createApp(options: Options): App {
       // 前端用它判断自己跑的是不是最新构建；不需要登录。
       if (pathname === "/api/version" && req.method === "GET") {
         json(res, 200, (staticDir && readBuildInfo(staticDir)) ?? { id: null });
+        return;
+      }
+
+      // 桌宠新闻推送：公开接口，不需要登录（桌宠定时调，拿 RSS 热点）
+      if (pathname === "/api/news" && req.method === "GET") {
+        json(res, 200, await getHotNews());
         return;
       }
 

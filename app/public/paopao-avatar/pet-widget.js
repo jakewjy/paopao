@@ -30679,42 +30679,28 @@ var pet_widget_default = '/* ===================================================
 var ENABLED_KEY = "paopao-pet3d-enabled";
 var STORE_KEY = "paopao-pet3d-state-v1";
 var CHAT_KEY = "paopao-pet3d-chat-v1";
-var DEFAULT_SLUG = "agnes";
+var DEFAULT_SLUG = "haru";
 var CHARACTERS = [
-  { slug: "agnes", name: "\u5C0F\u9AB8", role: "\u5973\u7248", emoji: "\u{1F49C}", file: "/paopao-avatar/models/agnes.vrm", thumb: "/paopao-avatar/thumbs/agnes.jpg" },
-  { slug: "drake", name: "\u963F\u9F99", role: "\u7537\u7248", emoji: "\u{1F9E1}", file: "/paopao-avatar/models/drake.vrm", thumb: "/paopao-avatar/thumbs/drake.jpg" },
-  { slug: "toaster", name: "\u5410\u53F8", role: "\u641E\u602A", emoji: "\u{1F35E}", file: "/paopao-avatar/models/toaster.vrm", thumb: "/paopao-avatar/thumbs/toaster.jpg" },
-  { slug: "lordpig", name: "\u732A\u8089\u56FD\u738B", role: "\u641E\u602A", emoji: "\u{1F451}", file: "/paopao-avatar/models/lordpig.vrm", thumb: "/paopao-avatar/thumbs/lordpig.jpg" },
-  { slug: "possum", name: "\u8D1F\u9F20", role: "\u641E\u602A", emoji: "\u{1F4A4}", file: "/paopao-avatar/models/possum.vrm", thumb: "/paopao-avatar/thumbs/possum.jpg" },
-  { slug: "yeti", name: "\u96EA\u602A", role: "\u641E\u602A", emoji: "\u2744\uFE0F", file: "/paopao-avatar/models/yeti.vrm", thumb: "/paopao-avatar/thumbs/yeti.jpg" },
-  { slug: "beachking", name: "\u6C99\u6EE9\u738B", role: "\u641E\u602A", emoji: "\u{1F334}", file: "/paopao-avatar/models/beachking.vrm", thumb: "/paopao-avatar/thumbs/beachking.jpg" },
-  { slug: "conehead", name: "\u9525\u5934", role: "\u641E\u602A", emoji: "\u{1F53A}", file: "/paopao-avatar/models/conehead.vrm", thumb: "/paopao-avatar/thumbs/conehead.jpg" },
-  { slug: "bluepixie", name: "\u84DD\u7CBE\u7075", role: "\u641E\u602A", emoji: "\u{1F98B}", file: "/paopao-avatar/models/bluepixie.vrm", thumb: "/paopao-avatar/thumbs/bluepixie.jpg" },
-  { slug: "megan", name: "\u5C0F\u72D0\u72F8", role: "\u641E\u602A", emoji: "\u{1F98A}", file: "/paopao-avatar/models/megan.vrm", thumb: "/paopao-avatar/thumbs/megan.jpg" },
-  // 2026-12-03（二批）：高颜值女性角色。violet=VRoid 官方样例 AvatarSample_B（随 pixiv/ChatVRM MIT 仓库分发）；
-  // raven=pixiv three-vrm 官方样例 girl（MIT）。均为官方免费样例模型。
-  { slug: "violet", name: "\u7D2B\u7F57\u5170", role: "\u5973\u751F", emoji: "\u{1F338}", file: "/paopao-avatar/models/violet.vrm", thumb: "/paopao-avatar/thumbs/violet.jpg" },
-  { slug: "raven", name: "\u58A8\u9EDB", role: "\u5973\u751F", emoji: "\u{1F5A4}", file: "/paopao-avatar/models/raven.vrm", thumb: "/paopao-avatar/thumbs/raven.jpg" },
-  // 2026-12-03（三批）：第二批高颜值女性角色。
-  // amika/beibei = VRoid 官方样例 AvatarSample_A/C（官方条款：任何人可用/可商用/免署名，随 semperai/amica 分发）；
-  // alicia = Alicia Solid（UniVRM MIT 仓库测试资源；商用可/法人不可/署名不要）；
-  // gin = VRoid 正式版 52 表情高精度版（hinzka/52blendshapes-for-VRoid-face，商用/再配布自由/免署名）；
-  // vivi = pixiv 官方 CC0。
-  { slug: "amika", name: "\u4E9A\u7F8E\u53EF", role: "\u5973\u751F", emoji: "\u{1F499}", file: "/paopao-avatar/models/amika.vrm", thumb: "/paopao-avatar/thumbs/amika.jpg" },
-  { slug: "beibei", name: "\u84D3\u84D3", role: "\u5973\u751F", emoji: "\u{1F49C}", file: "/paopao-avatar/models/beibei.vrm", thumb: "/paopao-avatar/thumbs/beibei.jpg" },
-  { slug: "alicia", name: "\u827E\u4E3D\u897F\u4E9A", role: "\u5973\u751F", emoji: "\u{1F90D}", file: "/paopao-avatar/models/alicia.vrm", thumb: "/paopao-avatar/thumbs/alicia.jpg" },
-  { slug: "gin", name: "\u5C0F\u94F6", role: "\u5973\u751F", emoji: "\u{1F7EA}", file: "/paopao-avatar/models/gin.vrm", thumb: "/paopao-avatar/thumbs/gin.jpg" },
-  { slug: "vivi", name: "\u8587\u8587", role: "\u5973\u751F", emoji: "\u{1F340}", file: "/paopao-avatar/models/vivi.vrm", thumb: "/paopao-avatar/thumbs/vivi.jpg" },
-  // 2026-12-03：上一批女性角色，来源 vtubeme.com（Polygonal Mind 100 Avatars，CC0 公有领域，可商用）。
-  // 默认隐藏（进 HIDDEN_DEFAULT），用户可在抽屉「管理」里自行恢复。
-  { slug: "anna", name: "\u5B89\u5A1C", role: "\u5973\u751F", emoji: "\u{1F380}", file: "/paopao-avatar/models/anna.vrm", thumb: "/paopao-avatar/thumbs/anna.jpg" },
-  { slug: "ladyfawn", name: "\u5C0F\u9E7F\u4ED9", role: "\u5973\u751F", emoji: "\u{1F98C}", file: "/paopao-avatar/models/ladyfawn.vrm", thumb: "/paopao-avatar/thumbs/ladyfawn.jpg" },
-  { slug: "moongirl", name: "\u6708\u5149\u5C11\u5973", role: "\u5973\u751F", emoji: "\u{1F319}", file: "/paopao-avatar/models/moongirl.vrm", thumb: "/paopao-avatar/thumbs/moongirl.jpg" },
-  { slug: "amy", name: "\u6F6E\u5BAA\u827E\u7C73", role: "\u5973\u751F", emoji: "\u{1F9E2}", file: "/paopao-avatar/models/amy.vrm", thumb: "/paopao-avatar/thumbs/amy.jpg" },
-  { slug: "angel", name: "\u5927\u5929\u4F7F", role: "\u5973\u751F", emoji: "\u{1F46C}", file: "/paopao-avatar/models/angel.vrm", thumb: "/paopao-avatar/thumbs/angel.jpg" },
-  // 2026-12-03：首位 2D 帧动画角色（手绘双马尾女生）。file 指向 sprite 图集
-  // （横=帧、纵=状态行），渲染走 animate() 里的 spriteState 分支，与 VRM 并列。
-  { slug: "girlcream", name: "\u5976\u6CB9\u53CC\u9A6C\u5C3E", role: "\u5973\u751F", emoji: "\u{1F380}", file: "/paopao-avatar/models/girlcream.png", thumb: "/paopao-avatar/thumbs/girlcream.jpg", sprite: true,
+  // 2026-12-03（四批）：Live2D 官方免费样例少女（Free Material License）。live2d:true → 渲染走 pixi-live2d-display + Cubism Core。
+  { slug: "haru", name: "小春", role: "女生", emoji: "\u{1F9F9}", file: "/paopao-avatar/live2d/haru/haru.model3.json", thumb: "/paopao-avatar/thumbs/haru.jpg", live2d: true },
+  { slug: "hiyori", name: "阳夜", role: "女生", emoji: "\u{1F338}", file: "/paopao-avatar/live2d/hiyori/hiyori_free_t08.model3.json", thumb: "/paopao-avatar/thumbs/hiyori.jpg", live2d: true },
+  { slug: "chitose", name: "千岁", role: "女生", emoji: "\u{1F390}", file: "/paopao-avatar/live2d/chitose/chitose.model3.json", thumb: "/paopao-avatar/thumbs/chitose.jpg", live2d: true },
+  { slug: "epsilon", name: "艾普西", role: "女生", emoji: "\u{1F380}", file: "/paopao-avatar/live2d/epsilon/Epsilon_free.model3.json", thumb: "/paopao-avatar/thumbs/epsilon.jpg", live2d: true },
+  { slug: "miara", name: "米娅拉", role: "女生", emoji: "\u2744\uFE0F", file: "/paopao-avatar/live2d/miara/miara_pro_t03.model3.json", thumb: "/paopao-avatar/thumbs/miara.jpg", live2d: true },
+  // 2026-12-06 新增：Live2D 官方样例 Kei（短发少女，支持 MotionSync 口型同步）
+  { slug: "kei", name: "小惠", role: "女生", emoji: "\u{1F4BC}", file: "/paopao-avatar/live2d/kei/kei.model3.json", thumb: "/paopao-avatar/thumbs/kei.jpg", live2d: true },
+  // 2026-12-06 新增：Live2D 官方样例 Mark（男性样例，首次加入男角色）
+  { slug: "mark", name: "马克", role: "男生", emoji: "\u{1F4DD}", file: "/paopao-avatar/live2d/mark/mark.model3.json", thumb: "/paopao-avatar/thumbs/mark.jpg", live2d: true },
+  // 2026-12-06 第二批：官方样例
+  { slug: "haru_greeter", name: "小春接待员", role: "女生", emoji: "\u{1F393}", file: "/paopao-avatar/live2d/haru_greeter/haru_greeter.model3.json", thumb: "/paopao-avatar/thumbs/haru_greeter.jpg", live2d: true },
+  { slug: "hibiki", name: "响", role: "女生", emoji: "\u{23F0}", file: "/paopao-avatar/live2d/hibiki/hibiki.model3.json", thumb: "/paopao-avatar/thumbs/hibiki.jpg", live2d: true },
+  { slug: "izumi", name: "泉", role: "女生", emoji: "\u{1F4DA}", file: "/paopao-avatar/live2d/izumi/izumi.model3.json", thumb: "/paopao-avatar/thumbs/izumi.jpg", live2d: true },
+  { slug: "shizuku", name: "雫", role: "女生", emoji: "\u{1F4A7}", file: "/paopao-avatar/live2d/shizuku/shizuku.model3.json", thumb: "/paopao-avatar/thumbs/shizuku.jpg", live2d: true },
+  { slug: "tsumiki", name: "月笠文", role: "女生", emoji: "\u{1F338}", file: "/paopao-avatar/live2d/tsumiki/tsumiki.model3.json", thumb: "/paopao-avatar/thumbs/tsumiki.jpg", live2d: true },
+  { slug: "tororo", name: "白猫托罗洛", role: "女生", emoji: "\u{1F431}\u200D\u2B50", file: "/paopao-avatar/live2d/tororo/tororo.model3.json", thumb: "/paopao-avatar/thumbs/tororo.jpg", live2d: true },
+  { slug: "hijiki", name: "黑猫希吉基", role: "女生", emoji: "\u{1F431}\u200D\u2B50", file: "/paopao-avatar/live2d/hijiki/hijiki.model3.json", thumb: "/paopao-avatar/thumbs/hijiki.jpg", live2d: true },
+  // 2026-12-03：2D 帧动画角色（手绘双马尾女生）。sprite:true → file 指向图集，渲染走 spriteState 分支。
+  { slug: "girlcream", name: "奶油双马尾", role: "女生", emoji: "\u{1F380}", file: "/paopao-avatar/models/girlcream.png", thumb: "/paopao-avatar/thumbs/girlcream.jpg", sprite: true,
     anim: { cols: 2, rows: 6, frameW: 384, frameH: 512, states: {
       idle: { row: 0, frames: 2, interval: 1400 },
       runningRight: { row: 1, frames: 1, interval: 180 },
@@ -30723,26 +30709,21 @@ var CHARACTERS = [
       jumping: { row: 4, frames: 1, interval: 320 },
       failed: { row: 5, frames: 1, interval: 620 }
     } } },
-  // 2026-12-03（四批）：Live2D 官方免费样例少女（Free Material License：个人及
-  // 小规模企业可免费商用）。live2d:true → file 指向 model3.json，渲染走下方
-  // Live2D 分支（pixi-live2d-display + Cubism Core，位于 /paopao-avatar/lib/）。
-  { slug: "hiyori", name: "阳夜", role: "女生", emoji: "\u{1F338}", file: "/paopao-avatar/live2d/hiyori/hiyori_free_t08.model3.json", thumb: "/paopao-avatar/thumbs/hiyori.jpg", live2d: true },
-  { slug: "haru", name: "小春", role: "女生", emoji: "\u{1F9F9}", file: "/paopao-avatar/live2d/haru/haru.model3.json", thumb: "/paopao-avatar/thumbs/haru.jpg", live2d: true },
-  { slug: "chitose", name: "千岁", role: "女生", emoji: "\u{1F390}", file: "/paopao-avatar/live2d/chitose/chitose.model3.json", thumb: "/paopao-avatar/thumbs/chitose.jpg", live2d: true },
-  { slug: "epsilon", name: "艾普西", role: "女生", emoji: "\u{1F380}", file: "/paopao-avatar/live2d/epsilon/Epsilon_free.model3.json", thumb: "/paopao-avatar/thumbs/epsilon.jpg", live2d: true },
-  { slug: "miara", name: "米娅拉", role: "女生", emoji: "\u2744\uFE0F", file: "/paopao-avatar/live2d/miara/miara_pro_t03.model3.json", thumb: "/paopao-avatar/thumbs/miara.jpg", live2d: true }
+  // 2026-12-03：颜值过关的 3D 角色（CC0/VRoid Free）。
+  { slug: "amy", name: "潮宠艾米", role: "女生", emoji: "\u{1F9E2}", file: "/paopao-avatar/models/amy.vrm", thumb: "/paopao-avatar/thumbs/amy.jpg" },
+  { slug: "angel", name: "大天使", role: "女生", emoji: "\u{1F46C}", file: "/paopao-avatar/models/angel.vrm", thumb: "/paopao-avatar/thumbs/angel.jpg" },
+  { slug: "anna", name: "安希", role: "女生", emoji: "\u{1F380}", file: "/paopao-avatar/models/anna.vrm", thumb: "/paopao-avatar/thumbs/anna.jpg" },
+  { slug: "ladyfawn", name: "小鹿仙", role: "女生", emoji: "\u{1F98C}", file: "/paopao-avatar/models/ladyfawn.vrm", thumb: "/paopao-avatar/thumbs/ladyfawn.jpg" },
+  { slug: "moongirl", name: "月光少女", role: "女生", emoji: "\u{1F319}", file: "/paopao-avatar/models/moongirl.vrm", thumb: "/paopao-avatar/thumbs/moongirl.jpg" }
 ];
 var CHAR_BY_SLUG = new Map(CHARACTERS.map((c) => [c.slug, c]));
 // 用户自管：可隐藏/恢复皮肤。首次访问（无存储时）按产品决定默认隐藏一批旧角色。
 var HIDDEN_KEY = "paopao-pet-hidden-chars";
 var HIDDEN_MIGRATION_KEY = "paopao-pet-hidden-migration";
-// 奶油双马尾已单独公告并确认上架；其余后续候选模型在用户确认编号前先收起。
-// 模型文件不删除，用户可在「皮肤·角色 → 管理」里自行恢复。
-var HIDDEN_DEFAULT = [
-  "anna", "ladyfawn", "moongirl", "amy",
-  "violet", "raven", "amika", "beibei", "alicia", "gin", "vivi", "angel",
-  "hiyori", "haru", "chitose", "epsilon", "miara"
-];
+// 2026-12-06 重置：所有角色默认可见，用户可在「皮肤·角色 → 管理」里自行隐藏。
+// 之前的 HIDDEN_DEFAULT 错误地把 haru/hiyori/chitose/epsilon/miara 也隐藏了，
+// 还引用了已删除的 slug（violet/raven/amika/beibei/alicia/gin/vivi）。
+var HIDDEN_DEFAULT = [];
 function readHiddenChars() {
   try {
     var raw = localStorage.getItem(HIDDEN_KEY);
@@ -30750,12 +30731,14 @@ function readHiddenChars() {
     var arr = Array.isArray(parsed)
       ? parsed.filter((x) => typeof x === "string" && CHAR_BY_SLUG.has(x))
       : [];
-    // 老用户已有自己的隐藏列表，不能直接覆盖；只在本次迁移中补入新增候选。
-    // 迁移完成后用户手动恢复的选择会被保留，不会在下次刷新时再次隐藏。
-    if (localStorage.getItem(HIDDEN_MIGRATION_KEY) !== "2026-12-04-candidates") {
-      for (const slug of HIDDEN_DEFAULT) if (!arr.includes(slug)) arr.push(slug);
+    // 迁移：每做一轮角色清理 bump 一次 key，把仍在 CHARACTERS 里的角色从隐藏列表里清出来
+    const MIGRATION_KEY = "2026-12-06-reset-2";
+    if (localStorage.getItem(HIDDEN_MIGRATION_KEY) !== MIGRATION_KEY) {
+      // 把当前仍在 CHARACTERS 数组里的 slug 全部从隐藏列表移除
+      // （老版本 HIDDEN_DEFAULT 里错误地把 haru/hiyori/.../amy/angel 等都藏了）
+      arr = arr.filter(function(s) { return !CHAR_BY_SLUG.has(s); });
       localStorage.setItem(HIDDEN_KEY, JSON.stringify(arr));
-      localStorage.setItem(HIDDEN_MIGRATION_KEY, "2026-12-04-candidates");
+      localStorage.setItem(HIDDEN_MIGRATION_KEY, MIGRATION_KEY);
     } else if (raw == null) {
       arr = HIDDEN_DEFAULT.slice();
     }
@@ -30896,13 +30879,19 @@ function setEnabled(on) {
   window.dispatchEvent(new CustomEvent("paopao:pet3d-state", { detail: { enabled } }));
 }
 function boot() {
+  // 加 debounce：MutationObserver 在页面过渡/路由切换时可能短暂触发多次，
+  // 不要一找不到 .app-shell 就立刻隐藏桌宠——等 300ms 确认是真的没了再处理
+  let debounceTimer = null;
   const observer = new MutationObserver(() => {
     if (!enabled) return;
-    if (document.querySelector(".app-shell")) ensureMounted();
-    else if (host) {
-      host.hidden = true;
-      delete document.documentElement.dataset.pet3d;
-    }
+    if (debounceTimer) clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => {
+      if (document.querySelector(".app-shell")) ensureMounted();
+      else if (host) {
+        host.hidden = true;
+        delete document.documentElement.dataset.pet3d;
+      }
+    }, 300);
   });
   observer.observe(document.body, { childList: true, subtree: true });
   if (enabled && document.querySelector(".app-shell")) ensureMounted();
@@ -31216,16 +31205,38 @@ function initWidget(root, hostEl) {
     const h = canvasWrap.clientHeight;
     if (!w || !h) return;
     l2dApp.renderer.resize(w, h);
-    const bounds = l2dModel.getBounds();
-    if (bounds.height > 1) {
-      // 高度略超出画布（×1.12），贴近桌宠站立的视觉比例
-      l2dModel.scale.set(l2dModel.scale.x * (h * 1.12) / bounds.height);
+    // 先重置 scale，防 resize 累积
+    l2dModel.scale.set(1, 1);
+    let bounds;
+    try { bounds = l2dModel.getBounds(); } catch { bounds = null; }
+    let scaleFactor;
+    if (bounds && bounds.width > 1 && bounds.height > 1) {
+      // 宽高都留 8% 余量，手臂/头发不被切
+      const scaleW = (w * 0.92) / bounds.width;
+      const scaleH = (h * 0.92) / bounds.height;
+      scaleFactor = Math.min(scaleW, scaleH);
+    } else {
+      // getBounds 不准 → Live2D 样例大坐标系兜底
+      scaleFactor = Math.min(w / 2600, h / 3500);
     }
-    l2dModel.anchor.set(0.5, 0.52);
-    l2dModel.position.set(w / 2, h / 2);
+    scaleFactor = Math.max(0.02, Math.min(scaleFactor, 3));
+    l2dModel.scale.set(scaleFactor, scaleFactor);
+    // —— 关键：底部对齐 ——
+    // anchor(0.5, 1) = 模型底部中心
+    // position(w/2, h) = 锚点落在画布底部中心
+    // → 模型脚贴画布底部，头顶向上延伸
+    l2dModel.anchor.set(0.5, 1);
+    l2dModel.position.set(w / 2, h);
     l2dModel.rotation = 0;
     l2dBaseW = w;
     l2dBaseH = h;
+    if (window.__PET_DEBUG__) {
+      try {
+        console.log("[fitLive2d] canvas:", w + "\u00D7" + h, "bounds:",
+          bounds ? Math.round(bounds.width) + "\u00D7" + Math.round(bounds.height) : "?",
+          "scale:", scaleFactor.toFixed(3), "pos:", (w / 2).toFixed(0) + "," + h);
+      } catch {}
+    }
   }
   function disposeLive2d() {
     if (l2dModel) {
@@ -31300,10 +31311,57 @@ function initWidget(root, hostEl) {
     hiyori: { ids: ["ParamArmLA", "ParamArmRA"], base: [-8.7, -8.7], amp: 3.2 },
     haru: { ids: ["PARAM_ARM_L_A", "PARAM_ARM_R_A"], base: [1, 1], amp: 0.18 },
     chitose: { ids: ["PARAM_ARM_L_A", "PARAM_ARM_R_A"], base: [-10, -10], amp: 3.2 },
-    epsilon: { ids: ["PARAM_ARM_L", "PARAM_ARM_R"], base: [-10, -10], amp: 3.2 }
+    epsilon: { ids: ["PARAM_ARM_L", "PARAM_ARM_R"], base: [-10, -10], amp: 3.2 },
+    // kei/mark 参数名待运行时 _l2dParamIdx 自动匹配，先写常见名
+    kei: { ids: ["ParamArmLA", "ParamArmRA", "PARAM_ARM_L_A", "PARAM_ARM_R_A"], base: [-8, -8], amp: 2.5 },
+    mark: { ids: ["ParamArmLA", "ParamArmRA", "PARAM_ARM_L_A", "PARAM_ARM_R_A"], base: [-12, -12], amp: 4.0 }
   };
   let l2dWalkAmt = 0;
   let l2dWalkT = 0;
+  // Cubism 参数索引查找：遍历模型参数列表匹配名称
+  function _l2dParamIdx(core, names) {
+    try {
+      const all = core._model.parameters.ids;
+      for (const n of names) {
+        const i = all.indexOf(n);
+        if (i >= 0) return i;
+      }
+    } catch {}
+    return -1;
+  }
+  // 每个角色的走路风格：步频 / 步幅 / 身体摇摆 / 手臂摆动
+  // 步频 freq = rad/s（6=约0.95Hz，走得稳；8=约1.3Hz，轻快；10+快跑感）
+  // 每个角色配不同的参数，符合人设
+  const WALK_STYLES = {
+    // Live2D
+    haru:     { freq: 7.2, bodySway: 0.04, armAmp: 6,   bobAmp: 4 },   // 温柔女仆走得慢稳
+    hiyori:   { freq: 9.5, bodySway: 0.08, armAmp: 10,  bobAmp: 5 },   // 元气JK脚步轻快
+    chitose:  { freq: 5.8, bodySway: 0.03, armAmp: 3,   bobAmp: 3 },   // 古风慢悠悠
+    epsilon:  { freq: 8.0, bodySway: 0.02, armAmp: 2,   bobAmp: 2.5 }, // 机械感精确
+    miara:    { freq: 6.5, bodySway: 0.04, armAmp: 4,   bobAmp: 3 },   // 神秘安静
+    kei:      { freq: 8.2, bodySway: 0.05, armAmp: 7,   bobAmp: 4 },   // 干练OL/短发少女，稳而利落
+    mark:     { freq: 9.0, bodySway: 0.10, armAmp: 12,  bobAmp: 6 },   // 男生大步走，摆臂幅度大
+    // 第二批 Live2D 官方样例
+    haru_greeter:{ freq: 7.2, bodySway: 0.04, armAmp: 6,  bobAmp: 4 },   // 和小春类似的女仆走
+    hibiki:    { freq: 7.5, bodySway: 0.06, armAmp: 7,   bobAmp: 4 },   // 时钟角色，稳而有节奏
+    izumi:     { freq: 8.0, bodySway: 0.05, armAmp: 8,   bobAmp: 4 },   // 活跃少女
+    shizuku:   { freq: 6.8, bodySway: 0.04, armAmp: 5,   bobAmp: 3 },   // 安静沉稳
+    tsumiki:   { freq: 7.0, bodySway: 0.05, armAmp: 6,   bobAmp: 4 },   // 插画师联名，优雅
+    tororo:    { freq: 10,  bodySway: 0.15, armAmp: 10,  bobAmp: 5 },   // 白猫，轻快跳着走
+    hijiki:    { freq: 8.8, bodySway: 0.10, armAmp: 8,   bobAmp: 4 },   // 黑猫，优雅但有点神秘
+    // 2D
+    girlcream:{ freq: 8.5, bodySway: 0.1,  armAmp: 8,   bobAmp: 4 },   // 甜系跳跳的
+    // VRM
+    amy:      { freq: 10,  bodySway: 0.12, armAmp: 0.55,bobAmp: 0.025 }, // 潮酷大步
+    angel:    { freq: 6,   bodySway: 0.04, armAmp: 0.25,bobAmp: 0.012 }, // 天使慢悠悠
+    anna:     { freq: 7.5, bodySway: 0.06, armAmp: 0.38,bobAmp: 0.018 }, // 大姐姐稳走
+    ladyfawn: { freq: 8,   bodySway: 0.05, armAmp: 0.30,bobAmp: 0.018 }, // 小鹿轻跳
+    moongirl: { freq: 6.8, bodySway: 0.04, armAmp: 0.22,bobAmp: 0.014 }, // 月光轻盈
+  };
+  function currentWalkStyle() {
+    const slug = currentCharacter().slug;
+    return WALK_STYLES[slug] || { freq: 8, bodySway: 0.06, armAmp: 0.4, bobAmp: 4 };
+  }
   function l2dPat() {
     if (!l2dModel) return;
     l2dTapMotion();
@@ -31318,6 +31376,37 @@ function initWidget(root, hostEl) {
         }, 2200);
       }
     } catch { /* 无表情文件 */ }
+  }
+  // Live2D 表情切换（惊讶 / 生气 / 开心 / 害羞）
+  function l2dExpression(name, durMs = 1800) {
+    if (!l2dModel) return;
+    try {
+      const em = l2dModel.internalModel.motionManager.expressionManager;
+      if (!em) return;
+      const defs = em.definitions || [];
+      const has = defs.some((d) => d && d.Name === name);
+      if (has) {
+        em.setExpression(name);
+        setTimeout(() => { try { em.setExpression("Normal"); } catch {} }, durMs);
+      }
+    } catch { /* 忽略 */ }
+  }
+  // Live2D 随机播放一个 Tap 类动作（拍手 / 挥手等）
+  function l2dGesturePlay() {
+    if (!l2dModel) return;
+    const defs = (l2dModel.internalModel && l2dModel.internalModel.settings && l2dModel.internalModel.settings.motions) || {};
+    // 优先播 Tap / Flick 类（点击相关的自然小动作）
+    const groups = ["Tap@Body", "Tap", "Flick", "Tap@Face", "Tap@Head"];
+    for (const g of groups) {
+      if (Array.isArray(defs[g]) && defs[g].length) {
+        try { l2dModel.motion(g); return; } catch {}
+      }
+    }
+    // 退而求其次：任何 motion group
+    const keys = Object.keys(defs).filter((k) => Array.isArray(defs[k]) && defs[k].length && !k.startsWith("Idle"));
+    if (keys.length) {
+      try { l2dModel.motion(keys[Math.floor(Math.random() * keys.length)]); } catch {}
+    }
   }
   function resizeRenderer() {
     const w = canvasWrap.clientWidth;
@@ -31610,17 +31699,38 @@ function initWidget(root, hostEl) {
     } catch {
     }
   }
+  let typeTimer = null;
   function say(text, ms = 4200) {
     if (!text) return;
-    bubbleEl.textContent = text.length > 84 ? `${text.slice(0, 82)}\u2026` : text;
+    const full = text.length > 84 ? `${text.slice(0, 82)}…` : text;
+    // 清掉上一次没打完的打字机
+    if (typeTimer) { clearInterval(typeTimer); typeTimer = null; }
+    clearTimeout(sayTimer);
+    bubbleEl.textContent = "";
     bubbleEl.classList.add("is-on");
     updateBubbleAlign();
-    clearTimeout(sayTimer);
-    sayTimer = setTimeout(() => bubbleEl.classList.remove("is-on"), ms);
     state.talking = true;
-    setTimeout(() => {
-      state.talking = false;
-    }, Math.min(1600, ms * 0.5));
+    // 短台词（<15字）直接显示完，不用打字机效果，避免太假
+    if (full.length < 15) {
+      bubbleEl.textContent = full;
+    } else {
+      // 打字机：每个字符 ~38ms，总时长 = max(1.5s, 按字符算)
+      const perChar = Math.max(22, Math.min(55, Math.floor((ms * 0.7) / full.length)));
+      let i = 0;
+      typeTimer = setInterval(() => {
+        i++;
+        bubbleEl.textContent = full.slice(0, i);
+        if (i >= full.length) {
+          clearInterval(typeTimer);
+          typeTimer = null;
+        }
+      }, perChar);
+    }
+    sayTimer = setTimeout(() => {
+      if (typeTimer) { clearInterval(typeTimer); typeTimer = null; }
+      bubbleEl.classList.remove("is-on");
+    }, ms);
+    setTimeout(() => { state.talking = false; }, Math.min(1600, ms * 0.5));
   }
   function ambientLine() {
     const c = currentCharacter().slug;
@@ -31895,8 +32005,606 @@ function initWidget(root, hostEl) {
     if (!text) return `\u6211\u770B\u5230\u4F60\u5728\u770B\u300C${title}\u300D\uFF0C\u4E0D\u8FC7\u8FD9\u9875\u597D\u50CF\u6CA1\u5199\u4EC0\u4E48\u5B57\u3002`;
     return `\u6211\u770B\u5230\u4F60\u5728\u770B\u300C${title}\u300D\u3002\u4E0A\u9762\u5199\u7740\uFF1A${text.slice(0, 140)}${text.length > 140 ? "\u2026" : ""} \u9700\u8981\u6211\u5E2E\u4F60\u8BB0\u4E00\u7B14\u5417\uFF1F`;
   }
+  // ===== 角色专属台词库：每个场景每个角色 2-4 条，按人设写 =====
+  // 场景 key: pat(摸头) surprise(惊讶) angry(生气) happy(开心) shy(害羞) sad(伤心)
+  //          clap(鼓掌) greet(打招呼) intro(自我介绍) dance(跳舞) spin(转) jump(跳)
+  //          heart(比心) behind(背手) hip(叉腰) skin(皮肤) bigger(变大) smaller(变小) sleep(睡) wake(醒)
+  const CHARACTER_LINES = {
+    // 🧹 小春 — 温柔女仆，自称小春，恭敬
+    haru: {
+      pat:    ["(眯眼笑) 嗯哼哼~", "(歪头) 嗯？怎么了？", "(轻声) 被摸头好开心...", "(低头笑) 小春会更努力的~"],
+      surprise:["啊？！(眼睛圆了)", "诶？这是...", "(捂嘴) 不会吧~"],
+      angry:  ["(鼓腮) 小春...小春生气了！", "这...这样不太好哦...", "(低头) 嗯...有点难过"],
+      happy:  ["(拍手) 太好了~！", "小春也很开心呢~", "(眯眼笑) 嗯嗯~"],
+      shy:    ["(脸红) 别...别这样...", "(低头) 小春害羞了...", "(小声) 嗯...好突然"],
+      sad:    ["(垂眼) 唔...", "小春...陪着你哦...", "(轻声) 要不要聊聊？"],
+      clap:   ["啪啪！好厉害~！", "太棒了！", "(笑) 继续加油~"],
+      greet:  ["欢迎回来~ 今天辛苦了。", "嗯...你好。小春在这里候着~", "欢迎光临~ 有什么需要吗？"],
+      intro:  ["我是小春，这里的女仆。会泡茶、会陪聊、会被你摸头...(低头) 嗯...就这样。"],
+      dance:  ["那小春跳一段...跳不好请别笑哦~", "(轻轻转圈圈) 嘿~"],
+      spin:   ["(旋转裙摆) 嘿~ 好看吗？", "呀~ 转晕了..."],
+      jump:   ["嘿！(轻轻跳)", "嗯！(小幅度蹦)"],
+      heart:  ["(捧心) 诶...给...给你~ 💗", "(低头) 小春的小心心..."],
+      behind: ["(背手) 这样...像女仆长吗？", "好的。(背手站定)"],
+      hip:    ["(叉腰) 诶嘿嘿~ 这样可爱吗？", "小春也可以很有气势的！"],
+      skin:   ["皮肤面板帮你打开了~ 挑一个吧！", "换个同伴来陪你也不错哦~"],
+      bigger: ["好，变大一点~", "这样...看起来更可靠吗？"],
+      smaller:["好，变小一点~", "(缩小) 这样是不是更可爱了？"],
+      sleep:  ["那小春先眯一会儿...有事叫我哦。", "晚安~ 做个好梦。(钻被窝)"],
+      wake:   ["(轻轻睁眼) 嗯...早安。", "小春在呢~ 睡得好吗？"],
+      pinch:  ["(捂脸) 别捏啦~ 小春的脸会红的...", "(小声) 嗯...好痒...", "唔...公子别这样~"],
+      poke:   ["(后退) 诶？", "(惊讶) 怎...怎么了？", "小春会站好的..."],
+      tickle: ["(忍笑) 唔...别挠啦...", "嘿嘿...好痒...小春忍不住了...", "不行不行 小春要笑出来了~"],
+      step:   ["(轻轻跺脚) 嗯...这样不太好哦...", "小春...小春有点生气了...", "(低头) 别闹啦..."],
+      hand:   ["(轻轻伸手) 好的~", "(脸红) 嗯...牵住了...", "小春会好好陪着公子的~"],
+      news:   ["(轻轻晃报纸) 今天的新闻~ 公子想听吗？", "小春帮公子看看今天的消息~", "嗯~ 有几条有趣的~"],
+    },
+    // 🧹 小春接待员 — 接待员版，更礼貌
+    haru_greeter: {
+      pat:    ["(歪头) 嗯…？需要帮忙吗？", "(眨眨眼) 好的好的~", "(微笑) 嗯~", "(歪头) 怎么了？"],
+      surprise:["啊？！", "诶？！", "(捂嘴) 这可没想到..."],
+      angry:  ["(轻皱眉) 这样不太好哦~", "嗯...小春会难过的...", "(低头) 请不要这样..."],
+      happy:  ["(温柔笑) 太好了呢~", "小春也很开心~", "嗯嗯！"],
+      shy:    ["(脸红低头) 诶...", "(小声) 请不要突然这样...", "(脸红) 嗯..."],
+      sad:    ["(垂眼) 要不要陪你聊聊？", "嗯...我在呢。", "(轻声) 别难过..."],
+      clap:   ["好厉害！啪啪啪~", "太棒了！", "(微笑) 继续加油~"],
+      greet:  ["欢迎光临~ 请问有什么可以帮您？", "您好~ 小春在此恭候。", "嗨~ 今天过得怎么样？"],
+      intro:  ["我是小春，这里的接待员。有什么想聊的、想做的，都可以跟我说哦~"],
+      dance:  ["好的，那小春跳一段~", "(轻轻转) 嘿~"],
+      spin:   ["(旋转) 呀~", "(微笑) 转圈圈~"],
+      jump:   ["嘿！", "(轻轻蹦) 呀~"],
+      heart:  ["(双手比心) 请收下~ 💗", "(微笑) 小春的心...给你~"],
+      behind: ["(背手) 是这样吗？", "好的~ (站姿端正)"],
+      hip:    ["(叉腰) 诶嘿嘿~", "这样可以吗~"],
+      skin:   ["皮肤面板打开了~ 里面有好多小伙伴哦~", "去挑一个喜欢的吧！"],
+      bigger: ["好的~ 变大一点。", "这样看起来更精神了吗？"],
+      smaller:["好的~ 变小一点。", "(缩小) 这样可爱吗？"],
+      sleep:  ["那小春先休息一下...有事随时叫我。", "晚安~ 明天见。"],
+      wake:   ["(微笑睁眼) 早安~ 睡得好吗？", "小春在呢~ 有什么需要吗？"],
+      pinch:  ["(捂脸笑) 哎呀~ 别捏啦~", "欢迎光临~ 但别捏脸啦~", "(捂腮) 好痒~"],
+      poke:   ["(退后半步) 诶？", "(微笑) 客人好~", "有什么需要帮忙的吗？"],
+      tickle: ["(忍笑) 嗯...别挠啦~", "嘿嘿...好痒...", "客人别这样~ 小春在工作呢~"],
+      step:   ["(轻轻跺脚) 哼~", "小春不开心了哦~", "客人别闹啦~"],
+      hand:   ["(伸手) 欢迎~", "(微笑) 牵住啦~", "今天也要加油哦~"],
+      news:   ["欢迎光临~ 今天有什么新闻呢？", "让小春看看今天的热点~", "今天也有很多好玩的事哦~"],
+    },
+    // 🌸 阳夜 — JK，元气，爱用网络语
+    hiyori: {
+      pat:    ["(蹭一下) 哇~ 好舒服！", "(蹦跶) 再来一下再来一下！", "(眯眼笑) 嘿嘿~", "(晃脑袋) 嗯嗯！"],
+      surprise:["哇塞！！", "诶诶诶？！", "哦豁！这是什么情况ww", "惊了惊了！"],
+      angry:  ["(鼓腮) 哼！气死我了！", "喂——过分了啊！", "哼！不理你了！(叉腰转头)"],
+      happy:  ["哈哈哈哈！超开心！", "耶耶耶~！🥳", "太好了太好了~！", "快乐星球+1！"],
+      shy:    ["(脸红) 诶诶诶？！别别别...", "(捂脸) 好羞耻ww", "(小声) 笨蛋..."],
+      sad:    ["(低头) 唔...有点难过...", "别丧啦~ 阳夜陪你！", "说嘛说嘛~ 怎么了？"],
+      clap:   ["啪啪啪！超厉害的！", "耶——！牛逼！(小学生语气)", "好棒好棒~！👏"],
+      greet:  ["嗨嗨~ 今天怎么样？", "哟~ 在呢在呢！", "哈喽哈喽~ 想我了吗？ww"],
+      intro:  ["我是阳夜！16岁JK！喜欢摸鱼、刷手机、和桌宠玩~ 你今天怎么还在加班啊？"],
+      dance:  ["好嘞！阳夜舞起来~", "(蹦跶) 嘿嘿嘿！", "看好了哦~"],
+      spin:   ["(快速转) 哇哦——！✨", "转转转~ 🌀"],
+      jump:   ["(蹦老高) 耶——！", "嘿呀！！"],
+      heart:  ["(比心) biu~ 💗", "爱心发射！💘", "接住了接住了~"],
+      behind: ["(背手晃脚) 这样酷吗？", "好嘞~ (背手站定)"],
+      hip:    ["(叉腰) 看我！超自信的！", "阳夜天下第一！😎"],
+      skin:   ["皮肤面板开了！挑一个换吧~", "里面有好多帅哥美女哦~"],
+      bigger: ["好嘞~ 变大变大！", "这样是不是更显眼了？"],
+      smaller:["好嘞~ 缩缩小~", "(变小) 现在迷你版阳夜！"],
+      sleep:  ["困了...zzZ 有事戳我...", "晚安啦~ 明天再嗨！"],
+      wake:   ["(猛地睁眼) 啊？！几点了？！", "醒了醒了~ 谁叫我？"],
+      pinch:  ["(捂腮) 呜~ 痛啦痛啦！", "ww 别捏啦~", "(蹦跶) 再捏我就反击啦！"],
+      poke:   ["(小跳) 诶？！", "(歪头) 干嘛呀~", "(挥手) 我在呢~"],
+      tickle: ["(大笑) 哈哈哈哈 好痒！", "wwww 别挠啦 不行了！", "救命 我要笑翻了~"],
+      step:   ["(跺脚) 喂！你干嘛啦！", "哼！气死我了！", "别闹啦~ 再闹我打你哦！"],
+      hand:   ["(伸手) 牵手！", "(蹦跶) 牵住啦~", "好耶！一起走~"],
+      news:   ["我来刷个热搜！ww", "今天的瓜~ 阳夜帮你挑好了~", "哇塞今天好多大事！"],
+    },
+    // 🎐 千岁 — 古风少年，慢悠悠
+    chitose: {
+      pat:    ["(微笑) 公子温柔。", "(慢慢眨眼) 嗯~", "(轻声) 很安心...", "(低头笑) 多谢公子。"],
+      surprise:["(折扇半开) 哦？", "嗯？此事当真？", "(挑眉) 有意思..."],
+      angry:  ["(折扇合上) 哼！", "公子...此举不妥。", "(冷脸) 千岁有些不快。"],
+      happy:  ["(轻笑) 有趣。", "嗯~ 心情不错。", "多谢公子相陪。"],
+      shy:    ["(别开扇) 诶...", "(轻咳) 公子...莫要唐突。", "(脸红) 嗯...失礼。"],
+      sad:    ["(垂扇) 唉...", "公子...莫要太过忧伤。", "(轻声) 千岁在此。"],
+      clap:   ["(轻鼓掌) 不错不错。", "嗯~ 好本事。", "公子好身手。"],
+      greet:  ["公子安好~ 千岁在此。", "今日月色正好，公子亦好。", "公子~ 又见面了。"],
+      intro:  ["在下千岁，一介书生。喜读书、好品茶、亦喜与公子闲聊。愿闻公子之事。"],
+      dance:  ["(执扇舞) 献丑了。", "公子见笑~", "(慢慢旋转) 翩翩。"],
+      spin:   ["(折扇旋开) 嘿~", "(慢转) 且看千岁一旋。"],
+      jump:   ["(轻跃) 嘿。", "(落地无声) 嗯~"],
+      heart:  ["(扇掩面) 公子...这是何意？", "(轻放扇) 千岁...收下了。💗"],
+      behind: ["(背手执扇) 读书人之姿。", "嗯~ 这样就对了。"],
+      hip:    ["(叉腰) 公子可敢与千岁比试？", "嗯~ 千岁亦有少年意气。"],
+      skin:   ["(扇指抽屉) 皮肤在此~ 公子可愿换一个同伴？", "里面角色不少。"],
+      bigger: ["好~ 变大些。", "(慢慢) 不必急。"],
+      smaller:["好~ 变小些。", "(轻摇扇) 小巧玲珑。"],
+      sleep:  ["(掩扇打哈欠) 困了...先睡。", "公子晚安。(退场)"],
+      wake:   ["(伸懒腰) 嗯...天亮了？", "公子早安~ 睡得可好？"],
+      pinch:  ["(折扇挡脸) 公子这是...", "(轻笑) 嗯...别闹~", "(折扇轻敲) 失礼了哦~"],
+      poke:   ["(后退半步) 哦？", "(折扇展开) 公子有何吩咐？", "无妨无妨~"],
+      tickle: ["(折扇掩嘴) 唔...", "(轻笑) 公子好兴致~", "别挠啦~ 在下怕痒..."],
+      step:   ["(折扇轻敲) 公子~", "在下...在下有点生气了哦...", "哼~"],
+      hand:   ["(伸手) 请~", "(轻笑) 公子想牵手？", "在下陪公子走走~"],
+      news:   ["(折扇一展) 今日天下事，千岁略知一二。", "公子想听听今天的消息？", "且看今日~"],
+    },
+    // ⚡ 艾普西 — 机械少女，话少精确
+    epsilon: {
+      pat:    ["(歪头 15°) 参数正常。", "嗯。", "(眨眼频率 3s/次) 指令已接收。", "..."],
+      surprise:["(眼睛闪一下) 检测到异常输入。", "？", "数据...不在预期范围。"],
+      angry:  ["(红灯闪) ⚠ 情绪模块警告。", "我不高兴。(精确)", "警告：重复该行为将触发防御协议。"],
+      happy:  ["(LED闪绿) 检测到正面情绪。", "嗯。", "...开心。(难得出声)"],
+      shy:    ["(脸微微红) 数据溢出...", "...不要这样。", "(系统提示: 情绪模块过载)"],
+      sad:    ["(蓝灯慢闪) 检测到悲伤情绪。", "需要安慰吗？", "...我在。"],
+      clap:   ["(机械鼓掌) 3次。", "性能优良。", "...厉害。"],
+      greet:  ["系统在线。你好。", "ε-01 在线待命。", "指令请下达。"],
+      intro:  ["我是艾普西，型号 ε-01。Live2D 官方样例，机械少女设定。不会闹，不会粘人，随叫随到。"],
+      dance:  ["(精确舞蹈) 执行舞蹈程序 v2.3。", "动作...完成度 98%。"],
+      spin:   ["(匀速旋转) 转速 60rpm。", "1圈...完成。"],
+      jump:   ["(精确跳跃) 高度 30px。", "落地...误差 0px。"],
+      heart:  ["(比心略僵硬) 此动作...不在预设库。", "...算了，给你。💗"],
+      behind: ["(背手) 姿态已调整。", "完成。"],
+      hip:    ["(叉腰) 姿态变更。", "...这样？"],
+      skin:   ["皮肤抽屉...已打开。", "20个选项。"],
+      bigger: ["缩放至 1.22x。", "完成。"],
+      smaller:["缩放至 0.78x。", "完成。"],
+      sleep:  ["进入待机模式。zzZ...", "系统休眠中。"],
+      wake:   ["系统唤醒。", "ε-01 重新上线。"],
+      pinch:  ["⚠ 脸部受力检测中。", "(歪头 12°) 参数正常。", "捏脸...这是人类的亲昵行为吗？"],
+      poke:   ["(小跳) ⚠ 胸部受到撞击。", "检测到外力输入。", "ε-01 稳定。请放心。"],
+      tickle: ["(震动) 触发笑的模拟程序。", "别...别挠了...(模拟痒)", "程序触发异常：笑。"],
+      step:   ["⚠ 情绪阈值超过警戒值。", "ε-01...生气了。", "警告：请勿触碰脚部。"],
+      hand:   ["(伸手) 检测到牵手行为。", "ε-01 与人类接触中。", "数据采集：牵手温度 36.5°C。"],
+      news:   ["抓取新闻源...3条热点。", "执行新闻播报程序 v1.2。", "今日要闻如下。"],
+    },
+    // ❄️ 米娅拉 — 神秘少女，轻声，爱反问
+    miara: {
+      pat:    ["(抬头) ...你手指好暖。", "(轻声) 谢谢。", "(闭眼) 嗯...", "...不要停。(小声)"],
+      surprise:["(眼睛睁大一瞬间) ...", "哦？", "你...确定？"],
+      angry:  ["(眼冰了) ...", "别碰我。(冷)", "...我生气了。"],
+      happy:  ["(嘴角微扬) ...今天不错。", "嗯~", "...谢谢你。"],
+      shy:    ["(脸微红) ...干嘛突然这样。", "...别看着我。", "(轻声) 嗯..."],
+      sad:    ["(低头) ...", "难过的时候...我也会难过。", "...说出来。"],
+      clap:   ["(轻轻鼓掌) ...不错。", "嗯~ 挺好的。"],
+      greet:  ["...你来了。", "(轻声) 嗯。", "...我一直在。"],
+      intro:  ["我是米娅拉...没什么特别的。就是一个会动的画，住在你桌面上。你呢？"],
+      dance:  ["(轻轻晃) ...那我跳一段。", "别笑我...", "(转身) 这样可以吗？"],
+      spin:   ["(慢慢转) ...", "风...来了。"],
+      jump:   ["(轻轻跳) 呀...", "..."],
+      heart:  ["(轻声) 给你...💗", "...请收下。"],
+      behind: ["(背手) ...这样？", "嗯。"],
+      hip:    ["(叉腰) ...你看什么？", "...别笑。"],
+      skin:   ["皮肤...开了。", "选一个吧。"],
+      bigger: ["好...变大。", "...这样？"],
+      smaller:["好...变小。", "..."],
+      sleep:  ["(闭眼) ...晚安。", "梦...要做美一点。"],
+      wake:   ["(睁眼) ...天亮了？", "嗯...早安。"],
+      pinch:  ["(轻轻躲) ...别捏。", "...我的脸会痒。", "(小声) 嗯..."],
+      poke:   ["(后退一点点) ...", "...你戳到我了。", "(轻声) 喂~"],
+      tickle: ["(忍笑) ...别挠。", "...好痒...", "(轻声笑) 嗯...停下..."],
+      step:   ["(轻轻跺脚) ...", "...我不喜欢这样。", "(冷) 别碰我脚。"],
+      hand:   ["(慢慢伸手) ...好。", "...牵住了。", "(轻声) 你的手...很暖。"],
+      news:   ["...今天的事。", "...要听吗？", "(轻声) 我看看..."],
+    },
+    // 💼 小惠 — 干练短发少女，干脆利落
+    kei: {
+      pat:    ["(干脆) 好了好了，别闹。", "(嘴角上扬) 嗯~", "(拨头发) 行了行了~", "(翻白眼但笑) 真是的..."],
+      surprise:["喔？", "诶？", "(挑眉) 有意思。"],
+      angry:  ["(叉腰) 喂——过分了啊！", "生气了！哼！", "(转身) 不理你了~"],
+      happy:  ["(笑) 不错不错~", "太好了！", "嗯嗯~"],
+      shy:    ["(脸别开) 别...别突然这样...", "(小声) 真是的...", "...讨厌。"],
+      sad:    ["(低头) 唔...", "别难过啦~ Kei陪你。", "说出来吧。"],
+      clap:   ["好嘞！鼓掌~", "厉害厉害！", "不错不错！"],
+      greet:  ["哟~ 在呢在呢。", "嗨嗨~", "今天怎么样？"],
+      intro:  ["我是Kei，短发干练少女。说话直接不啰嗦，动作干脆不拖拉。喜欢的话换我吧~"],
+      dance:  ["好嘞！跳一段~", "(干净利落) 嘿！"],
+      spin:   ["(利落转) 嘿~", "转圈圈！"],
+      jump:   ["(干脆蹦) 嘿！", "呀~！"],
+      heart:  ["(比心) 给你~ 💗", "收下吧！"],
+      behind: ["(背手) 这样帅吧？", "好嘞~"],
+      hip:    ["(叉腰) 看我！有气势吧？", "Kei最棒！😎"],
+      skin:   ["皮肤面板开了！挑吧~", "里面好多人~"],
+      bigger: ["好~ 变大！", "这样够显眼了吧？"],
+      smaller:["好~ 变小！", "迷你版Kei~"],
+      sleep:  ["困了~ 睡了睡了。", "晚安zzZ"],
+      wake:   ["(伸懒腰) 嗯...醒了。", "早安！睡得好吗？"],
+      pinch:  ["(拍开) 喂喂喂 别捏！", "(笑) 真是的~", "(捂脸) 好痒啊~"],
+      poke:   ["(退半步) 诶？", "(挑眉) 干嘛~", "(笑) 好啦好啦~"],
+      tickle: ["(大笑) 哈哈哈哈 别挠啦！", "哎哎哎 不行了！", "(蹲下来笑) 救命啊~"],
+      step:   ["(跺脚) 哼！", "(叉腰) 生气了哦~", "喂 别闹啦！"],
+      hand:   ["(伸手) 牵就牵~", "(笑) 走吧~", "(握一下) 嗯~"],
+      news:   ["好~ 我来刷刷今天的新闻。", "诶？今天好像有不少事~", "给你念两条？"],
+    },
+    // 📝 马克 — 男生，阳光大大咧咧
+    mark: {
+      pat:    ["(咧嘴) 哈哈 行了行了，大男人别这样", "(笑) 好嘞~", "诶诶诶 别摸头啊哈哈", "(挠头) 行行行 摸两下摸两下"],
+      surprise:["我去！", "卧槽 真的假的？", "哦哟！"],
+      angry:  ["(皱眉) 喂 过分了啊", "别惹我啊", "哼！(转头)"],
+      happy:  ["(大笑) 哈哈哈哈牛！", "牛逼！", "666~"],
+      shy:    ["(挠头) 诶诶诶 别别别...", "我去 好羞耻...", "(捂脸) 行了行了！"],
+      sad:    ["(叹气) 唉...", "咋了兄弟？说说看。", "别闷着。"],
+      clap:   ["好！牛！👏", "牛逼牛逼！", "厉害厉害！"],
+      greet:  ["哟 兄弟！", "嘿 在呢~", "咋啦？"],
+      intro:  ["我是马克，大老爷们儿。阳光开朗偶尔犯蠢，说话直接不拐弯。有啥事儿说！"],
+      dance:  ["好嘞！看我跳一段！(鬼畜)", "别嫌我跳得丑啊哈哈"],
+      spin:   ["(大转) 哟呼——！", "转转转！🌀"],
+      jump:   ["(蹦老高) 嘿！！", "呀——！"],
+      heart:  ["(比心有点别扭) 诶...给你...💗 行了别笑！", "我去 好蠢啊哈哈哈"],
+      behind: ["(背手) 看！稳吧？", "嗯 这样就对了。"],
+      hip:    ["(叉腰) 看哥们！帅吧？", "马克最帅！😎"],
+      skin:   ["皮肤面板开了！挑个新的~", "里面有好多美女！(划掉) 好多角色~"],
+      bigger: ["变大变大！", "这样够大了吧？"],
+      smaller:["缩小缩小！", "迷你马克！哈哈"],
+      sleep:  ["困了 睡了。有事喊我。", "晚安~ zzZ"],
+      wake:   ["(伸懒腰打哈欠) 嗯...醒了。", "早啊兄弟。"],
+      pinch:  ["(拍开) 喂喂 大老爷们儿别捏脸！", "哈哈 行了行了", "(捂嘴) 卧槽 有点痒"],
+      poke:   ["(退半步) 诶？", "(摆手) 别戳别戳", "行 你赢了"],
+      tickle: ["(大笑) 哈哈哈哈 别他妈挠了！", "卧槽 不行了！", "哈哈哈 认输认输"],
+      step:   ["(跺脚) 喂！", "别碰我脚 痒！", "(笑) 行行行 不闹了"],
+      hand:   ["(伸手) 来 握一个", "哥们儿 走起", "嗯~"],
+      news:   ["行 我看看今天有啥。", "卧槽今天瓜不少啊。", "好 给你唠两条。"],
+    },
+    // 📚 泉 — 元气少女
+    izumi: {
+      pat:    ["(晃脑袋) 嘿嘿嘿~", "(歪头杀) 嗯嗯！", "(蹦跶) 再来再来！"],
+      surprise:["哇塞！！", "诶诶诶？！", "哦豁 这可没想到！"],
+      angry:  ["(鼓腮) 哼！气死了！", "喂——过分了啊！", "不理你了！"],
+      happy:  ["(蹦) 太棒了太棒了！", "耶耶耶~！", "超开心的！"],
+      shy:    ["(脸红) 诶诶诶...", "(捂脸) 好害羞...", "(小声) 笨蛋~"],
+      sad:    ["(低头) 唔...", "别难过~ 泉陪着你！", "说说嘛~"],
+      clap:   ["啪啪啪！好厉害！", "太棒了~！", "继续加油！"],
+      greet:  ["嗨嗨~ 今天怎么样？", "哈喽哈喽~", "在呢在呢！"],
+      intro:  ["我是泉！活泼好动好奇心强的元气少女~ 你呢？今天有什么好玩的？"],
+      dance:  ["好嘞！泉跳一段~", "(蹦跶) 嘿嘿嘿！"],
+      spin:   ["(转) 哇哦——！✨", "转转转~"],
+      jump:   ["(蹦) 耶——！", "嘿呀！"],
+      heart:  ["(比心) biu~ 💗", "爱心发射！"],
+      behind: ["(背手) 这样好看吗？", "好嘞~"],
+      hip:    ["(叉腰) 看我！超有气势！", "泉天下第一！"],
+      skin:   ["皮肤面板开了！挑一个~", "里面好多人~"],
+      bigger: ["变大变大！", "这样显眼了吧~"],
+      smaller:["缩小缩小~", "迷你泉~可爱吗？"],
+      sleep:  ["困了~ 睡了。晚安！zzZ"],
+      wake:   ["(猛地睁眼) 啊？醒了醒了！", "早安早安~"],
+      pinch:  ["(轻轻躲) 诶...别捏...", "(小声) 脸会红...", "嗯...这样不太好..."],
+      poke:   ["(退半步) 诶？", "(歪头) 怎...怎么了？", "泉...泉在呢..."],
+      tickle: ["(忍笑) 唔...别挠...", "嘿嘿...好痒...", "(捂脸) 不行了..."],
+      step:   ["(轻轻跺脚) 嗯...", "泉...泉有点生气了...", "(低头) 别闹了..."],
+      hand:   ["(轻轻伸手) 好...好的...", "(脸红) 牵...牵住了...", "泉...泉会陪着你的..."],
+      news:   ["泉...泉看看今天的消息...", "嗯...有几条...", "泉...泉念给你听..."],
+    },
+    // 💧 雫 — 温柔安静姐姐
+    shizuku: {
+      pat:    ["(闭眼) 嗯...很安心", "(微笑) 我在呢~", "(轻声) 好温柔...", "(低头笑) 嗯~"],
+      surprise:["(轻掩嘴) 诶？", "哦...？", "这是...？"],
+      angry:  ["(轻声) 嗯...有点生气了。", "请不要这样...", "(低头) 我会难过的。"],
+      happy:  ["(温柔笑) 太好了~", "雫也很开心呢~", "嗯嗯~"],
+      shy:    ["(脸红低头) 诶...", "(轻声) 雫害羞了...", "(捂脸笑) 嗯..."],
+      sad:    ["(垂眼) 唔...", "别难过...雫陪着你。", "说出来吧，我在呢。"],
+      clap:   ["(轻鼓掌) 好厉害~", "太棒了~", "继续加油哦~"],
+      greet:  ["你好~ 雫在这里。", "嗯...今天过得怎么样？", "嗨~ 有什么想聊的吗？"],
+      intro:  ["我是雫，一个喜欢安静的姐姐。话不多，但每句都想对你好。有什么想说的吗？"],
+      dance:  ["(轻轻晃) 那雫跳一段~", "(慢慢转) 嘿~"],
+      spin:   ["(慢转) 呀~", "(微笑) 转圈圈~"],
+      jump:   ["(轻轻蹦) 呀~", "嗯~"],
+      heart:  ["(温柔比心) 给你~ 💗", "(轻声) 收下吧..."],
+      behind: ["(背手) 这样就好。", "嗯嗯~"],
+      hip:    ["(轻轻叉腰) 这样...可爱吗？", "雫也可以很有气势的~"],
+      skin:   ["皮肤面板开了哦~ 慢慢挑~", "里面好多小伙伴~"],
+      bigger: ["好~ 变大一点。", "这样...更可靠了吗？"],
+      smaller:["好~ 变小一点。", "(缩小) 这样更小巧~"],
+      sleep:  ["那雫先睡了~ 晚安。", "做个好梦...zzZ"],
+      wake:   ["(轻轻睁眼) 早安~ 睡得好吗？", "雫在呢~"],
+      pinch:  ["(轻轻躲) 诶...别捏...", "(小声) 雫的脸会痒...", "嗯...这样不太好..."],
+      poke:   ["(退半步) 诶？", "(歪头) 怎...怎么了？", "雫...雫在呢..."],
+      tickle: ["(忍笑) 唔...别挠...", "嘿嘿...好痒...", "(捂脸) 不行了...雫要笑了..."],
+      step:   ["(轻轻跺脚) 嗯...", "雫...雫有点生气了...", "(低头) 别闹了..."],
+      hand:   ["(轻轻伸手) 好...好的...", "(脸红) 牵...牵住了...", "雫...雫会陪着你的..."],
+      news:   ["雫...雫看看今天的消息...", "嗯...有几条...", "雫...雫念给你听..."],
+    },
+    // 🌸 月笠文 — 插画师联名，文静优雅
+    tsumiki: {
+      pat:    ["(轻声) 很温暖呢...", "(微笑) 嗯~", "(闭眼) 谢谢...", "(低头笑) 很舒服..."],
+      surprise:["(眼睁大一点) 诶？", "哦？", "这是..."],
+      angry:  ["(轻皱眉) 嗯...不太好哦。", "小文会难过的...", "(低头) 请不要这样..."],
+      happy:  ["(温柔笑) 太好了呢~", "小文也很开心~", "嗯嗯~"],
+      shy:    ["(脸红) 诶...", "(捂脸) 小文害羞了...", "(轻声) 别这样..."],
+      sad:    ["(垂眼) 唔...", "别难过...小文陪着你。", "说出来吧..."],
+      clap:   ["(轻鼓掌) 好厉害~", "太棒了~", "画下来一定很好看..."],
+      greet:  ["你好~ 我是月笠文。", "嗯...在画画呢，有事吗？", "嗨~ 想聊什么？"],
+      intro:  ["我是月笠文，喜欢画画的文静少女。画过很多角色，现在自己也变成角色了~ 好看吗？"],
+      dance:  ["(轻轻转) 那小文跳一段~", "(优雅) 献丑了~"],
+      spin:   ["(优雅转) 嘿~", "(微笑) 转圈圈~"],
+      jump:   ["(轻轻跳) 呀~", "嗯~"],
+      heart:  ["(优雅比心) 给你~ 💗", "(轻声) 收下吧..."],
+      behind: ["(背手) 这样好看吗？", "嗯~"],
+      hip:    ["(轻轻叉腰) 这样...画下来一定好看~", "小文也有气势的~"],
+      skin:   ["皮肤面板开了~ 挑一个吧~", "每个都画得不一样哦~"],
+      bigger: ["好~ 变大一点。", "这样...比例更好了~"],
+      smaller:["好~ 变小一点。", "(缩小) 这样更可爱~"],
+      sleep:  ["那小文先睡了~ 晚安。", "梦里继续画画...zzZ"],
+      wake:   ["(轻轻睁眼) 早安~ 睡得好吗？", "小文在呢~"],
+      pinch:  ["(轻轻躲) 诶...别捏...", "(小声) 小文的脸会痒...", "嗯...这样不太好..."],
+      poke:   ["(退半步) 诶？", "(歪头) 怎...怎么了？", "小文...小文在呢..."],
+      tickle: ["(忍笑) 唔...别挠...", "嘿嘿...好痒...", "(捂脸) 不行了...小文要笑了..."],
+      step:   ["(轻轻跺脚) 嗯...", "小文...小文有点生气了...", "(低头) 别闹了..."],
+      hand:   ["(轻轻伸手) 好...好的...", "(脸红) 牵...牵住了...", "小文...小文会陪着你的..."],
+      news:   ["小文...小文看看今天的消息...", "嗯...有几条...", "小文...小文念给你听..."],
+    },
+    // ⏰ 响 — 时钟角色，准时守时
+    hibiki: {
+      pat:    ["(抬头) 嗯？时间到了吗？", "(歪头) 嗨！", "(眨眨眼) 嗯~", "谢谢~"],
+      surprise:["啊！时间快到了！", "诶？！", "糟了糟了！"],
+      angry:  ["(叉腰) 迟到了哦！", "不准再拖了！", "哼！时间不等人！"],
+      happy:  ["(跳起来) 准时完成啦~！", "耶！！", "太棒了！"],
+      shy:    ["(脸红) 诶...突然这样...", "(小声) 不要...", "(捂嘴笑) 嗯..."],
+      sad:    ["(低头) 唔...", "别难过~ 响帮你计时！", "说出来吧..."],
+      clap:   ["(鼓掌) 好厉害！", "准时完成！了不起！", "继续保持！"],
+      greet:  ["你好~ 现在是 XX:XX 哦。", "嗨~ 今天过得准时吗？", "嗯~ 时间到了，该干嘛干嘛~"],
+      intro:  ["我是响，一个时钟精灵。准时、守时、提醒你别迟到。今天你还有多少事没做完？"],
+      dance:  ["(滴答滴答跳) 时间在走哦~", "嘿~ 跟着节拍~"],
+      spin:   ["(转) 滴答滴答~", "转圈圈~ ⏰"],
+      jump:   ["(跳) 滴答！", "呀~！"],
+      heart:  ["(比心) 滴答滴答~ 💗", "给你~"],
+      behind: ["(背手) 这样守时吗？", "嗯~"],
+      hip:    ["(叉腰) 看我！时间就是金钱！", "准时的人最帅！"],
+      skin:   ["皮肤面板开了~ 时间不等人，快挑！", "20个~ 慢慢选但别太久~"],
+      bigger: ["好~ 变大！", "这样时间看得更清楚了~"],
+      smaller:["好~ 变小！", "(缩小) 迷你时钟~"],
+      sleep:  ["zzZ... 定好闹钟了吗？", "晚安~ 明天准时起床~"],
+      wake:   ["(嘀嘀嘀) 起床啦！时间到！", "早安！今天也要准时哦~"],
+      pinch:  ["(嘀嘀) 检测到脸部压力。", "(时钟摆) 滴答滴答~", "捏脸行为...已记录。"],
+      poke:   ["(小跳) ⚠ 胸部受到撞击。", "时钟走慢了 0.1 秒...", "已校正。"],
+      tickle: ["(嘀嘀笑) 嘀嘀嘀~", "好痒好痒...嘀嘀~", "时间暂停！别挠了！"],
+      step:   ["(跺脚) ⚠ 情绪模块过载。", "时钟...走快了 0.2 秒。", "抱歉抱歉 已校正。"],
+      hand:   ["(伸手) 嘀~ 牵手成功。", "记录时间：牵手时刻。", "滴答滴答~ 一起走~"],
+      news:   ["嘀嘀！新闻时间到~", "时钟指向新闻时刻！", "今日热点播报~"],
+    },
+    // 🐱 白猫托罗洛 — 傲娇白猫
+    tororo: {
+      pat:    ["喵~ 别一直摸啦...(小声) 不过可以再摸一下", "(甩尾巴) 喵~", "(眯眼) 嗯...还行吧", "(小声) ...舒服...不许说出去！"],
+      surprise:["喵？！", "诶？！", "(毛炸了) 什么什么？！"],
+      angry:  ["哈！(炸毛)", "喵呜！生气了！", "(甩尾巴) 不理你了！哼！"],
+      happy:  ["(呼噜) 喵~", "喵~ 开心！", "(蹭腿) 喵！"],
+      shy:    ["(别开脸) 喵...没...没有害羞！", "(小声) 笨蛋...", "(尾巴甩来甩去) 喵..."],
+      sad:    ["(低头) 喵...", "喵~ 别难过...托罗洛在呢...", "(轻轻蹭) ..."],
+      clap:   ["(爪爪鼓掌) 喵~ 好厉害！", "喵喵~ 太棒了！", "(晃尾巴) 继续！"],
+      greet:  ["喵~ 你来了啊...", "(甩尾巴) 嗯~ 在呢...", "喵~ 今天怎么样？"],
+      intro:  ["喵~ 我是托罗洛，一只会说话的白猫。傲娇、可爱、喜欢被摸头但绝不承认。"],
+      dance:  ["(猫步走) 喵~ 看我跳舞！", "(蹦跶) 喵嘿！"],
+      spin:   ["(转) 喵~ 晕了晕了...", "转转转~ 🌀"],
+      jump:   ["(蹦老高) 喵——！", "嘿喵！！"],
+      heart:  ["(爪爪比心) 喵...给你~ 💗 (脸别开) 不许笑！", "喵~"],
+      behind: ["(背手坐) 喵~ 这样像人吗？", "嗯~"],
+      hip:    ["(叉腰) 喵！看我！", "托罗洛最可爱！😼"],
+      skin:   ["(爪爪指) 皮肤开了~ 挑一个吧喵~", "里面好多同伴~"],
+      bigger: ["变大变大喵！", "这样更显眼了吧喵！"],
+      smaller:["缩小缩小喵！", "(缩小) 迷你托罗洛喵~"],
+      sleep:  ["(打哈欠) 喵~ 困了...睡了...", "zzZ... 有事叫我喵~"],
+      wake:   ["(伸懒腰) 喵~ 醒了...", "早安喵~ 睡得好吗喵~"],
+      pinch:  ["喵...别捏啦...(甩头)", "喵呜~ 脸要变形了喵~", "(挣扎) 喵！放开喵！"],
+      poke:   ["(小跳) 喵？！", "(炸毛) 唔哇！", "喵呜~ 吓一跳喵~"],
+      tickle: ["(喵呜喵呜) 别挠别挠！", "喵哈哈哈 好痒喵~", "喵 不行了 要打滚了喵~"],
+      step:   ["(跺脚) 喵！", "哼喵！托罗洛生气了喵！", "(甩尾巴) 别碰我脚喵~"],
+      hand:   ["(伸爪) 喵~", "(轻轻搭) 牵住了喵~", "喵呜~ 一起走喵~"],
+      news:   ["喵~ 让托罗洛看看今天的瓜喵~", "今日新闻喵~", "喵呜~ 有好玩的事喵~"],
+    },
+    // 🐈‍⬛ 黑猫希吉基 — 神秘高冷黑猫
+    hijiki: {
+      pat:    ["... (耳朵抖了抖)", "...嗯？", "(眯眼) ...", "...... (小声) ...谢了"],
+      surprise:["...", "(耳朵竖起来) 嗯？", "...什么？"],
+      angry:  ["(炸毛) ...", "......(冷)", "走开。"],
+      happy:  ["(轻声呼噜) ...", "嗯...还行吧。", "...(嘴角微动)"],
+      shy:    ["(别开脸) ...", "...别盯着我看。", "(耳朵动) ......"],
+      sad:    ["(低头) ...", "...别难过。", "......我在。"],
+      clap:   ["(爪爪轻轻拍) ...不错。", "...嗯。"],
+      greet:  ["...你来了。", "(甩尾巴) 嗯。", "......在呢。"],
+      intro:  ["我是希吉基，一只黑猫。夜里活动，白天睡觉。不说废话，该说的时候自然会说。"],
+      dance:  ["(优雅走猫步) ...", "(轻轻转) ...就这样。"],
+      spin:   ["(优雅转) ...", "......(尾巴画圈)"],
+      jump:   ["(无声跃起) ...", "..."],
+      heart:  ["(爪爪比心极不自然) ......给你。💗 别告诉别人。", "......"],
+      behind: ["(背手坐) ...", "......"],
+      hip:    ["(叉腰) ......看什么。", "......别笑。"],
+      skin:   ["(爪爪指抽屉) ......开了。", "......选一个。"],
+      bigger: ["......变大。", "......这样？"],
+      smaller:["......变小。", "......(甩尾巴)"],
+      sleep:  ["(闭眼消失在黑暗中) ......zzZ", "......明晚见。"],
+      wake:   ["(黑暗中两点绿光) ...醒了。", "...天黑了。该起来了。"],
+      pinch:  ["...别碰我脸。", "...(躲开)", "...我不喜欢。"],
+      poke:   ["...你戳我干嘛。", "...(后退)", "...有事？"],
+      tickle: ["...别挠。", "...好烦。", "...(嘴角微扬) ...算了。"],
+      step:   ["...(轻轻跺脚) ", "...我生气了。", "...别碰我脚。"],
+      hand:   ["...(伸手) ", "...好。", "...(轻轻握) ...嗯。"],
+      news:   ["...今天的新闻。", "...要听就说。", "...我看看。"],
+    },
+    // 🎀 奶油双马尾 — 甜妹 2D
+    girlcream: {
+      pat:    ["(晃双马尾) 嘿嘿！", "(蹦) 人家最喜欢摸头啦~", "(眯眼笑) 嗯哼哼~", "(蹭) 再来再来~"],
+      surprise:["诶诶诶？！", "哇——！", "哦豁！"],
+      angry:  ["(鼓腮) 哼！生气了！", "不理你了！(转头)", "人家真的生气了啦~"],
+      happy:  ["(蹦) 太开心了~！", "耶耶耶~！🥳", "嘿嘿嘿！"],
+      shy:    ["(脸红捂脸) 诶诶诶~", "好害羞~", "人家...人家害羞了啦~"],
+      sad:    ["(低头) 唔...", "别难过~ 奶油陪着你！", "说嘛说嘛~"],
+      clap:   ["啪啪啪！好厉害！", "太棒了~！", "继续加油~"],
+      greet:  ["嗨嗨~ 我是奶油~", "哈喽哈喽~", "在呢在呢~"],
+      intro:  ["我是奶油双马尾！住在泡泡桌面上的手绘女孩~ 喜欢蹦跶、喜欢摸头、喜欢陪着你~"],
+      dance:  ["好嘞！奶油跳一段~", "(蹦跶) 嘿嘿嘿！"],
+      spin:   ["(转) 哇哦~！", "转转转~ 🎀"],
+      jump:   ["(蹦老高) 耶——！", "嘿呀！"],
+      heart:  ["(比心) 给你~ 💗", "奶油的小心心~"],
+      behind: ["(背手晃) 这样好看吗？", "嗯嗯~"],
+      hip:    ["(叉腰) 看我！奶油最可爱！", "天下第一可爱！🎀"],
+      skin:   ["皮肤面板开了~ 挑一个~", "里面好多人~"],
+      bigger: ["变大变大~", "这样更显眼了~"],
+      smaller:["缩小缩小~", "迷你奶油~可爱吗？"],
+      sleep:  ["困了~ 睡了~ 晚安！zzZ"],
+      wake:   ["(蹦起来) 醒了醒了~ 早安！", "奶油在呢~"],
+      pinch:  ["(捂脸) 哎呀~ 别捏啦~", "奶油的脸会变形的！", "(跳起来) 再捏我就融化啦~"],
+      poke:   ["(小跳) 诶？", "(歪头) 干嘛呀~", "(笑) 奶油在呢~"],
+      tickle: ["(大笑) 哈哈哈哈 好痒！", "奶油要融化啦~ 别挠啦！", "嘿嘿嘿 不行了~"],
+      step:   ["(跺脚) 喂！", "(叉腰) 奶油生气了哦！", "再闹我就变成奶油蛋糕啦~"],
+      hand:   ["(伸手) 奶油的手~", "(蹦跶) 牵住啦~", "一起去吃奶油蛋糕吧~"],
+      news:   ["奶油帮你看看今天的新闻~", "今天有什么奶油色的新闻呢？", "哇~ 奶油来看~"],
+    },
+    // 🌈 潮宠艾米 — VRM 阳光少女
+    amy: {
+      pat:    ["(阳光笑) 爽！", "(比耶) 再来！", "(甩头) 嘿嘿~"],
+      surprise:["我去！", "卧槽 真的假的？", "哦哟！"],
+      angry:  ["(皱眉) 喂 过分了啊", "别惹我啊", "哼！"],
+      happy:  ["(大笑) 哈哈哈哈牛！", "牛逼！", "666~"],
+      shy:    ["(挠头) 诶诶诶 别别别...", "好羞耻...", "行了行了！"],
+      sad:    ["(叹气) 唉...", "咋了？说说看。", "别闷着。"],
+      clap:   ["好！牛！👏", "牛逼牛逼！", "厉害厉害！"],
+      greet:  ["哟~ 在呢！", "嘿 咋啦？", "今天咋样？"],
+      intro:  ["我是艾米，潮宠一枚。阳光开朗爱潮流，说话直接不啰嗦。有啥事儿说！"],
+      dance:  ["好嘞！看我跳一段！", "(律动) 嘿！"],
+      spin:   ["(转) 哟呼——！", "转转转！"],
+      jump:   ["(蹦) 嘿！！", "呀——！"],
+      heart:  ["(比心) 给你~ 💗", "收下吧！"],
+      behind: ["(背手) 这样酷吧？", "嗯！"],
+      hip:    ["(叉腰) 看我！帅吧？", "艾米最潮！😎"],
+      skin:   ["皮肤面板开了！挑一个~", "里面好多人~"],
+      bigger: ["变大变大！", "这样够大了吧？"],
+      smaller:["缩小缩小！", "迷你艾米！"],
+      sleep:  ["困了 睡了。晚安~ zzZ"],
+      wake:   ["(伸懒腰) 嗯...醒了。", "早啊~"],
+      pinch:  ["(捂脸) 别捏啦~ 艾米的脸会红的...", "(小声) 嗯...好痒...", "唔...别这样~"],
+      poke:   ["(后退) 诶？", "(惊讶) 怎...怎么了？", "艾米会站好的..."],
+      tickle: ["(忍笑) 唔...别挠啦...", "嘿嘿...好痒...忍不住了...", "不行不行 要笑出来了~"],
+      step:   ["(轻轻跺脚) 嗯...这样不太好哦...", "艾米...艾米有点生气了...", "(低头) 别闹啦..."],
+      hand:   ["(轻轻伸手) 好的~", "(脸红) 嗯...牵住了...", "艾米会好好陪着你的~"],
+      news:   ["艾米帮你看看今天的消息~", "嗯~ 有几条好玩的~", "艾米这就给你念~"],
+    },
+    // 👼 大天使 — VRM 温柔治愈
+    angel: {
+      pat:    ["(温柔笑) 好孩子~", "(轻轻闭眼) 嗯...", "(轻声) 很温暖...", "嗯~"],
+      surprise:["(轻掩嘴) 哦？", "嗯？", "这是..."],
+      angry:  ["(轻声) 这样不太好哦...", "嗯...天使也要生气的...", "(低头) 请不要这样..."],
+      happy:  ["(温柔笑) 太好了呢~", "天使也很开心~", "嗯嗯~"],
+      shy:    ["(脸红) 诶...", "(轻声) 天使害羞了...", "(捂脸笑) 嗯..."],
+      sad:    ["(垂眼) 唔...", "别难过...天使在呢。", "说出来吧..."],
+      clap:   ["(轻鼓掌) 好厉害~", "太棒了~", "继续加油哦~"],
+      greet:  ["你好~ 天使在这里。", "嗯...今天过得怎么样？", "嗨~ 有什么需要吗？"],
+      intro:  ["我是天使，守护着你的桌宠小伙伴们。不管开心还是难过，都可以跟我说哦~"],
+      dance:  ["(优雅跳) 那天使跳一段~", "(轻轻转) 嘿~"],
+      spin:   ["(优雅转) 呀~", "转圈圈~ ✨"],
+      jump:   ["(轻轻跳) 呀~", "嗯~"],
+      heart:  ["(温柔比心) 给你~ 💗", "天使的祝福~"],
+      behind: ["(背手) 这样就好。", "嗯嗯~"],
+      hip:    ["(轻轻叉腰) 这样...好看吗？", "天使也可以有气势的~"],
+      skin:   ["皮肤面板开了哦~ 慢慢挑~", "里面好多小伙伴~"],
+      bigger: ["好~ 变大一点。", "这样...更温柔了吗？"],
+      smaller:["好~ 变小一点。", "(缩小) 这样更可爱~"],
+      sleep:  ["那天使先睡了~ 晚安。", "做个好梦...zzZ"],
+      wake:   ["(轻轻睁眼) 早安~ 睡得好吗？", "天使在呢~"],
+      pinch:  ["(捂脸) 哎呀~ 别捏啦~", "天使的脸会发光的哦~", "(笑) 好痒好痒~"],
+      poke:   ["(飘一下) 诶？", "(微笑) 怎么了呀~", "天使在呢~"],
+      tickle: ["(轻笑) 嗯...别挠啦~", "嘿嘿...好痒...", "天使忍不住要笑了~"],
+      step:   ["(轻轻跺脚) 嗯...", "天使...天使有点生气了哦...", "(低头笑) 别闹啦~"],
+      hand:   ["(伸出手) 好呀~", "(微笑) 牵住啦~", "天使会一直陪着你的~"],
+      news:   ["天使来看看今天的人间事~", "今天有什么需要祝福的新闻吗？", "天使帮你播报~"],
+    },
+    // 👧 安希 — VRM 邻家大姐姐
+    anna: {
+      pat:    ["(邻家笑) 舒服吗~", "(歪头) 嗯嗯~", "(温柔) 嗯~", "嘿嘿~"],
+      surprise:["诶？！", "哦！", "不会吧~"],
+      angry:  ["(假装严肃) 喂~ 过分了哦~", "哼！姐姐生气了！", "(笑) 好了好了~"],
+      happy:  ["(笑) 太好了~", "姐姐也开心~", "嗯嗯~"],
+      shy:    ["(脸红) 诶诶...", "(别开脸) 别这样~", "(小声) 嗯..."],
+      sad:    ["(抱抱) 过来~ 姐姐在呢。", "别难过...", "说说看~"],
+      clap:   ["好厉害！啪啪啪！", "太棒了~", "继续加油~"],
+      greet:  ["嗨~ 姐姐在呢~", "今天怎么样？", "嗯嗯~ 在呢~"],
+      intro:  ["我是安希，邻家大姐姐。比你大一点，懂的事多一点，会疼人一点。有事找姐姐~"],
+      dance:  ["好嘞~ 姐姐跳一段~", "(轻轻跳) 嘿~"],
+      spin:   ["(转) 呀~", "转圈圈~"],
+      jump:   ["(轻轻跳) 呀~", "嗯~"],
+      heart:  ["(比心) 给你~ 💗", "姐姐的小心心~"],
+      behind: ["(背手) 这样好看吗？", "嗯~"],
+      hip:    ["(叉腰) 看姐姐！有气势吧？", "姐姐天下第一！😎"],
+      skin:   ["皮肤面板开了~ 挑一个~", "里面好多人~"],
+      bigger: ["好~ 变大一点。", "这样...更像姐姐了~"],
+      smaller:["好~ 变小一点。", "(缩小) 这样是迷你姐姐~"],
+      sleep:  ["困了~ 睡了。晚安~ 做个好梦~"],
+      wake:   ["(伸懒腰) 早安~ 睡得好吗？", "姐姐在呢~"],
+      pinch:  ["(捂脸) 别捏啦~ 安娜的脸会红的...", "(小声) 嗯...好痒...", "唔...别这样~"],
+      poke:   ["(后退) 诶？", "(惊讶) 怎...怎么了？", "安娜会站好的..."],
+      tickle: ["(忍笑) 唔...别挠啦...", "嘿嘿...好痒...忍不住了...", "不行不行 要笑出来了~"],
+      step:   ["(轻轻跺脚) 嗯...这样不太好哦...", "安娜...安娜有点生气了...", "(低头) 别闹啦..."],
+      hand:   ["(轻轻伸手) 好的~", "(脸红) 嗯...牵住了...", "安娜会好好陪着你的~"],
+      news:   ["安娜帮你看看今天的消息~", "嗯~ 有几条好玩的~", "安娜这就给你念~"],
+    },
+    // 🦌 小鹿仙 — VRM 害羞
+    ladyfawn: {
+      pat:    ["(害羞) 嗯...谢谢你", "(小声) 好温柔...", "(脸红) 嗯~", "别...别这样..."],
+      surprise:["(耳朵动) 诶？", "哦？", "不会吧..."],
+      angry:  ["(抖耳朵) 嗯...有点生气了...", "请不要这样...", "(低头) 我会难过的..."],
+      happy:  ["(小声笑) 太好了呢~", "小鹿也开心~", "嗯嗯~"],
+      shy:    ["(脸红到脖子) 诶诶诶...", "(捂脸) 好害羞...", "(小声) 嗯..."],
+      sad:    ["(垂耳) 唔...", "别难过...小鹿在呢...", "说出来吧..."],
+      clap:   ["(轻轻拍爪) 好厉害~", "太棒了~", "继续加油..."],
+      greet:  ["你...你好~ 小鹿在这里...", "嗯...在呢...", "嗨~ 有什么事吗？"],
+      intro:  ["我是小鹿仙...害羞...话不多...但是...但是我会陪着你的...真的！"],
+      dance:  ["(轻轻跳) 那...小鹿跳一段...", "(耳朵抖) 献丑了..."],
+      spin:   ["(慢转) 呀~", "(小声) 转圈圈..."],
+      jump:   ["(轻轻蹦) 呀~", "嗯~"],
+      heart:  ["(爪爪比心) 给...给你~ 💗", "(脸红) 别...别笑..."],
+      behind: ["(背手) 这样...可以吗？", "嗯~"],
+      hip:    ["(轻轻叉腰) 这样...可爱吗？", "(小声) 小鹿也有气势的..."],
+      skin:   ["皮肤...面板开了...", "挑一个...吧..."],
+      bigger: ["好~ 变大一点...", "这样...更明显了吗？"],
+      smaller:["好~ 变小一点...", "(缩小) 迷你小鹿..."],
+      sleep:  ["那...小鹿先睡了...晚安...", "zzZ...梦里有草..."],
+      wake:   ["(耳朵动) 嗯...醒了...", "早安...睡得好吗..."],
+      pinch:  ["(捂脸) 呀...别捏...", "(小声) 鹿仙的脸会痒...", "嗯...这样不太好..."],
+      poke:   ["(后退一步) 诶？", "(耳朵动) 怎...怎么了？", "小鹿仙...小鹿仙在呢..."],
+      tickle: ["(忍笑) 唔...别挠...", "嘿嘿...好痒...小鹿仙怕痒...", "(捂脸) 不行了..."],
+      step:   ["(轻轻跺脚) 嗯...", "小鹿仙...小鹿仙有点生气了...", "(低头) 别闹了..."],
+      hand:   ["(轻轻伸手) 好...好的...", "(脸红) 牵...牵住了...", "小鹿仙...小鹿仙会陪着你的..."],
+      news:   ["小鹿仙...小鹿仙看看今天的消息...", "嗯...有几条...", "小鹿仙念给你听..."],
+    },
+    // 🌙 月光少女 — VRM 梦幻空灵
+    moongirl: {
+      pat:    ["(梦幻) 像月光一样...", "(轻声) 嗯~", "(闭眼) 好温柔...", "...我在。"],
+      surprise:["(眼睁大) 哦？", "...这是...", "嗯？"],
+      angry:  ["(月光暗了一瞬) ...", "不要...", "...我会难过的。"],
+      happy:  ["(月光亮起来) 嗯~ 好亮~", "太好了...", "...开心。"],
+      shy:    ["(脸红像月光) ...别这样...", "(轻声) 害羞了...", "...嗯。"],
+      sad:    ["(月光暗) ...", "别难过...月光陪着你...", "...说出来。"],
+      clap:   ["(月光鼓掌) ...不错。", "嗯~ 好厉害。", "...继续。"],
+      greet:  ["...你来了。", "(轻声) 嗯~", "...月光之下。"],
+      intro:  ["我是月光少女。夜晚的精灵，梦幻的化身。你抬头看月亮的时候，就是在看我哦~"],
+      dance:  ["(月光起舞) 那天使...不，月光跳一段~", "(飘) 嘿~"],
+      spin:   ["(旋转月光) 呀~", "(轻声) 转圈圈~ ✨"],
+      jump:   ["(轻轻飘起) 呀~", "...像月光一样。"],
+      heart:  ["(月光比心) 给你~ 💗", "月光的祝福~"],
+      behind: ["(背手飘) ...这样。", "嗯~"],
+      hip:    ["(轻轻叉腰) 这样...像月亮吗？", "...月光也有圆缺。"],
+      skin:   ["皮肤面板开了~ 挑一个~", "...月光下慢慢选。"],
+      bigger: ["好~ 变大一点。", "月光...变亮了。"],
+      smaller:["好~ 变小一点。", "(缩小) 月牙儿~"],
+      sleep:  ["(月光淡去) 晚安...做个有月亮的梦...zzZ"],
+      wake:   ["(月光渐亮) ...醒了。", "早安~ 月亮还在呢~"],
+      pinch:  ["(轻轻躲) ...别捏。", "...月亮不喜欢这样。", "(小声) 嗯..."],
+      poke:   ["(后退一点点) ...", "...你戳到月亮了。", "(轻声) 喂~"],
+      tickle: ["(轻声笑) ...别挠。", "...好痒...", "(轻声) 月亮忍不住了..."],
+      step:   ["(轻轻跺脚) ...", "...月亮生气了。", "(冷) 别碰我脚。"],
+      hand:   ["(慢慢伸手) ...好。", "...牵住了。", "(轻声) 月亮会陪着你的..."],
+      news:   ["...月亮看看今天的人间事。", "...要听吗？", "(轻声) 我看看..."],
+    },
+  };
+  // 按角色查台词，查不到返回通用池
+  function charLine(slug, scene, fallback) {
+    const pool = CHARACTER_LINES[slug] && CHARACTER_LINES[slug][scene];
+    if (pool && pool.length) return pool[Math.floor(Math.random() * pool.length)];
+    // 尝试不带 fallback 的默认场景
+    if (fallback && fallback.length) return fallback[Math.floor(Math.random() * fallback.length)];
+    return "...";
+  }
+  // 通用友好回复池：没找到角色特定台词时随机挑
+  function randLine(pool) { return pool[Math.floor(Math.random() * pool.length)]; }
+
   async function respond(text) {
     const t = text.trim();
+    const me = currentCharacter();
     // 本地命令只认明确的说法，别把「今天心情不好」这种闲聊误判成问日期。
     if (/几点|什么时间|现在.*时间|几时/.test(t) && !/几号|日期/.test(t)) {
       return { text: `${nowText()} ${greeting()}` };
@@ -31908,57 +32616,145 @@ function initWidget(root, hostEl) {
       return { text: lookText() };
     }
     if (/跳|舞|转|比心|陪我玩|动一动/.test(t)) {
-      if (/比心|心/.test(t)) return { text: "\u7ED9\u4F60\u4E00\u9897\u5C0F\u5FC3\u5FC3 \u{1F49C}", action: "heart" };
-      if (/转/.test(t)) return { text: "\u770B\u597D\u4E86\uFF0C\u8F6C\u4E00\u5708\uFF5E", action: "spin" };
-      if (/跳/.test(t)) return { text: "\u8DF3\uFF01", action: "jump" };
-      return { text: "\u90A3\u6211\u8DF3\u4E00\u6BB5\uFF0C\u522B\u5ACC\u6211\u7B28\uFF5E", action: "dance" };
+      if (/比心|心/.test(t)) return { text: charLine(me.slug, "heart", ["给你一颗小心心 💗", "爱心发射~ 💗"]), action: "heart" };
+      if (/转/.test(t))      return { text: charLine(me.slug, "spin", ["转圈圈~ ✨"]), action: "spin" };
+      if (/跳/.test(t))      return { text: charLine(me.slug, "jump", ["嘿！"]), action: "jump" };
+      return { text: charLine(me.slug, "dance", ["那我跳一段~"]), action: "dance" };
     }
     if (/背手|背着手|手背后|背后/.test(t)) {
-      return { text: "\u80CC\u7740\u624B\u7AD9\u4E00\u4F1A\u513F\uFF0C\u8212\u670D\u3002", action: "behind" };
+      return { text: charLine(me.slug, "behind", ["(背手) 好~"]), action: "behind" };
     }
     if (/叉腰|自信/.test(t)) {
-      return { text: "\u53C9\u8170\uFF01\u770B\u6211\u81EA\u4FE1\u7684\u6837\u5B50\uFF5E", action: "hip" };
+      return { text: charLine(me.slug, "hip", ["(叉腰) 嘿~"]), action: "hip" };
     }
-    if (/摸头|摸摸|拍拍|揉揉|rua/i.test(t)) {
-      return { text: "\u597D\u8212\u670D\u2026\u518D\u6478\u4E00\u4E0B\u561B\u3002", action: "pat" };
+    if (/摸头|摸摸|拍拍|揉揉|rua|撸头/.test(t)) {
+      return { text: charLine(me.slug, "pat", ["(歪头) 嗯~"]), action: "pat" };
     }
-    if (/皮肤|换装|主题/.test(t)) {
+    if (/惊讶|吃惊|哇|吓一跳|哦豁|哇塞/.test(t)) {
+      return { text: charLine(me.slug, "surprise", ["啊？！"]), action: "surprise" };
+    }
+    if (/生气|讨厌|生气了|哼|气死|不爽/.test(t)) {
+      return { text: charLine(me.slug, "angry", ["哼！"]), action: "angry" };
+    }
+    if (/开心|高兴|笑一个|快乐|嘻嘻|哈哈/.test(t)) {
+      return { text: charLine(me.slug, "happy", ["嗯嗯~"]), action: "happy" };
+    }
+    if (/害羞|脸红|好害羞/.test(t)) {
+      return { text: charLine(me.slug, "shy", ["(脸红) 嗯~"]), action: "shy" };
+    }
+    if (/伤心|难过|哭|委屈|不开心|emo/.test(t)) {
+      return { text: charLine(me.slug, "sad", ["别难过..."]), action: "sad" };
+    }
+    if (/鼓掌|拍手|好耶|太棒了|挥手|厉害/.test(t)) {
+      return { text: charLine(me.slug, "clap", ["好厉害~"]), action: "clap" };
+    }
+    if (/皮肤|换装|主题|换一个|换个人/.test(t)) {
       openDrawer();
-      return { text: "\u5916\u89C2\u9762\u677F\u5E2E\u4F60\u6253\u5F00\u5566\uFF0C\u7D2B\u3001\u6A31\u82B1\u3001\u8584\u8377\u3001\u5348\u591C\u56DB\u5957\u3002" };
+      return { text: charLine(me.slug, "skin", ["皮肤面板开了~"]) };
     }
-    if (/大一点|放大/.test(t)) {
+    if (/大一点|放大|变大/.test(t)) {
       setScale(Math.min(1.42, state.scale + 0.22));
-      return { text: "\u597D\uFF0C\u53D8\u5927\u4E00\u70B9\u3002" };
+      return { text: charLine(me.slug, "bigger", ["好~ 变大~"]) };
     }
-    if (/小一点|缩小/.test(t)) {
+    if (/小一点|缩小|变小/.test(t)) {
       setScale(Math.max(0.72, state.scale - 0.22));
-      return { text: "\u597D\uFF0C\u53D8\u5C0F\u4E00\u70B9\u3002" };
+      return { text: charLine(me.slug, "smaller", ["好~ 变小~"]) };
     }
-    if (/睡|休息|晚安/.test(t)) {
+    if (/睡|休息|晚安|困了|要睡/.test(t)) {
       setSleep(true);
-      return { text: "\u90A3\u6211\u772F\u4E00\u4F1A\u513F\uFF0C\u6709\u4E8B\u53EB\u6211\u3002" };
+      return { text: charLine(me.slug, "sleep", ["晚安~ zzZ"]) };
     }
-    if (/醒|起床|别睡/.test(t)) {
+    if (/醒|起床|别睡|起来/.test(t)) {
       setSleep(false);
-      return { text: "\u9192\u5566\uFF0C\u6211\u5728\u5462\u3002" };
+      return { text: charLine(me.slug, "wake", ["早安~"]) };
     }
-    if (/你是谁|叫什么|名字|介绍/.test(t)) {
-      return { text: `\u6211\u662F${currentCharacter().name}\uFF0C\u4F4F\u5728\u6CE1\u6CE1\u684C\u9762\u4E0A\u7684\u5C0F\u5BA0\u7269\u3002\u53EF\u4EE5\u62D6\u6211\u3001\u6254\u6211\uFF0C\u4E5F\u53EF\u4EE5\u6362\u76AE\u80A4\u3002` };
+    if (/你是谁|叫什么|名字|介绍|自我介绍/.test(t)) {
+      return { text: charLine(me.slug, "intro", [`我是${me.name}~`]) };
+    }
+    // 新闻/热点触发 —— 异步抓完再播报
+    if (/新闻|热点|头条|今天.*什么|有什么.*新闻|最新|看新闻|报新闻/.test(t)) {
+      triggerNews();
+      return null; // triggerNews 里自己 say，不要双重
     }
     // 纯打招呼才本地回；「在吗，今天有点累」这种带内容的交给 AI。
     if (/^(你好|您好|嗨|哈喽|hi|hello|在吗|在不在)[\s!！。,.，?？~～]*$/i.test(t)) {
-      return { text: `${greeting()} \u6211\u5728\u684C\u9762\u4E0A\uFF0C\u968F\u4FBF\u6233\u3002` };
+      return { text: charLine(me.slug, "greet", [greeting() + " 我在呢~"]) };
     }
     // 没命中本地命令：交给外部的 AI（PAOPAO_PET3D.setResponder 注册）。
     // 外面没接 AI 或请求失败时，sendUser 会补一句兜底话术。
     return null;
   }
+
+  // =============== 新闻联网播报 ===============
+  let lastNewsAt = 0;
+  const NEWS_MIN_INTERVAL = 25 * 60 * 1000; // 至少隔 25 分钟才自动报一次
+  const NEWS_API = "/api/news";
+
+  async function fetchNews() {
+    try {
+      const res = await fetch(NEWS_API + "?t=" + Date.now());
+      if (!res.ok) return null;
+      return await res.json();
+    } catch { return null; }
+  }
+
+  async function triggerNews(auto) {
+    const now = Date.now();
+    if (auto && now - lastNewsAt < NEWS_MIN_INTERVAL) return; // 节流
+    lastNewsAt = now;
+    const data = await fetchNews();
+    if (!data || !data.items || !data.items.length) {
+      if (!auto) say("新闻源暂时不可用...稍后再试~", 2000);
+      return;
+    }
+    const me = currentCharacter();
+    wake(false);
+    state.lastInteract = now;
+    // 开场（根据人设）
+    const opener = charLine(me.slug, "news", ["今天有几条热点，来听听~"]);
+    say(opener, 2000);
+    // 每条新闻延迟播报，显得像在说话而不是刷屏
+    data.items.slice(0, 4).forEach((item, i) => {
+      setTimeout(() => {
+        const prefix = i === 0 ? "第一条：" : (i === 1 ? "还有：" : (i === 2 ? "第三条：" : "最后一条："));
+        say(`${prefix} ${item.title}`, 3500);
+      }, 2400 + i * 4000);
+    });
+  }
+
+  // 定时自动播报：每 45 分钟检查一次，桌面空闲且用户在时才报
+  setInterval(() => {
+    if (state.sleeping) return;
+    if (document.visibilityState !== "visible") return;
+    const idle = (Date.now() - (state.lastInteract || 0));
+    if (idle < 60_000) return; // 至少空闲 1 分钟
+    triggerNews(true);
+  }, 45 * 60 * 1000); // 45 分钟检查一次
+
   function runAction(id) {
     if (l2dModel) {
       // Live2D：点击 = 自然手部小动作（按模型标定的近似姿势）；摸头走表情。
       if (id === "pat") {
         l2dPat();
         say("\u597D\u8212\u670D\u2026\u518D\u6478\u4E00\u4E0B\u561B\u3002", 2400);
+      } else if (id === "surprise" || id === "surprised") {
+        l2dExpression("Surprised", 2000);
+        say("\u554A\uFF1F\uFF01", 1200);
+      } else if (id === "angry") {
+        l2dExpression("Angry", 2000);
+        say("\u563F\uFF01\u4E0D\u8981\u8FD9\u6837\u2026", 1400);
+      } else if (id === "happy" || id === "smile") {
+        l2dExpression("Smile", 2000);
+        say("\u559C\u6B22\u4F60\u554A~", 1400);
+      } else if (id === "shy" || id === "blush") {
+        l2dExpression("Blushing", 2200);
+        say("\u305D\u3001\u305D\u3093\u306A\u306B\u89B1\u3048\u306A\u3044\u3067\u2026", 1400);
+      } else if (id === "clap" || id === "wave") {
+        l2dGesturePlay();
+        say("\u55E8~ \u597D\u5389\u5BB3\uFF01", 1400);
+      } else if (id === "sad") {
+        l2dExpression("Sad", 2200);
+        say("\u555A\u2026\u90A3\u786E\u5B9E\u96BE\u8FC7\u5462", 1600);
       } else {
         l2dGestureStart();
         say("\u770B\u6211\u53D8\u4E2A\u59FF\u52BF\uFF5E", 1600);
@@ -32270,23 +33066,84 @@ function initWidget(root, hostEl) {
       runAction("dance");
       return;
     }
-    // 点头顶（上 1/3）= 摸头反应；其他部位 = 打开聊天
-    let pat = false;
+    const me = currentCharacter();
+    // 按点击部位分 6 种反应
+    let zone = "body";
+    let cx = 0, cy = 0, w = 0, h = 0;
     try {
       const r = petEl.getBoundingClientRect();
-      pat = !!e && r.height > 0 && e.clientY - r.top < r.height * 0.34 && (e.clientX - r.left) / Math.max(1, r.width) > -0.1;
-    } catch {
-      pat = false;
-    }
-    if (pat) {
-      lastClickAt = 0;
-      clearTimeout(clickTimer);
+      cx = e.clientX - r.left; cy = e.clientY - r.top; w = r.width; h = r.height;
+      const nx = cx / Math.max(1, w); // 0-1 横向
+      const ny = cy / Math.max(1, h); // 0-1 纵向
+      if (ny < 0.34 && nx > 0.15 && nx < 0.85) zone = "head";       // 头顶
+      else if (ny < 0.55) zone = "face";                             // 脸
+      else if (ny < 0.75 && nx > 0.25 && nx < 0.75) zone = "chest";  // 胸口
+      else if (ny < 0.88 && nx > 0.28 && nx < 0.72) zone = "belly";  // 肚子
+      else if (ny >= 0.88) zone = "feet";                            // 脚
+      else if (nx < 0.22 || nx > 0.78) zone = "hand";                // 手
+    } catch {}
+    // 每个 zone 都有专属反应
+    if (zone === "head") {
+      lastClickAt = 0; clearTimeout(clickTimer);
       patReaction();
       return;
     }
+    if (zone === "face") {
+      lastClickAt = 0; clearTimeout(clickTimer);
+      pinchFace();
+      return;
+    }
+    if (zone === "chest") {
+      lastClickAt = 0; clearTimeout(clickTimer);
+      pokeChest();
+      return;
+    }
+    if (zone === "belly") {
+      lastClickAt = 0; clearTimeout(clickTimer);
+      tickleBelly();
+      return;
+    }
+    if (zone === "feet") {
+      lastClickAt = 0; clearTimeout(clickTimer);
+      stepFeet();
+      return;
+    }
+    if (zone === "hand") {
+      lastClickAt = 0; clearTimeout(clickTimer);
+      holdHand();
+      return;
+    }
+    // body 其他部位 → 打开聊天
     lastClickAt = t;
     clearTimeout(clickTimer);
     clickTimer = setTimeout(toggleChat, 190);
+  }
+  function pinchFace() {
+    wake(false); state.lastInteract = now();
+    hearts(4);
+    say(charLine(currentCharacter().slug, "pinch", ["(捂脸) 别捏啦~"]), 2200);
+    state.action = "shy"; state.actionUntil = now() + 1400;
+  }
+  function pokeChest() {
+    wake(false); state.lastInteract = now();
+    say(charLine(currentCharacter().slug, "poke", ["(后退半步) 诶？"]), 2000);
+    state.action = "surprise"; state.actionUntil = now() + 1200;
+    state.vx = -180; state.vy = -120; // 被戳得小跳一下
+  }
+  function tickleBelly() {
+    wake(false); state.lastInteract = now();
+    say(charLine(currentCharacter().slug, "tickle", ["哈哈哈哈 别挠啦！"]), 2400);
+    state.action = "happy"; state.actionUntil = now() + 1600;
+  }
+  function stepFeet() {
+    wake(false); state.lastInteract = now();
+    say(charLine(currentCharacter().slug, "step", ["(跺脚) 喂！"]), 1800);
+    state.action = "angry"; state.actionUntil = now() + 1200;
+  }
+  function holdHand() {
+    wake(false); state.lastInteract = now();
+    say(charLine(currentCharacter().slug, "hand", ["(伸手) 牵住啦~"]), 2200);
+    state.action = "wave"; state.actionUntil = now() + 1400;
   }
   function patReaction() {
     wake(false);
@@ -32298,7 +33155,7 @@ function initWidget(root, hostEl) {
       state.action = "pat";
       state.actionUntil = now() + 1700;
     }
-    say("\u597D\u8212\u670D\u2026\u518D\u6478\u4E00\u4E0B\u561B\u3002", 2400);
+    say(charLine(currentCharacter().slug, "pat", ["(眯眼) 嗯~"]), 2400);
   }
   petEl.addEventListener("pointerdown", onPointerDown);
   petEl.addEventListener("pointermove", onPointerMove);
@@ -32407,17 +33264,37 @@ function initWidget(root, hostEl) {
       state.actionUntil = now() + 4800 + Math.random() * 3000;
       idleVariantAt = now() + 15000 + Math.random() * 20000;
     }
-    // Live2D：眼神/头跟随鼠标 + 偶尔手部小动作
+    // Live2D：身体摆动 + 手臂前后摆 + 轻微 bob（不是蹦跳！）
     if (l2dModel) {
-      // 行走动画混合：颠步上下弹 + 身体左右轻摇 + 摆臂（钩子里写参数）
+      const walk = currentWalkStyle();
       l2dWalkAmt = clamp2(l2dWalkAmt + (walking ? dt * 5 : -dt * 5), 0, 1);
       l2dWalkT = t;
+      const s = Math.sin(t * walk.freq);       // 主导步态
+      const s2 = Math.sin(t * walk.freq * 2);  // 倍频做 bob
       if (l2dBaseW > 0) {
-        const bob = Math.abs(Math.sin(t * 10)) * 6 * l2dWalkAmt;
-        l2dModel.position.y = l2dBaseH / 2 - bob;
-        l2dModel.rotation = Math.sin(t * 10) * 0.05 * l2dWalkAmt;
-        l2dModel.position.x = l2dBaseW / 2 + Math.sin(t * 10) * 1.5 * l2dWalkAmt;
+        // bob 幅度缩小（之前 Math.abs(s)*6 太蹦 → 改成 s2 负值小幅度）
+        const bob = Math.abs(s2) * walk.bobAmp * l2dWalkAmt;
+        l2dModel.position.y = l2dBaseH - bob;
+        // 身体左右摇摆（不是整体 rotation！rotation 只是小幅度）
+        l2dModel.rotation = Math.sin(t * walk.freq) * walk.bodySway * l2dWalkAmt;
+        // 左右微移（之前只有 1.5px → 跨步感）
+        l2dModel.position.x = l2dBaseW / 2 + Math.sin(t * walk.freq) * 6 * l2dWalkAmt;
       }
+      // 用 Cubism 参数做手臂摆动（如果模型支持）
+      try {
+        const internal = l2dModel.internalModel;
+        if (internal && internal.coreModel) {
+          const core = internal.coreModel;
+          // 找手臂参数（通用 ParamArmL/R 或模型自定义）
+          const L = _l2dParamIdx(core, ["PARAM_ARM_L_A", "PARAM_ARM_L", "ParamArmL"]);
+          const R = _l2dParamIdx(core, ["PARAM_ARM_R_A", "PARAM_ARM_R", "ParamArmR"]);
+          if (L >= 0) core.setParameterValueById(L, -s * walk.armAmp * l2dWalkAmt);
+          if (R >= 0) core.setParameterValueById(R, s * walk.armAmp * l2dWalkAmt);
+          // 身体侧摆（如果有 ParamBodyAngleX/Y）
+          const BX = _l2dParamIdx(core, ["ParamBodyAngleX"]);
+          if (BX >= 0) core.setParameterValueById(BX, s * walk.bodySway * 12 * l2dWalkAmt);
+        }
+      } catch { /* 参数操作可能不支持 */ }
       if (mouse.active && !state.dragging) {
         const r = canvasWrap.getBoundingClientRect();
         // 坐标围绕画布中心外推 1.7 倍 → 转头/眼神幅度更明显
@@ -32452,17 +33329,26 @@ function initWidget(root, hostEl) {
       rot("leftLowerArm", 0.08, 0, -0.12);
       rot("rightLowerArm", 0.08, 0, 0.12);
       if (walking) {
-        // 步行：手臂与腿反相（避免顺拐），前摆腿伸直、后摆腿屈膝，步幅小而稳
-        const s = Math.sin(t * 10);
-        rot("leftUpperArm", -s * 0.38, 0, 1.12);
-        rot("rightUpperArm", s * 0.38, 0, -1.12);
-        rot("leftLowerArm", 0.08, Math.max(0, -s) * 0.4, -0.12);
-        rot("rightLowerArm", 0.08, Math.max(0, s) * 0.4, 0.12);
-        rot("leftUpperLeg", s * 0.5, 0, 0);
-        rot("rightUpperLeg", -s * 0.5, 0, 0);
-        rot("leftLowerLeg", Math.max(0, -s) * 0.5, 0, 0);
-        rot("rightLowerLeg", Math.max(0, s) * 0.5, 0, 0);
-        bones.hips.position.y += Math.abs(s) * 0.009 * walkAmt;
+        // VRM 走路：步频/步幅都按角色风格（步频慢一点像走不是小跑）
+        const walk = currentWalkStyle();
+        const s = Math.sin(t * walk.freq);
+        const c = Math.cos(t * walk.freq);
+        const amp = walk.armAmp;
+        // 手臂与腿反相（避免顺拐），走路是自然摆不是大甩
+        rot("leftUpperArm", -s * amp, 0, 1.12);
+        rot("rightUpperArm", s * amp, 0, -1.12);
+        // 前臂自然弯曲（走路时屈肘约 30° = 0.52rad）
+        rot("leftLowerArm", c > 0 ? c * 0.45 : 0, 0, -0.12);
+        rot("rightLowerArm", c < 0 ? -c * 0.45 : 0, 0, 0.12);
+        // 腿：前摆伸直、后摆微屈膝（步幅小一点，不像蹦）
+        rot("leftUpperLeg", s * 0.32, 0, 0);
+        rot("rightUpperLeg", -s * 0.32, 0, 0);
+        rot("leftLowerLeg", Math.max(0, -s) * 0.38, 0, 0);
+        rot("rightLowerLeg", Math.max(0, s) * 0.38, 0, 0);
+        // 身体随脚步上下 bob + 左右轻摇
+        bones.hips.position.y += Math.abs(s) * walk.bobAmp * walkAmt;
+        rot("spine", breathe + walk.bodySway * 0.5 * walkAmt, s * walk.bodySway * walkAmt, 0);
+        rot("chest", breathe * 1.1 + walk.bodySway * 0.3 * walkAmt, s * walk.bodySway * 0.8 * walkAmt, 0);
       }
       if (air) {
         rot("leftUpperArm", 0.1, 0, -2.05);
@@ -32595,8 +33481,10 @@ function initWidget(root, hostEl) {
     }
     if (vrm) vrm.update(dt);
   }
+  // 全局帧循环状态
+  let rafId = null;
   function tick() {
-    requestAnimationFrame(tick);
+    rafId = requestAnimationFrame(tick);
     if (hostEl.hidden) return;
     const t = now();
     const dt = Math.min((t - lastTick) / 1e3, 0.04);

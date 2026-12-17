@@ -68,7 +68,7 @@ log "1/4 构建前端"
 if [ "$SKIP_BUILD" = "1" ]; then
   echo "  跳过构建（--skip-build），使用现有 dist/"
 else
-  "$NODE_BIN" scripts/build.mjs
+  SKIP_CLEAN=1 "$NODE_BIN" scripts/build.mjs
 fi
 [ -f dist/build.json ] || { echo "✗ dist/build.json 不存在，构建没成功" >&2; exit 1; }
 BUILD_ID="$("$NODE_BIN" -e 'process.stdout.write(require("./dist/build.json").id)')"
