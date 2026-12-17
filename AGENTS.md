@@ -26,15 +26,11 @@ npm install --no-audit --no-fund
 ## 🔧 每次改代码
 
 ```bash
-# 1. 开工前先拉最新（避免冲突）
-git checkout main && git pull origin main
+# 0. 开工前先跑安全自检（5 秒）—— origin 错了会直接报错阻止你
+bash scripts/guard.sh --check-only   # 只检查不退出
+bash scripts/guard.sh --auto-fix     # 检查 + 自动修 origin 等常见问题
 
-# 2. 开自己的分支（如果不是 main）
-git checkout -b your-name/feature
-
-# 3. 改代码...
-
-# 4. 改完后一键同步 + 部署（必须跑！）
+# 1. 同步 + 部署（guard 自检已内嵌，任何机器跑都先过安全门）
 bash scripts/sync-all.sh --msg "你改了啥"
 ```
 

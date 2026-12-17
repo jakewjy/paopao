@@ -5,6 +5,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# ========== -1. 安全自检（任何机器开工前先过 guard） ==========
+# origin 错 / 非 git 仓库 / 找不到 Node → 直接 exit 1 阻止继续
+bash scripts/guard.sh 2>&1 || { echo "❌ 自检未通过，先跑 bash scripts/guard.sh --check-only 看看哪项红了"; exit 1; }
+
 # ========== 0. 自动找 node ==========
 NODE_FOUND=false
 for NODE_BIN in \
