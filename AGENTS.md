@@ -48,6 +48,7 @@ bash scripts/sync-all.sh --msg "你改了啥"
 4. **dist/ 不手动提交** —— sync-all.sh 部署时自动生成，GitHub 上 .gitignore 已排除
 5. **npm 用 npmmirror 镜像** —— `npm config set registry https://registry.npmmirror.com/`
 6. **package-lock.json 里的腾讯镜像会炸** —— 不要用 mirrors.tencentyun.com，sync-all.sh 里有自动 sed 修复
+7. **主仓库只有一个** —— `git@github.com:jakewjy/paopao.git`。任何AI开工前必须先 `git remote -v` 确认 origin 指向正确仓库；如果是旧的 `jakewjy/jake.git` 或其他地址，立刻 `git remote set-url origin git@github.com:jakewjy/paopao.git` 改过来，然后 `git fetch origin` 对齐历史。禁止多个Agent/机器各自指向不同仓库
 
 ---
 
