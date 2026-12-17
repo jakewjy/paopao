@@ -13,15 +13,27 @@
 ## 📦 环境准备（第一次 clone 后）
 
 ```bash
-# 确保 node 可用（Trae 自带）
+# 1. clone 主仓库（如果你还没 clone）
+git clone git@github.com:jakewjy/paopao.git && cd paopao
+
+# 2. 先跑 guard 自检（立刻告诉你 origin 对不对、Node 有没有）
+bash scripts/guard.sh --check-only
+
+# 3. 确保 node 可用（Trae 自带；其他环境找自己的 Node）
 export PATH="$HOME/.trae-cn/binaries/node/versions/26.14.0/bin:$PATH"
 
 # 永久生效（只跑一次）
 echo 'export PATH="$HOME/.trae-cn/binaries/node/versions/26.14.0/bin:$PATH"' >> ~/.zshrc && source ~/.zshrc
 
-# 装依赖
+# 4. 装依赖
 npm install --no-audit --no-fund
 ```
+
+> ⚠️ **如果 guard.sh 不存在**（极旧版本），先手动检查：
+> ```bash
+> git remote get-url origin
+> # 必须是 git@github.com:jakewjy/paopao.git
+> ```
 
 ## 🔧 每次改代码
 
@@ -63,33 +75,37 @@ bash scripts/sync-all.sh --msg "你改了啥"
 
 ## 🖥️ VPS 信息
 
-- **IP**: <YOUR_VPS_IP>
+- **IP**: 43.165.131.64（腾讯云，**重要！** 如果 SSH 全断说明服务器已关机/欠费，联系主人续费）
 - **端口**: 8787（不是 8788！）
 - **服务管理**: systemd（`sudo systemctl restart paopao`）
 - **工作目录**: `/srv/paopao`
 - **静态目录**: `/srv/paopao/dist-release`
-- **API 验证**: `curl http://localhost:8787/api/version`
+- **API 验证**: `curl http://localhost:8787/api/version` 或 `curl http://43.165.131.64:8787/api/version`
 - **SSH 密钥**: `.data/vps_ed25519`（paopao 用户）
+- **域名**: https://paopao0515.com （Cloudflare 反代，源站挂了会 502）
+- **⚠️ VPS 挂了怎么办**: sync-all.sh 会自动检测 SSH 连通性，连不上会打印 "❌ SSH 连不上！跳过部署，GitHub 已同步" 然后 `exit 0`。这不是 bug，是预期行为。**等源站恢复后重新跑 sync-all.sh 即可部署**，GitHub 上的代码不会丢。聊天记录、用户数据、媒体文件只在这台 VPS 的 `/srv/paopao/.data` 和 `/srv/backup` 里，不在 Git 里。
 
 ---
 
-## 🧠 协作规则（详见 AGENT_COLLAB_RULES.md）
+## 📤 队友 AI / 新机器 Setup Prompt
 
-- 每个人/Agent 有自己的分支，不直接在 main 上改
-- 改前先 claim-area 声明占用文件，避免撞车
-- safe-push.sh 替代直接 push
-- 冲突自动解生成物，源码冲突停下喊人
-
----
-
-## 📤 队友 AI Setup Prompt
-
-> 把下面这段发给队友的 AI 助手：
+> **任何新环境想接入 paopao 主仓库，直接把下面这段发给那个环境的 AI 助手：**
 > 
-> 仓库：https://github.com/jakewjy/paopao （私有，你是 Collaborator）
-> Clone 后：cd paopao-restore && npm install && pnpm install && pnpm dev
-> 协作规则：先读 AGENTS.md 和 AGENT_COLLAB_RULES.md
-> 改完必须跑：bash scripts/sync-all.sh --msg "改了啥"
+> ```
+> 你好，先暂停所有开发任务。先完成仓库配置修复，再继续写代码。
+> 
+> 目标：让本地仓库指向主仓库 git@github.com:jakewjy/paopao.git，并同步到最新。
+> 
+> 1) 先 cd 到项目根目录（里面有 AGENTS.md），如果找不到就搜索所有 .git 目录下含 AGENTS.md 的
+> 2) bash scripts/guard.sh --check-only 跑自检
+>    - 如果显示 ✗ origin 错误: git remote set-url origin git@github.com:jakewjy/paopao.git 然后 git fetch origin
+>    - 如果显示 ❌ 不是 git 仓库: git clone git@github.com:jakewjy/paopao.git
+> 3) 有未提交改动先 stash + 建 backup 分支（破坏性操作前必须存档）
+> 4) git checkout main && git reset --hard origin/main 对齐
+> 5) bash scripts/sync-all.sh --msg "【$(hostname)】接入主仓库"
+> 
+> 做完后告诉我 git remote -v 输出和 GitHub commit hash。
+> ```
 
 ---
 
