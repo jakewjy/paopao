@@ -94,6 +94,8 @@ type Props = {
   onOpenCoinCenter: () => void;
   /** 「不显示该聊天」：只从列表隐藏，不删好友、不清记录（2026-11-30，参考微信）。 */
   onHideConversation?: (conversationId: string) => void;
+  /** 标为未读：只影响自己的列表，打开会话后清除。 */
+  onMarkUnread?: (conversation: Conversation) => void;
   /** 朋友圈最近几条动态，手机「发现」页用来做新鲜事预览。 */
   recentMoments: Moment[];
   momentsLoading: boolean;
@@ -303,6 +305,7 @@ export function Sidebar({
   coinName,
   onOpenCoinCenter,
   onHideConversation,
+  onMarkUnread,
   recentMoments,
   momentsLoading,
   relationships,
@@ -2470,6 +2473,11 @@ export function Sidebar({
           y={conversationMenu.y}
           onClose={() => setConversationMenu(null)}
           onTogglePin={() => onTogglePin(conversationMenu.conversation)}
+          onMarkUnread={
+            onMarkUnread && (singlePane || conversationMenu.conversation.id !== activeId)
+              ? () => onMarkUnread(conversationMenu.conversation)
+              : undefined
+          }
           onSendGift={() => onSendGift(conversationMenu.conversation)}
           onHide={
             onHideConversation

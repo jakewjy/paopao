@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>泡泡 · 商业化升级提案</title>
+<style>
+  :root { --ink:#122033; --text:#445269; --muted:#7A879A; --line:#E1E7EF; --soft:#F5F7FA; --blue:#176BF2; --green:#1EAD78; --bg:#F2F5F9; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; color:var(--ink); background:var(--bg); font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Helvetica Neue",Arial,sans-serif; -webkit-font-smoothing:antialiased; }
+  a { color:inherit; }
+  .wrap { max-width:1440px; margin:0 auto; padding:0 44px; }
+  header.top { padding:34px 0 24px; display:flex; align-items:center; justify-content:space-between; gap:24px; }
+  .brand { display:flex; align-items:center; gap:12px; }
+  .brand img { width:42px; height:42px; border-radius:13px; box-shadow:0 8px 20px rgba(23,107,242,.22); }
+  .brand b { display:block; font-size:15px; letter-spacing:-.02em; }
+  .brand span { display:block; color:var(--muted); font-size:10px; letter-spacing:.09em; margin-top:2px; }
+  .top-note { color:var(--muted); font-size:11px; }
+  .hero { padding:72px 0 48px; display:grid; grid-template-columns:1.12fr .88fr; gap:60px; align-items:center; }
+  .kicker { display:inline-flex; align-items:center; gap:8px; border:1px solid var(--line); background:rgba(255,255,255,.7); border-radius:999px; padding:7px 13px; color:var(--text); font-size:11px; font-weight:650; }
+  .kicker i { width:6px; height:6px; border-radius:50%; background:var(--green); }
+  h1 { font-size:64px; line-height:1.08; letter-spacing:-.055em; margin:20px 0 22px; font-weight:830; }
+  .hero p { color:var(--text); line-height:1.8; font-size:16px; max-width:650px; margin:0; }
+  .hero-side { border-left:1px solid var(--line); padding-left:40px; display:flex; flex-direction:column; gap:18px; }
+  .side-item { display:flex; gap:14px; align-items:flex-start; }
+  .side-num { width:34px; height:34px; border-radius:11px; background:#E7F0FF; color:var(--blue); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:12px; flex:none; }
+  .side-item b { display:block; font-size:13px; margin-bottom:3px; }
+  .side-item span { display:block; font-size:11px; line-height:1.6; color:var(--muted); }
+  .poster { border-radius:28px; overflow:hidden; border:1px solid var(--line); box-shadow:0 26px 70px rgba(30,49,80,.12); background:#fff; }
+  .poster img { display:block; width:100%; }
+  section { padding:72px 0 0; }
+  .section-head { display:flex; align-items:flex-end; justify-content:space-between; gap:20px; margin-bottom:26px; }
+  .eyebrow { font-size:10px; color:var(--blue); font-weight:800; letter-spacing:.15em; margin-bottom:9px; }
+  h2 { margin:0; font-size:32px; line-height:1.18; letter-spacing:-.04em; }
+  .sub { margin:8px 0 0; color:var(--muted); font-size:13px; line-height:1.7; max-width:820px; }
+  .current { display:grid; grid-template-columns:1.1fr .9fr; gap:28px; align-items:stretch; }
+  .current-shot { border-radius:22px; overflow:hidden; border:1px solid var(--line); box-shadow:0 18px 48px rgba(20,41,72,.1); background:#fff; }
+  .current-shot img { width:100%; display:block; }
+  .current-copy { border-radius:22px; border:1px solid var(--line); background:rgba(255,255,255,.73); padding:30px; }
+  .current-copy h3 { margin:0 0 12px; font-size:20px; letter-spacing:-.025em; }
+  .current-copy .lead { color:var(--text); font-size:13px; line-height:1.75; margin:0 0 21px; }
+  .issues { display:flex; flex-direction:column; gap:14px; }
+  .issue { display:flex; gap:12px; align-items:flex-start; }
+  .issue-icon { width:26px; height:26px; border-radius:9px; background:#FFF0ED; color:#E65C4A; display:flex; align-items:center; justify-content:center; flex:none; font-size:12px; font-weight:800; }
+  .issue b { display:block; font-size:12px; margin-bottom:2px; }
+  .issue span { font-size:11px; line-height:1.65; color:var(--muted); }
+  .direction-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+  .direction { border:1px solid var(--line); border-radius:22px; background:rgba(255,255,255,.82); overflow:hidden; display:flex; flex-direction:column; }
+  .direction .bar { height:4px; background:var(--c); }
+  .direction .inner { padding:20px; display:flex; flex-direction:column; flex:1; }
+  .direction.a { --c:#176BF2; --soft:#E8F1FF; }
+  .direction.b { --c:#61D8B8; --soft:#123C32; background:#10151E; border-color:#263141; color:#EDF3FB; }
+  .direction.c { --c:#E95B4A; --soft:#FFE9E3; }
+  .direction .label { display:flex; align-items:center; gap:11px; margin-bottom:13px; }
+  .letter { width:36px; height:36px; border-radius:11px; background:var(--soft); color:var(--c); display:flex; align-items:center; justify-content:center; font-weight:850; font-size:15px; flex:none; }
+  .direction h3 { margin:0; font-size:20px; letter-spacing:-.035em; line-height:1.15; }
+  .direction .cap { margin:4px 0 0; color:var(--muted); font-size:10px; }
+  .direction.b .cap, .direction.b .desc, .direction.b li { color:#8492A7; }
+  .direction .thumbs { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; }
+  .direction .thumbs a { border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#fff; display:block; }
+  .direction.b .thumbs a { border-color:#2A3547; }
+  .direction .thumbs img { width:100%; height:245px; object-fit:cover; object-position:top center; display:block; }
+  .direction .desc { color:var(--text); font-size:11px; line-height:1.7; margin:0 0 14px; }
+  .direction ul { margin:0 0 16px; padding:0; list-style:none; display:flex; flex-direction:column; gap:7px; }
+  .direction li { position:relative; padding-left:14px; font-size:11px; line-height:1.5; color:var(--muted); }
+  .direction li::before { content:"·"; position:absolute; left:2px; color:var(--c); font-weight:900; }
+  .direction .actions { margin-top:auto; display:flex; flex-wrap:wrap; gap:7px; }
+
+  .chat-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+  .chat-card { border:1px solid var(--line); border-radius:22px; background:rgba(255,255,255,.8); padding:16px; display:flex; flex-direction:column; }
+  .chat-card .chat-top { display:flex; align-items:center; gap:10px; padding:2px 3px 13px; }
+  .chat-card .chat-top h3 { margin:0; font-size:16px; letter-spacing:-.025em; }
+  .chat-card .chat-top span { margin-left:auto; font-size:10px; color:var(--muted); font-weight:650; }
+  .chat-card .chat-shot { border-radius:18px; overflow:hidden; border:1px solid var(--line); box-shadow:0 15px 35px rgba(21,41,70,.12); background:#fff; }
+  .chat-card .chat-shot img { display:block; width:100%; }
+  .chat-card p { margin:14px 2px 0; color:var(--text); font-size:11px; line-height:1.7; }
+  .chat-card .mini-pills { display:flex; gap:6px; flex-wrap:wrap; margin-top:13px; }
+  .chat-card .mini-pills span { padding:5px 7px; border-radius:7px; background:#F4F7FB; color:var(--muted); font-size:9px; }
+
+  .pill { display:inline-flex; align-items:center; border-radius:8px; padding:6px 9px; font-size:10px; border:1px solid var(--line); color:var(--muted); background:rgba(255,255,255,.35); }
+  .direction.b .pill { border-color:#2A3547; background:rgba(255,255,255,.03); }
+  .pill.primary { background:var(--soft); color:var(--c); border-color:color-mix(in srgb, var(--c) 25%, transparent); font-weight:750; }
+  .direction.b .pill.primary { color:#7CE8CD; }
+  .big-link { color:var(--blue); text-decoration:none; font-size:11px; font-weight:650; margin-left:auto; }
+  .recommend { margin-top:20px; border:1px solid #CFE0FF; border-radius:18px; padding:18px 20px; display:flex; align-items:center; gap:14px; background:linear-gradient(100deg,#EDF5FF,#fff); }
+  .recommend b { font-size:13px; }
+  .recommend span { color:var(--text); font-size:12px; line-height:1.6; }
+  .matrix { width:100%; border-collapse:separate; border-spacing:0; background:rgba(255,255,255,.8); border:1px solid var(--line); border-radius:18px; overflow:hidden; font-size:12px; }
+  .matrix th, .matrix td { text-align:left; padding:14px 16px; border-bottom:1px solid var(--line); vertical-align:top; line-height:1.55; }
+  .matrix th { color:var(--muted); font-size:10px; font-weight:750; letter-spacing:.04em; background:#F8FAFD; }
+  .matrix tr:last-child td { border-bottom:0; }
+  .matrix td:first-child { font-weight:700; color:var(--ink); width:140px; }
+  .matrix td em { font-style:normal; color:var(--blue); }
+  .changes { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+  .change { border:1px solid var(--line); border-radius:18px; background:rgba(255,255,255,.75); padding:19px; }
+  .change .num { font-size:10px; color:var(--blue); font-weight:800; letter-spacing:.1em; margin-bottom:12px; }
+  .change b { display:block; font-size:13px; line-height:1.4; margin-bottom:7px; }
+  .change p { margin:0; font-size:11px; line-height:1.7; color:var(--muted); }
+  .pricing { display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:14px; }
+  .tier { border:1px solid var(--line); border-radius:20px; background:rgba(255,255,255,.82); padding:21px; display:flex; flex-direction:column; }
+  .tier.paid { background:linear-gradient(150deg,#0F1C31,#214377); color:#fff; border-color:#1A325A; }
+  .tier.duo { background:linear-gradient(150deg,#3B1C2D,#A34D4B); color:#fff; border-color:#8F3D3D; }
+  .tier.free { background:#fff; }
+  .tier .tier-name { font-size:11px; font-weight:800; letter-spacing:.04em; opacity:.9; }
+  .tier .price { margin:14px 0 4px; font-size:29px; letter-spacing:-.05em; font-weight:800; }
+  .tier .price span { font-size:11px; font-weight:500; opacity:.65; letter-spacing:0; }
+  .tier .tagline { font-size:10px; color:var(--muted); line-height:1.6; margin:0 0 15px; }
+  .tier.paid .tagline, .tier.duo .tagline { color:rgba(255,255,255,.67); }
+  .tier ul { list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:8px; font-size:11px; line-height:1.45; color:var(--text); }
+  .tier.paid ul, .tier.duo ul { color:rgba(255,255,255,.84); }
+  .tier li::before { content:"✓"; margin-right:7px; font-weight:800; }
+  .tier.paid li::before { color:#8DE8D2; }
+  .tier.duo li::before { color:#FFD0B8; }
+  .price-note { color:var(--muted); font-size:10px; line-height:1.7; margin-top:12px; }
+  .phases { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+  .phase { border:1px solid var(--line); border-radius:20px; background:rgba(255,255,255,.72); padding:24px; }
+  .phase .tag { display:inline-block; font-size:9px; font-weight:800; color:var(--blue); background:#EAF2FF; border-radius:6px; padding:5px 7px; margin-bottom:13px; }
+  .phase h3 { margin:0 0 8px; font-size:17px; letter-spacing:-.025em; }
+  .phase p { margin:0; font-size:11px; line-height:1.75; color:var(--muted); }
+  .phase b { color:var(--text); }
+  .split { display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+  .panel { border:1px solid var(--line); border-radius:22px; background:rgba(255,255,255,.78); padding:27px; }
+  .panel h3 { margin:0 0 14px; font-size:18px; letter-spacing:-.025em; }
+  .check-list { display:flex; flex-direction:column; gap:12px; }
+  .check-list div { display:flex; gap:11px; align-items:flex-start; font-size:12px; line-height:1.6; color:var(--text); }
+  .check-list i { width:20px; height:20px; border-radius:7px; background:#EAF8F2; color:var(--green); display:flex; align-items:center; justify-content:center; flex:none; font-style:normal; font-weight:850; font-size:11px; }
+  .check-list.warn i { background:#FFF3E8; color:#D88030; }
+
+  .readiness { margin-top:18px; border:1px solid #F0D5B5; border-radius:18px; background:linear-gradient(100deg,#FFF8EF,#fff); padding:19px 21px; display:flex; gap:13px; align-items:flex-start; }
+  .readiness-icon { width:28px; height:28px; border-radius:9px; background:#FFE8CC; color:#B76A1C; display:flex; align-items:center; justify-content:center; font-weight:850; font-size:14px; flex:none; }
+  .readiness b { display:block; font-size:13px; margin-bottom:4px; }
+  .readiness span { display:block; color:var(--text); font-size:11px; line-height:1.7; }
+  .readiness a { color:var(--blue); font-weight:700; }
+
+  .select { border:1px solid var(--line); border-radius:26px; background:#fff; padding:34px; box-shadow:0 16px 45px rgba(24,44,76,.08); }
+  .select h2 { margin-bottom:9px; }
+  .select p { color:var(--muted); font-size:12px; line-height:1.7; margin:0 0 20px; }
+  .choices { display:grid; grid-template-columns:repeat(4,1fr); gap:11px; }
+  .choice { border:1px solid var(--line); border-radius:16px; padding:16px; background:#FAFCFF; }
+  .choice b { display:block; font-size:14px; margin-bottom:5px; letter-spacing:-.02em; }
+  .choice span { display:block; color:var(--muted); font-size:10px; line-height:1.6; }
+  .choice strong { display:inline-block; margin-top:10px; color:var(--blue); font-size:10px; }
+  .final-note { margin:24px 0 0; padding-top:20px; border-top:1px solid var(--line); color:var(--muted); font-size:10px; line-height:1.7; }
+  footer { padding:30px 0 44px; display:flex; justify-content:space-between; gap:20px; color:var(--muted); font-size:10px; }
+  .lightbox { position:fixed; inset:0; background:rgba(7,12,20,.84); z-index:50; display:none; align-items:center; justify-content:center; padding:30px; cursor:zoom-out; }
+  .lightbox.open { display:flex; }
+  .lightbox img { max-width:96vw; max-height:94vh; border-radius:14px; box-shadow:0 30px 80px rgba(0,0,0,.5); }
+  @media (max-width: 1100px) { .hero,.current { grid-template-columns:1fr; } .hero-side { border-left:0; border-top:1px solid var(--line); padding-left:0; padding-top:28px; } .direction-grid,.changes,.pricing { grid-template-columns:1fr 1fr; } .choices { grid-template-columns:1fr 1fr; } h1 { font-size:46px; } }
+  @media (max-width: 720px) { .wrap { padding:0 20px; } header.top { align-items:flex-start; } .top-note { display:none; } h1 { font-size:38px; } .direction-grid,.changes,.pricing,.phases,.split,.choices { grid-template-columns:1fr; } .current-copy { padding:22px; } section { padding-top:50px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><img src="assets/paopao-icon.png" alt="泡泡图标"><div><b>Paopao · 泡泡</b><span>COMMERCIAL UPGRADE PROPOSAL / 2026.12</span></div></div>
+    <div class="top-note">界面方向 × 功能路线 × 商业化与信任建设</div>
+  </header>
+
+  <section class="hero" style="padding-top:42px">
+    <div>
+      <span class="kicker"><i></i> 三版可选 · 等你定方向</span>
+      <h1>把「能聊天」<br>升级为「愿意每天打开」。</h1>
+      <p>借鉴微信的熟悉感，不复制微信的外观。保留泡泡已经做出的关系能力，把聊天、AI、会员、安全和增长重新组织成一套可以商业化运营的产品。</p>
+    </div>
+    <div class="hero-side">
+      <div class="side-item"><span class="side-num">01</span><div><b>界面先做减法</b><span>把 8 个底部入口收敛成 4 个主入口；让聊天、关系、AI 和会员各归其位。</span></div></div>
+      <div class="side-item"><span class="side-num">02</span><div><b>付费要有理由</b><span>不是加一个充值按钮，而是把云空间、主题、AI、宠物和双人权益做成稳定价值。</span></div></div>
+      <div class="side-item"><span class="side-num">03</span><div><b>先建立信任</b><span>双向授权已读、隐私中心、数据导出、注销、举报拉黑和客服，是商业化的底座。</span></div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <div><div class="eyebrow">00 · WHY CHANGE</div><h2>功能不少，但重心被分散了。</h2><p class="sub">这版不是推翻现有功能，而是把已有能力重新编排。用户第一眼必须知道：现在该聊谁、这段关系走到哪了、哪些服务值得付费。</p></div>
+    </div>
+    <div class="current">
+      <div class="current-shot"><img src="assets/current-chat.png" alt="当前版本聊天界面"></div>
+      <div class="current-copy">
+        <h3>当前版本的四个商业短板</h3>
+        <p class="lead">聊天链路本身可以用，问题在「入口、层级、信任和付费理由」。如果不先解决这四件事，功能越多，用户越难感知价值。</p>
+        <div class="issues">
+          <div class="issue"><span class="issue-icon">!</span><div><b>入口过密，首屏主次不清</b><span>底部一排图标、右侧桌宠、AI 入口同时抢占注意力。用户需要先学会界面，才能开始聊天。</span></div></div>
+          <div class="issue"><span class="issue-icon">!</span><div><b>桌宠遮挡聊天，削弱可靠性</b><span>常驻的 3D 形象盖住气泡和输入区。商业化聊天产品首先要让用户确信消息不会被挡住、不会丢。</span></div></div>
+          <div class="issue"><span class="issue-icon">!</span><div><b>关系价值与付费价值没有组织</b><span>情侣天数、共享相册、AI、礼物、主题都很有价值，但没有被归到清晰的「关系资产」和「会员权益」里。</span></div></div>
+          <div class="issue"><span class="issue-icon">!</span><div><b>商业信任入口太分散</b><span>安全、隐私、云空间、数据导出、客服、注销没有集中呈现；用户很难判断这是一个可以长期信赖的产品。</span></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <div><div class="eyebrow">01 · THREE DIRECTIONS</div><h2>三版方向，三种商业气质。</h2><p class="sub">三版都保留现有功能，但优先级不同：A 先做大规模可用，B 先做高客单会员，C 先把双人关系做深。以下是完整效果图，可放大查看。</p></div>
+    </div>
+    <div class="direction-grid">
+      <article class="direction a">
+        <div class="bar"></div><div class="inner">
+          <div class="label"><span class="letter">A</span><div><h3>Clear · 清透效率</h3><p class="cap">微信式低学习成本 · 最稳的商业化底座</p></div></div>
+          <div class="thumbs"><a href="assets/A-desktop.png" data-full="assets/A-desktop.png" class="zoom"><img src="assets/A-desktop.png" alt="A 方向桌面效果"></a><a href="assets/A-home.png" data-full="assets/A-home.png" class="zoom"><img src="assets/A-home.png" alt="A 方向手机首页"></a></div>
+          <p class="desc">四栏结构、克制的白灰底色、单一蓝色主操作。把 AI、会员、关系和信任放进可预测的位置，像微信一样不需要学习。</p>
+          <ul><li>信息架构成熟，可直接作为默认上线版本</li><li>会员、隐私、关系卡都有合适落点</li><li>视觉改动可控，现有功能改造成本较低</li></ul>
+          <div class="actions"><span class="pill primary">推荐默认</span><span class="pill">稳健</span><span class="pill">12 周内可落地</span><a class="big-link" href="assets/A-desktop.png" target="_blank">看原图 ↗</a></div>
+        </div>
+      </article>
+      <article class="direction b">
+        <div class="bar"></div><div class="inner">
+          <div class="label"><span class="letter">B</span><div><h3>Noir · 夜航会员</h3><p class="cap">深色高级感 · 用质感拉开会员价值</p></div></div>
+          <div class="thumbs"><a href="assets/B-desktop.png" data-full="assets/B-desktop.png" class="zoom"><img src="assets/B-desktop.png" alt="B 方向桌面效果"></a><a href="assets/B-home.png" data-full="assets/B-home.png" class="zoom"><img src="assets/B-home.png" alt="B 方向手机首页"></a></div>
+          <p class="desc">深空黑、薄荷绿和香槟金，让聊天、AI 和会员像一组被精心编辑过的服务。更适合愿意为「氛围」和「身份」付费的用户。</p>
+          <ul><li>视觉记忆点强，会员与主题天然有溢价</li><li>AI 助手和原创宠物有更完整的舞台</li><li>需补一套浅色主题，并校验深色模式可读性</li></ul>
+          <div class="actions"><span class="pill primary">高端</span><span class="pill">主题 / 会员先行</span><span class="pill">可作付费主题</span><a class="big-link" href="assets/B-desktop.png" target="_blank">看原图 ↗</a></div>
+        </div>
+      </article>
+      <article class="direction c">
+        <div class="bar"></div><div class="inner">
+          <div class="label"><span class="letter">C</span><div><h3>Duo · 双人星球</h3><p class="cap">关系驱动 · 把情侣模式做成主角</p></div></div>
+          <div class="thumbs"><a href="assets/C-desktop.png" data-full="assets/C-desktop.png" class="zoom"><img src="assets/C-desktop.png" alt="C 方向桌面效果"></a><a href="assets/C-home.png" data-full="assets/C-home.png" class="zoom"><img src="assets/C-home.png" alt="C 方向手机首页"></a></div>
+          <p class="desc">暖珊瑚、奶油色，把「第 583 天」、共同日历、纪念日提到首屏。让「两个人」成为产品最容易被记住的部分。</p>
+          <ul><li>情侣模式辨识度最高，关系留存钩子最强</li><li>双人会员、共享相册、年度报告更适合售卖</li><li>普通朋友用户可能觉得偏甜、偏重，需要普通模式降噪</li></ul>
+          <div class="actions"><span class="pill primary">差异化</span><span class="pill">情侣优先</span><span class="pill">双人会员</span><a class="big-link" href="assets/C-desktop.png" target="_blank">看原图 ↗</a></div>
+        </div>
+      </article>
+    </div>
+    <div class="recommend"><span class="letter" style="--c:#176BF2;--soft:#E8F1FF">A</span><span><b>我的建议：A 作为默认骨架，先跑通商业化 1.0。</b> B 的会员视觉可作为付费主题，C 的关系卡片可作为情侣模式首页模块，不需要一开始就三选一、推翻主框架。</span></div>
+  </section>
+
+
+  <section>
+    <div class="section-head">
+      <div><div class="eyebrow">01B · MOBILE CHAT</div><h2>聊天页，才是每天真正停留的地方。</h2><p class="sub">三版共用同一套信息层级：头像、关系、已读、时间、气泡、媒体和输入区。区别只在气质和 AI 的出场方式。下方都是 390×844 的真实比例效果图。</p></div>
+    </div>
+    <div class="chat-grid">
+      <article class="chat-card">
+        <div class="chat-top"><span class="letter" style="--c:#176BF2;--soft:#E8F1FF">A</span><h3>Clear 聊天</h3><span>清晰 / 轻量</span></div>
+        <a class="chat-shot zoom" href="assets/A-chat.png" data-full="assets/A-chat.png"><img src="assets/A-chat.png" alt="A 方向手机聊天"></a>
+        <p>白色气泡 + 单一品牌蓝，信息层级最干净；AI 只作为输入框上方的一条小建议，不抢占屏幕。</p>
+        <div class="mini-pills"><span>低学习成本</span><span>聊天优先</span><span>已读可控</span></div>
+      </article>
+      <article class="chat-card">
+        <div class="chat-top"><span class="letter" style="--c:#61D8B8;--soft:#123C32">B</span><h3>Noir 聊天</h3><span>夜航 / 专注</span></div>
+        <a class="chat-shot zoom" href="assets/B-chat.png" data-full="assets/B-chat.png"><img src="assets/B-chat.png" alt="B 方向手机聊天"></a>
+        <p>深色背景和薄荷色自己的气泡，弱化边框、保留温度；更长的对话也不会刺眼，适合夜间的亲密交流。</p>
+        <div class="mini-pills"><span>会员氛围</span><span>夜间友好</span><span>AI 会员加成</span></div>
+      </article>
+      <article class="chat-card">
+        <div class="chat-top"><span class="letter" style="--c:#E95B4A;--soft:#FFE9E3">C</span><h3>Duo 聊天</h3><span>温暖 / 关系感</span></div>
+        <a class="chat-shot zoom" href="assets/C-chat.png" data-full="assets/C-chat.png"><img src="assets/C-chat.png" alt="C 方向手机聊天"></a>
+        <p>关系标签和已成对的天数就在顶部，自己一侧用暖珊瑚色；普通模式可通过降低饱和度切换到更中性的关系色。</p>
+        <div class="mini-pills"><span>情侣优先</span><span>关系资产</span><span>更暖的日常</span></div>
+      </article>
+    </div>
+  </section>
+  <section>
+    <div class="section-head">
+      <div><div class="eyebrow">02 · WHAT TO IMPROVE</div><h2>无论选哪版，这 8 件事都要做。</h2><p class="sub">这些是「界面优化」和「功能商业化」的交集。它们直接决定用户的留存、信任和付费意愿。</p></div>
+    </div>
+    <div class="changes">
+      <div class="change"><div class="num">01 / NAV</div><b>把 8 个入口收成 4 个</b><p>手机端：消息、通讯录、发现、我；桌面端：消息、通讯录、发现、我 + 关系面板。附近、匿名墙、小程序、朋友圈收进「发现」，不再和聊天抢主位。</p></div>
+      <div class="change"><div class="num">02 / CHAT</div><b>让聊天回到第一优先级</b><p>统一气泡、时间、已读和未读层级；输入区固定到底部；桌宠默认收起，可拖动，不能盖住消息、通话和输入框。保留语音、文件、AI 帮写，但降低打扰。</p></div>
+      <div class="change"><div class="num">03 / RELATIONSHIP</div><b>把关系做成可积累的资产</b><p>在情侣模式下，用首屏或右侧展示「在一起第 N 天」、下周纪念日、共同日历、共享相册、年度报告。让用户不是来「发消息」，而是来「经营关系」。</p></div>
+      <div class="change"><div class="num">04 / AI</div><b>AI 是帮助，不是主角</b><p>统一成「泡泡 AI 助手」：会前提要、回复草稿、搜索聊天、提醒；默认只在会话内按需出现。3D 宠物做成可选的陪伴模式，并提供付费皮肤，不默认遮挡。</p></div>
+      <div class="change"><div class="num">05 / MEMBER</div><b>把会员做成权益，不做充值按钮</b><p>云空间、专属主题、AI 额度、宠物皮肤、双人共享、年度报告。首页只放一个会员入口，权益页讲清楚「免费也能用，付费多了什么」。</p></div>
+      <div class="change"><div class="num">06 / TRUST</div><b>把信任做成看得见的产品</b><p>「安全与隐私」集中：已读回执双方授权、拉黑举报、设备管理、数据导出、注销账号、客服和隐私政策。让用户知道聊天数据不会出售、不会用于广告。</p></div>
+      <div class="change"><div class="num">07 / GROWTH</div><b>让邀请发生在第一次心动</b><p>注册前可发邀请链接/二维码；对方加入后自动进入绑定流程；首日有 3 个轻任务（设置心情、发第一条消息、添加纪念日），完成后解锁一个小装饰。先留存，再收费。</p></div>
+      <div class="change"><div class="num">08 / OPS</div><b>能运营，才叫商业化</b><p>审核工作台、举报处理、会员订单和退款、优惠/试用、客服工单、核心漏斗和留存数据。后台不需要漂亮，但需要可靠、可追溯。</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <div><div class="eyebrow">03 · BORROWED FROM WECHAT</div><h2>学微信的「减法」，不学微信的「皮肤」。</h2></div>
+    </div>
+    <table class="matrix">
+      <thead><tr><th>要借鉴的</th><th>为什么有效</th><th>在泡泡里怎么落地</th></tr></thead>
+      <tbody>
+        <tr><td>四个主 Tab</td><td>让 80% 的用户在前 5 秒找到主路径，降低学习成本。</td><td>消息 / 通讯录 / 发现 / 我；高级功能收进「发现」，桌宠和 AI 成为能力而不是入口。</td></tr>
+        <tr><td>会话列表与气泡</td><td>熟悉的心智模型：谁、说了什么、什么时候、有没有看。</td><td>保留现有聊天能力，统一视觉密度；已读状态由双方共同开启，不默认强迫。</td></tr>
+        <tr><td>桌面三栏</td><td>大屏上减少跳转，适合长时间办公/陪伴场景。</td><td>导航（80px）+ 会话（328px）+ 聊天（自适应）+ 关系/会员（300px，可收起）。</td></tr>
+        <tr><td>克制的颜色</td><td>聊天内容永远是主角，颜色只用来表达状态和动作。</td><td>默认 A 版只保留一个品牌蓝；会员用金色/深色单独成体系；错误、未读、成功各有固定语义色。</td></tr>
+        <tr><td>不做的部分</td><td>避免法律与品牌风险，也避免把泡泡做成「影子微信」。</td><td>不复制微信绿、支付/红包/钱包、品牌标识和文案；不支持用户间资金转账。</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <div><div class="eyebrow">04 · REVENUE</div><h2>先做「愿意付」，再做「方便付」。</h2><p class="sub">下面是商业模型示意，不是上线承诺。价格和权益需要在真实用户测试和法务确认后调整。</p></div>
+    </div>
+    <div class="pricing">
+      <div class="tier free">
+        <div class="tier-name">FREE</div><div class="price">¥0</div><div class="tagline">先把聊天和关系跑起来。</div>
+        <ul><li>1:1 / 群聊 / 朋友圈</li><li>基础关系空间</li><li>5 GB 聊天云空间</li><li>基础主题与 AI 额度</li><li>双向已读（可关闭）</li></ul>
+      </div>
+      <div class="tier paid">
+        <div class="tier-name">泡泡会员</div><div class="price">¥18<span> / 月</span></div><div class="tagline">给长期用户一个「更顺手」的理由。</div>
+        <ul><li>20 GB 加密云空间</li><li>全部主题与头像装扮</li><li>更多 AI 对话 / 摘要额度</li><li>高级宠物皮肤</li><li>优先客服与更长消息备份</li></ul>
+      </div>
+      <div class="tier duo">
+        <div class="tier-name">双人会员</div><div class="price">¥28<span> / 月</span></div><div class="tagline">把「我们」变成一个可以一起买的产品。</div>
+        <ul><li>2 个会员席位</li><li>40 GB 共享云空间</li><li>双人主题 / 共同相册</li><li>纪念日备份 / 年度报告</li><li>双人专属礼物特效</li></ul>
+      </div>
+      <div class="tier">
+        <div class="tier-name">增值项</div><div class="price">单点<span> / 组合</span></div><div class="tagline">不强迫订阅，让愿者多付。</div>
+        <ul><li>主题 / 头像框 / 宠物皮肤</li><li>云空间扩容包</li><li>特定礼物与特效</li><li>AI 加油包</li><li>年度报告（可单独购买）</li></ul>
+      </div>
+    </div>
+    <p class="price-note">建议先用 7 天免费试用验证转化；年费可用 2 个月折扣降低决策成本。所有价格和权益必须在真实支付通道、退款规则和平台规则确认后再启用。</p>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <div><div class="eyebrow">05 · RUN IT LIKE A BUSINESS</div><h2>商业化不是收款，是能持续交付价值。</h2></div>
+    </div>
+    <div class="phases">
+      <div class="phase"><span class="tag">PHASE 1 · 4–6 周</span><h3>界面骨架 + 信任底座</h3><p><b>先让产品看起来可信、用起来顺。</b>落地 A 版导航、聊天气泡、关系面板、AI 入口、安全中心、4 Tab 信息架构；同时收敛全站的边距、字号、圆角和动效。</p></div>
+      <div class="phase"><span class="tag">PHASE 2 · 4–6 周</span><h3>会员中心 + 增长闭环</h3><p><b>让用户有理由留下和付费。</b>会员页、权益说明、免费试用、邀请绑定、首日任务、云空间、主题/宠物、年度报告；先做可测试的「假支付」流程。</p></div>
+      <div class="phase"><span class="tag">PHASE 3 · 合规后</span><h3>真实订阅 + 运营系统</h3><p><b>再把钱和规则接上。</b>支付通道、订单与退款、试用与续费、客服工单、审核工作台、会员数据、留存漏斗。支付前先请法务确认主体、牌照、协议和税务。</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <div><div class="eyebrow">06 · SAFETY & PRIVACY</div><h2>信任是转化率的一部分。</h2></div>
+    </div>
+    <div class="split">
+      <div class="panel">
+        <h3>必须优先做</h3>
+        <div class="check-list">
+          <div><i>✓</i><span>双向授权已读；任一方关闭，双方都回到正常模式。</span></div>
+          <div><i>✓</i><span>隐私中心：谁可以看到我的动态、心情、在线状态、位置。</span></div>
+          <div><i>✓</i><span>举报 / 拉黑 / 静音 / 设备管理 / 数据导出 / 账号注销。</span></div>
+          <div><i>✓</i><span>未成年人与陌生人场景的保护；附近的人默认关闭可见。</span></div>
+          <div><i>✓</i><span>客服入口、服务条款、隐私政策、内容审核机制。</span></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>商业化红线</h3>
+        <div class="check-list warn">
+          <div><i>!</i><span><b>不做钱包、红包、用户间转账。</b>现有「好友互赠泡泡币」需要法务确认；建议改为礼物权益，不做余额二级流转。</span></div>
+          <div><i>!</i><span><b>不直接复制微信。</b>绿色、支付、红包、品牌标识、官方文案全部避开。</span></div>
+          <div><i>!</i><span><b>没有支付资质就不接真实支付。</b>先用试用、意向和手动开通验证，不要拿用户资金冒险。</span></div>
+          <div><i>!</i><span><b>内容审核先于增长。</b>匿名墙、附近的人、AI 生成内容、群聊都需要举报、审核和未成年人保护。</span></div>
+          <div><i>!</i><span><b>上线前完成合规清单。</b>ICP/APP 备案、隐私政策、用户协议、支付/订阅规则等，以法务与平台审核为准。</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="readiness"><span class="readiness-icon">!</span><div><b>先别急着对外收费。</b><span>当前线上已有真实用户，但在收费前还需要补齐手机号验证、法律文本、未成年人保护、真实内容审核、支付 / 退款和客服体系。完整证据与验收清单：<a href="COMMERCIAL_READINESS.md">商业化上线闸门清单 →</a></span></div></div>
+  </section>
+
+  <section>
+    <div class="select">
+      <div class="eyebrow">07 · YOUR CALL</div>
+      <h2>你选哪一版？</h2>
+      <p>回复字母即可，我会按你的选择开始落地并逐轮更新。也可以组合，比如「A 为主，会员卡用 B，关系卡用 C」。</p>
+      <div class="choices">
+        <div class="choice"><b>A · 清透效率</b><span>最稳，最适合先上线。推荐。</span><strong>回复 A</strong></div>
+        <div class="choice"><b>B · 夜航会员</b><span>最有高级感，适合会员和主题先行。</span><strong>回复 B</strong></div>
+        <div class="choice"><b>C · 双人星球</b><span>最有关系辨识度，适合情侣场景。</span><strong>回复 C</strong></div>
+        <div class="choice"><b>A + B / C</b><span>主框架选 A，局部借用 B 或 C。</span><strong>说明组合</strong></div>
+      </div>
+      <p class="final-note">选定后我会先落地界面骨架与关键交互，再按「聊天 → 关系 → AI / 会员 → 信任与增长」的顺序逐轮更新；每次改动都跑构建/测试并提交 GitHub。若需要调整，也可以在图上看具体位置再改。</p>
+    </div>
+  </section>
+
+  <footer><span>泡泡 · 商业化界面提案 / 2026-12-23 · 仅供方向选择，不是上线承诺</span><span>参考：微信等成熟社交产品的信息架构原则；不包含任何微信品牌素材</span></footer>
+</div>
+<div class="lightbox" id="lightbox"><img alt=""></div>
+<script>
+  const box = document.getElementById('lightbox');
+  const img = box.querySelector('img');
+  document.querySelectorAll('.zoom').forEach((link) => {
+    link.addEventListener('click', (event) => {
+      event.preventDefault();
+      img.src = link.dataset.full;
+      box.classList.add('open');
+    });
+  });
+  box.addEventListener('click', () => box.classList.remove('open'));
+  document.addEventListener('keydown', (event) => { if (event.key === 'Escape') box.classList.remove('open'); });
+</script>
+</body>
+</html>

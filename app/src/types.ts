@@ -395,6 +395,8 @@ export type Conversation = {
   priority: boolean;
   /** 是否把这个会话置顶（只影响自己的列表；文件传输助手恒为 false）。 */
   pinned: boolean;
+  /** 手动标为未读：只影响自己的列表，打开会话后清除；不倒退阅读水位。 */
+  markedUnread: boolean;
   /**
    * 本人清空聊天记录的水位：seq 小于等于它的消息对本人不可见。
    * 换设备 / 多窗口时用它判断「另一端清空了」，从而清掉本地缓存。

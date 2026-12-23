@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paopao · Soft Systems</title>
+<style>
+  :root { --ink:#2A302A; --muted:#78776F; --soft-muted:#969489; --line:#DED9CE; --bg:#F6F3EB; --panel:#FFFDF8; --moss:#557A5E; --moss-soft:#E2ECDB; --apricot:#B35B3E; --apricot-soft:#F6DAC8; --tide:#3F7188; --tide-soft:#DCEBF0; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Helvetica Neue",Arial,sans-serif; -webkit-font-smoothing:antialiased; }
+  a { color:inherit; }
+  .wrap { max-width:1360px; margin:0 auto; padding:0 46px 46px; }
+  .hero-wash { background:radial-gradient(circle at 8% 0, rgba(130,165,114,.22), transparent 32%),radial-gradient(circle at 88% 7%, rgba(232,163,133,.17), transparent 30%),linear-gradient(180deg,#FAF7EF, #F6F3EB); }
+  header { padding:28px 0 21px; display:flex; align-items:center; justify-content:space-between; gap:20px; border-bottom:1px solid var(--line); }
+  .brand { display:flex; align-items:center; gap:12px; }
+  .mark { width:33px; height:33px; color:var(--ink); }
+  .brand b { display:block; font-size:16px; font-weight:600; letter-spacing:-.02em; }
+  .brand span { display:block; font-family:"SF Mono",ui-monospace,Menlo,monospace; font-size:8px; color:var(--muted); letter-spacing:.12em; margin-top:3px; }
+  .head-link { font-size:11px; color:var(--muted); text-decoration:none; border-bottom:1px solid var(--line); padding-bottom:3px; }
+  .hero { display:grid; grid-template-columns:1.02fr .98fr; align-items:end; gap:60px; padding:64px 0 54px; }
+  .kicker { font-family:"SF Mono",ui-monospace,Menlo,monospace; font-size:9px; letter-spacing:.13em; color:var(--muted); margin-bottom:15px; }
+  h1 { margin:0; font-size:64px; line-height:1.04; letter-spacing:-.06em; font-weight:500; }
+  .hero p { margin:0 0 6px; color:var(--muted); font-size:14px; line-height:1.85; max-width:530px; }
+  .hero p b { color:var(--ink); font-weight:600; }
+  section { padding:0 0 76px; }
+  .section-top { display:flex; align-items:flex-end; justify-content:space-between; gap:24px; padding-top:44px; border-top:1px solid var(--line); margin-bottom:22px; }
+  .section-top h2 { margin:0; font-size:36px; font-weight:500; letter-spacing:-.045em; }
+  .section-top p { margin:0; color:var(--muted); font-size:12px; line-height:1.7; max-width:520px; text-align:right; }
+  .tone-tabs { display:flex; gap:28px; padding-top:8px; }
+  .tone-tab { appearance:none; border:0; background:none; padding:0 0 10px; border-bottom:1px solid transparent; color:var(--soft-muted); font-family:inherit; font-size:13px; cursor:pointer; }
+  .tone-tab b { font-weight:500; }
+  .tone-tab small { margin-left:7px; font-size:10px; color:var(--soft-muted); }
+  .tone-tab.active { color:var(--ink); border-bottom-color:var(--accent,var(--ink)); }
+  .tone-tab.active small { color:var(--muted); }
+  .desk { display:block; width:100%; max-width:1110px; height:auto; margin:16px auto 0; border:1px solid var(--line); border-radius:13px; box-shadow:0 24px 55px rgba(66,57,39,.09); background:var(--panel); }
+  .phone-row { display:flex; justify-content:center; gap:22px; margin-top:22px; }
+  .phone { width:244px; border:1px solid var(--line); border-radius:20px; overflow:hidden; background:var(--panel); box-shadow:0 16px 34px rgba(66,57,39,.08); display:block; }
+  .phone img { display:block; width:100%; }
+  .phone-labels { display:flex; justify-content:center; gap:22px; margin-top:7px; color:var(--soft-muted); font-size:9px; }
+  .phone-labels span { width:244px; text-align:center; }
+  .tone-note { display:flex; justify-content:space-between; align-items:center; gap:20px; padding-top:15px; margin-top:20px; border-top:1px solid var(--line); color:var(--muted); font-size:11px; line-height:1.7; }
+  .tone-note b { color:var(--ink); font-weight:600; }
+  .tone-note a { color:var(--ink); text-decoration:none; border-bottom:1px solid var(--line); white-space:nowrap; padding-bottom:2px; }
+  .tone-chip { display:inline-flex; align-items:center; gap:5px; margin-left:8px; }
+  .tone-chip i { width:8px; height:8px; border-radius:50%; display:block; }
+  .motion-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:15px; margin-top:22px; }
+  .motion-card { border:1px solid var(--line); border-radius:18px; background:rgba(255,253,248,.58); padding:20px; }
+  .motion-card .label { font-family:"SF Mono",ui-monospace,Menlo,monospace; font-size:8px; letter-spacing:.1em; color:var(--soft-muted); margin-bottom:23px; }
+  .motion-card h3 { margin:0 0 8px; font-size:17px; font-weight:600; letter-spacing:-.025em; }
+  .motion-card p { margin:0; color:var(--muted); font-size:11px; line-height:1.7; }
+  .motion-card .ref { margin-top:14px; color:var(--soft-muted); font-size:9px; line-height:1.5; }
+  .ref-section { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:22px; }
+  .ref-card { border-top:1px solid var(--line); padding:14px 0 0; display:grid; grid-template-columns:100px 1fr; gap:15px; }
+  .ref-card h4 { margin:0; font-size:12px; font-weight:600; line-height:1.4; }
+  .ref-card p { margin:0; color:var(--muted); font-size:11px; line-height:1.75; }
+  .ref-card a { color:inherit; text-decoration:none; border-bottom:1px solid transparent; }
+  .ref-foot { margin-top:18px; color:var(--soft-muted); font-size:10px; line-height:1.7; }
+  .kept { display:grid; grid-template-columns:1fr 1fr; gap:15px; margin-top:22px; }
+  .keep { border-top:1px solid var(--line); padding-top:13px; color:var(--muted); font-size:11px; line-height:1.7; }
+  .keep b { display:block; color:var(--ink); font-size:12px; margin-bottom:4px; font-weight:600; }
+  .choice { border-top:1px solid var(--line); padding-top:42px; display:grid; grid-template-columns:1fr 1fr; gap:40px; }
+  .choice h2 { margin:0 0 12px; font-size:34px; font-weight:500; letter-spacing:-.045em; }
+  .choice p { margin:0; color:var(--muted); font-size:12px; line-height:1.8; }
+  .choice-options { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; align-self:end; }
+  .choice-option { border:1px solid var(--line); background:rgba(255,253,248,.5); border-radius:16px; padding:15px; }
+  .choice-option b { display:block; font-size:14px; font-weight:600; margin-bottom:5px; }
+  .choice-option span { display:block; color:var(--muted); font-size:10px; line-height:1.5; }
+  .choice-option em { display:inline-block; margin-top:10px; font-style:normal; color:var(--accent,var(--moss)); font-size:10px; font-weight:600; }
+  footer { padding-top:25px; margin-top:44px; border-top:1px solid var(--line); display:flex; justify-content:space-between; gap:24px; color:var(--soft-muted); font-size:10px; line-height:1.7; }
+  footer a { color:var(--muted); text-decoration:none; border-bottom:1px solid var(--line); }
+  @media (max-width:920px) {
+    .wrap { padding:0 21px 35px; } .hero,.choice,.ref-section { grid-template-columns:1fr; gap:28px; } h1 { font-size:48px; }
+    .section-top { flex-direction:column; align-items:flex-start; } .section-top p { text-align:left; }
+    .tone-tabs { overflow-x:auto; } .desk { min-width:760px; } .gallery-scroll { overflow-x:auto; } .phone-row,.phone-labels { justify-content:flex-start; min-width:780px; }
+    .motion-grid,.kept,.choice-options { grid-template-columns:1fr; } .tone-note { flex-direction:column; align-items:flex-start; }
+    footer { flex-direction:column; }
+  }
+</style>
+</head>
+<body>
+<div class="hero-wash">
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <svg class="mark" viewBox="0 0 32 32"><rect x=".5" y=".5" width="31" height="31" rx="9" fill="currentColor"/><path d="M7.8 10.6C7.8 8.7 9.3 7.2 11.2 7.2h9.1c1.9 0 3.4 1.5 3.4 3.4v4.8c0 1.9-1.5 3.4-3.4 3.4h-5.7l-4.2 3.1c-.7.5-1.7 0-1.7-.9v-2.5a3.3 3.3 0 0 1-1-2.4v-5.5Z" fill="#F6F3EB"/><circle cx="12.5" cy="12.8" r="1.1" fill="currentColor"/><circle cx="17.5" cy="12.8" r="1.1" fill="currentColor"/></svg>
+        <div><b>Paopao</b><span>SOFT SYSTEMS / ROUND 03</span></div>
+      </div>
+      <a class="head-link" href="assets/compare.png" target="_blank">三套色彩对比 ↗</a>
+    </header>
+
+    <section class="hero">
+      <div><div class="kicker">SOFT, NOT LOUD</div><h1>把力度，<br>收回来。</h1></div>
+      <p><b>上一版把「高级」做成了一个姿态。</b>这次把颜色加回来一点，但让它们有温度：不是灰得没有情绪，也不是鲜艳到抢戏。圆角更软、边界更淡、反馈更轻。</p>
+    </section>
+  </div>
+</div>
+
+<div class="wrap">
+  <section>
+    <div class="section-top">
+      <div><div class="kicker">THREE COLOUR WORLDS</div><h2>三套气质，同一个结构。</h2></div>
+      <p>参考 Lumy 的配色克制、CapWords 的轻量动效、Mela 的聚焦模式：颜色用来表达情绪，不用来堆装饰。</p>
+    </div>
+    <div class="tone-tabs" role="tablist">
+      <button class="tone-tab active" data-tone="moss"><b>Moss</b><small>苔 · 推荐</small></button>
+      <button class="tone-tab" data-tone="apricot"><b>Apricot</b><small>杏 · 温暖</small></button>
+      <button class="tone-tab" data-tone="tide"><b>Tide</b><small>潮 · 清透</small></button>
+    </div>
+    <div class="gallery-scroll">
+      <a id="deskLink" href="assets/moss-desktop.png" target="_blank"><img class="desk" id="deskImg" src="assets/moss-desktop.png" alt=""></a>
+      <div class="phone-row">
+        <a class="phone" id="homeLink" href="assets/moss-home.png" target="_blank"><img id="homeImg" src="assets/moss-home.png" alt=""></a>
+        <a class="phone" id="chatLink" href="assets/moss-chat.png" target="_blank"><img id="chatImg" src="assets/moss-chat.png" alt=""></a>
+        <a class="phone" id="profileLink" href="assets/moss-profile.png" target="_blank"><img id="profileImg" src="assets/moss-profile.png" alt=""></a>
+      </div>
+      <div class="phone-labels"><span>HOME</span><span>CHAT</span><span>PROFILE</span></div>
+    </div>
+    <div class="tone-note"><div id="toneNote"></div><a id="toneFull" href="assets/moss-desktop.png" target="_blank">查看完整效果图 ↗</a></div>
+  </section>
+
+  <section>
+    <div class="section-top">
+      <div><div class="kicker">INTERACTION, NOT DECORATION</div><h2>参考获奖与入围作品的是行为，不是皮肤。</h2></div>
+      <p>交互不是多放几颗星星。是让用户用最少的动作，得到清晰的回应。</p>
+    </div>
+    <div class="motion-grid">
+      <div class="motion-card"><div class="label">FOCUS</div><h3>AI 聚焦</h3><p>点一下输入框旁的星标：消息降低对比度，建议从底部轻推上来，只给 3 个选择。再点一下，回到原处。</p><div class="ref">借鉴 Mela 的「当前步骤高亮、其余退后」。</div></div>
+      <div class="motion-card"><div class="label">GESTURE</div><h3>滑动与长按</h3><p>会话左滑露出置顶 / 免打扰；长按消息才出现表情和回复。手势有阻尼，取消时不误触。</p><div class="ref">借鉴 iA Writer 的方向手势与 Crouton 的下一步提示。</div></div>
+      <div class="motion-card"><div class="label">FEEDBACK</div><h3>轻反馈</h3><p>发送后气泡 280ms 落定；表情选中只轻弹一下；可选轻触感，不默认响。所有动画都能被系统「减少动态效果」降级。</p><div class="ref">借鉴 CapWords 的声音与动效、Denim 的自定义触感。</div></div>
+    </div>
+    <div class="ref-section">
+      <div class="ref-card"><h4><a href="https://developer.apple.com/design/awards/2025/" target="_blank">Apple Design Awards 2025</a></h4><p>Interaction：iA Writer、Mela、Taobao；Delight：CapWords、Lumy、Denim。我们取的是聚焦、手势、声音、触感和配色原则。</p></div>
+      <div class="ref-card"><h4><a href="https://developer.apple.com/design/awards/2024/" target="_blank">Apple Design Awards 2024</a></h4><p>Interaction：Crouton、Rytmos；Delight：Bears Gratitude、NYT Games。下一步要出现在手边，而不是藏进菜单。</p></div>
+    </div>
+    <p class="ref-foot">只借鉴交互原则，不复刻任何作品的视觉、品牌或具体组件。参考链接：Apple Design Awards 2024 / 2025。</p>
+  </section>
+
+  <section>
+    <div class="section-top">
+      <div><div class="kicker">WHAT STAYS</div><h2>软下来，不等于功能变少。</h2></div>
+      <p>颜色和动效只是表面；真正要保留的是产品的能力和信任。</p>
+    </div>
+    <div class="kept">
+      <div class="keep"><b>关系</b>在一起天数、纪念日、关系模式仍在聊天标题和「我」里；情侣模式用自己的颜色，不用贴满贴纸。</div>
+      <div class="keep"><b>AI</b>泡泡 AI 仍然能帮写、整理和回复；但从常驻入口变成工具，在需要时出现。</div>
+      <div class="keep"><b>会员</b>只出现一次：云端空间、主题和 AI 额度。没有金卡，也没有聊天里的销售栏。</div>
+      <div class="keep"><b>信任</b>已读回执、隐私、举报、设备、客服和注销仍然需要真实落位；颜色解决不了这些问题。</div>
+    </div>
+  </section>
+
+  <section class="choice">
+    <div><div class="kicker">CHOOSE</div><h2>你选哪一套？</h2><p>回复 <b>Moss</b> / <b>Apricot</b> / <b>Tide</b>，或者组合，例如「Moss 默认，夜间改成 Tide」。我推荐 <b>Moss</b> 作为默认：它最接近「有颜色，但不吵」。</p></div>
+    <div class="choice-options">
+      <div class="choice-option"><b>Moss</b><span>苔绿 · 燕麦</span><em>推荐默认</em></div>
+      <div class="choice-option"><b>Apricot</b><span>杏色 · 奶油</span><em>更暖</em></div>
+      <div class="choice-option"><b>Tide</b><span>雾蓝 · 海盐</span><em>更贴近品牌</em></div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Paopao · Soft Systems / 2026-12-23<br>摄影为 Unsplash 占位素材；设计参考 Apple Design Awards 与 Human Interface Guidelines 的交互原则。</span>
+    <span><a href="assets/compare.png" target="_blank">对比大图</a> · <a href="../commercial-v3/index.html">上一轮 Quiet Study</a> · <a href="../commercial-v2/COMMERCIAL_READINESS.md">商业化闸门清单</a></span>
+  </footer>
+</div>
+
+<script>
+  const TONES = {
+    moss: {
+      name:'Moss',
+      accent:'#557A5E',
+      note:'<b>苔绿 · 燕麦 · 奶白。</b>像雨后植物：安静，但不是冷的。'
+    },
+    apricot: {
+      name:'Apricot',
+      accent:'#B35B3E',
+      note:'<b>杏色 · 奶油 · 可可。</b>像刚好好的阳光，暖，但不烫。'
+    },
+    tide: {
+      name:'Tide',
+      accent:'#3F7188',
+      note:'<b>雾蓝 · 海盐 · 奶油。</b>清透、松弛，最适合把对话放慢。'
+    }
+  };
+  const tabs = [...document.querySelectorAll('.tone-tab')];
+  function showTone(name) {
+    const t = TONES[name];
+    const set = (id, idImg, file) => {
+      const img = document.getElementById(idImg);
+      if (img) img.src = `assets/${name}-${file}.png`;
+      const link = document.getElementById(id);
+      if (link) link.href = `assets/${name}-${file}.png`;
+    };
+    set('deskLink','deskImg','desktop'); set('homeLink','homeImg','home'); set('chatLink','chatImg','chat'); set('profileLink','profileImg','profile');
+    document.getElementById('toneNote').innerHTML = t.note;
+    document.getElementById('toneFull').href = `assets/${name}-desktop.png`;
+    document.documentElement.style.setProperty('--accent', t.accent);
+    tabs.forEach((tab) => tab.classList.toggle('active', tab.dataset.tone === name));
+  }
+  tabs.forEach((tab) => tab.addEventListener('click', () => showTone(tab.dataset.tone)));
+  showTone('moss');
+</script>
+</body>
+</html>

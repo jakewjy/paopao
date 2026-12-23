@@ -1261,6 +1261,9 @@ test("13. 好友专属文案：保存 / 清洗 / 列表 / 长度与目标校验 
   assert.equal(saved.status, 200, JSON.stringify(saved.data));
   assert.deepEqual(saved.data.overrides, [{ peerUserId: alice.id, suffix: "小蛮腰" }]);
 
+  // 两次写入可能落在同一毫秒，稍等 5ms 让 updated_at 有先后（列表按更新时间倒序）。
+  await new Promise((resolve) => setTimeout(resolve, 5));
+
   // 列表回显 + 追加第二位好友（按更新时间倒序）。
   const savedCarol = await api(
     "PUT",

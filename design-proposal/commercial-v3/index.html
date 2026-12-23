@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paopao · 少，但更好。</title>
+<style>
+  :root { --ink:#171715; --muted:#77746D; --faint:#A6A29A; --line:#D9D5CD; --bg:#F2F1EC; --paper:#FBF9F4; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Helvetica Neue",Arial,sans-serif; -webkit-font-smoothing:antialiased; }
+  a { color:inherit; }
+  .wrap { max-width:1360px; margin:0 auto; padding:0 48px; }
+  header { padding:33px 0 24px; display:flex; align-items:center; justify-content:space-between; gap:24px; border-bottom:1px solid var(--line); }
+  .brand { display:flex; align-items:center; gap:13px; }
+  .mark { width:34px; height:34px; }
+  .brand b { display:block; font-size:17px; font-weight:600; letter-spacing:-.02em; }
+  .brand span { display:block; font-family:"SF Mono",ui-monospace,Menlo,monospace; font-size:9px; letter-spacing:.12em; color:var(--muted); margin-top:3px; }
+  .head-link { color:var(--muted); font-size:11px; text-decoration:none; border-bottom:1px solid var(--line); padding-bottom:3px; }
+  .eyebrow { font-family:"SF Mono",ui-monospace,Menlo,monospace; font-size:9px; letter-spacing:.13em; color:var(--muted); margin-bottom:16px; }
+  .hero { padding:74px 0 62px; display:grid; grid-template-columns:1.1fr .9fr; align-items:end; gap:70px; }
+  h1 { margin:0; font-family:"Songti SC","Noto Serif SC","STSong",Georgia,serif; font-weight:500; font-size:92px; line-height:1; letter-spacing:-.075em; }
+  .hero p { margin:0; color:var(--muted); font-size:14px; line-height:1.9; max-width:520px; }
+  .hero p b { color:var(--ink); font-weight:600; }
+  section { padding:0 0 76px; }
+  .shift { display:grid; grid-template-columns:1.1fr .9fr; gap:64px; padding:55px 0 62px; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .shift h2, .removed h2, .notremoved h2, .choice h2 { margin:0 0 17px; font-family:"Songti SC","Noto Serif SC","STSong",Georgia,serif; font-size:38px; line-height:1.25; font-weight:500; letter-spacing:-.045em; }
+  .shift p, .notremoved p, .choice p { margin:0 0 10px; color:var(--muted); font-size:13px; line-height:1.8; }
+  .principles { display:grid; grid-template-columns:1fr 1fr; gap:26px 40px; }
+  .principle .no { font-family:"SF Mono",ui-monospace,Menlo,monospace; font-size:9px; color:var(--faint); letter-spacing:.06em; margin-bottom:8px; }
+  .principle b { display:block; font-size:14px; font-weight:600; margin-bottom:5px; }
+  .principle span { display:block; color:var(--muted); font-size:11px; line-height:1.7; }
+  .removed { padding-top:56px; }
+  .removed-grid { display:grid; grid-template-columns:1fr .9fr; gap:60px; align-items:start; }
+  .strike { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; }
+  .strike li { padding:15px 0; border-top:1px solid var(--line); color:var(--muted); font-size:15px; text-decoration:line-through; text-decoration-thickness:1px; text-decoration-color:var(--faint); }
+  .strike li:last-child { border-bottom:1px solid var(--line); }
+  .removed-copy { color:var(--muted); font-size:13px; line-height:1.85; padding-top:5px; max-width:470px; }
+  .removed-copy b { color:var(--ink); font-weight:600; }
+  .gallery-head { display:flex; align-items:end; justify-content:space-between; gap:20px; padding-bottom:22px; border-bottom:1px solid var(--line); }
+  .gallery-head h2 { margin:0; font-family:"Songti SC","Noto Serif SC","STSong",Georgia,serif; font-size:38px; font-weight:500; letter-spacing:-.045em; }
+  .gallery-head span { color:var(--muted); font-size:11px; }
+  .tabs { display:flex; gap:30px; padding:20px 0 0; }
+  .tab { appearance:none; border:0; background:none; padding:0 0 10px; color:var(--faint); font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif; font-size:13px; cursor:pointer; border-bottom:1px solid transparent; }
+  .tab b { font-weight:500; }
+  .tab small { margin-left:7px; color:var(--faint); font-size:10px; }
+  .tab.active { color:var(--ink); border-bottom-color:var(--ink); }
+  .tab.active small { color:var(--muted); }
+  .stage { margin-top:24px; }
+  .stage-desktop { display:block; width:100%; max-width:1100px; height:auto; margin:0 auto; border:1px solid var(--line); border-radius:12px; box-shadow:0 24px 55px rgba(46,40,28,.10); }
+  .stage-phones { display:flex; justify-content:center; gap:22px; margin-top:24px; }
+  .stage-phone { width:260px; border:1px solid var(--line); border-radius:20px; overflow:hidden; box-shadow:0 17px 38px rgba(46,40,28,.09); background:#fff; display:block; }
+  .stage-phone img { display:block; width:100%; }
+  .stage-caption { display:flex; justify-content:center; gap:22px; margin-top:8px; color:var(--faint); font-size:9px; letter-spacing:.05em; }
+  .stage-caption span { width:260px; text-align:center; }
+  .tone-note { display:flex; justify-content:space-between; gap:30px; margin-top:21px; padding-top:16px; border-top:1px solid var(--line); color:var(--muted); font-size:11px; line-height:1.7; }
+  .tone-note b { color:var(--ink); font-weight:600; }
+  .tone-note a { color:var(--ink); text-decoration:none; border-bottom:1px solid var(--line); padding-bottom:2px; white-space:nowrap; }
+  .notremoved { padding-top:56px; padding-bottom:64px; border-top:1px solid var(--line); }
+  .notremoved-grid { display:grid; grid-template-columns:1fr 1fr; gap:30px 60px; margin-top:25px; }
+  .keep { border-top:1px solid var(--line); padding-top:14px; font-size:12px; line-height:1.75; color:var(--muted); }
+  .keep b { display:block; color:var(--ink); font-size:13px; margin-bottom:4px; font-weight:600; }
+  .choice { padding-top:50px; padding-bottom:56px; border-top:1px solid var(--line); }
+  .choices { display:grid; grid-template-columns:repeat(3,1fr); gap:15px; margin-top:25px; }
+  .choice-item { border:1px solid var(--line); background:rgba(255,255,255,.34); padding:20px; min-height:150px; }
+  .choice-item .num { font-family:"SF Mono",ui-monospace,Menlo,monospace; font-size:9px; color:var(--faint); letter-spacing:.07em; margin-bottom:30px; }
+  .choice-item h3 { margin:0 0 7px; font-size:17px; font-weight:600; letter-spacing:-.025em; }
+  .choice-item p { margin:0; color:var(--muted); font-size:11px; line-height:1.65; }
+  .choice-item small { display:inline-block; margin-top:14px; color:var(--ink); font-size:10px; }
+  footer { padding:26px 0 43px; border-top:1px solid var(--line); display:flex; justify-content:space-between; gap:30px; color:var(--faint); font-size:10px; line-height:1.7; }
+  footer a { color:var(--muted); text-decoration:none; border-bottom:1px solid var(--line); }
+  @media (max-width:900px) {
+    .wrap { padding:0 22px; }
+    .hero,.shift,.removed-grid,.notremoved-grid { grid-template-columns:1fr; gap:28px; }
+    .hero { padding:50px 0 42px; } h1 { font-size:68px; }
+    .principles { grid-template-columns:1fr; }
+    .gallery-head { flex-direction:column; align-items:flex-start; }
+    .tabs { gap:18px; overflow-x:auto; }
+    .stage { overflow-x:auto; }
+    .stage-desktop { min-width:720px; }
+    .stage-phones { justify-content:flex-start; min-width:760px; }
+    .stage-caption { justify-content:flex-start; min-width:760px; }
+    .tone-note { flex-direction:column; gap:10px; }
+    .choices { grid-template-columns:1fr; }
+    footer { flex-direction:column; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 32 32"><rect x=".5" y=".5" width="31" height="31" rx="9" fill="currentColor"/><path d="M7.8 10.6C7.8 8.7 9.3 7.2 11.2 7.2h9.1c1.9 0 3.4 1.5 3.4 3.4v4.8c0 1.9-1.5 3.4-3.4 3.4h-5.7l-4.2 3.1c-.7.5-1.7 0-1.7-.9v-2.5a3.3 3.3 0 0 1-1-2.4v-5.5Z" fill="#F2F1EC"/><circle cx="12.5" cy="12.8" r="1.1" fill="currentColor"/><circle cx="17.5" cy="12.8" r="1.1" fill="currentColor"/></svg>
+      <div><b>Paopao</b><span>COMMERCIAL INTERFACE / ROUND 02</span></div>
+    </div>
+    <a class="head-link" href="assets/compare.png" target="_blank">三种色调对比 ↗</a>
+  </header>
+
+  <section class="hero">
+    <div>
+      <div class="eyebrow">QUIET STUDY / 少即是多</div>
+      <h1>少，<br>但更好。</h1>
+    </div>
+    <p><b>上一版的问题，是东西太多。</b>卡片、渐变、徽章、金卡、右侧销售栏和桌宠都在争取注意力。高级感不是把所有能力都摆在脸上，而是让重要的东西自己发声。</p>
+  </section>
+
+  <section class="shift">
+    <div>
+      <div class="eyebrow">THE SHIFT</div>
+      <h2>先把安静还给聊天。</h2>
+      <p>微信值得学的，是清晰的层级和低学习成本，不是把每个功能都做成一个入口。这次我们保留熟悉的层级和聊天气泡，删掉它的热闹。</p>
+    </div>
+    <div class="principles">
+      <div class="principle"><div class="no">01 / PHOTOGRAPHY</div><b>真实摄影，替代渐变</b><span>人物、咖啡、纸张的质感，比发光卡片更可信。</span></div>
+      <div class="principle"><div class="no">02 / ONE INK</div><b>只保留一种强调色</b><span>黑 / 墨 / 纸。红色只负责提醒，不负责装饰。</span></div>
+      <div class="principle"><div class="no">03 / SPACE</div><b>留白不是空，是秩序</b><span>聊天里不卖会员，关系里不堆卡片。</span></div>
+      <div class="principle"><div class="no">04 / WEIGHT</div><b>用字重和字号说话</b><span>少用框、少用阴影，大字和小字各司其职。</span></div>
+    </div>
+  </section>
+
+  <section class="removed">
+    <div class="removed-grid">
+      <div>
+        <div class="eyebrow">REMOVED</div>
+        <h2>删掉这些，<br>界面才安静。</h2>
+        <ul class="strike">
+          <li>聊天右侧的会员销售栏</li>
+          <li>金卡、渐变、彩色阴影</li>
+          <li>关系 / 未读 / 会员的彩色胶囊</li>
+          <li>彩虹渐变头像</li>
+          <li>默认常驻的 3D 桌宠</li>
+          <li>挤在底部的 8 个入口</li>
+        </ul>
+      </div>
+      <div class="removed-copy">
+        <p><b>不是否认这些功能。</b>关系空间、AI、会员、文件、通话和隐私都还在，只是重新排了位置：会员回到「我」，关系回到聊天标题，工具收进「发现」。</p>
+        <p>用户不需要学习一个更复杂的产品。他只需要先找到那个人，再把话说完。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="gallery">
+    <div class="gallery-head"><h2>三种气质。</h2><span>同一套界面，三种纸张。点击下面的名称切换。</span></div>
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tone="silver"><b>01 Silver</b><small>静白</small></button>
+      <button class="tab" data-tone="graphite"><b>02 Graphite</b><small>墨夜</small></button>
+      <button class="tab" data-tone="linen"><b>03 Linen</b><small>素笺</small></button>
+    </div>
+    <div class="stage">
+      <a id="desktopLink" href="assets/silver-desktop.png" target="_blank"><img class="stage-desktop" id="stageDesktop" src="assets/silver-desktop.png" alt=""></a>
+      <div class="stage-phones">
+        <a class="stage-phone" id="homeLink" href="assets/silver-home.png" target="_blank"><img id="stageHome" src="assets/silver-home.png" alt=""></a>
+        <a class="stage-phone" id="chatLink" href="assets/silver-chat.png" target="_blank"><img id="stageChat" src="assets/silver-chat.png" alt=""></a>
+        <a class="stage-phone" id="profileLink" href="assets/silver-profile.png" target="_blank"><img id="stageProfile" src="assets/silver-profile.png" alt=""></a>
+      </div>
+      <div class="stage-caption"><span>HOME</span><span>CHAT</span><span>PROFILE</span></div>
+      <div class="tone-note"><div id="toneNote"></div><a id="toneFull" href="assets/silver-desktop.png" target="_blank">打开完整效果图 ↗</a></div>
+    </div>
+  </section>
+
+  <section class="notremoved">
+    <div class="eyebrow">KEPT</div>
+    <h2>功能没有变少，<br>只是入口更安静。</h2>
+    <div class="notremoved-grid">
+      <div class="keep"><b>关系</b>在一起天数、纪念日、共同相册、关系模式；在聊天顶部和「我」里出现，不打断消息。</div>
+      <div class="keep"><b>AI</b>输入框里的一个小星标，需要时出来；3D 小泡泡改为可选陪伴，不再默认盖住聊天。</div>
+      <div class="keep"><b>会员</b>只在「我」出现一次。先用一句权益和一条细线讲清楚，不用金色和倒计时催付。</div>
+      <div class="keep"><b>安全与隐私</b>安全中心、设备管理、举报、隐私政策和客服在产品里都要有真实位置，而不是一句文案。</div>
+    </div>
+  </section>
+
+  <section class="choice">
+    <div class="eyebrow">CHOOSE</div>
+    <h2>选一种气质。</h2>
+    <p>结构是一样的。你选的是「默认看起来像什么」。回复 <b>Silver</b> / <b>Graphite</b> / <b>Linen</b>，或者组合，例如「Silver 默认，夜间 Graphite」。</p>
+    <div class="choices">
+      <div class="choice-item"><div class="num">01 / DEFAULT</div><h3>Silver 静白</h3><p>冷灰、墨黑、黑白摄影。最稳、最接近微信，也是我推荐的首发默认。</p><small>推荐</small></div>
+      <div class="choice-item"><div class="num">02 / NIGHT</div><h3>Graphite 墨夜</h3><p>深墨与暖白气泡，没有霓虹与金边。适合作为夜间主题或偏高端版本。</p><small>可选夜间</small></div>
+      <div class="choice-item"><div class="num">03 / WARM</div><h3>Linen 素笺</h3><p>暖纸、宋体、慢节奏。更有「两个人的空间」的气质，适合做差异化主题。</p><small>可选暖色</small></div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Paopao · Quiet Study / 2026-12-23<br>摄影为 Unsplash 占位素材，设计参考 Apple / Things 3 / Linear / Aesop / Kinfolk。</span>
+    <span><a href="assets/compare.png" target="_blank">对比大图</a> · <a href="../commercial-v2/COMMERCIAL_READINESS.md">商业化上线闸门</a> · <a href="../commercial-v2/index.html">上一版提案</a></span>
+  </footer>
+</div>
+<script>
+  const TONES = {
+    silver: {
+      name:'Silver 静白',
+      note:'<b>冷灰、墨黑、黑白摄影。</b>最接近微信的清晰，也是默认推荐。红色只用来提醒。'
+    },
+    graphite: {
+      name:'Graphite 墨夜',
+      note:'<b>深墨、暖白气泡、银灰文字。</b>没有霓虹，也没有金边，暗色只为让夜晚安静。'
+    },
+    linen: {
+      name:'Linen 素笺',
+      note:'<b>暖纸、墨色、宋体标题。</b>像一本写给两个人的书，而不是一套社交软件。'
+    }
+  };
+  const tabs = [...document.querySelectorAll('.tab')];
+  function showTone(name) {
+    const t = TONES[name];
+    const set = (id, file) => {
+      const el = document.getElementById(id);
+      if (el.tagName === 'IMG') el.src = `assets/${name}-${file}.png`;
+    };
+    set('stageDesktop', 'desktop'); set('stageHome', 'home'); set('stageChat', 'chat'); set('stageProfile', 'profile');
+    document.getElementById('desktopLink').href = `assets/${name}-desktop.png`;
+    document.getElementById('homeLink').href = `assets/${name}-home.png`;
+    document.getElementById('chatLink').href = `assets/${name}-chat.png`;
+    document.getElementById('profileLink').href = `assets/${name}-profile.png`;
+    document.getElementById('toneNote').innerHTML = t.note;
+    document.getElementById('toneFull').href = `assets/${name}-desktop.png`;
+    tabs.forEach((tab) => tab.classList.toggle('active', tab.dataset.tone === name));
+  }
+  tabs.forEach((tab) => tab.addEventListener('click', () => showTone(tab.dataset.tone)));
+  showTone('silver');
+</script>
+</body>
+</html>

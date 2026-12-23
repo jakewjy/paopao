@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paopao · Stream</title>
+<link rel="stylesheet" href="v5.css">
+<style>
+  html, body { margin:0; width:100%; height:100%; overflow:hidden; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="v5.js"></script>
+<script>
+  const params = new URLSearchParams(location.search);
+  document.documentElement.dataset.tone = 'telegram';
+  document.documentElement.dataset.mode = params.get('mode') || 'light';
+  const screen = params.get('screen') || 'desktop';
+  const nav = [['消息','message'],['联系人','contacts'],['发现','discover'],['我','user']];
+  function streamDesktop() {
+    return `<div class="stream-app">
+      <header class="stream-topbar">
+        <div class="stream-brand">${mark(28)}<b>Paopao</b></div>
+        <nav class="stream-nav">${nav.map(([label, ico]) => `<span class="stream-nav-item ${label === '消息' ? 'active' : ''}">${icon(ico)}<span>${label}</span></span>`).join('')}</nav>
+        <div class="stream-actions">
+          <span class="icon-btn">${icon('bell')}</span>
+          ${realAvatar('lin', 30)}
+        </div>
+      </header>
+      <div class="stream-body">
+        <section class="inbox stream-inbox">
+          <header class="inbox-head"><h1 class="inbox-title">消息<small>3</small></h1><div class="inbox-actions"><span class="icon-btn">${icon('search')}</span><span class="icon-btn">${icon('plus')}</span></div></header>
+          <div class="search-line">${icon('search')} 搜索会话或好友 <kbd>⌘K</kbd></div>
+          <div class="ai-row"><span class="ai-mark">${icon('sparkle')}</span><div class="ai-copy"><span class="ai-name">泡泡 AI</span><span class="ai-sub">帮你整理今天</span></div></div>
+          <div class="conv-list">${convList(false)}</div>
+        </section>
+        <main class="chat"><div class="chat-inner">
+          <header class="chat-head">${realAvatar('su', 35)}
+            <div class="chat-title"><b>苏晚</b><span><i class="online"></i> 在线 <em>· 第 583 天</em></span></div>
+            <div class="chat-actions"><span class="icon-btn">${icon('phone')}</span><span class="icon-btn">${icon('video')}</span><span class="icon-btn">${icon('more')}</span></div>
+          </header>
+          <div class="chat-body">${chatMessages(false)}</div>
+          <div class="composer-wrap">${composerHTML()}</div>
+        </div></main>
+      </div>
+    </div>`;
+  }
+  document.getElementById('app').innerHTML = screen === 'chat' ? mobileChat() : streamDesktop();
+</script>
+</body>
+</html>

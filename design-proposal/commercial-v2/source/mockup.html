@@ -1,0 +1,761 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>泡泡 · 商业化界面方案</title>
+<style>
+  :root {
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+    --mono: "SF Mono", ui-monospace, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #e9edf3; }
+  body { font-family: var(--font); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  button, input { font: inherit; }
+  .ico { width: 20px; height: 20px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .ico.fill { fill: currentColor; stroke: none; }
+  .desk * { min-width: 0; }
+  [data-theme="A"] {
+    --bg: #F1F4F8; --panel: #FFFFFF; --panel-2: #FAFBFC; --rail: #FFFFFF; --rail-ink: #8090A5;
+    --line: #E7EBF1; --line-strong: #DCE3EC; --text: #101B2D; --text-2: #536174; --muted: #8D99AA;
+    --accent: #176BF2; --accent-2: #0C57D6; --accent-soft: #E8F1FF; --accent-ink: #FFFFFF;
+    --chat-bg: #F4F7FB; --bubble-me: #176BF2; --bubble-me-text: #FFFFFF; --bubble-other: #FFFFFF; --bubble-other-text: #101B2D;
+    --bubble-line: #E5EAF1; --danger: #FF3B30; --success: #12A96B; --premium: #C99A4B; --premium-ink: #2A1A02;
+    --ring: #E5ECF7; --shadow: 0 10px 30px rgba(16, 38, 68, .08); --hero: #E8F1FF;
+    --member-a: #111C31; --member-b: #234B8E; --chip: #F3F6FA; --chip-ink: #677487;
+  }
+  [data-theme="B"] {
+    --bg: #090C12; --panel: #10151E; --panel-2: #131923; --rail: #0C1017; --rail-ink: #657188;
+    --line: #1F2836; --line-strong: #2A3445; --text: #F1F6FC; --text-2: #A4B0C2; --muted: #7D8A9D;
+    --accent: #6FE3C2; --accent-2: #3AC7A1; --accent-soft: rgba(111,227,194,.10); --accent-ink: #06251D;
+    --chat-bg: #0B1017; --bubble-me: #1D5DB8; --bubble-me-text: #FFFFFF; --bubble-other: #19212D; --bubble-other-text: #EAF0F8;
+    --bubble-line: #263141; --danger: #FF5C5C; --success: #61D6AF; --premium: #E7C58C; --premium-ink: #2B210C;
+    --ring: #263144; --shadow: 0 14px 40px rgba(0, 0, 0, .45); --hero: #151E2A;
+    --member-a: #0F1722; --member-b: #4A3517; --chip: #151C27; --chip-ink: #9BABC0;
+  }
+  [data-theme="C"] {
+    --bg: #F8F1EA; --panel: #FFFFFF; --panel-2: #FFF9F4; --rail: #FFF9F4; --rail-ink: #B09C96;
+    --line: #F0E4DB; --line-strong: #E9D7CB; --text: #302127; --text-2: #6E5B60; --muted: #A18F92;
+    --accent: #E95B4A; --accent-2: #CF3F32; --accent-soft: #FFE9E3; --accent-ink: #FFFFFF;
+    --chat-bg: #FCF6F0; --bubble-me: #E95B4A; --bubble-me-text: #FFFFFF; --bubble-other: #FFFFFF; --bubble-other-text: #302127;
+    --bubble-line: #F0E0D6; --danger: #E14B3D; --success: #449C75; --premium: #B2834B; --premium-ink: #2A1B0C;
+    --ring: #F1DCCD; --shadow: 0 12px 32px rgba(87, 54, 37, .09); --hero: #FFE8DC;
+    --member-a: #3B1C2D; --member-b: #B04A48; --chip: #FCF1E9; --chip-ink: #8B726C;
+  }
+  .desktop { width: 100vw; height: 100vh; display: flex; background: var(--bg); color: var(--text); overflow: hidden; }
+  .rail { width: 80px; flex: none; background: var(--rail); border-right: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; padding: 20px 0 18px; gap: 8px; }
+  .brand-mark { width: 38px; height: 38px; border-radius: 11px; box-shadow: 0 6px 16px rgba(25, 87, 210, .2); margin-bottom: 24px; }
+  .rail-nav { display: flex; flex-direction: column; gap: 6px; width: 100%; align-items: center; }
+  .rail-item { width: 60px; height: 60px; border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; color: var(--rail-ink); position: relative; font-size: 10px; font-weight: 600; letter-spacing: .01em; }
+  .rail-item .ico { width: 21px; height: 21px; }
+  .rail-item.active { background: var(--accent-soft); color: var(--accent); }
+  .rail-item.active::before { content: ""; position: absolute; left: -10px; top: 17px; width: 3px; height: 26px; border-radius: 0 3px 3px 0; background: var(--accent); }
+  .rail-item .nav-badge { position: absolute; top: 8px; right: 8px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--danger); color: #fff; font-size: 9px; line-height: 16px; text-align: center; font-weight: 800; }
+  .rail-spacer { flex: 1; }
+  .rail-user { position: relative; }
+  .rail-user .online { position: absolute; right: -1px; bottom: 0; width: 11px; height: 11px; border-radius: 50%; background: var(--success); border: 2px solid var(--rail); }
+  .list-pane { width: 328px; flex: none; background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; }
+  .list-head { padding: 24px 20px 12px; display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .eyebrow { font-size: 10px; font-weight: 800; letter-spacing: .16em; color: var(--accent); margin-bottom: 6px; }
+  .list-title { font-size: 24px; letter-spacing: -.04em; line-height: 1; margin: 0; font-weight: 780; display: flex; align-items: center; gap: 8px; }
+  .title-count { display: inline-flex; align-items: center; justify-content: center; min-width: 21px; height: 21px; padding: 0 6px; border-radius: 11px; background: var(--accent-soft); color: var(--accent); font-size: 11px; letter-spacing: 0; font-weight: 800; }
+  .head-actions { display: flex; gap: 4px; }
+  .icon-btn { width: 32px; height: 32px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; color: var(--text-2); }
+  .icon-btn:hover { background: var(--chip); }
+  .icon-btn .ico { width: 18px; height: 18px; }
+  .search-wrap { padding: 0 16px 10px; }
+  .search { height: 40px; border-radius: 12px; background: var(--panel-2); border: 1px solid transparent; display: flex; align-items: center; gap: 9px; padding: 0 12px; color: var(--muted); font-size: 12px; }
+  .search .ico { width: 16px; height: 16px; color: var(--muted); }
+  .search .kbd { margin-left: auto; font-family: var(--mono); font-size: 9px; padding: 3px 5px; border-radius: 5px; background: var(--chip); color: var(--muted); border: 1px solid var(--line); }
+  .filters { display: flex; gap: 7px; padding: 0 16px 10px; }
+  .filter { height: 28px; display: inline-flex; align-items: center; padding: 0 11px; border-radius: 9px; background: transparent; color: var(--muted); font-size: 11px; font-weight: 650; }
+  .filter.active { background: var(--accent-soft); color: var(--accent); }
+  .filter .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--danger); margin-left: 5px; }
+  .list-scroll { flex: 1; overflow: hidden; padding: 0 10px 4px; }
+  .ai-row { height: 58px; display: flex; align-items: center; gap: 11px; padding: 0 10px; border-radius: 14px; margin-bottom: 3px; background: linear-gradient(105deg, var(--accent-soft), transparent 70%); }
+  .ai-avatar { width: 38px; height: 38px; border-radius: 13px; display: flex; align-items: center; justify-content: center; background: var(--accent); color: var(--accent-ink); box-shadow: 0 5px 14px rgba(33, 106, 242, .19); }
+  .ai-avatar .ico { width: 19px; height: 19px; }
+  .ai-copy { display: flex; flex-direction: column; gap: 2px; }
+  .ai-name { font-size: 13px; font-weight: 730; display: flex; align-items: center; gap: 6px; }
+  .ai-name .new { font-size: 8px; padding: 2px 5px; border-radius: 5px; background: var(--accent); color: var(--accent-ink); letter-spacing: .04em; }
+  .ai-sub { color: var(--muted); font-size: 11px; }
+  .conv { height: 72px; display: flex; align-items: center; gap: 11px; padding: 0 10px; border-radius: 14px; position: relative; }
+  .conv.active { background: var(--accent-soft); }
+  .conv-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .conv-line { display: flex; align-items: center; gap: 6px; }
+  .conv-name { font-size: 13px; font-weight: 720; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .conv-time { margin-left: auto; color: var(--muted); font-size: 10px; flex: none; }
+  .conv-preview { color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .conv-unread { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--danger); color: #fff; font-size: 10px; font-weight: 800; line-height: 18px; text-align: center; }
+  .conv-pin { width: 20px; height: 20px; border-radius: 6px; color: var(--accent); background: var(--accent-soft); margin-left: auto; display: inline-flex; align-items: center; justify-content: center; }
+  .conv-pin .ico { width: 11px; height: 11px; }
+  .list-footer { border-top: 1px solid var(--line); padding: 12px 16px; display: flex; align-items: center; gap: 10px; }
+  .cloud-mini { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+  .cloud-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 10px; }
+  .cloud-line b { color: var(--text-2); font-weight: 680; }
+  .progress { height: 4px; border-radius: 4px; background: var(--chip); overflow: hidden; }
+  .progress i { display: block; height: 100%; width: 45%; border-radius: 4px; background: var(--accent); }
+  .crown-chip { display: inline-flex; align-items: center; gap: 4px; padding: 5px 8px; border-radius: 8px; background: linear-gradient(120deg, #F8E7BD, #DFB56A); color: #4D3104; font-size: 9px; font-weight: 800; white-space: nowrap; }
+  .chat-pane { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--chat-bg); }
+  .chat-head { height: 68px; flex: none; background: var(--panel); border-bottom: 1px solid var(--line); display: flex; align-items: center; padding: 0 18px 0 20px; gap: 11px; }
+  .chat-title-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .chat-title-line { display: flex; align-items: center; gap: 8px; }
+  .chat-title { font-size: 15px; font-weight: 760; letter-spacing: -.02em; }
+  .relation-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 9px; font-weight: 700; }
+  .relation-chip .ico { width: 10px; height: 10px; }
+  .chat-sub { color: var(--muted); font-size: 10px; display: flex; align-items: center; gap: 6px; }
+  .online-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--success); display: inline-block; }
+  .head-actions-right { display: flex; align-items: center; gap: 2px; }
+  .chat-body { flex: 1; min-height: 0; overflow: hidden; padding: 12px 28px 12px; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; }
+  .date-sep { align-self: center; font-size: 10px; color: var(--muted); background: color-mix(in srgb, var(--chat-bg) 65%, transparent); padding: 4px 10px; border-radius: 999px; margin: 4px 0 8px; }
+  .msg-row { display: flex; align-items: flex-end; gap: 9px; }
+  .msg-row.me { justify-content: flex-end; }
+  .msg-row > div:not(.avatar) { max-width: 64%; display: flex; flex-direction: column; align-items: flex-start; }
+  .msg-row.me > div { align-items: flex-end; }
+  .msg-bubble { max-width: 100%; padding: 10px 13px; border-radius: 16px; font-size: 12px; line-height: 1.55; position: relative; box-shadow: 0 2px 4px rgba(20, 31, 51, .03); }
+  .msg-row:not(.me) .msg-bubble { background: var(--bubble-other); color: var(--bubble-other-text); border: 1px solid var(--bubble-line); border-bottom-left-radius: 5px; }
+  .msg-row.me .msg-bubble { background: var(--bubble-me); color: var(--bubble-me-text); border-bottom-right-radius: 5px; }
+  .msg-meta { display: flex; align-items: center; gap: 5px; font-size: 9px; color: var(--muted); margin-top: 4px; }
+  .msg-row.me .msg-meta { justify-content: flex-end; }
+  .msg-meta .read { color: var(--accent); font-weight: 700; }
+  .msg-row.me .msg-meta .read { color: var(--muted); }
+  .photo-bubble { width: 190px; max-width: 100%; padding: 7px; background: var(--panel) !important; border: 1px solid var(--line) !important; color: var(--text) !important; border-radius: 16px; }
+  .photo { height: 112px; border-radius: 11px; background: radial-gradient(circle at 68% 35%, #FFE6B4 0 12%, transparent 13%), linear-gradient(140deg, #5E5C58, #C2A58D 58%, #4F3F35); position: relative; overflow: hidden; }
+  .photo::after { content: ""; position: absolute; left: 34px; bottom: 15px; width: 68px; height: 43px; border-radius: 50% 50% 45% 45%; background: #2C211C; box-shadow: 47px -9px 0 -8px #D6A987; }
+  .photo-caption { padding: 7px 3px 2px; font-size: 10px; color: var(--muted); display: flex; justify-content: space-between; }
+  .voice-bubble { display: flex; align-items: center; gap: 8px; padding-right: 18px; }
+  .voice-bars { display: flex; align-items: center; gap: 2px; height: 18px; }
+  .voice-bars i { display: block; width: 2px; border-radius: 3px; background: currentColor; opacity: .55; }
+  .typing { display: inline-flex; gap: 3px; padding: 11px 13px; background: var(--bubble-other); border: 1px solid var(--bubble-line); border-radius: 16px 16px 16px 5px; }
+  .typing i { width: 4px; height: 4px; border-radius: 50%; background: var(--muted); }
+  .composer-wrap { flex: none; padding: 0 20px 16px; background: var(--chat-bg); }
+  .ai-suggest { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 8px 4px; padding: 6px 10px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); color: var(--text-2); font-size: 10px; box-shadow: 0 3px 10px rgba(22, 42, 70, .04); }
+  .ai-suggest .spark { color: var(--accent); }
+  .ai-suggest b { color: var(--accent); font-weight: 750; }
+  .composer { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 5px 18px rgba(17, 39, 68, .05); padding: 11px 12px 10px 14px; }
+  .composer-tools { display: flex; align-items: center; gap: 4px; margin-bottom: 7px; color: var(--muted); }
+  .composer-tools .ico { width: 17px; height: 17px; }
+  .composer-tools .tool { width: 27px; height: 27px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; }
+  .composer-tools .tool:hover { background: var(--chip); }
+  .composer-tools .tool.ai { margin-left: auto; color: var(--accent); background: var(--accent-soft); }
+  .composer-input { display: flex; align-items: flex-end; gap: 9px; }
+  .composer-placeholder { flex: 1; font-size: 12px; color: var(--muted); padding: 3px 0 8px; }
+  .send-btn { width: 54px; height: 32px; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: 11px; font-weight: 750; display: flex; align-items: center; justify-content: center; gap: 4px; box-shadow: 0 4px 12px rgba(23, 107, 242, .19); }
+  .send-btn .ico { width: 13px; height: 13px; }
+  .context-pane { width: 300px; flex: none; background: var(--panel); border-left: 1px solid var(--line); padding: 22px 18px; overflow: hidden; display: flex; flex-direction: column; gap: 14px; }
+  .context-title { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2px; }
+  .context-title h2 { margin: 0; font-size: 14px; letter-spacing: -.02em; font-weight: 760; }
+  .context-title .mini-action { font-size: 10px; color: var(--muted); display: inline-flex; align-items: center; gap: 3px; }
+  .context-card { border: 1px solid var(--line); border-radius: 16px; background: var(--panel-2); padding: 13px; }
+  .pair-card { background: linear-gradient(145deg, var(--accent-soft), transparent 95%); position: relative; overflow: hidden; }
+  .pair-top { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .pair-avatars { display: flex; align-items: center; }
+  .pair-avatars .avatar { border: 2px solid var(--panel); margin-left: -7px; }
+  .pair-avatars .avatar:first-child { margin-left: 0; }
+  .pair-heart { width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--panel); border: 1px solid var(--line); color: var(--accent); margin-left: -3px; z-index: 2; }
+  .pair-heart .ico { width: 11px; height: 11px; }
+  .pair-days { margin-left: auto; text-align: right; }
+  .pair-days b { display: block; font-size: 20px; line-height: 1; letter-spacing: -.05em; color: var(--text); }
+  .pair-days span { display: block; font-size: 9px; color: var(--muted); margin-top: 3px; }
+  .pair-name { font-size: 11px; color: var(--text-2); font-weight: 650; display: flex; align-items: center; justify-content: space-between; }
+  .pair-name span { color: var(--muted); font-size: 9px; font-weight: 500; }
+  .quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px 4px; padding-top: 3px; }
+  .quick-item { display: flex; flex-direction: column; align-items: center; gap: 5px; color: var(--text-2); font-size: 9px; text-align: center; }
+  .quick-ico { width: 33px; height: 33px; border-radius: 11px; background: var(--chip); color: var(--accent); display: inline-flex; align-items: center; justify-content: center; }
+  .quick-ico .ico { width: 15px; height: 15px; }
+  .mood-row { display: flex; align-items: center; gap: 9px; }
+  .mood-face { width: 32px; height: 32px; border-radius: 11px; background: var(--accent-soft); color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 16px; }
+  .mood-copy b { display: block; font-size: 11px; font-weight: 700; margin-bottom: 2px; }
+  .mood-copy span { font-size: 9px; color: var(--muted); }
+  .member-card { margin-top: auto; border-radius: 18px; padding: 15px; color: #fff; background: linear-gradient(130deg, var(--member-a), var(--member-b)); position: relative; overflow: hidden; box-shadow: 0 12px 25px rgba(15, 28, 49, .16); }
+  .member-card::after { content: ""; position: absolute; width: 150px; height: 150px; border-radius: 50%; right: -70px; top: -80px; border: 1px solid rgba(255,255,255,.25); box-shadow: 0 0 0 18px rgba(255,255,255,.05), 0 0 0 38px rgba(255,255,255,.035); }
+  .member-top { display: flex; align-items: center; justify-content: space-between; position: relative; z-index: 1; }
+  .member-brand { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 750; letter-spacing: .01em; }
+  .member-brand .ico { width: 14px; height: 14px; }
+  .member-tag { font-size: 8px; padding: 3px 6px; border-radius: 5px; background: rgba(255,255,255,.14); color: rgba(255,255,255,.85); }
+  .member-card h3 { position: relative; z-index: 1; margin: 12px 0 5px; font-size: 15px; letter-spacing: -.02em; }
+  .member-card p { position: relative; z-index: 1; margin: 0; font-size: 9px; line-height: 1.6; color: rgba(255,255,255,.7); }
+  .member-actions { display: flex; align-items: center; gap: 7px; margin-top: 13px; position: relative; z-index: 1; }
+  .member-price { font-size: 12px; font-weight: 750; }
+  .member-price span { font-size: 8px; font-weight: 500; color: rgba(255,255,255,.6); }
+  .member-btn { margin-left: auto; padding: 6px 10px; border-radius: 8px; background: #fff; color: #182638; font-size: 9px; font-weight: 800; }
+  .premium-card { background: linear-gradient(125deg, #2A1D0B, #5D421B 60%, #3C2A11); border: 1px solid rgba(231,197,140,.28); color: #F7EAD2; }
+  .premium-card h3 { color: #FFF5DE; }
+  .premium-card p { color: rgba(255,235,198,.64); }
+  .premium-card .member-price { color: #F5D797; }
+  .premium-card .member-btn { background: #F1D091; color: #3C290B; }
+  .premium-card .member-brand { color: #F8E2B5; }
+  .premium-card .member-tag { background: rgba(243,208,145,.14); color: #EBD19D; }
+  .premium-card::after { border-color: rgba(246,211,151,.25); box-shadow: 0 0 0 18px rgba(243,209,147,.04), 0 0 0 38px rgba(243,209,147,.025); }
+  .insight { background: var(--panel-2); border: 1px solid var(--line); border-radius: 16px; padding: 12px; }
+  .insight-label { font-size: 9px; letter-spacing: .07em; color: var(--muted); text-transform: uppercase; display: flex; align-items: center; gap: 5px; }
+  .insight-label .ico { width: 12px; height: 12px; color: var(--accent); }
+  .insight h4 { margin: 8px 0 4px; font-size: 11px; line-height: 1.45; font-weight: 700; }
+  .insight p { margin: 0; font-size: 9px; line-height: 1.4; color: var(--muted); }
+  .week-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-top: 10px; }
+  .day { text-align: center; padding: 7px 0; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); }
+  .day small { display: block; font-size: 8px; color: var(--muted); margin-bottom: 4px; }
+  .day b { font-size: 12px; color: var(--text-2); }
+  .day.today { background: var(--accent); border-color: var(--accent); }
+  .day.today small, .day.today b { color: #fff; }
+  .memory-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .memory-grid i { display: block; height: 55px; border-radius: 10px; }
+  .memory-grid .m1 { background: linear-gradient(145deg, #E9D4C5, #9F7E72 58%, #4E3B35); }
+  .memory-grid .m2 { background: radial-gradient(circle at 70% 30%, #FFE9B5 0 15%, transparent 16%), linear-gradient(150deg, #3C5A74, #A2C4D9); }
+  .memory-grid .m3 { background: linear-gradient(135deg, #5A303A, #D08D82 55%, #F2CDBF); }
+  .task { display: flex; align-items: center; gap: 7px; font-size: 10px; color: var(--text-2); margin-top: 10px; }
+  .check { width: 14px; height: 14px; border-radius: 5px; border: 1.5px solid var(--line-strong); display: inline-flex; align-items: center; justify-content: center; color: transparent; }
+  .check.done { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .check .ico { width: 9px; height: 9px; stroke-width: 3; }
+  .lifetime { margin-top: auto; }
+  /* avatars */
+  .avatar { width: var(--av, 44px); height: var(--av, 44px); border-radius: 50%; flex: none; display: inline-flex; align-items: center; justify-content: center; position: relative; font-size: calc(var(--av, 44px) / 2.7); font-weight: 750; color: var(--av-ink); background: linear-gradient(145deg, var(--av-1), var(--av-2)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.36); overflow: visible; }
+  .avatar::before { content: ""; position: absolute; inset: 5px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25); }
+  .avatar > span { position: relative; z-index: 1; letter-spacing: -.04em; }
+  .avatar .presence { position: absolute; right: 0; bottom: 1px; width: 11px; height: 11px; border-radius: 50%; background: var(--success); border: 2px solid var(--panel); }
+  .avatar.lg { --av: 44px; }
+  /* mobile */
+  .phone { width: 390px; height: 844px; background: var(--bg); color: var(--text); position: relative; overflow: hidden; display: flex; flex-direction: column; }
+  .statusbar { height: 44px; flex: none; padding: 0 22px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 750; letter-spacing: -.02em; }
+  .status-icons { display: flex; align-items: center; gap: 5px; }
+  .signal { display: flex; align-items: flex-end; gap: 1.5px; height: 11px; }
+  .signal i { width: 2px; border-radius: 2px; background: currentColor; }
+  .signal i:nth-child(1){height:3px}.signal i:nth-child(2){height:5px}.signal i:nth-child(3){height:7px}.signal i:nth-child(4){height:9px}.signal i:nth-child(5){height:11px; opacity:.35}
+  .battery { width: 18px; height: 9px; border: 1px solid currentColor; border-radius: 3px; padding: 1px; opacity: .9; }
+  .battery i { display: block; width: 72%; height: 100%; background: currentColor; border-radius: 1px; }
+  .m-header { flex: none; padding: 5px 18px 10px; display: flex; align-items: center; gap: 10px; }
+  .m-title { font-size: 26px; line-height: 1.1; font-weight: 790; letter-spacing: -.045em; flex: 1; display: flex; align-items: center; gap: 7px; }
+  .m-title small { font-size: 10px; font-weight: 750; color: var(--accent); background: var(--accent-soft); padding: 3px 6px; border-radius: 7px; letter-spacing: 0; }
+  .m-head-avatar { position: relative; }
+  .m-head-avatar::after { content: ""; position: absolute; right: 0; bottom: 0; width: 11px; height: 11px; border-radius: 50%; background: var(--success); border: 2px solid var(--bg); }
+  .m-search { margin: 0 16px 9px; height: 38px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); display: flex; align-items: center; gap: 8px; padding: 0 11px; color: var(--muted); font-size: 11px; flex: none; }
+  .m-search .ico { width: 16px; height: 16px; }
+  .m-search .mic { margin-left: auto; }
+  .m-scroll { flex: 1; min-height: 0; overflow: hidden; padding: 0 12px; }
+  .m-hero { margin: 2px 2px 10px; padding: 15px; border-radius: 20px; background: linear-gradient(135deg, var(--hero), var(--panel)); border: 1px solid var(--line); position: relative; overflow: hidden; }
+  .m-hero::after { content: ""; position: absolute; width: 145px; height: 145px; border-radius: 50%; right: -66px; top: -70px; border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent); box-shadow: 0 0 0 18px color-mix(in srgb, var(--accent) 7%, transparent), 0 0 0 38px color-mix(in srgb, var(--accent) 4%, transparent); }
+  .m-hero-top { display: flex; align-items: center; gap: 7px; }
+  .m-hero-kicker { font-size: 9px; letter-spacing: .08em; font-weight: 800; color: var(--accent); }
+  .m-hero h3 { margin: 8px 0 4px; font-size: 20px; line-height: 1.2; letter-spacing: -.04em; font-weight: 780; position: relative; z-index: 1; }
+  .m-hero p { margin: 0; font-size: 10px; color: var(--text-2); position: relative; z-index: 1; }
+  .m-hero-row { display: flex; align-items: center; gap: 7px; margin-top: 12px; position: relative; z-index: 1; }
+  .m-hero .mini-pill { padding: 6px 8px; border-radius: 9px; background: var(--panel); border: 1px solid var(--line); font-size: 9px; color: var(--text-2); display: inline-flex; align-items: center; gap: 4px; }
+  .m-hero .mini-pill .ico { width: 11px; height: 11px; color: var(--accent); }
+  .m-section-head { display: flex; align-items: center; justify-content: space-between; padding: 2px 4px 7px; font-size: 10px; color: var(--muted); }
+  .m-section-head b { font-size: 11px; color: var(--text-2); font-weight: 700; }
+  .m-ai { display: flex; align-items: center; gap: 10px; margin: 0 2px 5px; padding: 10px 11px; border-radius: 15px; background: linear-gradient(100deg, var(--accent-soft), transparent); }
+  .m-ai .ai-avatar { width: 34px; height: 34px; border-radius: 11px; }
+  .m-ai .ai-name { font-size: 12px; }
+  .m-ai .ai-sub { font-size: 10px; }
+  .m-conv { height: 68px; display: flex; align-items: center; gap: 10px; padding: 0 9px; border-radius: 15px; position: relative; }
+  .m-conv.active { background: var(--accent-soft); }
+  .m-conv .avatar { --av: 42px; }
+  .m-conv-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .m-conv-name { font-size: 12px; font-weight: 720; display: flex; align-items: center; gap: 5px; }
+  .m-conv-preview { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .m-conv-time { font-size: 9px; color: var(--muted); align-self: flex-start; padding-top: 22px; }
+  .m-conv-badge { position: absolute; right: 6px; bottom: 15px; min-width: 17px; height: 17px; line-height: 17px; text-align: center; padding: 0 4px; border-radius: 9px; background: var(--danger); color: #fff; font-size: 9px; font-weight: 800; }
+  .m-conv .conv-pin { margin: 0; }
+  .tabbar { flex: none; height: 78px; padding: 8px 18px 20px; background: var(--panel); border-top: 1px solid var(--line); display: flex; align-items: flex-start; justify-content: space-around; position: relative; }
+  .tab { width: 56px; display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--muted); font-size: 9px; font-weight: 650; position: relative; }
+  .tab .ico { width: 22px; height: 22px; }
+  .tab.active { color: var(--accent); }
+  .tab .badge { position: absolute; top: -3px; right: 10px; min-width: 15px; height: 15px; line-height: 15px; text-align: center; padding: 0 4px; border-radius: 8px; background: var(--danger); color: #fff; font-size: 8px; font-weight: 800; }
+  .homebar { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); width: 132px; height: 5px; border-radius: 5px; background: var(--text); opacity: .2; }
+  /* mobile profile */
+  .m-profile-scroll { flex: 1; min-height: 0; overflow: hidden; padding: 2px 16px 0; }
+  .profile-hero { display: flex; align-items: center; gap: 12px; padding: 5px 0 17px; }
+  .profile-avatar { --av: 58px; }
+  .profile-copy { flex: 1; }
+  .profile-copy h2 { margin: 0 0 4px; font-size: 19px; letter-spacing: -.03em; font-weight: 780; display: flex; align-items: center; gap: 6px; }
+  .profile-copy p { margin: 0; font-size: 10px; color: var(--muted); }
+  .verify { display: inline-flex; align-items: center; gap: 2px; padding: 2px 5px; border-radius: 5px; background: var(--accent-soft); color: var(--accent); font-size: 8px; font-weight: 700; }
+  .verify .ico { width: 9px; height: 9px; stroke-width: 2.5; }
+  .m-member { border-radius: 21px; padding: 16px; color: #fff; background: linear-gradient(130deg, var(--member-a), var(--member-b)); position: relative; overflow: hidden; margin-bottom: 12px; box-shadow: 0 13px 28px rgba(24, 29, 55, .17); }
+  .m-member::after { content: ""; position: absolute; right: -70px; top: -72px; width: 155px; height: 155px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25); box-shadow: 0 0 0 16px rgba(255,255,255,.05), 0 0 0 34px rgba(255,255,255,.03); }
+  .m-member .member-top { position: relative; z-index: 1; }
+  .m-member h3 { margin: 13px 0 5px; font-size: 18px; letter-spacing: -.035em; position: relative; z-index: 1; }
+  .m-member p { margin: 0; font-size: 9px; color: rgba(255,255,255,.68); line-height: 1.6; position: relative; z-index: 1; }
+  .m-member .member-actions { margin-top: 13px; }
+  .m-member .member-btn { padding: 7px 10px; }
+  .m-member.premium { background: linear-gradient(125deg, #2A1D0B, #5D421B 62%, #3C2A11); border: 1px solid rgba(231,197,140,.25); }
+  .m-member.duo { background: linear-gradient(125deg, #3B1C2D, #A54B4B); }
+  .m-member.duo::after { border-color: rgba(255,218,197,.25); }
+  .m-stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 12px; }
+  .m-stat { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 11px 9px; text-align: center; }
+  .m-stat b { display: block; font-size: 15px; letter-spacing: -.03em; }
+  .m-stat span { display: block; margin-top: 2px; font-size: 9px; color: var(--muted); }
+  .m-group { background: var(--panel); border: 1px solid var(--line); border-radius: 17px; overflow: hidden; margin-bottom: 12px; }
+  .m-row { height: 48px; display: flex; align-items: center; gap: 9px; padding: 0 13px; border-bottom: 1px solid var(--line); font-size: 11px; color: var(--text-2); }
+  .m-row:last-child { border-bottom: 0; }
+  .m-row .row-ico { width: 25px; height: 25px; border-radius: 8px; background: var(--chip); color: var(--accent); display: inline-flex; align-items: center; justify-content: center; }
+  .m-row .row-ico .ico { width: 14px; height: 14px; }
+  .m-row .chev { margin-left: auto; color: var(--muted); }
+  .m-row .chev .ico { width: 14px; height: 14px; }
+  .m-row .row-note { margin-left: auto; color: var(--muted); font-size: 9px; }
+  .m-usage { padding: 13px; }
+  .m-usage .cloud-line { font-size: 10px; margin-bottom: 7px; }
+  .m-usage .progress { height: 5px; }
+  .m-footer-note { text-align: center; color: var(--muted); font-size: 9px; padding: 6px 0 8px; line-height: 1.5; }
+  .m-profile-title { display: flex; align-items: center; justify-content: space-between; padding: 2px 16px 11px; }
+  .m-profile-title h1 { margin: 0; font-size: 26px; letter-spacing: -.045em; }
+  .m-duo-card { border-radius: 21px; padding: 16px; margin-bottom: 12px; background: linear-gradient(140deg, var(--hero), #fff 70%); border: 1px solid var(--line); position: relative; overflow: hidden; }
+  .m-duo-card::after { content: ""; position: absolute; right: -45px; bottom: -70px; width: 160px; height: 160px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent); box-shadow: 0 0 0 15px color-mix(in srgb, var(--accent) 6%, transparent); }
+  .m-duo-kicker { font-size: 9px; color: var(--accent); font-weight: 800; letter-spacing: .08em; }
+  .m-duo-card h2 { font-size: 22px; letter-spacing: -.04em; margin: 7px 0 3px; }
+  .m-duo-card p { font-size: 10px; color: var(--text-2); margin: 0; }
+  .m-duo-actions { display: flex; gap: 6px; margin-top: 13px; position: relative; z-index: 1; }
+  .m-duo-actions span { padding: 6px 9px; border-radius: 9px; background: var(--panel); border: 1px solid var(--line); font-size: 9px; color: var(--text-2); }
+  .m-duo-progress { display: flex; align-items: center; gap: 6px; margin-top: 15px; font-size: 9px; color: var(--muted); position: relative; z-index: 1; }
+
+  /* mobile chat */
+  .m-chat { background: var(--chat-bg); }
+  .m-chat-head { height: 64px; flex: none; background: var(--panel); border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 8px; padding: 0 10px 0 8px; }
+  .m-chat-back { width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; color: var(--text); flex: none; }
+  .m-chat-back .ico { width: 20px; height: 20px; transform: rotate(180deg); }
+  .m-chat-title { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .m-chat-title-line { display: flex; align-items: center; gap: 6px; }
+  .m-chat-name { font-size: 14px; font-weight: 760; letter-spacing: -.02em; white-space: nowrap; }
+  .m-chat-title .relation-chip { font-size: 8px; padding: 2px 6px; }
+  .m-chat-status { display: flex; align-items: center; gap: 5px; font-size: 9px; color: var(--muted); }
+  .m-chat-actions { display: flex; align-items: center; gap: 1px; flex: none; }
+  .m-chat-actions .icon-btn { width: 30px; height: 30px; }
+  .m-chat-actions .ico { width: 18px; height: 18px; }
+  .m-chat-body { flex: 1; min-height: 0; overflow: hidden; padding: 13px 13px 9px; display: flex; flex-direction: column; justify-content: flex-end; gap: 7px; }
+  .m-chat-body .date-sep { font-size: 9px; padding: 3px 8px; margin: 2px 0 4px; }
+  .m-chat-body .msg-row { gap: 7px; }
+  .m-chat-body .msg-row > div:not(.avatar) { max-width: 74%; }
+  .m-chat-body .avatar { font-size: 11px; }
+  .m-chat-body .msg-bubble { font-size: 12px; line-height: 1.55; padding: 9px 11px; }
+  .m-chat-body .msg-meta { font-size: 8px; margin-top: 3px; }
+  .m-chat-body .photo-bubble { width: 176px; }
+  .m-chat-body .photo { height: 104px; }
+  .m-chat-body .voice-bubble { padding-right: 15px; }
+  .m-composer-area { flex: none; background: var(--chat-bg); padding: 0 12px 14px; }
+  .m-ai-chip { display: inline-flex; align-items: center; gap: 5px; margin: 0 0 7px 3px; padding: 5px 8px; border-radius: 9px; border: 1px solid var(--line); background: var(--panel); color: var(--text-2); font-size: 9px; box-shadow: 0 2px 7px rgba(25,45,75,.04); }
+  .m-ai-chip .ico { width: 12px; height: 12px; color: var(--accent); }
+  .m-ai-chip b { color: var(--accent); }
+  .m-composer { display: flex; align-items: center; gap: 6px; }
+  .m-circle-btn { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); color: var(--text-2); display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  .m-circle-btn .ico { width: 16px; height: 16px; }
+  .m-text-input { flex: 1; height: 38px; border-radius: 13px; background: var(--panel); border: 1px solid var(--line); display: flex; align-items: center; gap: 7px; padding: 0 11px; color: var(--muted); font-size: 11px; box-shadow: 0 4px 14px rgba(20,40,70,.04); }
+  .m-text-input span { flex: 1; }
+  .m-text-input .ico { width: 17px; height: 17px; }
+  .m-send-circle { width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 5px 13px rgba(23,107,242,.18); flex: none; }
+  .m-send-circle .ico { width: 16px; height: 16px; }
+  .m-chat .homebar { background: var(--text); }
+
+  /* utilities */
+  .spacer { flex: 1; }
+  .heart { color: var(--accent); }
+  .tone-rose { --av-1:#FCE2EA; --av-2:#F4A7BC; --av-ink:#A43756; }
+  .tone-blue { --av-1:#DCEEFF; --av-2:#A9CFF4; --av-ink:#275C91; }
+  .tone-mint { --av-1:#DDF4EA; --av-2:#A4DCC3; --av-ink:#276A52; }
+  .tone-sand { --av-1:#F5E7D5; --av-2:#E3C7A4; --av-ink:#7B5730; }
+  .tone-violet { --av-1:#ECE1FA; --av-2:#CDB6EC; --av-ink:#5E3F8B; }
+  .tone-slate { --av-1:#E5EAF0; --av-2:#C4CEDB; --av-ink:#49596E; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const params = new URLSearchParams(location.search);
+const theme = params.get('concept') || 'A';
+const screen = params.get('screen') || 'desktop';
+document.documentElement.dataset.theme = theme;
+window.CURRENT_THEME = theme;
+
+const ICONS = {
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  message: '<path d="M21 11.5a8.4 8.4 0 0 1-12.1 7.5L3 20.5l1.5-5.8A8.5 8.5 0 1 1 21 11.5Z"/>',
+  contacts: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M17 8.5a3 3 0 0 1 0 5.8M18.5 19a5.5 5.5 0 0 0-3.6-5"/>',
+  discover: '<circle cx="12" cy="12" r="9"/><path d="m15.8 8.2-2 5.6-5.6 2 2-5.6 5.6-2Z"/>',
+  me: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  more: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+  phone: '<path d="M7 3h3l2 5-2.2 1.3a14 14 0 0 0 4.9 4.9L16 12l5 2v3a2 2 0 0 1-2.2 2A17.5 17.5 0 0 1 5 3.2 2 2 0 0 1 7 3Z"/>',
+  video: '<rect x="3" y="6" width="12" height="12" rx="2.5"/><path d="m15 10 6-3v10l-6-3"/>',
+  smile: '<circle cx="12" cy="12" r="9"/><path d="M8 14s1.4 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/>',
+  image: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 16-4.5-4.5L7 21"/>',
+  folder: '<path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>',
+  send: '<path d="m21 3-7.5 18-3.6-7.4L2.5 10 21 3Z"/><path d="M10 13.6 21 3"/>',
+  crown: '<path d="m3 7 4 3 5-6 5 6 4-3-2 11H5L3 7Z"/><path d="M6 21h12"/>',
+  shield: '<path d="M12 3 20 6v5.7c0 4.6-3.1 7.9-8 9.3-4.9-1.4-8-4.7-8-9.3V6l8-3Z"/><path d="m9 12 2 2 4-4"/>',
+  cloud: '<path d="M7 18.5a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 10.5a4 4 0 0 1 0 8H7Z"/>',
+  sparkles: '<path d="m12 3 1.3 3.7L17 8l-3.7 1.3L12 13l-1.3-3.7L7 8l3.7-1.3L12 3Z"/><path d="m19 15 .7 2.3L22 18l-2.3.7L19 21l-.7-2.3L16 18l2.3-.7L19 15ZM5 14l.6 1.8L7.5 16l-1.9.7L5 19l-.6-2.3L2.5 16l1.9-.2L5 14Z"/>',
+  heart: '<path d="M20.8 4.7a5.4 5.4 0 0 0-7.6 0L12 5.9l-1.2-1.2a5.4 5.4 0 1 0-7.6 7.6L12 21l8.8-8.7a5.4 5.4 0 0 0 0-7.6Z"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>',
+  gift: '<path d="M20 12v9H4v-9M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7ZM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7Z"/>',
+  moon: '<path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"/>',
+  pin: '<path d="M12 17v5M8 3h8l-1 6 3 3v2H6v-2l3-3-1-6Z"/>',
+  chevron: '<path d="m9 18 6-6-6-6"/>',
+  check: '<path d="m5 12 4 4L19 6"/>',
+  lock: '<rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.6V2.8h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1Z"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.2 1.8c-.8.6-1.7 1.2-1.7 2.4M12 17h.01"/>',
+  userplus: '<path d="M15 20a6 6 0 0 0-12 0"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M16 11h6"/>',
+  message2: '<path d="M4 5h16v12H8l-4 4V5Z"/>',
+  image2: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m7 15 4-4 3 3 2-2 3 3"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18Z"/>',
+  arrowUp: '<path d="M12 20V5M6 11l6-6 6 6"/>'
+};
+function icon(name, cls = '') { return `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ''}</svg>`; }
+
+const AVATARS = {
+  '苏晚': { tone: 'tone-rose', char: '晚' },
+  '林一': { tone: 'tone-blue', char: '林' },
+  '陈默': { tone: 'tone-slate', char: '默' },
+  '周周': { tone: 'tone-sand', char: '周' },
+  '小满': { tone: 'tone-violet', char: '满' },
+  '顾南': { tone: 'tone-mint', char: '南' },
+  '文件': { tone: 'tone-mint', char: '文' }
+};
+function avatar(name, extra = '', online = false) {
+  const a = AVATARS[name] || { tone: 'tone-slate', char: name.slice(0,1) };
+  return `<span class="avatar ${a.tone} ${extra}"><span>${a.char}</span>${online ? '<i class="presence"></i>' : ''}</span>`;
+}
+function av(name, size, extra = '') {
+  const a = AVATARS[name] || { tone: 'tone-slate', char: name.slice(0,1) };
+  return `<span class="avatar ${a.tone} ${extra}" style="--av:${size}px"><span>${a.char}</span></span>`;
+}
+const logo = 'assets/paopao-icon.png';
+
+function railNav(active = '消息') {
+  const items = [
+    ['消息','message','3'], ['通讯录','contacts',''], ['发现','discover',''], [CURRENT_THEME === 'C' ? '我们' : '我','me','']
+  ];
+  return `<nav class="rail-nav">${items.map(([label, ico, badge]) => `
+    <div class="rail-item ${label === active ? 'active' : ''}">
+      ${icon(ico)}<span>${label}</span>${badge ? `<span class="nav-badge">${badge}</span>` : ''}
+    </div>`).join('')}</nav>`;
+}
+
+function convRows(c) {
+  const rows = [
+    { name:'苏晚', preview:c === 'C' ? '好，等你。记得带伞。' : '好，等你。', time:'15:01', active:true, online:true, unread:'', pinned:true, tone:'tone-rose', char:'晚' },
+    { name:'陈默', preview:'你：可以，老地方。', time:'昨天', tone:'tone-slate', char:'默' },
+    { name:'周末小分队', preview:'你：周六早上九点，老地方集合。', time:'昨天', tone:'tone-sand', char:'周', muted:true, badge:'' },
+    { name:'小满', preview:'照片 · 周末去这里？', time:'周一', tone:'tone-violet', char:'满', badge:'2' },
+    { name:'顾南', preview:'文件已经发你邮箱了', time:'周日', tone:'tone-mint', char:'南' }
+  ];
+  return rows.map(r => `<div class="conv ${r.active ? 'active' : ''}">
+    ${avatar(r.name, '', r.online)}
+    <div class="conv-copy">
+      <div class="conv-line"><span class="conv-name">${r.name}</span>${r.pinned ? `<span class="conv-pin">${icon('pin')}</span>` : ''}<span class="conv-time">${r.time}</span></div>
+      <div class="conv-line"><span class="conv-preview">${r.preview}</span>${r.badge ? `<span class="conv-unread">${r.badge}</span>` : ''}</div>
+    </div>
+  </div>`).join('');
+}
+
+function chatHeader(c) {
+  return `<header class="chat-head">
+    ${avatar('苏晚', 'lg', true)}
+    <div class="chat-title-wrap">
+      <div class="chat-title-line"><span class="chat-title">苏晚</span><span class="relation-chip">${icon('heart','fill')} ${c === 'C' ? '双人星球' : '情侣'} · 第 583 天</span></div>
+      <div class="chat-sub"><span class="online-dot"></span> 在线 · 已读回执已开启</div>
+    </div>
+    <div class="head-actions-right">
+      <span class="icon-btn">${icon('phone')}</span><span class="icon-btn">${icon('video')}</span><span class="icon-btn">${icon('gift')}</span><span class="icon-btn">${icon('more')}</span>
+    </div>
+  </header>`;
+}
+
+function messages(c) {
+  const light = { A:'#EAF1FC', B:'#132030', C:'#FFE6DB' };
+  const photoBlock = c === 'B'
+    ? `<div class="photo" style="background:radial-gradient(circle at 65% 34%, #A7D9FF 0 10%, transparent 11%), linear-gradient(145deg,#08111E,#1A3956 55%,#C49B63);"></div>`
+    : `<div class="photo" style="background:radial-gradient(circle at 68% 33%, #FFE6B4 0 12%, transparent 13%), linear-gradient(145deg,#5E5C58,#C2A58D 58%,#4F3F35);"></div>`;
+  return `<div class="chat-body">
+    <div class="date-sep">昨天 22:14</div>
+    <div class="msg-row">${avatar('苏晚','')}<div><div class="msg-bubble">到家了吗？</div><div class="msg-meta">22:14</div></div></div>
+    <div class="msg-row me"><div><div class="msg-bubble">到了，明天见。</div><div class="msg-meta">22:15 <span class="read">已读</span></div></div></div>
+    <div class="date-sep">今天 14:00</div>
+    <div class="msg-row">${avatar('苏晚','')}<div><div class="msg-bubble">下班了吗？我在楼下等你。</div><div class="msg-meta">14:02</div></div></div>
+    <div class="msg-row me"><div><div class="msg-bubble" style="background:${light[c]};color:var(--text);border:1px solid var(--line);">刚出电梯，五分钟。</div><div class="msg-meta">14:03 <span class="read">已读</span></div></div></div>
+    <div class="msg-row me"><div><div class="msg-bubble photo-bubble">${photoBlock}<div class="photo-caption"><span>分享一张</span><span>刚刚</span></div></div><div class="msg-meta">14:04 <span class="read">已读</span></div></div></div>
+    <div class="msg-row">${avatar('苏晚','')}<div><div class="msg-bubble">给你点了热拿铁，少糖。</div><div class="msg-meta">14:06</div></div></div>
+    <div class="msg-row me"><div><div class="msg-bubble">收到，给你带了小蛋糕。</div><div class="msg-meta">14:07 <span class="read">已读</span></div></div></div>
+    <div class="msg-row">${avatar('苏晚','')}<div><div class="msg-bubble voice-bubble"><span class="voice-bars"><i style="height:6px"></i><i style="height:13px"></i><i style="height:9px"></i><i style="height:16px"></i><i style="height:7px"></i><i style="height:11px"></i></span><span>0:08</span></div><div class="msg-meta">14:08</div></div></div>
+  </div>`;
+}
+
+function composer(c) {
+  return `<div class="composer-wrap">
+    <div class="ai-suggest">${icon('sparkles')} <span class="spark">AI 帮写</span> · 回复苏晚：<b>“马上到，给你带杯热的”</b></div>
+    <div class="composer">
+      <div class="composer-tools">
+        <span class="tool">${icon('smile')}</span><span class="tool">${icon('image')}</span><span class="tool">${icon('folder')}</span><span class="tool">${icon('mic')}</span>
+        <span class="tool ai">${icon('sparkles')}</span>
+      </div>
+      <div class="composer-input"><div class="composer-placeholder">和苏晚说点什么...</div><div class="send-btn">发送 ${icon('send')}</div></div>
+    </div>
+  </div>`;
+}
+
+function contextPane(c) {
+  const base = `
+    <div class="context-title"><h2>${c === 'C' ? '我们的空间' : '聊天信息'}</h2><span class="mini-action">${icon('chevron')}</span></div>
+    <div class="context-card pair-card">
+      <div class="pair-top">
+        <div class="pair-avatars">${av('林一',28)}<span class="pair-heart">${icon('heart','fill')}</span>${av('苏晚',28)}</div>
+        <div class="pair-days"><b>583</b><span>天在一起</span></div>
+      </div>
+      <div class="pair-name">林一 & 苏晚 <span>${c === 'A' ? '情侣模式' : c === 'B' ? '已加密 · 双人空间' : '双向已读'}</span></div>
+    </div>`;
+  const quickA = `<div class="context-card">
+    <div class="quick-grid">
+      <div class="quick-item"><span class="quick-ico">${icon('calendar')}</span>纪念日</div>
+      <div class="quick-item"><span class="quick-ico">${icon('check')}</span>共同待办</div>
+      <div class="quick-item"><span class="quick-ico">${icon('image2')}</span>云相册</div>
+      <div class="quick-item"><span class="quick-ico">${icon('sparkles')}</span>一起听</div>
+    </div>
+  </div>
+  <div class="context-card">
+    <div class="mood-row"><span class="mood-face">☺</span><div class="mood-copy"><b>苏晚 · 想你</b><span>今天 13:20 更新</span></div></div>
+  </div>`;
+  const quickC = `<div class="context-card">
+    <div class="context-title" style="margin:0 0 5px"><h2 style="font-size:11px">这周</h2><span class="mini-action">共同日历 ${icon('chevron')}</span></div>
+    <div class="week-strip">
+      <div class="day"><small>周一</small><b>16</b></div><div class="day"><small>周二</small><b>17</b></div><div class="day today"><small>今天</small><b>18</b></div><div class="day"><small>周四</small><b>19</b></div><div class="day"><small>周五</small><b>20</b></div>
+    </div>
+    <div class="task"><span class="check done">${icon('check')}</span>周末去那家小馆</div>
+    <div class="task"><span class="check"></span>给彼此写一张明信片</div>
+  </div>`;
+  const insightB = `<div class="insight">
+    <div class="insight-label">${icon('sparkles')} AI 小泡泡</div>
+    <h4>今天有 3 条未读，我帮你把重点放在前面。</h4>
+    <p>「陈默」确认了周六安排，苏晚发来一张照片。</p>
+  </div>`;
+  if (c === 'B') {
+    return `${base}${insightB}
+      <div class="premium-card member-card">
+        <div class="member-top"><span class="member-brand">${icon('crown')} 泡泡会员</span><span class="member-tag">NOIR</span></div>
+        <h3>把重要的关系，留在更好的地方。</h3>
+        <p>20 GB 加密云空间 · 全部专属主题 · AI 助手优先</p>
+        <div class="member-actions"><span class="member-price">¥18<span> / 月</span></span><span class="member-btn">了解会员</span></div>
+      </div>`;
+  }
+  if (c === 'C') {
+    return `${base}${quickC}
+      <div class="context-card">
+        <div class="mood-row"><span class="mood-face">♡</span><div class="mood-copy"><b>下次纪念日</b><span>还有 6 天 · 平安夜</span></div></div>
+      </div>
+      <div class="context-card">
+        <div class="context-title" style="margin:0 0 8px"><h2 style="font-size:11px">最近回忆</h2><span class="mini-action">共同相册 ${icon('chevron')}</span></div>
+        <div class="memory-grid"><i class="m1"></i><i class="m2"></i><i class="m3"></i></div>
+      </div>
+      <div class="member-card">
+        <div class="member-top"><span class="member-brand">${icon('crown')} 双人会员</span><span class="member-tag">示意</span></div>
+        <h3>一起解锁年度报告与共享相册。</h3>
+        <p>2 个席位 · 40 GB 云空间 · 双人专属装扮</p>
+        <div class="member-actions"><span class="member-price">¥28<span> / 月</span></span><span class="member-btn">看看权益</span></div>
+      </div>`;
+  }
+  return `${base}${quickA}
+    <div class="insight">
+      <div class="insight-label">${icon('shield')} 隐私保护</div>
+      <h4>已读回执，由双方共同开启。</h4>
+      <p>任一方关闭，双方都会回到正常模式；聊天内容不用于广告。</p>
+    </div>
+    <div class="lifetime member-card">
+      <div class="member-top"><span class="member-brand">${icon('crown')} 泡泡会员</span><span class="member-tag">升级</span></div>
+      <h3>多一点空间，多一点默契。</h3>
+      <p>20 GB 云空间 · 全部主题 · AI 助手加强</p>
+      <div class="member-actions"><span class="member-price">¥18<span> / 月</span></span><span class="member-btn">了解会员</span></div>
+    </div>`;
+}
+
+function desktop(c) {
+  return `<div class="desktop">
+    <aside class="rail">
+      <img class="brand-mark" src="${logo}" alt="">
+      ${railNav('消息')}
+      <div class="rail-user">${av('林一',40)}<span class="online"></span></div>
+    </aside>
+    <section class="list-pane">
+      <header class="list-head">
+        <div><div class="eyebrow">PAOPAO · ${c === 'B' ? 'NOIR' : c === 'C' ? 'DUO' : 'CLEAR'}</div><h1 class="list-title">消息 <span class="title-count">3</span></h1></div>
+        <div class="head-actions"><span class="icon-btn">${icon('search')}</span><span class="icon-btn">${icon('plus')}</span></div>
+      </header>
+      <div class="search-wrap"><div class="search">${icon('search')} 搜索会话、好友与聊天记录 <span class="kbd">⌘ K</span></div></div>
+      <div class="filters"><span class="filter active">全部</span><span class="filter">未读<span class="dot"></span></span><span class="filter">置顶</span><span class="filter">群聊</span></div>
+      <div class="list-scroll">
+        <div class="ai-row"><span class="ai-avatar">${icon('sparkles')}</span><div class="ai-copy"><span class="ai-name">泡泡 AI 助手 ${c === 'B' ? '<span class="new">PRO</span>' : ''}</span><span class="ai-sub">${c === 'A' ? '要帮你回复谁吗？' : c === 'B' ? '已整理 3 条未读摘要' : '今天也帮你记着。'}</span></div></div>
+        ${convRows(c)}
+      </div>
+      <footer class="list-footer">
+        <div class="cloud-mini">
+          <div class="cloud-line"><span>${icon('cloud')} 云空间</span><b>2.4 / 5 GB</b></div>
+          <div class="progress"><i></i></div>
+        </div>
+        <span class="crown-chip">${icon('crown')} 会员</span>
+      </footer>
+    </section>
+    <main class="chat-pane">
+      ${chatHeader(c)}
+      ${messages(c)}
+      ${composer(c)}
+    </main>
+    <aside class="context-pane">${contextPane(c)}</aside>
+  </div>`;
+}
+
+function statusbar() {
+  return `<div class="statusbar"><span>15:26</span><div class="status-icons"><span class="signal"><i></i><i></i><i></i><i></i><i></i></span><svg width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M1 4.5a10.7 10.7 0 0 1 14 0M3.3 7a7 7 0 0 1 9.4 0M5.7 9.5a3.5 3.5 0 0 1 4.6 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="11" r=".8" fill="currentColor"/></svg><span class="battery"><i></i></span></div></div>`;
+}
+
+
+function mobileChat(c) {
+  const photoBlock = c === 'B'
+    ? `<div class="photo" style="background:radial-gradient(circle at 65% 34%, #A7D9FF 0 10%, transparent 11%), linear-gradient(145deg,#08111E,#1A3956 55%,#C49B63);"></div>`
+    : `<div class="photo" style="background:radial-gradient(circle at 68% 33%, #FFE6B4 0 12%, transparent 13%), linear-gradient(145deg,#5E5C58,#C2A58D 58%,#4F3F35);"></div>`;
+  return `<div class="phone m-chat">
+    ${statusbar()}
+    <header class="m-chat-head">
+      <span class="m-chat-back">${icon('chevron')}</span>
+      ${av('苏晚',34,'')}
+      <div class="m-chat-title">
+        <div class="m-chat-title-line"><span class="m-chat-name">苏晚</span><span class="relation-chip">${icon('heart','fill')} ${c === 'C' ? '双人星球' : '情侣'} · 第 583 天</span></div>
+        <div class="m-chat-status"><span class="online-dot"></span> 在线 · 已读回执已开启</div>
+      </div>
+      <div class="m-chat-actions"><span class="icon-btn">${icon('phone')}</span><span class="icon-btn">${icon('more')}</span></div>
+    </header>
+    <div class="m-chat-body">
+      <div class="date-sep">昨天 22:14</div>
+      <div class="msg-row">${av('苏晚',30)}<div><div class="msg-bubble">到家了吗？</div><div class="msg-meta">22:14</div></div></div>
+      <div class="msg-row me"><div><div class="msg-bubble">到了，明天见。</div><div class="msg-meta">22:15 <span class="read">已读</span></div></div></div>
+      <div class="date-sep">今天 14:00</div>
+      <div class="msg-row">${av('苏晚',30)}<div><div class="msg-bubble">下班了吗？我在楼下等你。</div><div class="msg-meta">14:02</div></div></div>
+      <div class="msg-row me"><div><div class="msg-bubble">刚出电梯，五分钟。</div><div class="msg-meta">14:03 <span class="read">已读</span></div></div></div>
+      <div class="msg-row me"><div><div class="msg-bubble photo-bubble">${photoBlock}<div class="photo-caption"><span>分享一张</span><span>刚刚</span></div></div><div class="msg-meta">14:04 <span class="read">已读</span></div></div></div>
+      <div class="msg-row">${av('苏晚',30)}<div><div class="msg-bubble">给你点了热拿铁，少糖。</div><div class="msg-meta">14:06</div></div></div>
+      <div class="msg-row me"><div><div class="msg-bubble">收到，给你带了小蛋糕。</div><div class="msg-meta">14:07 <span class="read">已读</span></div></div></div>
+      <div class="msg-row">${av('苏晚',30)}<div><div class="msg-bubble voice-bubble"><span class="voice-bars"><i style="height:6px"></i><i style="height:13px"></i><i style="height:9px"></i><i style="height:16px"></i><i style="height:7px"></i><i style="height:11px"></i></span><span>0:08</span></div><div class="msg-meta">14:08</div></div></div>
+    </div>
+    <div class="m-composer-area">
+      <div class="m-ai-chip">${icon('sparkles')} <span><b>AI 帮写</b> · 回复苏晚：马上到，给你带杯热的</span></div>
+      <div class="m-composer">
+        <span class="m-circle-btn">${icon('plus')}</span>
+        <div class="m-text-input"><span>和苏晚说点什么...</span>${icon('smile')}</div>
+        <span class="m-send-circle">${icon('arrowUp')}</span>
+      </div>
+    </div>
+    <span class="homebar"></span>
+  </div>`;
+}
+
+function mobileHome(c) {
+  const names = c === 'C' ? ['苏晚','陈默','周末小分队','小满'] : ['苏晚','陈默','周末小分队','小满','顾南','妈妈','文件传输助手'];
+  const tabs = c === 'C'
+    ? [['消息','message','3'],['动态','image2',''],['发现','discover',''],['我们','heart','']]
+    : [['消息','message','3'],['通讯录','contacts',''],['发现','discover',''],['我','me','']];
+  const hero = c === 'C' ? `<div class="m-hero">
+      <div class="m-hero-top"><span class="m-hero-kicker">TWO OF US</span><span class="relation-chip">${icon('heart','fill')} 第 583 天</span></div>
+      <h3>把平常的一天，过成纪念日。</h3>
+      <p>下个纪念日 · 平安夜 · 还有 6 天</p>
+      <div class="m-hero-row"><span class="mini-pill">${icon('calendar')} 6 天后 · 平安夜</span><span class="mini-pill">${icon('moon')} 今日心情</span></div>
+    </div>` : '';
+  const aiLabel = c === 'A' ? '要帮你回复谁吗？' : c === 'B' ? '已为你整理 3 条未读摘要' : '今天也帮你记着。';
+  return `<div class="phone">
+    ${statusbar()}
+    <header class="m-header">
+      <h1 class="m-title">${c === 'C' ? '下午好，林一' : '消息'}${c === 'A' ? '<small>3 未读</small>' : ''}</h1>
+      <span class="icon-btn">${icon('search')}</span><span class="icon-btn">${icon('plus')}</span>${c === 'C' ? avatar('林一','',true) : avatar('林一','')}
+    </header>
+    ${c === 'B' ? `<div class="m-search">${icon('search')} 搜索会话、好友与聊天记录 ${icon('mic','mic')}</div>` : `<div class="m-search">${icon('search')} 搜索会话、好友与聊天记录${icon('mic','mic')}</div>`}
+    <div class="m-scroll">
+      ${hero}
+      <div class="m-ai"><span class="ai-avatar">${icon('sparkles')}</span><div class="ai-copy"><span class="ai-name">泡泡 AI 助手 ${c === 'B' ? '<span class="new">PRO</span>' : ''}</span><span class="ai-sub">${aiLabel}</span></div></div>
+      ${c === 'C' ? `<div class="m-section-head"><b>最近对话</b><span>全部</span></div>` : ''}
+      ${names.map((name, i) => {
+        const row = [
+          ['苏晚','好，等你。','15:01','好，等你。','晚','tone-rose',true],
+          ['陈默','你：可以，老地方。','昨天','你：可以，老地方。','默','tone-slate',false],
+          ['周末小分队','你：周六早上九点，老地方集合。','昨天','你：周六早上九点，老地方集合。','周','tone-sand',false],
+          ['小满','照片 · 周末去这里？','周一','照片 · 周末去这里？','满','tone-violet',false],
+          ['顾南','文件已经发你邮箱了','周日','文件已经发你邮箱了','南','tone-mint',false],
+          ['妈妈','周末回家吃饭吗？','周五','周末回家吃饭吗？','妈','tone-sand',false],
+          ['文件传输助手','暂无文件','周日','暂无文件','文','tone-mint',false]
+        ][i];
+        return `<div class="m-conv ${i === 0 ? 'active' : ''}">
+          ${avatar(row[0], '', row[6])}
+          <div class="m-conv-copy"><div class="m-conv-name">${row[0]}${i === 0 ? `<span class="conv-pin">${icon('pin')}</span>` : ''}</div><div class="m-conv-preview">${row[3]}</div></div>
+          <span class="m-conv-time">${row[2]}</span>
+          ${i === 3 ? '<span class="m-conv-badge">2</span>' : ''}
+        </div>`;
+      }).join('')}
+    </div>
+    <nav class="tabbar">
+      ${tabs.map(([label,ico,badge]) => `<div class="tab ${label === '消息' ? 'active' : ''}">${icon(ico)}<span>${label}</span>${badge ? `<span class="badge">${badge}</span>` : ''}</div>`).join('')}
+    </nav>
+    <span class="homebar"></span>
+  </div>`;
+}
+
+function mobileProfile(c) {
+  const title = c === 'C' ? '我们' : '我';
+  const tabs = c === 'C'
+    ? [['消息','message',''],['动态','image2',''],['发现','discover',''],['我们','heart','active']]
+    : [['消息','message','3'],['通讯录','contacts',''],['发现','discover',''],['我','me','active']];
+  const member = c === 'A' ? `<div class="m-member">
+      <div class="member-top"><span class="member-brand">${icon('crown')} 泡泡会员</span><span class="member-tag">升级</span></div>
+      <h3>多一点空间，多一点默契。</h3><p>20 GB 云空间 · 全部主题 · AI 助手加强</p>
+      <div class="member-actions"><span class="member-price">¥18<span> / 月</span></span><span class="member-btn">了解会员</span></div>
+    </div>` : c === 'B' ? `<div class="m-member premium">
+      <div class="member-top"><span class="member-brand">${icon('crown')} 泡泡会员</span><span class="member-tag">NOIR</span></div>
+      <h3>把重要的关系，留在更好的地方。</h3><p>20 GB 加密云空间 · 全部专属主题 · AI 助手优先</p>
+      <div class="member-actions"><span class="member-price">¥18<span> / 月</span></span><span class="member-btn">了解会员</span></div>
+    </div>` : `<div class="m-member duo">
+      <div class="member-top"><span class="member-brand">${icon('crown')} 双人会员</span><span class="member-tag">2 个席位</span></div>
+      <h3>一起解锁年度报告与共享相册。</h3><p>40 GB 云空间 · 双人专属装扮 · 纪念日备份</p>
+      <div class="member-actions"><span class="member-price">¥28<span> / 月</span></span><span class="member-btn">看看权益</span></div>
+    </div>`;
+  const duoCard = c === 'C' ? `<div class="m-duo-card"><div class="m-duo-kicker">TWO OF US · 第 583 天</div><h2>林一 & 苏晚</h2><p>下次纪念日：平安夜 · 还有 6 天</p><div class="m-duo-actions"><span>${icon('image2')} 云相册</span><span>${icon('calendar')} 共同日历</span><span>${icon('heart')} 关系档案</span></div><div class="m-duo-progress"><span class="progress" style="flex:1"><i style="width:68%"></i></span> 今年已一起走过 68%</div></div>` : '';
+  const rows = [
+    ['shield','安全中心','账号与隐私保护'],
+    ['cloud','云空间','2.4 / 5 GB'],
+    ['image2','我的相册','132 张'],
+    ['gift','礼物与装扮','12 件收藏']
+  ];
+  return `<div class="phone">
+    ${statusbar()}
+    <div class="m-profile-title"><h1>${title}</h1><span class="icon-btn">${icon('settings')}</span></div>
+    <div class="m-profile-scroll">
+      <div class="profile-hero">
+        ${av('林一',58,'profile-avatar')}<div class="profile-copy"><h2>林一 <span class="verify">${icon('check')} 已认证</span></h2><p>一颗会陪你的泡泡 · 主页已公开</p></div>
+      </div>
+      ${member}
+      ${duoCard}
+      <div class="m-stat-grid">
+        <div class="m-stat"><b>128</b><span>聊天好友</span></div>
+        <div class="m-stat"><b>583</b><span>在一起</span></div>
+        <div class="m-stat"><b>2.4G</b><span>云端相册</span></div>
+      </div>
+      <div class="m-group">
+        ${rows.map(([ico,label,note]) => `<div class="m-row"><span class="row-ico">${icon(ico)}</span>${label}${note ? `<span class="row-note">${note}</span>` : ''}<span class="chev">${icon('chevron')}</span></div>`).join('')}
+      </div>
+      <div class="m-group">
+        <div class="m-row"><span class="row-ico">${icon('lock')}</span>数据与隐私<span class="chev">${icon('chevron')}</span></div>
+        <div class="m-row"><span class="row-ico">${icon('help')}</span>帮助与客服<span class="chev">${icon('chevron')}</span></div>
+        <div class="m-row"><span class="row-ico">${icon('settings')}</span>设置<span class="chev">${icon('chevron')}</span></div>
+      </div>
+      <div class="m-footer-note">泡泡不会出售你的聊天数据。<br>付费会员为可选服务，可随时取消。</div>
+    </div>
+    <nav class="tabbar">
+      ${tabs.map(([label,ico,state]) => `<div class="tab ${state === 'active' ? 'active' : ''}">${icon(ico)}<span>${label}</span>${state && state !== 'active' ? `<span class="badge">${state}</span>` : ''}</div>`).join('')}
+    </nav>
+    <span class="homebar"></span>
+  </div>`;
+}
+
+let html;
+if (screen === 'home') html = mobileHome(theme);
+else if (screen === 'chat') html = mobileChat(theme);
+else if (screen === 'profile') html = mobileProfile(theme);
+else html = desktop(theme);
+document.getElementById('app').innerHTML = html;
+</script>
+</body>
+</html>

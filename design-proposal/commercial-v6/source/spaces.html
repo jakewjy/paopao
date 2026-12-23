@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paopao · Spaces</title>
+<link rel="stylesheet" href="v5.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="v5.js"></script>
+<script>
+  const params = new URLSearchParams(location.search);
+  document.documentElement.dataset.tone = 'telegram';
+  document.documentElement.dataset.mode = params.get('mode') || 'light';
+  const screen = params.get('screen') || 'desktop';
+  const group = (cls = '') => `<span class="space-av group ${cls}"><img src="../assets/photos/man-lin.jpg" alt=""><img src="../assets/photos/woman-man.jpg" alt=""><img src="../assets/photos/man-chen.jpg" alt=""><img src="../assets/photos/woman-gu.jpg" alt=""></span>`;
+  function spacesDesktop() {
+    return `<div class="spaces-app">
+      <aside class="space-rail">
+        ${mark(29)}
+        <div class="space-list">
+          <div class="space-item active"><span class="space-av couple"><img src="../assets/photos/woman-man.jpg" alt=""><img src="../assets/photos/man-lin.jpg" alt=""></span><span>我们</span></div>
+          <div class="space-item">${group()}<span>周末</span></div>
+          <div class="space-item"><span class="space-av icon">${icon('users')}</span><span>家人</span></div>
+          <div class="space-item"><span class="space-av icon">${icon('sparkle')}</span><span>AI</span></div>
+          <span class="space-add">${icon('plus')}</span>
+        </div>
+        <div class="space-footer"><span class="nav-mini">${icon('search')}</span><span class="nav-mini">${icon('discover')}</span>${realAvatar('lin', 38)}</div>
+      </aside>
+      <section class="room-pane">
+        <div class="room-head"><h2>我们</h2><span>苏晚 & 林一 · 第 583 天</span></div>
+        <div class="room-search">${icon('search')} 搜索这个空间</div>
+        <div class="room-section">房间</div>
+        <div class="room-item active">${icon('message')} 聊天<span class="count">3</span></div>
+        <div class="room-item">${icon('image')} 共享相册<span class="count">128</span></div>
+        <div class="room-item">${icon('calendar')} 纪念日<span class="count">6 天</span></div>
+        <div class="room-item">${icon('check')} 共同待办<span class="count">2</span></div>
+        <div class="room-section">成员</div>
+        <div class="room-members">
+          <div class="room-member">${realAvatar('su', 27)} 苏晚</div>
+          <div class="room-member">${realAvatar('lin', 27)} 林一</div>
+        </div>
+        <div class="room-footer">${icon('lock')} 仅两人可见</div>
+      </section>
+      <main class="chat"><div class="chat-inner">
+        <header class="chat-head">${realAvatar('su', 35)}
+          <div class="chat-title"><b>苏晚</b><span><i class="online"></i> 在线 <em>· 第 583 天</em></span></div>
+          <div class="chat-actions"><span class="icon-btn">${icon('phone')}</span><span class="icon-btn">${icon('video')}</span><span class="icon-btn">${icon('more')}</span></div>
+        </header>
+        <div class="chat-body">${chatMessages(false)}</div>
+        <div class="composer-wrap">${composerHTML()}</div>
+      </div></main>
+      <aside class="sp-context">
+        <div class="sp-context-head"><h2>关于我们</h2><span>${icon('more')}</span></div>
+        <div class="sp-pair">
+          <div class="sp-pair-people">${realAvatar('su', 33)}<span class="heart">${icon('heart', 'fill')}</span>${realAvatar('lin', 33)}<div class="sp-pair-days"><b>583</b><span>天在一起</span></div></div>
+          <div class="sp-pair-name">苏晚 & 林一 <span>双向已读</span></div>
+        </div>
+        <div>
+          <div class="sp-label">今日心情</div>
+          <div class="sp-mood"><span class="mood-ico">${icon('smile')}</span><div class="sp-mood-copy"><b>苏晚 · 想你</b><span>今天 13:20 更新</span></div></div>
+        </div>
+        <div>
+          <div class="sp-label">共同回忆</div>
+          <div class="sp-album"><img src="../assets/photos/cafe.jpg" alt=""><img src="../assets/photos/woman-man.jpg" alt=""><img src="../assets/photos/woman-su.jpg" alt=""></div>
+        </div>
+        <div class="sp-next"><b>下一次纪念日</b><span>平安夜 · 还有 6 天</span></div>
+        <div class="sp-note">这个空间只有你们两个人。相册、日历和待办不会出现在普通消息里。</div>
+      </aside>
+    </div>`;
+  }
+  function spacesHome() {
+    return `<div class="phone sp-phone">
+      ${statusbar()}
+      <header class="sp-head"><h1>空间</h1><span class="icon-btn">${icon('search')}</span><span class="icon-btn">${icon('plus')}</span>${realAvatar('lin', 29)}</header>
+      <div class="sp-m-switcher">
+        <div class="sp-m-space active"><span class="sp-m-av couple active"><img src="../assets/photos/woman-man.jpg" alt=""><img src="../assets/photos/man-lin.jpg" alt=""></span><span>我们</span></div>
+        <div class="sp-m-space"><span class="sp-m-av group"><img src="../assets/photos/man-lin.jpg" alt=""><img src="../assets/photos/woman-man.jpg" alt=""><img src="../assets/photos/man-chen.jpg" alt=""><img src="../assets/photos/woman-gu.jpg" alt=""></span><span>周末</span></div>
+        <div class="sp-m-space"><span class="sp-m-av"><img src="../assets/photos/woman-su.jpg" alt=""></span><span>家人</span></div>
+        <div class="sp-m-space"><span class="sp-m-av"><img src="../assets/photos/man-chen.jpg" alt=""></span><span>阿哲</span></div>
+      </div>
+      <div class="sp-m-body">
+        <div class="sp-m-hero">
+          <div class="sp-m-hero-top">${realAvatar('su', 34)}<span class="heart">${icon('heart', 'fill')}</span>${realAvatar('lin', 34)}<span class="days">第 583 天</span></div>
+          <h2>我们的小空间</h2>
+          <p>下一次纪念日 · 平安夜 · 还有 6 天</p>
+          <div class="sp-m-hero-actions"><span>${icon('image')} 相册 128</span><span>${icon('calendar')} 共同日历</span><span>${icon('check')} 待办 2</span></div>
+        </div>
+        <div class="sp-m-section"><b>房间</b><span>4 个角落</span></div>
+        <div class="sp-m-rooms">
+          <div class="sp-m-room active"><span class="sp-m-room-ico">${icon('message')}</span><div class="sp-m-room-copy"><span class="sp-m-room-name">聊天</span><span class="sp-m-room-preview">苏晚：好，等你。</span></div><span class="count">3</span><span class="arrow">${icon('chevron')}</span></div>
+          <div class="sp-m-room"><span class="sp-m-room-ico">${icon('image')}</span><div class="sp-m-room-copy"><span class="sp-m-room-name">共享相册</span><span class="sp-m-room-preview">最近：周末的咖啡</span></div><span class="count">128</span><span class="arrow">${icon('chevron')}</span></div>
+          <div class="sp-m-room"><span class="sp-m-room-ico">${icon('calendar')}</span><div class="sp-m-room-copy"><span class="sp-m-room-name">纪念日</span><span class="sp-m-room-preview">平安夜 · 还有 6 天</span></div><span class="count">1</span><span class="arrow">${icon('chevron')}</span></div>
+          <div class="sp-m-room"><span class="sp-m-room-ico">${icon('check')}</span><div class="sp-m-room-copy"><span class="sp-m-room-name">共同待办</span><span class="sp-m-room-preview">周末去那家小馆</span></div><span class="count">2</span><span class="arrow">${icon('chevron')}</span></div>
+        </div>
+        <div class="sp-m-section" style="padding-top:12px"><b>共同回忆</b><span>128 张</span></div>
+        <div class="sp-m-album"><img src="../assets/photos/cafe.jpg" alt=""><img src="../assets/photos/woman-man.jpg" alt=""><img src="../assets/photos/woman-su.jpg" alt=""></div>
+      </div>
+      ${bottomNav('空间')}
+      <span class="homebar"></span>
+    </div>`;
+  }
+  document.getElementById('app').innerHTML = screen === 'home' ? spacesHome() : spacesDesktop();
+</script>
+</body>
+</html>

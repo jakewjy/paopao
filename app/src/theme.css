@@ -67,12 +67,12 @@
   --teal: #30b0c7;
 
   /* 圆角 */
-  --r-xs: 8px;
-  --r-sm: 10px;
-  --r-md: 12px;
-  --r-lg: 16px;
-  --r-xl: 20px;
-  --r-2xl: 26px;
+  --r-xs: 10px;
+  --r-sm: 12px;
+  --r-md: 16px;
+  --r-lg: 20px;
+  --r-xl: 24px;
+  --r-2xl: 30px;
   --r-pill: 999px;
 
   /* 阴影：多层、低透明，不用硬黑 */

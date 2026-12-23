@@ -10,6 +10,8 @@ type Props = {
   y: number;
   onClose: () => void;
   onTogglePin: () => void;
+  /** 标为未读；当前打开的会话不显示这个入口。 */
+  onMarkUnread?: () => void;
   /** 打开「送礼物」弹窗；不传或群聊 / AI 会话时不显示这一项。 */
   onSendGift?: () => void;
   /** 「不显示该聊天」：只从列表隐藏，不删好友、不清聊天记录。 */
@@ -27,7 +29,7 @@ function clamp(value: number, min: number, max: number): number {
 }
 
 /**
- * 会话列表的右键 / 长按菜单（目前只有置顶一项）。
+ * 会话列表的右键 / 长按菜单。
  *
  * 用 portal 挂到 body 上：普通绝对定位会被侧栏的 overflow / backdrop-filter
  * 裁切或改变 fixed 的包含块，portal 后 position: fixed 才是相对视口。
@@ -39,6 +41,7 @@ export function ConversationMenu({
   y,
   onClose,
   onTogglePin,
+  onMarkUnread,
   onSendGift,
   onHide,
 }: Props) {
@@ -144,6 +147,23 @@ export function ConversationMenu({
         <Icon name="pin" size={16} />
         {conversation.pinned ? "取消置顶" : "置顶聊天"}
       </button>
+      {onMarkUnread &&
+      conversation.kind !== "assistant" &&
+      conversation.lastMessage &&
+      conversation.unreadCount === 0 ? (
+        <button
+          type="button"
+          role="menuitem"
+          data-testid="conversation-menu-mark-unread"
+          onClick={() => {
+            onMarkUnread();
+            onClose();
+          }}
+        >
+          <Icon name="message" size={16} />
+          标为未读
+        </button>
+      ) : null}
       {onHide ? (
         <button
           type="button"

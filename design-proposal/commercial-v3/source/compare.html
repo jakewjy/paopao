@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Paopao · Quiet</title>
+<style>
+  :root { --ink:#171715; --muted:#77756F; --faint:#A9A69E; --line:#D8D5CD; --bg:#F1F0EB; --paper:#FBF9F4; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Helvetica Neue",sans-serif; -webkit-font-smoothing:antialiased; }
+  .page { width:1800px; height:1300px; padding:48px 63px 34px; position:relative; overflow:hidden; background:
+      radial-gradient(circle at 91% 8%, rgba(0,0,0,.045), transparent 25%),
+      linear-gradient(180deg, #F5F4EF 0%, #EFEEEA 100%); }
+  .top { display:flex; align-items:center; justify-content:space-between; padding-bottom:24px; border-bottom:1px solid var(--line); }
+  .brand { display:flex; align-items:center; gap:13px; }
+  .mark { width:34px; height:34px; }
+  .brand b { display:block; font-size:17px; letter-spacing:-.02em; font-weight:600; }
+  .brand span { display:block; font-family:"SF Mono",ui-monospace,Menlo,monospace; font-size:9px; letter-spacing:.12em; color:var(--muted); margin-top:3px; }
+  .top-meta { text-align:right; color:var(--muted); font-size:10px; line-height:1.7; letter-spacing:.02em; }
+  .top-meta b { display:block; color:var(--ink); font-weight:500; font-size:11px; }
+  .hero { display:grid; grid-template-columns:1.15fr .85fr; gap:54px; align-items:end; padding:44px 0 34px; }
+  .kicker { font-family:"SF Mono",ui-monospace,Menlo,monospace; font-size:9px; letter-spacing:.13em; color:var(--muted); margin-bottom:15px; }
+  h1 { margin:0; font-family:"Songti SC","Noto Serif SC","STSong",Georgia,serif; font-size:74px; line-height:1.03; letter-spacing:-.075em; font-weight:500; }
+  .hero p { margin:0 0 8px; color:var(--muted); font-size:13px; line-height:1.85; max-width:530px; }
+  .hero p b { color:var(--ink); font-weight:500; }
+  .columns { display:grid; grid-template-columns:repeat(3,1fr); gap:30px; border-top:1px solid var(--line); padding-top:25px; }
+  .col { padding-right:26px; border-right:1px solid var(--line); }
+  .col:last-child { border-right:0; padding-right:0; }
+  .col-head { display:flex; align-items:baseline; justify-content:space-between; margin-bottom:7px; }
+  .col-num { font-family:"SF Mono",ui-monospace,Menlo,monospace; font-size:9px; letter-spacing:.08em; color:var(--faint); }
+  .col-title { font-size:27px; letter-spacing:-.035em; font-weight:600; display:flex; align-items:baseline; gap:9px; }
+  .col-title small { font-size:13px; color:var(--muted); font-weight:400; letter-spacing:0; }
+  .col-desc { margin:0 0 16px; color:var(--muted); font-size:11px; line-height:1.65; min-height:36px; }
+  .desktop { width:100%; height:auto; display:block; border:1px solid var(--line); border-radius:10px; box-shadow:0 13px 26px rgba(39,36,29,.08); background:#fff; }
+  .phones { display:flex; gap:11px; margin-top:11px; }
+  .phoneimg { width:177px; height:383px; object-fit:cover; display:block; border:1px solid var(--line); border-radius:15px; box-shadow:0 10px 22px rgba(39,36,29,.09); background:#fff; }
+  .phone-caption { display:flex; gap:11px; margin-top:7px; }
+  .phone-caption span { width:177px; color:var(--faint); font-size:8px; letter-spacing:.05em; }
+  .swatches { display:flex; gap:5px; margin-top:17px; }
+  .swatches i { width:16px; height:16px; border-radius:50%; border:1px solid rgba(0,0,0,.08); display:block; }
+  .foot { display:flex; align-items:center; justify-content:space-between; gap:20px; margin-top:24px; padding-top:16px; border-top:1px solid var(--line); }
+  .foot-left { display:flex; align-items:center; gap:11px; color:var(--muted); font-size:10px; }
+  .foot-left b { color:var(--ink); font-weight:600; }
+  .dot { width:5px; height:5px; border-radius:50%; background:var(--ink); }
+  .foot-right { font-family:"SF Mono",ui-monospace,Menlo,monospace; font-size:8px; color:var(--faint); letter-spacing:.04em; }
+  .reference { margin-top:10px; color:var(--faint); font-size:9px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 32 32"><rect x=".5" y=".5" width="31" height="31" rx="9" fill="currentColor"/><path d="M7.8 10.6C7.8 8.7 9.3 7.2 11.2 7.2h9.1c1.9 0 3.4 1.5 3.4 3.4v4.8c0 1.9-1.5 3.4-3.4 3.4h-5.7l-4.2 3.1c-.7.5-1.7 0-1.7-.9v-2.5a3.3 3.3 0 0 1-1-2.4v-5.5Z" fill="#F1F0EB"/><circle cx="12.5" cy="12.8" r="1.1" fill="currentColor"/><circle cx="17.5" cy="12.8" r="1.1" fill="currentColor"/></svg>
+      <div><b>Paopao</b><span>COMMERCIAL INTERFACE / ROUND 02</span></div>
+    </div>
+    <div class="top-meta"><b>Quiet Study</b>少一点，但更准确。<br>2026 · UI direction</div>
+  </div>
+
+  <div class="hero">
+    <div><div class="kicker">LESS, BUT BETTER</div><h1>少，但更好。</h1></div>
+    <p><b>上一版的问题，是东西太多。</b>卡片、渐变、徽章、金卡、右侧销售栏和桌宠都在争取注意力，最后不像一个聊天产品，而像一张促销海报。这一版只留下：</p>
+  </div>
+
+  <div class="columns">
+    <article class="col">
+      <div class="col-head"><span class="col-num">01</span><span class="col-title">Silver <small>静白</small></span></div>
+      <p class="col-desc">冷灰白、墨黑、摄影。默认推荐：最接近微信的清晰，但去掉热闹。</p>
+      <img class="desktop" src="../assets/silver-desktop.png" alt="">
+      <div class="phones"><img class="phoneimg" src="../assets/silver-chat.png" alt=""><img class="phoneimg" src="../assets/silver-profile.png" alt=""></div>
+      <div class="phone-caption"><span>CHAT</span><span>PROFILE</span></div>
+      <div class="swatches"><i style="background:#FFFFFF"></i><i style="background:#F4F4F2"></i><i style="background:#D8D8D3"></i><i style="background:#777774"></i><i style="background:#151515"></i></div>
+    </article>
+    <article class="col">
+      <div class="col-head"><span class="col-num">02</span><span class="col-title">Graphite <small>墨夜</small></span></div>
+      <p class="col-desc">深墨、暖白气泡、银灰文字。没有霓虹，也没有金边，暗色只为让夜晚安静。</p>
+      <img class="desktop" src="../assets/graphite-desktop.png" alt="">
+      <div class="phones"><img class="phoneimg" src="../assets/graphite-chat.png" alt=""><img class="phoneimg" src="../assets/graphite-profile.png" alt=""></div>
+      <div class="phone-caption"><span>CHAT</span><span>PROFILE</span></div>
+      <div class="swatches"><i style="background:#0E0E10"></i><i style="background:#1A1A1D"></i><i style="background:#DDDDD6"></i><i style="background:#8B8B87"></i><i style="background:#F2F2EE"></i></div>
+    </article>
+    <article class="col">
+      <div class="col-head"><span class="col-num">03</span><span class="col-title">Linen <small>素笺</small></span></div>
+      <p class="col-desc">暖纸、墨色、宋体标题。像一本写给两个人的书，而不是一套社交软件。</p>
+      <img class="desktop" src="../assets/linen-desktop.png" alt="">
+      <div class="phones"><img class="phoneimg" src="../assets/linen-chat.png" alt=""><img class="phoneimg" src="../assets/linen-profile.png" alt=""></div>
+      <div class="phone-caption"><span>CHAT</span><span>PROFILE</span></div>
+      <div class="swatches"><i style="background:#FCF9F2"></i><i style="background:#EEE9DF"></i><i style="background:#E2D8C9"></i><i style="background:#82796B"></i><i style="background:#211D17"></i></div>
+    </article>
+  </div>
+
+  <div class="foot">
+    <div class="foot-left"><span class="dot"></span><span><b>默认推荐 Silver。</b> Graphite 作为夜间主题，Linen 作为可选暖色主题。</span></div>
+    <div class="foot-right">NO GRADIENTS · NO GOLD · NO SALES PANEL · NO 3D OVERLAY</div>
+  </div>
+  <div class="reference">Design references: Apple / Things 3 / Linear / Aesop / Kinfolk. 摄影为 Unsplash 占位素材。</div>
+</div>
+</body>
+</html>

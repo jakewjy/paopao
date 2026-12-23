@@ -454,6 +454,7 @@ CREATE TABLE IF NOT EXISTS conversation_members (
   muted INTEGER NOT NULL DEFAULT 0,
   muted_until INTEGER,
   pinned INTEGER NOT NULL DEFAULT 0,
+  marked_unread INTEGER NOT NULL DEFAULT 0,
   joined_at INTEGER NOT NULL,
   PRIMARY KEY (conversation_id, user_id),
   FOREIGN KEY (conversation_id) REFERENCES conversations(id) ON DELETE CASCADE,
@@ -1573,6 +1574,7 @@ export function openDb(dbPath: string): DB {
   ensureColumn(db, "conversation_members", "role", "TEXT NOT NULL DEFAULT 'member'");
   ensureColumn(db, "conversation_members", "muted", "INTEGER NOT NULL DEFAULT 0");
   ensureColumn(db, "conversation_members", "muted_until", "INTEGER");
+  ensureColumn(db, "conversation_members", "marked_unread", "INTEGER NOT NULL DEFAULT 0");
   ensureColumn(db, "conversation_members", "priority", "INTEGER NOT NULL DEFAULT 0");
   // 会话置顶：个人设置，只影响自己的会话列表；老库自动补列，默认未置顶。
   ensureColumn(db, "conversation_members", "pinned", "INTEGER NOT NULL DEFAULT 0");
@@ -3783,7 +3785,7 @@ export function listConversations(db: DB, userId: string): ConversationSummary[]
   const rows = db
     .prepare(
       `SELECT c.*, cm.last_read_seq, cm.cleared_seq, cm.muted, cm.muted_until,
-              cm.priority, cm.pinned
+              cm.priority, cm.pinned, cm.marked_unread
        FROM conversations c
        JOIN conversation_members cm
          ON cm.conversation_id = c.id AND cm.user_id = ?`,
@@ -3837,7 +3839,8 @@ export function listConversations(db: DB, userId: string): ConversationSummary[]
                      '') = ?)`,
       )
       .get(row.id, unreadAfterSeq, userId, userId) as any;
-    const unreadCount = Number(unreadRow?.n ?? 0);
+    const markedUnread = Boolean(row.marked_unread);
+    const unreadCount = Math.max(Number(unreadRow?.n ?? 0), markedUnread && lastMessage ? 1 : 0);
     const lastReadSeq = Number(row.last_read_seq ?? 0);
     const muteUntilRaw = row.muted_until == null ? null : Number(row.muted_until);
     const muted =
@@ -3872,6 +3875,7 @@ export function listConversations(db: DB, userId: string): ConversationSummary[]
         priority: false,
         // 文件传输助手永远列在最上面，不参与置顶，固定 false。
         pinned: false,
+        markedUnread: false,
       });
       continue;
     }
@@ -3914,6 +3918,7 @@ export function listConversations(db: DB, userId: string): ConversationSummary[]
         couple: relationship,
         memberCount: 2,
         muted,
+        markedUnread,
         ...(muteUntil ? { muteUntil } : {}),
         priority: Boolean(row.priority),
         pinned: Boolean(row.pinned),
@@ -3950,6 +3955,7 @@ export function listConversations(db: DB, userId: string): ConversationSummary[]
       ...(muteUntil ? { muteUntil } : {}),
       priority: Boolean(row.priority),
       pinned: Boolean(row.pinned),
+      markedUnread,
     });
   }
 
@@ -7461,15 +7467,53 @@ export function markRead(
   const target = Math.min(Math.max(requested, 0), maxSeq);
   const currentRow = db
     .prepare(
-      "SELECT last_read_seq FROM conversation_members WHERE conversation_id = ? AND user_id = ?",
+      "SELECT last_read_seq, marked_unread FROM conversation_members WHERE conversation_id = ? AND user_id = ?",
     )
     .get(conversationId, userId) as any;
   const current = Number(currentRow?.last_read_seq ?? 0);
-  if (target <= current) return { seq: current, changed: false };
+  const marked = Boolean(currentRow?.marked_unread);
+  if (target <= current && !marked) return { seq: current, changed: false };
+  // marked_unread 是「我看着已读但想稍后处理」的独立标记；结束查看时无论阅读水位
+  // 是否前进都要清掉它，否则用户重新打开会话仍会看到 1 条假未读。
   db.prepare(
-    "UPDATE conversation_members SET last_read_seq = ? WHERE conversation_id = ? AND user_id = ?",
+    "UPDATE conversation_members SET last_read_seq = MAX(last_read_seq, ?), marked_unread = 0 WHERE conversation_id = ? AND user_id = ?",
   ).run(target, conversationId, userId);
-  return { seq: target, changed: true };
+  // 只清掉 marked_unread 时也视作 changed：让同账号其它设备收到已读广播、
+  // 把「标为未读」的标记一起清掉；对端看到的是同一个已读水位，不会倒退。
+  return { seq: Math.max(current, target), changed: target > current || marked };
+}
+
+/**
+ * 标为未读：只影响自己的会话列表，不动 last_read_seq，也不影响对方的已读回执。
+ * 用单独的 marked_unread 列，而不是把阅读水位倒退，避免把已读回执改成未读。
+ * 打开会话时 markRead 会清掉这个标记。
+ */
+export function markConversationUnread(
+  db: DB,
+  conversationId: string,
+  userId: string,
+): ConversationSummary {
+  if (!isMember(db, conversationId, userId)) {
+    throw new AppError(403, "你不在这个会话里");
+  }
+  const conversation = getConversation(db, conversationId);
+  if (!conversation) throw new AppError(404, "会话不存在");
+  if (conversation.kind === "assistant") {
+    throw new AppError(400, "文件传输助手不需要标为未读");
+  }
+  const clearedRow = db
+    .prepare(
+      "SELECT cleared_seq FROM conversation_members WHERE conversation_id = ? AND user_id = ?",
+    )
+    .get(conversationId, userId) as any;
+  const last = getLastMessage(db, conversationId, Number(clearedRow?.cleared_seq ?? 0));
+  if (!last) throw new AppError(400, "没有可标为未读的消息");
+  db.prepare(
+    "UPDATE conversation_members SET marked_unread = 1 WHERE conversation_id = ? AND user_id = ?",
+  ).run(conversationId, userId);
+  const summary = getConversationSummary(db, userId, conversationId);
+  if (!summary) throw new AppError(404, "会话不存在");
+  return summary;
 }
 
 /* ══════════════════ 会话「不显示」（多设备同步） ══════════════════ */
@@ -7574,7 +7618,7 @@ export function clearConversationHistory(
     // SQLite 的标量 MAX(a, b)：last_read_seq 只增不减，对方未读 / 已读回执不受影响。
     db.prepare(
       `UPDATE conversation_members
-       SET cleared_seq = ?, last_read_seq = MAX(last_read_seq, ?)
+       SET cleared_seq = ?, last_read_seq = MAX(last_read_seq, ?), marked_unread = 0
        WHERE conversation_id = ? AND user_id = ?`,
     ).run(nextCleared, nextCleared, conversationId, userId);
     db.exec("COMMIT");

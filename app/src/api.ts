@@ -1027,6 +1027,17 @@ export async function markRead(
   return data.seq;
 }
 
+/** 手动标为未读：只改自己的会话列表，打开会话时服务端会清掉标记。 */
+export async function markConversationUnread(
+  conversationId: string,
+): Promise<Conversation> {
+  const data = await request<{ conversation: Conversation }>(
+    `/api/conversations/${encodeURIComponent(conversationId)}/unread`,
+    { method: "POST", body: JSON.stringify({}) },
+  );
+  return data.conversation;
+}
+
 /** 重新拉一次自己的资料（多端改密码/昵称后刷新设置面板）。 */
 export async function fetchMe(): Promise<User> {
   const data = await request<{ user: User }>("/api/me");
