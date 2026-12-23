@@ -247,3 +247,129 @@ test("mute changes are pushed to the user's other devices", async () => {
   await updated;
   ws.close();
 });
+
+function connect(token: string): Promise<WebSocket> {
+  const ws = new WebSocket(
+    `${base.replace("http", "ws")}/ws?token=${encodeURIComponent(token)}`,
+  );
+  return new Promise<WebSocket>((resolve, reject) => {
+    ws.once("open", () => resolve(ws));
+    ws.once("error", reject);
+  });
+}
+
+function expectNoEvent(
+  ws: WebSocket,
+  type: string,
+  timeout = 500,
+): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      ws.off("message", handler);
+      resolve();
+    }, timeout);
+    const handler = (raw: WebSocket.RawData) => {
+      const event = JSON.parse(raw.toString());
+      if (event.type === type) {
+        clearTimeout(timer);
+        ws.off("message", handler);
+        reject(new Error(`unexpected ${type}`));
+      }
+    };
+    ws.on("message", handler);
+  });
+}
+
+test("mark unread sets one badge without rewinding the read watermark", async () => {
+  const a = await login("13700000110");
+  const b = await login("13700000111");
+  const created = await post(a.token, "/api/conversations", {
+    phone: "13700000111",
+  });
+  const conversationId = created.conversation.id;
+  const sent = await post(b.token, `/api/conversations/${conversationId}/messages`, {
+    content: "稍后看",
+  });
+  const seq = Number(sent.message.seq);
+
+  // 先正常读掉：阅读水位到最新一条，未读清零。
+  await post(a.token, `/api/conversations/${conversationId}/read`, { seq });
+  let list = await get(a.token, "/api/bootstrap");
+  let conversation = list.conversations.find(
+    (item: any) => item.id === conversationId,
+  );
+  assert.equal(conversation.unreadCount, 0);
+  assert.equal(conversation.markedUnread, false);
+  assert.equal(conversation.lastReadSeq, seq);
+
+  // 标为未读：只补 1 个未读显示，不倒退 lastReadSeq，也不影响对方的列表。
+  const marked = await post(
+    a.token,
+    `/api/conversations/${conversationId}/unread`,
+    {},
+  );
+  assert.equal(marked.conversation.unreadCount, 1);
+  assert.equal(marked.conversation.markedUnread, true);
+  assert.equal(marked.conversation.lastReadSeq, seq);
+  const peerList = await get(b.token, "/api/bootstrap");
+  const peerConversation = peerList.conversations.find(
+    (item: any) => item.id === conversationId,
+  );
+  assert.equal(peerConversation.unreadCount, 0);
+  assert.equal(peerConversation.markedUnread, false);
+
+  // 再次打开后清掉标记。
+  await post(a.token, `/api/conversations/${conversationId}/read`, { seq });
+  list = await get(a.token, "/api/bootstrap");
+  conversation = list.conversations.find(
+    (item: any) => item.id === conversationId,
+  );
+  assert.equal(conversation.unreadCount, 0);
+  assert.equal(conversation.markedUnread, false);
+});
+
+test("mark unread is pushed to the same user's other windows, not the peer", async () => {
+  const a = await login("13700000120");
+  const b = await login("13700000121");
+  const created = await post(a.token, "/api/conversations", {
+    phone: "13700000121",
+  });
+  const conversationId = created.conversation.id;
+  await post(b.token, `/api/conversations/${conversationId}/messages`, {
+    content: "等等我细看",
+  });
+  const a1 = await connect(a.token);
+  const a2 = await connect(a.token);
+  const peer = await connect(b.token);
+  try {
+    const first = waitFor(a1, "conversation:unread");
+    const second = waitFor(a2, "conversation:unread");
+    const peerSilent = expectNoEvent(peer, "conversation:unread");
+    await post(a.token, `/api/conversations/${conversationId}/unread`, {});
+    await Promise.all([first, second, peerSilent]);
+  } finally {
+    a1.close();
+    a2.close();
+    peer.close();
+  }
+});
+
+test("file transfer assistant cannot be marked unread", async () => {
+  const a = await login("13700000130");
+  const list = await get(a.token, "/api/bootstrap");
+  const assistant = list.conversations.find(
+    (item: any) => item.kind === "assistant",
+  );
+  const response = await fetch(
+    `${base}/api/conversations/${assistant.id}/unread`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${a.token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({}),
+    },
+  );
+  assert.equal(response.status, 400);
+});

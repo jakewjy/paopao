@@ -517,6 +517,10 @@ test("new and legacy databases both get the pinned column", () => {
     assert.ok(pinned, "新库的 conversation_members 应该有 pinned 列");
     assert.equal(Number(pinned.dflt_value), 0);
     assert.equal(Number(pinned.notnull), 1);
+    assert.ok(
+      cols.some((col) => col.name === "marked_unread"),
+      "新库的 conversation_members 应该有 marked_unread 列",
+    );
   } finally {
     fresh.close();
   }
@@ -554,12 +558,17 @@ test("new and legacy databases both get the pinned column", () => {
       cols.some((col) => col.name === "pinned"),
       "老库的 conversation_members 应该自动补出 pinned 列",
     );
+    assert.ok(
+      cols.some((col) => col.name === "marked_unread"),
+      "老库的 conversation_members 应该自动补出 marked_unread 列",
+    );
     const row = migrated
       .prepare(
-        "SELECT pinned FROM conversation_members WHERE conversation_id = 'c_legacy'",
+        "SELECT pinned, marked_unread FROM conversation_members WHERE conversation_id = 'c_legacy'",
       )
       .get() as any;
     assert.equal(Number(row.pinned), 0, "存量成员行默认未置顶");
+    assert.equal(Number(row.marked_unread), 0, "存量成员行默认不是标为未读");
   } finally {
     migrated.close();
   }

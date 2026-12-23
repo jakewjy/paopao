@@ -1032,6 +1032,27 @@ export default function App() {
     [persistHiddenConversations],
   );
 
+  /** 标为未读：服务端落标记，打开会话时 markRead 自动清除；不倒退阅读水位。 */
+  const markConversationUnread = useCallback(
+    (conversation: Conversation) => {
+      if (conversation.kind === "assistant") return;
+      void api
+        .markConversationUnread(conversation.id)
+        .then((updated) => {
+          setConversations((previous) =>
+            previous.map((item) => (item.id === updated.id ? updated : item)),
+          );
+          showToast("已标为未读");
+        })
+        .catch((error: unknown) => {
+          showToast(
+            error instanceof Error ? error.message : "标为未读失败，请稍后再试",
+          );
+        });
+    },
+    [showToast],
+  );
+
   /** 左侧会话列表只显示「没被隐藏」的会话（搜索结果仍显示全部，方便找回）。 */
   const visibleConversations = useMemo(
     () => conversations.filter((item) => !hiddenConversationIds.includes(item.id)),
@@ -3376,10 +3397,26 @@ export default function App() {
                   ...item,
                   lastReadSeq: Math.max(item.lastReadSeq, seq),
                   unreadCount: 0,
+                  markedUnread: false,
                 };
               }
               return { ...item, peerReadSeq: Math.max(item.peerReadSeq, seq) };
             }),
+          );
+          break;
+        }
+        case "conversation:unread": {
+          const conversationId = event.conversationId as string;
+          setConversations((previous) =>
+            previous.map((item) =>
+              item.id === conversationId
+                ? {
+                    ...item,
+                    unreadCount: Math.max(item.unreadCount, 1),
+                    markedUnread: true,
+                  }
+                : item,
+            ),
           );
           break;
         }
@@ -4017,7 +4054,8 @@ export default function App() {
     if (!list?.length) return;
     const maxSeq = Math.max(...list.map((item) => item.seq));
     const conversation = conversationsRef.current.find((item) => item.id === id);
-    if (maxSeq <= (conversation?.lastReadSeq ?? 0)) return;
+    // marked_unread 是手动标记：即使阅读水位已经到最新一条，打开会话也要清掉它。
+    if (maxSeq <= (conversation?.lastReadSeq ?? 0) && !conversation?.markedUnread) return;
     const hadUnread = (conversation?.unreadCount ?? 0) > 0;
     socketRef.current?.send({ type: "conversation:read", conversationId: id, seq: maxSeq });
     setConversations((previous) =>
@@ -4027,6 +4065,7 @@ export default function App() {
               ...item,
               lastReadSeq: Math.max(item.lastReadSeq, maxSeq),
               unreadCount: 0,
+              markedUnread: false,
             }
           : item,
       ),
@@ -6751,6 +6790,7 @@ export default function App() {
           me={me}
           conversations={visibleConversations}
           onHideConversation={hideConversation}
+          onMarkUnread={markConversationUnread}
           aiUserStatus={aiUserStatus}
           activeId={activeId}
           online={online}

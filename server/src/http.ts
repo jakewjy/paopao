@@ -282,6 +282,7 @@ import {
   markMomentsSeen,
   markOnboardingSeen,
   markRead,
+  markConversationUnread,
   markUploadCompleted,
   markReminderFired,
   MOMENT_LIMITS,
@@ -6265,6 +6266,16 @@ async function handleApi(
       realtime.broadcastRead(conversationId, userId, result.seq);
     }
     json(res, 200, { seq: result.seq });
+    return;
+  }
+
+  const unreadMatch = pathname.match(/^\/api\/conversations\/([^/]+)\/unread$/);
+  if (unreadMatch && method === "POST") {
+    const conversationId = decodeURIComponent(unreadMatch[1]);
+    const conversation = markConversationUnread(db, conversationId, userId);
+    // 同一账号的其它窗口 / 设备立即同步；当前请求仍用返回的 summary 更新本窗口。
+    realtime.sendToUser(userId, { type: "conversation:unread", conversationId });
+    json(res, 200, { conversation });
     return;
   }
 

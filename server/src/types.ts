@@ -230,6 +230,8 @@ export type ConversationSummary = {
   priority: boolean;
   /** 当前用户是否把这个会话置顶；文件传输助手恒为 false（它永远列在最上面）。 */
   pinned: boolean;
+  /** 手动标为未读：只影响自己的会话列表，打开会话后清除；不改阅读水位。 */
+  markedUnread: boolean;
 };
 
 export type MomentMediaKind = "image" | "video";
