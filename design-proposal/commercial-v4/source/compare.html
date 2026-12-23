@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Paopao · Soft Systems</title>
+<style>
+  :root { --ink:#26302A; --muted:#7D7C74; --faint:#A8A69C; --line:#DED9CF; --bg:#F6F3EB; --cream:#FFFDF7; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Helvetica Neue","Arial",sans-serif; -webkit-font-smoothing:antialiased; }
+  .page { width:1800px; height:1320px; padding:44px 60px 28px; background:
+      radial-gradient(circle at 4% 0, rgba(132,166,116,.20), transparent 28%),
+      radial-gradient(circle at 52% 0, rgba(232,169,137,.16), transparent 28%),
+      radial-gradient(circle at 98% 6%, rgba(115,160,180,.17), transparent 30%),
+      linear-gradient(180deg,#F8F5ED 0%, #F1EFE7 100%); overflow:hidden; }
+  .top { display:flex; align-items:center; justify-content:space-between; padding-bottom:19px; border-bottom:1px solid var(--line); }
+  .brand { display:flex; align-items:center; gap:12px; }
+  .mark { width:34px; height:34px; color:var(--ink); }
+  .brand b { display:block; font-size:16px; font-weight:600; letter-spacing:-.02em; }
+  .brand span { display:block; font-family:"SF Mono",ui-monospace,Menlo,monospace; font-size:8px; letter-spacing:.12em; color:var(--muted); margin-top:3px; }
+  .meta { text-align:right; color:var(--muted); font-size:10px; line-height:1.7; }
+  .meta b { color:var(--ink); font-weight:500; }
+  .hero { display:grid; grid-template-columns:1.05fr .95fr; align-items:end; gap:56px; padding:34px 0 29px; }
+  .kicker { font-family:"SF Mono",ui-monospace,Menlo,monospace; font-size:9px; letter-spacing:.13em; color:var(--muted); margin-bottom:12px; }
+  h1 { margin:0; font-size:62px; line-height:1.06; letter-spacing:-.055em; font-weight:500; }
+  .hero p { margin:0 0 8px; color:var(--muted); font-size:13px; line-height:1.8; max-width:540px; }
+  .hero p b { color:var(--ink); font-weight:600; }
+  .cards { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+  .card { border:1px solid rgba(50,60,45,.10); border-radius:24px; padding:20px; display:flex; flex-direction:column; min-height:860px; background:var(--card); }
+  .card.moss { --card:#F5F8EE; --accent:#557A5E; --soft:#E2ECDB; --warm:#C88A4B; }
+  .card.apricot { --card:#FFF5ED; --accent:#B35B3E; --soft:#F6DAC8; --warm:#C79D58; }
+  .card.tide { --card:#F0F7F8; --accent:#3F7188; --soft:#DCEBF0; --warm:#D8AE70; }
+  .head { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:9px; }
+  .name { display:flex; align-items:baseline; gap:8px; }
+  .name h2 { margin:0; font-size:28px; line-height:1; font-weight:600; letter-spacing:-.045em; }
+  .name span { color:var(--muted); font-size:13px; }
+  .badge { border:1px solid color-mix(in srgb,var(--accent) 30%, transparent); background:color-mix(in srgb,var(--accent) 9%, transparent); color:var(--accent); border-radius:999px; font-size:9px; font-weight:600; padding:5px 9px; white-space:nowrap; }
+  .desc { margin:0 0 13px; color:var(--muted); font-size:11px; line-height:1.7; min-height:39px; }
+  .desktop { width:100%; height:auto; display:block; border:1px solid rgba(50,60,45,.12); border-radius:10px; box-shadow:0 10px 22px rgba(55,49,33,.07); background:#fff; }
+  .phones { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:9px; }
+  .phone { display:block; border:1px solid rgba(50,60,45,.12); border-radius:12px; overflow:hidden; background:#fff; box-shadow:0 8px 18px rgba(55,49,33,.07); }
+  .phone img { display:block; width:100%; }
+  .phone-labels { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:6px; color:var(--faint); font-size:8px; text-align:center; letter-spacing:.04em; }
+  .motion { margin-top:14px; padding-top:13px; border-top:1px solid rgba(50,60,45,.12); display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .motion b { color:var(--ink); font-size:11px; font-weight:600; letter-spacing:-.01em; }
+  .motion span { color:var(--muted); font-size:10px; }
+  .swatches { display:flex; gap:5px; margin-top:12px; }
+  .swatches i { width:15px; height:15px; border-radius:50%; border:1px solid rgba(0,0,0,.08); display:block; }
+  .foot { display:flex; justify-content:space-between; gap:20px; align-items:flex-start; margin-top:19px; padding-top:14px; border-top:1px solid var(--line); color:var(--muted); font-size:10px; line-height:1.7; }
+  .foot b { color:var(--ink); font-weight:600; }
+  .ref { font-family:"SF Mono",ui-monospace,Menlo,monospace; font-size:8px; color:var(--faint); letter-spacing:.02em; text-align:right; max-width:620px; }
+  .dot { width:6px; height:6px; border-radius:50%; display:inline-block; background:#557A5E; margin-right:7px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 32 32"><rect x=".5" y=".5" width="31" height="31" rx="9" fill="currentColor"/><path d="M7.8 10.6C7.8 8.7 9.3 7.2 11.2 7.2h9.1c1.9 0 3.4 1.5 3.4 3.4v4.8c0 1.9-1.5 3.4-3.4 3.4h-5.7l-4.2 3.1c-.7.5-1.7 0-1.7-.9v-2.5a3.3 3.3 0 0 1-1-2.4v-5.5Z" fill="#F8F5ED"/><circle cx="12.5" cy="12.8" r="1.1" fill="currentColor"/><circle cx="17.5" cy="12.8" r="1.1" fill="currentColor"/></svg>
+      <div><b>Paopao</b><span>SOFT SYSTEMS / ROUND 03</span></div>
+    </div>
+    <div class="meta"><b>轻一点，暖一点。</b><br>3 colour worlds · 3 kinds of touch</div>
+  </div>
+
+  <div class="hero">
+    <div><div class="kicker">SOFT, NOT LOUD</div><h1>把力度，收回来。</h1></div>
+    <p><b>上一版把「高级」做成了一个姿态。</b>这次把颜色加回来一点，但让它们有温度：不是灰得没有情绪，也不是鲜艳到抢戏。圆角更软，反馈更轻，像日常用久了会喜欢的东西。</p>
+  </div>
+
+  <div class="cards">
+    <article class="card moss">
+      <div class="head"><div class="name"><h2>Moss</h2><span>苔</span></div><span class="badge">推荐默认</span></div>
+      <p class="desc">苔绿、燕麦、奶白。像雨后植物：安静，但不是冷的。</p>
+      <img class="desktop" src="../assets/moss-desktop.png" alt="">
+      <div class="phones"><a class="phone" href="../assets/moss-home.png" target="_blank"><img src="../assets/moss-home.png" alt=""></a><a class="phone" href="../assets/moss-chat.png" target="_blank"><img src="../assets/moss-chat.png" alt=""></a><a class="phone" href="../assets/moss-profile.png" target="_blank"><img src="../assets/moss-profile.png" alt=""></a></div>
+      <div class="phone-labels"><span>HOME</span><span>CHAT</span><span>PROFILE</span></div>
+      <div class="motion"><b>Breathe</b><span>柔和入场 · AI 聚焦 · 轻量呼吸</span></div>
+      <div class="swatches"><i style="background:#557A5E"></i><i style="background:#8FAB84"></i><i style="background:#DDE8D5"></i><i style="background:#F6F0E2"></i><i style="background:#D4A45D"></i></div>
+    </article>
+    <article class="card apricot">
+      <div class="head"><div class="name"><h2>Apricot</h2><span>杏</span></div></div>
+      <p class="desc">杏色、奶油、可可。像刚好好的阳光，暖，但不烫。</p>
+      <img class="desktop" src="../assets/apricot-desktop.png" alt="">
+      <div class="phones"><a class="phone" href="../assets/apricot-home.png" target="_blank"><img src="../assets/apricot-home.png" alt=""></a><a class="phone" href="../assets/apricot-chat.png" target="_blank"><img src="../assets/apricot-chat.png" alt=""></a><a class="phone" href="../assets/apricot-profile.png" target="_blank"><img src="../assets/apricot-profile.png" alt=""></a></div>
+      <div class="phone-labels"><span>HOME</span><span>CHAT</span><span>PROFILE</span></div>
+      <div class="motion"><b>Pop</b><span>轻微弹性 · 触感反馈 · 温暖表情</span></div>
+      <div class="swatches"><i style="background:#B05A3E"></i><i style="background:#DE8D69"></i><i style="background:#F6DAC8"></i><i style="background:#FAF1E6"></i><i style="background:#C99A52"></i></div>
+    </article>
+    <article class="card tide">
+      <div class="head"><div class="name"><h2>Tide</h2><span>潮</span></div></div>
+      <p class="desc">雾蓝、海盐、奶油。清透、松弛，最适合把对话放慢。</p>
+      <img class="desktop" src="../assets/tide-desktop.png" alt="">
+      <div class="phones"><a class="phone" href="../assets/tide-home.png" target="_blank"><img src="../assets/tide-home.png" alt=""></a><a class="phone" href="../assets/tide-chat.png" target="_blank"><img src="../assets/tide-chat.png" alt=""></a><a class="phone" href="../assets/tide-profile.png" target="_blank"><img src="../assets/tide-profile.png" alt=""></a></div>
+      <div class="phone-labels"><span>HOME</span><span>CHAT</span><span>PROFILE</span></div>
+      <div class="motion"><b>Glide</b><span>滑动导航 · 轻层叠 · 呼吸背景</span></div>
+      <div class="swatches"><i style="background:#3F7188"></i><i style="background:#6A99AC"></i><i style="background:#DCEBF0"></i><i style="background:#F3F8F9"></i><i style="background:#DAB77B"></i></div>
+    </article>
+  </div>
+
+  <div class="foot">
+    <div><span class="dot"></span><b>推荐 Moss 作为默认。</b> Apricot 更有温度，Tide 更贴近现有蓝色品牌。</div>
+    <div class="ref">Interaction references: Apple Design Awards 2024/2025 — Crouton, iA Writer, Mela, CapWords, Denim, Lumy. Principles only, not visual copies. Photography: Unsplash placeholders.</div>
+  </div>
+</div>
+</body>
+</html>
