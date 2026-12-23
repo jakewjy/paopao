@@ -685,7 +685,7 @@ button:disabled {
   align-items: center;
   gap: 11px;
   padding: 10px 9px;
-  border-radius: 15px;
+  border-radius: 18px;
   border: 1px solid transparent;
   text-align: left;
   /* 手机长按出的是我们自己的置顶菜单，别让系统弹出复制 / 查询。 */
