@@ -24,6 +24,7 @@
 - `assets/current-chat.png`：当前版本基线（本地 2026-12-23 构建）
 - [`source/mockup.html`](source/mockup.html)：三版 UI 的 HTML/CSS 源文件，支持 `?concept=A|B|C&screen=desktop|home|chat|profile`
 - [`source/compare.html`](source/compare.html)：对比图源文件
+- [`COMMERCIAL_READINESS.md`](COMMERCIAL_READINESS.md)：商业化上线闸门清单（手机号验证、法律文本、未成年人、审核、支付与客服）
 
 ## 这一轮已经明确的共性改造
 

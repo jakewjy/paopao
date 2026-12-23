@@ -126,6 +126,13 @@
   .check-list div { display:flex; gap:11px; align-items:flex-start; font-size:12px; line-height:1.6; color:var(--text); }
   .check-list i { width:20px; height:20px; border-radius:7px; background:#EAF8F2; color:var(--green); display:flex; align-items:center; justify-content:center; flex:none; font-style:normal; font-weight:850; font-size:11px; }
   .check-list.warn i { background:#FFF3E8; color:#D88030; }
+
+  .readiness { margin-top:18px; border:1px solid #F0D5B5; border-radius:18px; background:linear-gradient(100deg,#FFF8EF,#fff); padding:19px 21px; display:flex; gap:13px; align-items:flex-start; }
+  .readiness-icon { width:28px; height:28px; border-radius:9px; background:#FFE8CC; color:#B76A1C; display:flex; align-items:center; justify-content:center; font-weight:850; font-size:14px; flex:none; }
+  .readiness b { display:block; font-size:13px; margin-bottom:4px; }
+  .readiness span { display:block; color:var(--text); font-size:11px; line-height:1.7; }
+  .readiness a { color:var(--blue); font-weight:700; }
+
   .select { border:1px solid var(--line); border-radius:26px; background:#fff; padding:34px; box-shadow:0 16px 45px rgba(24,44,76,.08); }
   .select h2 { margin-bottom:9px; }
   .select p { color:var(--muted); font-size:12px; line-height:1.7; margin:0 0 20px; }
@@ -338,6 +345,8 @@
         </div>
       </div>
     </div>
+
+    <div class="readiness"><span class="readiness-icon">!</span><div><b>先别急着对外收费。</b><span>当前线上已有真实用户，但在收费前还需要补齐手机号验证、法律文本、未成年人保护、真实内容审核、支付 / 退款和客服体系。完整证据与验收清单：<a href="COMMERCIAL_READINESS.md">商业化上线闸门清单 →</a></span></div></div>
   </section>
 
   <section>
