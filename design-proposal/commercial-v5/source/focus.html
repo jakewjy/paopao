@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paopao · Focus</title>
+<link rel="stylesheet" href="v5.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="v5.js"></script>
+<script>
+  document.documentElement.dataset.tone = 'daylight';
+  const params = new URLSearchParams(location.search);
+  const screen = params.get('screen') || 'desktop';
+  function focusMessages(compact = true) {
+    const dayLabel = `<div class="day">今天 14:00</div>`;
+    const coffee = `<div class="msg me"><div class="msg-body"><div class="photo-bubble"><img src="${CAFE}" alt=""></div>${meta('14:04', true)}</div></div>`;
+    if (compact) {
+      return `${dayLabel}
+        <div class="msg other">${realAvatar('su', 28)}<div class="msg-body"><div class="bubble">下班了吗？我在楼下等你。</div>${meta('14:02')}</div></div>
+        <div class="msg me"><div class="msg-body"><div class="bubble">刚出电梯。</div>${meta('14:03', true)}</div></div>
+        ${coffee}
+        <div class="msg other">${realAvatar('su', 28)}<div class="msg-body"><div class="bubble">给你点了热拿铁。</div>${meta('14:06')}</div></div>
+        <div class="msg me"><div class="msg-body"><div class="bubble">收到。</div>${meta('14:07', true)}</div></div>`;
+    }
+    return `${dayLabel}
+      <div class="msg other">${realAvatar('su', 28)}<div class="msg-body"><div class="bubble">到楼下了，慢慢来。</div>${meta('14:01')}</div></div>
+      <div class="msg me"><div class="msg-body"><div class="bubble">马上，三分钟。</div>${meta('14:02', true)}</div></div>
+      <div class="msg other">${realAvatar('su', 28)}<div class="msg-body"><div class="bubble">下班了吗？我在楼下等你。</div>${meta('14:04')}</div></div>
+      <div class="msg me"><div class="msg-body"><div class="bubble">刚出电梯。</div>${meta('14:05', true)}</div></div>
+      ${coffee}
+      <div class="msg other">${realAvatar('su', 28)}<div class="msg-body"><div class="bubble">给你点了热拿铁。</div>${meta('14:06')}</div></div>
+      <div class="msg me"><div class="msg-body"><div class="bubble">收到。</div>${meta('14:07', true)}</div></div>`;
+  }
+  function focusDesktop() {
+    const recents = [
+      `<span class="focus-recent active">${realAvatar('su', 45)}<span>苏晚</span></span>`,
+      `<span class="focus-recent">${realAvatar('chen', 45)}<span>陈默</span></span>`,
+      `<span class="focus-recent"><span class="group-avatar"><img src="../assets/photos/man-lin.jpg" alt=""><img src="../assets/photos/woman-man.jpg" alt=""><img src="../assets/photos/man-chen.jpg" alt=""><img src="../assets/photos/woman-gu.jpg" alt=""></span><span>周末</span></span>`,
+      `<span class="focus-recent">${realAvatar('man', 45)}<span>小满</span></span>`,
+      `<span class="focus-recent">${realAvatar('gu', 45)}<span>顾南</span></span>`
+    ].join('');
+    return `<div class="focus-app">
+      <aside class="focus-rail">
+        ${mark(29)}
+        <nav class="focus-nav">
+          <span class="focus-nav-item active">${icon('message')}</span>
+          <span class="focus-nav-item">${icon('contacts')}</span>
+          <span class="focus-nav-item">${icon('discover')}</span>
+          <span class="focus-nav-item">${icon('user')}</span>
+        </nav>
+        <div class="focus-rail-spacer"></div>
+        ${realAvatar('lin', 38)}
+      </aside>
+      <div class="focus-main">
+        <header class="focus-top">
+          <div class="focus-command">${icon('search')} 搜索会话、朋友或设置 <kbd>⌘K</kbd></div>
+          <div class="focus-top-actions"><span class="icon-btn">${icon('plus')}</span><span class="icon-btn">${icon('bell')}</span>${realAvatar('lin', 30)}</div>
+        </header>
+        <div class="focus-recents">${recents}<span class="focus-all">${icon('grid')} 全部会话</span></div>
+        <div class="focus-stage">
+          <div class="focus-card">
+            <header class="chat-head">${realAvatar('su', 36)}
+              <div class="chat-title"><b>苏晚</b><span><i class="online"></i> 在线 <em>· 第 583 天</em></span></div>
+              <div class="chat-actions"><span class="icon-btn">${icon('phone')}</span><span class="icon-btn">${icon('video')}</span><span class="icon-btn">${icon('more')}</span></div>
+            </header>
+            <div class="chat-body">${focusMessages(true)}</div>
+            <div class="composer-wrap">${composerHTML()}</div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+  function focusMobile() {
+    return `<div class="phone focus-phone">
+      ${statusbar()}
+      <header class="f-m-head"><h1>消息</h1><span class="icon-btn">${icon('plus')}</span><span class="icon-btn">${icon('bell')}</span>${realAvatar('lin', 29)}</header>
+      <div class="f-m-recents">
+        <span class="f-m-recent active">${realAvatar('su', 44)}<span>苏晚</span></span>
+        <span class="f-m-recent">${realAvatar('chen', 44)}<span>陈默</span></span>
+        <span class="f-m-recent"><span class="group-avatar"><img src="../assets/photos/man-lin.jpg" alt=""><img src="../assets/photos/woman-man.jpg" alt=""><img src="../assets/photos/man-chen.jpg" alt=""><img src="../assets/photos/woman-gu.jpg" alt=""></span><span>周末</span></span>
+        <span class="f-m-recent">${realAvatar('man', 44)}<span>小满</span></span>
+      </div>
+      <div class="f-m-card">
+        <header class="chat-head">${realAvatar('su', 32)}
+          <div class="chat-title"><b>苏晚</b><span><i class="online"></i> 在线 <em>· 第 583 天</em></span></div>
+          <div class="chat-actions"><span class="icon-btn">${icon('phone')}</span><span class="icon-btn">${icon('more')}</span></div>
+        </header>
+        <div class="chat-body">${focusMessages(true)}</div>
+        <div class="composer-wrap">${composerHTML()}</div>
+      </div>
+      <span class="homebar"></span>
+    </div>`;
+  }
+  document.getElementById('app').innerHTML = screen === 'chat' ? focusMobile() : focusDesktop();
+</script>
+</body>
+</html>
