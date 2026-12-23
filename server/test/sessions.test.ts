@@ -256,7 +256,8 @@ test("设备标签与 IP 打码的纯函数行为", () => {
   assert.equal(deviceLabelFromUserAgent(""), "未知设备");
   assert.equal(deviceLabelFromUserAgent(undefined), "未知设备");
 
-  assert.equal(maskIp("<YOUR_SERVER_IP>"), "43.165.*.*");
+  // 文档保留 IP：测试不依赖真实服务器 IP（公开仓库里真实 IP 已脱敏）。
+  assert.equal(maskIp("203.0.113.10"), "203.0.*.*");
   // IPv4-mapped IPv6 按 IPv4 打码（不是打成 ffff:…），但照样打码。
   assert.equal(maskIp("::ffff:127.0.0.1"), "127.0.*.*");
   assert.equal(maskIp("2001:db8:85a3::8a2e:370:7334"), "2001:db8:*:*");
