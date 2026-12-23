@@ -308,6 +308,44 @@
   .m-duo-actions { display: flex; gap: 6px; margin-top: 13px; position: relative; z-index: 1; }
   .m-duo-actions span { padding: 6px 9px; border-radius: 9px; background: var(--panel); border: 1px solid var(--line); font-size: 9px; color: var(--text-2); }
   .m-duo-progress { display: flex; align-items: center; gap: 6px; margin-top: 15px; font-size: 9px; color: var(--muted); position: relative; z-index: 1; }
+
+  /* mobile chat */
+  .m-chat { background: var(--chat-bg); }
+  .m-chat-head { height: 64px; flex: none; background: var(--panel); border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 8px; padding: 0 10px 0 8px; }
+  .m-chat-back { width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; color: var(--text); flex: none; }
+  .m-chat-back .ico { width: 20px; height: 20px; transform: rotate(180deg); }
+  .m-chat-title { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .m-chat-title-line { display: flex; align-items: center; gap: 6px; }
+  .m-chat-name { font-size: 14px; font-weight: 760; letter-spacing: -.02em; white-space: nowrap; }
+  .m-chat-title .relation-chip { font-size: 8px; padding: 2px 6px; }
+  .m-chat-status { display: flex; align-items: center; gap: 5px; font-size: 9px; color: var(--muted); }
+  .m-chat-actions { display: flex; align-items: center; gap: 1px; flex: none; }
+  .m-chat-actions .icon-btn { width: 30px; height: 30px; }
+  .m-chat-actions .ico { width: 18px; height: 18px; }
+  .m-chat-body { flex: 1; min-height: 0; overflow: hidden; padding: 13px 13px 9px; display: flex; flex-direction: column; justify-content: flex-end; gap: 7px; }
+  .m-chat-body .date-sep { font-size: 9px; padding: 3px 8px; margin: 2px 0 4px; }
+  .m-chat-body .msg-row { gap: 7px; }
+  .m-chat-body .msg-row > div:not(.avatar) { max-width: 74%; }
+  .m-chat-body .avatar { font-size: 11px; }
+  .m-chat-body .msg-bubble { font-size: 12px; line-height: 1.55; padding: 9px 11px; }
+  .m-chat-body .msg-meta { font-size: 8px; margin-top: 3px; }
+  .m-chat-body .photo-bubble { width: 176px; }
+  .m-chat-body .photo { height: 104px; }
+  .m-chat-body .voice-bubble { padding-right: 15px; }
+  .m-composer-area { flex: none; background: var(--chat-bg); padding: 0 12px 14px; }
+  .m-ai-chip { display: inline-flex; align-items: center; gap: 5px; margin: 0 0 7px 3px; padding: 5px 8px; border-radius: 9px; border: 1px solid var(--line); background: var(--panel); color: var(--text-2); font-size: 9px; box-shadow: 0 2px 7px rgba(25,45,75,.04); }
+  .m-ai-chip .ico { width: 12px; height: 12px; color: var(--accent); }
+  .m-ai-chip b { color: var(--accent); }
+  .m-composer { display: flex; align-items: center; gap: 6px; }
+  .m-circle-btn { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); color: var(--text-2); display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  .m-circle-btn .ico { width: 16px; height: 16px; }
+  .m-text-input { flex: 1; height: 38px; border-radius: 13px; background: var(--panel); border: 1px solid var(--line); display: flex; align-items: center; gap: 7px; padding: 0 11px; color: var(--muted); font-size: 11px; box-shadow: 0 4px 14px rgba(20,40,70,.04); }
+  .m-text-input span { flex: 1; }
+  .m-text-input .ico { width: 17px; height: 17px; }
+  .m-send-circle { width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 5px 13px rgba(23,107,242,.18); flex: none; }
+  .m-send-circle .ico { width: 16px; height: 16px; }
+  .m-chat .homebar { background: var(--text); }
+
   /* utilities */
   .spacer { flex: 1; }
   .heart { color: var(--accent); }
@@ -360,7 +398,8 @@ const ICONS = {
   userplus: '<path d="M15 20a6 6 0 0 0-12 0"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M16 11h6"/>',
   message2: '<path d="M4 5h16v12H8l-4 4V5Z"/>',
   image2: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m7 15 4-4 3 3 2-2 3 3"/>',
-  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18Z"/>'
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18Z"/>',
+  arrowUp: '<path d="M12 20V5M6 11l6-6 6 6"/>'
 };
 function icon(name, cls = '') { return `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ''}</svg>`; }
 
@@ -564,7 +603,47 @@ function desktop(c) {
 }
 
 function statusbar() {
-  return `<div class="statusbar"><span>9:41</span><div class="status-icons"><span class="signal"><i></i><i></i><i></i><i></i><i></i></span><svg width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M1 4.5a10.7 10.7 0 0 1 14 0M3.3 7a7 7 0 0 1 9.4 0M5.7 9.5a3.5 3.5 0 0 1 4.6 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="11" r=".8" fill="currentColor"/></svg><span class="battery"><i></i></span></div></div>`;
+  return `<div class="statusbar"><span>15:26</span><div class="status-icons"><span class="signal"><i></i><i></i><i></i><i></i><i></i></span><svg width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M1 4.5a10.7 10.7 0 0 1 14 0M3.3 7a7 7 0 0 1 9.4 0M5.7 9.5a3.5 3.5 0 0 1 4.6 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="11" r=".8" fill="currentColor"/></svg><span class="battery"><i></i></span></div></div>`;
+}
+
+
+function mobileChat(c) {
+  const photoBlock = c === 'B'
+    ? `<div class="photo" style="background:radial-gradient(circle at 65% 34%, #A7D9FF 0 10%, transparent 11%), linear-gradient(145deg,#08111E,#1A3956 55%,#C49B63);"></div>`
+    : `<div class="photo" style="background:radial-gradient(circle at 68% 33%, #FFE6B4 0 12%, transparent 13%), linear-gradient(145deg,#5E5C58,#C2A58D 58%,#4F3F35);"></div>`;
+  return `<div class="phone m-chat">
+    ${statusbar()}
+    <header class="m-chat-head">
+      <span class="m-chat-back">${icon('chevron')}</span>
+      ${av('苏晚',34,'')}
+      <div class="m-chat-title">
+        <div class="m-chat-title-line"><span class="m-chat-name">苏晚</span><span class="relation-chip">${icon('heart','fill')} ${c === 'C' ? '双人星球' : '情侣'} · 第 583 天</span></div>
+        <div class="m-chat-status"><span class="online-dot"></span> 在线 · 已读回执已开启</div>
+      </div>
+      <div class="m-chat-actions"><span class="icon-btn">${icon('phone')}</span><span class="icon-btn">${icon('more')}</span></div>
+    </header>
+    <div class="m-chat-body">
+      <div class="date-sep">昨天 22:14</div>
+      <div class="msg-row">${av('苏晚',30)}<div><div class="msg-bubble">到家了吗？</div><div class="msg-meta">22:14</div></div></div>
+      <div class="msg-row me"><div><div class="msg-bubble">到了，明天见。</div><div class="msg-meta">22:15 <span class="read">已读</span></div></div></div>
+      <div class="date-sep">今天 14:00</div>
+      <div class="msg-row">${av('苏晚',30)}<div><div class="msg-bubble">下班了吗？我在楼下等你。</div><div class="msg-meta">14:02</div></div></div>
+      <div class="msg-row me"><div><div class="msg-bubble">刚出电梯，五分钟。</div><div class="msg-meta">14:03 <span class="read">已读</span></div></div></div>
+      <div class="msg-row me"><div><div class="msg-bubble photo-bubble">${photoBlock}<div class="photo-caption"><span>分享一张</span><span>刚刚</span></div></div><div class="msg-meta">14:04 <span class="read">已读</span></div></div></div>
+      <div class="msg-row">${av('苏晚',30)}<div><div class="msg-bubble">给你点了热拿铁，少糖。</div><div class="msg-meta">14:06</div></div></div>
+      <div class="msg-row me"><div><div class="msg-bubble">收到，给你带了小蛋糕。</div><div class="msg-meta">14:07 <span class="read">已读</span></div></div></div>
+      <div class="msg-row">${av('苏晚',30)}<div><div class="msg-bubble voice-bubble"><span class="voice-bars"><i style="height:6px"></i><i style="height:13px"></i><i style="height:9px"></i><i style="height:16px"></i><i style="height:7px"></i><i style="height:11px"></i></span><span>0:08</span></div><div class="msg-meta">14:08</div></div></div>
+    </div>
+    <div class="m-composer-area">
+      <div class="m-ai-chip">${icon('sparkles')} <span><b>AI 帮写</b> · 回复苏晚：马上到，给你带杯热的</span></div>
+      <div class="m-composer">
+        <span class="m-circle-btn">${icon('plus')}</span>
+        <div class="m-text-input"><span>和苏晚说点什么...</span>${icon('smile')}</div>
+        <span class="m-send-circle">${icon('arrowUp')}</span>
+      </div>
+    </div>
+    <span class="homebar"></span>
+  </div>`;
 }
 
 function mobileHome(c) {
@@ -582,7 +661,7 @@ function mobileHome(c) {
   return `<div class="phone">
     ${statusbar()}
     <header class="m-header">
-      <h1 class="m-title">${c === 'C' ? '早上好，林一' : '消息'}${c === 'A' ? '<small>3 未读</small>' : ''}</h1>
+      <h1 class="m-title">${c === 'C' ? '下午好，林一' : '消息'}${c === 'A' ? '<small>3 未读</small>' : ''}</h1>
       <span class="icon-btn">${icon('search')}</span><span class="icon-btn">${icon('plus')}</span>${c === 'C' ? avatar('林一','',true) : avatar('林一','')}
     </header>
     ${c === 'B' ? `<div class="m-search">${icon('search')} 搜索会话、好友与聊天记录 ${icon('mic','mic')}</div>` : `<div class="m-search">${icon('search')} 搜索会话、好友与聊天记录${icon('mic','mic')}</div>`}
@@ -673,6 +752,7 @@ function mobileProfile(c) {
 
 let html;
 if (screen === 'home') html = mobileHome(theme);
+else if (screen === 'chat') html = mobileChat(theme);
 else if (screen === 'profile') html = mobileProfile(theme);
 else html = desktop(theme);
 document.getElementById('app').innerHTML = html;

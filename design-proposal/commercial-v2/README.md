@@ -18,11 +18,11 @@
 
 - [`index.html`](index.html)：完整提案（界面方向、功能路线、会员模型、信任与合规、落地顺序）
 - [`assets/compare.png`](assets/compare.png)：三版方向对比图（1800×1300）
-- `assets/A-desktop.png` / `A-home.png` / `A-profile.png`：A 方向桌面与两张手机效果图
-- `assets/B-desktop.png` / `B-home.png` / `B-profile.png`：B 方向桌面与两张手机效果图
-- `assets/C-desktop.png` / `C-home.png` / `C-profile.png`：C 方向桌面与两张手机效果图
+- `assets/A-desktop.png` / `A-home.png` / `A-chat.png` / `A-profile.png`：A 方向桌面与手机首页 / 聊天 / 我的
+- `assets/B-desktop.png` / `B-home.png` / `B-chat.png` / `B-profile.png`：B 方向桌面与手机首页 / 聊天 / 我的
+- `assets/C-desktop.png` / `C-home.png` / `C-chat.png` / `C-profile.png`：C 方向桌面与手机首页 / 聊天 / 我的
 - `assets/current-chat.png`：当前版本基线（本地 2026-12-23 构建）
-- [`source/mockup.html`](source/mockup.html)：三版 UI 的 HTML/CSS 源文件，支持 `?concept=A|B|C&screen=desktop|home|profile`
+- [`source/mockup.html`](source/mockup.html)：三版 UI 的 HTML/CSS 源文件，支持 `?concept=A|B|C&screen=desktop|home|chat|profile`
 - [`source/compare.html`](source/compare.html)：对比图源文件
 
 ## 这一轮已经明确的共性改造

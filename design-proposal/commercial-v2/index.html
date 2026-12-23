@@ -66,6 +66,18 @@
   .direction li { position:relative; padding-left:14px; font-size:11px; line-height:1.5; color:var(--muted); }
   .direction li::before { content:"·"; position:absolute; left:2px; color:var(--c); font-weight:900; }
   .direction .actions { margin-top:auto; display:flex; flex-wrap:wrap; gap:7px; }
+
+  .chat-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+  .chat-card { border:1px solid var(--line); border-radius:22px; background:rgba(255,255,255,.8); padding:16px; display:flex; flex-direction:column; }
+  .chat-card .chat-top { display:flex; align-items:center; gap:10px; padding:2px 3px 13px; }
+  .chat-card .chat-top h3 { margin:0; font-size:16px; letter-spacing:-.025em; }
+  .chat-card .chat-top span { margin-left:auto; font-size:10px; color:var(--muted); font-weight:650; }
+  .chat-card .chat-shot { border-radius:18px; overflow:hidden; border:1px solid var(--line); box-shadow:0 15px 35px rgba(21,41,70,.12); background:#fff; }
+  .chat-card .chat-shot img { display:block; width:100%; }
+  .chat-card p { margin:14px 2px 0; color:var(--text); font-size:11px; line-height:1.7; }
+  .chat-card .mini-pills { display:flex; gap:6px; flex-wrap:wrap; margin-top:13px; }
+  .chat-card .mini-pills span { padding:5px 7px; border-radius:7px; background:#F4F7FB; color:var(--muted); font-size:9px; }
+
   .pill { display:inline-flex; align-items:center; border-radius:8px; padding:6px 9px; font-size:10px; border:1px solid var(--line); color:var(--muted); background:rgba(255,255,255,.35); }
   .direction.b .pill { border-color:#2A3547; background:rgba(255,255,255,.03); }
   .pill.primary { background:var(--soft); color:var(--c); border-color:color-mix(in srgb, var(--c) 25%, transparent); font-weight:750; }
@@ -206,6 +218,32 @@
     <div class="recommend"><span class="letter" style="--c:#176BF2;--soft:#E8F1FF">A</span><span><b>我的建议：A 作为默认骨架，先跑通商业化 1.0。</b> B 的会员视觉可作为付费主题，C 的关系卡片可作为情侣模式首页模块，不需要一开始就三选一、推翻主框架。</span></div>
   </section>
 
+
+  <section>
+    <div class="section-head">
+      <div><div class="eyebrow">01B · MOBILE CHAT</div><h2>聊天页，才是每天真正停留的地方。</h2><p class="sub">三版共用同一套信息层级：头像、关系、已读、时间、气泡、媒体和输入区。区别只在气质和 AI 的出场方式。下方都是 390×844 的真实比例效果图。</p></div>
+    </div>
+    <div class="chat-grid">
+      <article class="chat-card">
+        <div class="chat-top"><span class="letter" style="--c:#176BF2;--soft:#E8F1FF">A</span><h3>Clear 聊天</h3><span>清晰 / 轻量</span></div>
+        <a class="chat-shot zoom" href="assets/A-chat.png" data-full="assets/A-chat.png"><img src="assets/A-chat.png" alt="A 方向手机聊天"></a>
+        <p>白色气泡 + 单一品牌蓝，信息层级最干净；AI 只作为输入框上方的一条小建议，不抢占屏幕。</p>
+        <div class="mini-pills"><span>低学习成本</span><span>聊天优先</span><span>已读可控</span></div>
+      </article>
+      <article class="chat-card">
+        <div class="chat-top"><span class="letter" style="--c:#61D8B8;--soft:#123C32">B</span><h3>Noir 聊天</h3><span>夜航 / 专注</span></div>
+        <a class="chat-shot zoom" href="assets/B-chat.png" data-full="assets/B-chat.png"><img src="assets/B-chat.png" alt="B 方向手机聊天"></a>
+        <p>深色背景和薄荷色自己的气泡，弱化边框、保留温度；更长的对话也不会刺眼，适合夜间的亲密交流。</p>
+        <div class="mini-pills"><span>会员氛围</span><span>夜间友好</span><span>AI 会员加成</span></div>
+      </article>
+      <article class="chat-card">
+        <div class="chat-top"><span class="letter" style="--c:#E95B4A;--soft:#FFE9E3">C</span><h3>Duo 聊天</h3><span>温暖 / 关系感</span></div>
+        <a class="chat-shot zoom" href="assets/C-chat.png" data-full="assets/C-chat.png"><img src="assets/C-chat.png" alt="C 方向手机聊天"></a>
+        <p>关系标签和已成对的天数就在顶部，自己一侧用暖珊瑚色；普通模式可通过降低饱和度切换到更中性的关系色。</p>
+        <div class="mini-pills"><span>情侣优先</span><span>关系资产</span><span>更暖的日常</span></div>
+      </article>
+    </div>
+  </section>
   <section>
     <div class="section-head">
       <div><div class="eyebrow">02 · WHAT TO IMPROVE</div><h2>无论选哪版，这 8 件事都要做。</h2><p class="sub">这些是「界面优化」和「功能商业化」的交集。它们直接决定用户的留存、信任和付费意愿。</p></div>
