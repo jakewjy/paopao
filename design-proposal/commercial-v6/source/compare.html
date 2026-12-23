@@ -23,15 +23,15 @@
   .hero p { margin:0 0 5px; color:var(--muted); font-size:12.5px; line-height:1.8; max-width:630px; }
   .hero p b { color:var(--ink); font-weight:600; }
   .cards { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
-  .card { background:color-mix(in srgb, var(--panel) 78%, transparent); border:1px solid color-mix(in srgb, var(--line) 82%, transparent); border-radius:20px; padding:18px; display:flex; flex-direction:column; min-height:880px; }
+  .card { background:color-mix(in srgb, var(--panel) 78%, transparent); border:1px solid color-mix(in srgb, var(--line) 82%, transparent); border-radius:24px; padding:18px; display:flex; flex-direction:column; min-height:880px; }
   .card-top { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:6px; }
   .tag { font-family:"SF Mono",ui-monospace,Menlo,monospace; font-size:8px; letter-spacing:.08em; color:var(--faint); padding-top:4px; }
   .kind { border:1px solid color-mix(in srgb,var(--accent) 28%, transparent); color:var(--accent); background:color-mix(in srgb,var(--accent-soft) 70%, transparent); border-radius:999px; padding:4px 8px; font-size:8px; font-weight:600; white-space:nowrap; }
   .card h2 { margin:0 0 3px; font-size:27px; font-weight:600; letter-spacing:-.045em; line-height:1.05; }
   .card h2 span { margin-left:7px; color:var(--muted); font-size:13px; font-weight:400; letter-spacing:0; }
   .path { color:var(--muted); font-size:10px; line-height:1.5; margin:0 0 11px; }
-  .shot { display:block; width:100%; border:1px solid color-mix(in srgb,var(--line) 82%, transparent); border-radius:9px; box-shadow:0 10px 24px rgba(20,40,65,.10); background:var(--panel); }
-  .phone { display:block; width:178px; margin:10px auto 0; border:1px solid color-mix(in srgb,var(--line) 82%, transparent); border-radius:16px; box-shadow:0 12px 26px rgba(20,40,65,.12); background:var(--panel); }
+  .shot { display:block; width:100%; border:1px solid color-mix(in srgb,var(--line) 82%, transparent); border-radius:12px; box-shadow:0 10px 24px rgba(20,40,65,.10); background:var(--panel); }
+  .phone { display:block; width:178px; margin:10px auto 0; border:1px solid color-mix(in srgb,var(--line) 82%, transparent); border-radius:20px; box-shadow:0 12px 26px rgba(20,40,65,.12); background:var(--panel); }
   .shot-label { display:flex; justify-content:space-between; gap:8px; color:var(--faint); font-size:8px; letter-spacing:.04em; margin-top:6px; }
   .card-foot { margin-top:auto; padding-top:12px; border-top:1px solid color-mix(in srgb,var(--line) 80%, transparent); color:var(--muted); font-size:10px; line-height:1.6; }
   .card-foot b { color:var(--ink); font-weight:600; }
@@ -39,6 +39,14 @@
   .swatches { display:flex; align-items:center; gap:7px; }
   .swatches i { width:13px; height:13px; border-radius:50%; display:block; border:1px solid rgba(0,0,0,.08); }
   .ref { text-align:right; font-family:"SF Mono",ui-monospace,Menlo,monospace; font-size:8px; color:var(--faint); }
+
+  @supports not (color: color-mix(in srgb, red, blue)) {
+    .card { background: var(--panel); border-color: var(--line); }
+    .kind { background: var(--accent-soft); border-color: var(--accent); }
+    .shot, .phone { border-color: var(--line); }
+    .card-foot { border-top-color: var(--line); }
+  }
+  html, body { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
 </style>
 </head>
 <body>
